@@ -17,6 +17,8 @@ End users install through `setup.sh` / `setup.ps1` from the Codex marketplace ch
 | `bun run validate` | `scripts/validate.ts`: deprecated-flag cleanup, hook config, harness hook wiring, sub-checks. Mandatory proof for any `hooks.json`, `plugin.json` or manifest change |
 | `bun test` | Every colocated `scripts/lib/**/*.test.ts` and `scripts/tests/*.test.mts` |
 | `bun test scripts/lib/agent-toml.test.ts` | Model/effort matrix after an agent change |
+| `bun test --path-ignore-patterns 'docs/research/**'` | Same, skipping test files inside archived design-run outputs under `docs/research/` |
+| `bunx tsc --noEmit` | Type check (no build step) |
 
 Run `bun run validate` as the full gate: its hook check runs `validateHarnessHookWiring` before `validateHooksConfig` (`scripts/lib/hook-config-validation.ts`), so testing one sub-validator alone can give a false green.
 
