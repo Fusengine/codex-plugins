@@ -130,7 +130,7 @@ public interface PaymentGateway {
 
 - [ ] Interface in `modules/[feature]/interfaces/`
 - [ ] One interface per file
-- [ ] Small, focused interface within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Small, focused interface within `FUSE_SOLID_MAX_LINES`
 - [ ] Full Javadoc on methods
 - [ ] Exceptions documented
 - [ ] No implementation code

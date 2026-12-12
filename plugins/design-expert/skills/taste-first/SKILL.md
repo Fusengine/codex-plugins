@@ -29,33 +29,34 @@ any earlier `PASS`; record it as `BLOCK` and failure without defending or ration
 }
 ```
 
-Use `"redesign"` when applicable. The marker activates the deterministic hook bypass for
-obsolete pre-lock inspiration, design-system, Gemini, and legacy design-skill gates. Read
-the current design agent id from the runtime context or active-agent state; never guess or
-reuse an id from another task.
-4. Read the supplied brief, owner constraints, existing surface for redesign, and every
-   supplied asset. When these inputs define the audience, objective, content, and
-   constraints, begin without a questionnaire. Ask one question only when a missing fact
-   would materially change the result.
-5. Before the first frame is locked, do not load sibling creative workflows, pattern
-   banks, design-system defaults, inspiration quotas, or move procedures. They cannot
-   steer this lane.
+Use `"redesign"` when applicable. The marker activates the hook bypass for obsolete
+pre-lock inspiration, design-system, Gemini, and legacy design-skill gates. Read the
+design agent id from the runtime context or active-agent state; never guess or reuse one.
+4. Read the brief (the owner's words only, `../design-method/SKILL.md` Gate 0: an agent's
+   suggestion is never a requirement or ban), the redesigned surface and every asset; no
+   questionnaire, one question only when a missing fact would change the result.
+5. **Before the thesis and the first frame, study the reference templates:** run
+   `../design-method/SKILL.md` §Reference study (read only that section:
+   `sed -n '/^## Reference study/,/^## Design Read/p'`) — pick the 2-3 nearest of the
+   fifteen `../design-web/references/refs-design/*-recode/`, open each render, read its
+   `index.html` and `styles.css`, write the 3-5 lines of what you take. They set the level
+   the frames must reach; they are inspiration, never copied (its quota and Lookalike
+   line do not bind here). Apart from them, before the
+   first frame is locked, do not load sibling creative workflows, pattern banks,
+   design-system defaults, inspiration quotas, or move procedures.
 6. **Exception, MUST read before the first frame:** `../design-method/references/never-do.md`.
-   It is a list of errors to avoid (N1-N19), not a creative workflow, so it does not steer
-   the thesis; it binds this lane exactly as it binds `design-method`. The sections it
-   points to (AI-slop clusters, type scale) are opened only to check a suspected hit,
+   A list of errors (N1-N19), not a creative workflow; it binds this lane as it binds
+   `design-method`. The sections it points to are opened only to check a suspected hit,
    never to pick a direction. Record the reference
-   bar it defines (two best-in-class references of the same domain and function, or the
-   owner-named one) now; it is used only at Promotion Checkpoint 2.
+   bar it defines (krazmail + fiduplex stored captures, plus any owner-named) now; it is used only at Promotion Checkpoint 2.
 
 ## Art-direction work
 
-Write one positive visual thesis that states the intended experience and the compositional
-logic. It is a working instruction for the art director, not a menu for the owner.
+With the references studied, write one positive visual thesis: the intended experience
+and the compositional logic, a working instruction, not a menu for the owner.
 
 Name the single dominant visual device before rendering and complete one working line:
 `Dominant device: [device]; it earns its area and complexity by [specific gain].`
-This is not a choice menu, candidate comparison, or additional checkpoint.
 
 Transform the real assets into the visual system. If placing a rectangular image in a
 rectangle produces a flat result, materially transform it through one or more of:
@@ -83,7 +84,7 @@ Present the desktop and mobile first frames against absolute criteria:
   overflow. Mobile must not use clipping as a substitute for composition;
 - boldness feels inevitable to the thesis rather than detachable novelty. Technical or
   material transformation alone does not make a dominant device earned;
-- no supplied owner label is contradicted.
+- no supplied owner label is contradicted; no never-do N8 hit.
 
 The mandatory `challenger` is the independent critic inside this checkpoint. It receives
 only the owner brief, explicit constraints, source assets, anonymous
@@ -99,15 +100,22 @@ override, set `firstFrameLocked` to `true` in the marker and freeze the concept.
 
 ## Implementation
 
-Implement the locked frames faithfully. After lock, load only the platform and technical
-skills required to build and validate the surface. Existing tokens may constrain code
-when the owner marked them as fixed; otherwise derive implementation tokens from the
-locked frames.
+Implement the locked frames faithfully, then carry them down the page at the studied
+references' depth (section count, content blocks, motion), never their sequence. Each
+section holds a block the subject owns (price list, hours and address, booking, classes,
+product in use); a fact the brief lacks is drafted plausible, marked `<!-- mock -->`
+in HTML only, never dropped nor shown as unknown. FAQ only if the owner asks (`../design-method/references/register/brand.md`
+§2); no visible line about the page's images, the site or the product's status. Motion at
+`MOTION_INTENSITY` ≥ 3 per `../design-motion/SKILL.md`: every section below the fold
+enters on a reveal varied by role (CSS `animation: x 1ms linear both;` then
+`animation-timeline: view(); animation-range: entry 0% cover 30%`, inside `@supports (animation-timeline: view())` and
+`prefers-reduced-motion: no-preference`, base state visible; JS only as `motion*.js`),
+hover on links and cards, one subject motion. After lock, load only the platform, motion
+and technical skills. Tokens: owner-fixed ones, else the locked frames within never-do N8.
 
-Technical checks may correct accessibility, responsiveness, performance, semantics, code
-quality, and browser defects. They may not restyle the concept, introduce a new visual
-device, replace the asset treatment, or reopen art direction. A conflict between technical
-compliance and the lock returns to the art director or owner for a bounded decision.
+Technical checks may fix accessibility, responsiveness, performance, semantics, code and
+browser defects, never restyle the concept, add a visual device, replace the asset
+treatment or reopen art direction; a conflict returns to the art director or owner.
 
 ## Promotion Checkpoint 2: fidelity and technical validation
 
@@ -123,12 +131,14 @@ then run the repository's required technical checks. Promotion requires:
   captures both designed and distinct unless the owner locked one theme;
 - the reference bar: build and references captured at the same viewports, compared section
   by section; any `worse` section is a `BLOCK`;
+- `perl -0pe 's/<!--.*?-->|<[^>]*>/\n/gs' $(find . -name '*.html' -not -path '*/node_modules/*') /dev/null | grep -iE "non (publi|renseign|fourni|annonc)|d.illustration|illustrati(f|ve)|exemple|fictif|à personnaliser|à confirmer|sur demande|générée?s?|not published" | grep -viE 'par exemple'`
+  on the build (else each route's served HTML): any line is a `BLOCK`;
 - remaining limitations are explicitly owner-accepted.
 
 The mandatory `challenger` is the independent visual critic inside this checkpoint. It
 receives only the owner brief, constraints, locked frames, final renders, the reference-bar
-captures at the same viewports, and fidelity criteria. When retesting a previously owner-rejected category, it also receives the
-owner's latest verdict without rationale or replacement direction. A separate technical
+captures at the same viewports, and fidelity criteria (on a retest, also the owner's
+latest verdict without rationale or replacement direction). A separate technical
 validator receives only the implementation and technical evidence it needs. Each returns
 `PASS` or `BLOCK` and may cite only observed evidence; neither receives rationale or
 co-designs. The owner may override. Report completion only after a pass or explicit owner
@@ -141,20 +151,16 @@ the task stops before this update.
 - Missing or unreadable required asset: stop and identify the exact asset.
 - First-frame rendering unavailable: report blocked; prose is not substitute evidence.
 - Optional design tool unavailable: implement directly.
-- Technical check conflicts with the lock: preserve the lock and escalate the narrow
-  conflict.
+- Technical check conflicts with the lock: keep the lock, escalate the narrow conflict.
 
 ## Forbidden
 
 - No mandatory four-question brief when inputs are sufficient.
 - No mandatory signature element, widget, focal quota, hero quota, pattern quota,
   competitor-lift test, lookalike test, or copy self-audit as an independent gate.
-  Reconciliation: the intent of this ban (never copy or anti-copy a reference's
-  structure or look) stays whole. The reference bar is not a lift or lookalike test: it is
-  a quality floor ("is each section at least as good as the best real product of this
-  function?"), required in this lane and run inside Promotion Checkpoint 2, never at
-  Checkpoint 1 and never as a design source (`../design-method/references/never-do.md`
-  §Reconciliation).
+  The reference bar is none of these: a quality floor required inside Promotion
+  Checkpoint 2, never at Checkpoint 1 nor as a design source
+  (`../design-method/references/never-do.md` §Reconciliation).
 - No candidate tournament, ablation, relative winner, or committee selection.
 - No critic rationale, replacement direction, style prescription, or shared authorship.
 - No additional promotion stage beyond the two defined here.

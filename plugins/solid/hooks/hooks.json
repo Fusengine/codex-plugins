@@ -7,7 +7,8 @@
           {
             "type": "command",
             "command": "bun \"${CODEX_HOME:-$HOME/.codex}/node_modules/@fusengine/harness/dist/cli/bin.mjs\" hook codex solid",
-            "timeout": 5
+            "timeout": 5,
+            "additionalContextLimit": 0
           }
         ]
       }
@@ -19,7 +20,8 @@
           {
             "type": "command",
             "command": "bun \"${CODEX_HOME:-$HOME/.codex}/node_modules/@fusengine/harness/dist/cli/bin.mjs\" hook codex solid",
-            "timeout": 10
+            "timeout": 10,
+            "additionalContextLimit": 0
           }
         ]
       }
@@ -31,7 +33,8 @@
           {
             "type": "command",
             "command": "bun \"${CODEX_HOME:-$HOME/.codex}/node_modules/@fusengine/harness/dist/cli/bin.mjs\" hook codex solid",
-            "timeout": 10
+            "timeout": 10,
+            "additionalContextLimit": 0
           }
         ]
       }

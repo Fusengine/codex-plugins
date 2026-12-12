@@ -110,7 +110,7 @@ export function DataList<T>({
 
 ## Rules
 
-- Keep each component within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one UI responsibility
+- Keep each component within `FUSE_SOLID_MAX_LINES` and focused on one UI responsibility
 - Import types from `../src/interfaces/`
 - Import shared components from `@/modules/cores/components/`
 - JSDoc for all exports

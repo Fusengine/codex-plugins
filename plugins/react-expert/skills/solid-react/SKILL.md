@@ -4,7 +4,7 @@ description: Use when applying SOLID principles to React architecture — file-s
 ---
 
 <objective>
-Enforces SOLID and DRY architecture on React 19 projects: source files within `FUSE_SOLID_MAX_LINES` (default 200) and split by responsibility when cohesion drops, types isolated in `modules/[feature]/src/interfaces/` (never in component files), mandatory JSDoc on exports, no class components, and mandatory grepping for existing logic/utilities before writing new code (with `jscpd` duplication checks).
+Enforces SOLID and DRY architecture on React 19 projects: source files within `FUSE_SOLID_MAX_LINES` and split by responsibility when cohesion drops, types isolated in `modules/[feature]/src/interfaces/` (never in component files), mandatory JSDoc on exports, no class components, and mandatory grepping for existing logic/utilities before writing new code (with `jscpd` duplication checks).
 
 Provides a dedicated reference guide per SOLID letter (SRP file-splitting, OCP composition/render-props, LSP contract compliance, ISP role-based props/context, DIP constructor injection via Context) plus 10 ready-to-copy templates covering components, hooks, services, stores, validators, factories, and tests. This is a cross-cutting code-quality skill, not a feature skill — for the React APIs themselves see react-19, react-state, react-forms, and react-tanstack-router.
 </objective>
@@ -47,7 +47,7 @@ After implementation, run **sniper** for validation.
 
 ### 1. Source-file size ceiling
 
-- Source files must not exceed `FUSE_SOLID_MAX_LINES` (default 200) - the hook's ceiling is the only authority
+- Source files must not exceed `FUSE_SOLID_MAX_LINES` - the hook's ceiling is the only authority
 - Split by responsibility when cohesion drops (components via composition, hooks, services)
 
 ### 2. Modular Architecture
@@ -84,7 +84,7 @@ modules/[feature]/src/interfaces/
 Each SOLID principle has a dedicated reference guide:
 
 1. **`references/single-responsibility.md`** - One function = one reason to change
-   - Responsibility-based splitting within `FUSE_SOLID_MAX_LINES` (default 200)
+   - Responsibility-based splitting within `FUSE_SOLID_MAX_LINES`
    - Component composition patterns
    - Split strategy
 
@@ -129,7 +129,7 @@ Ready-to-copy code in `references/templates/`:
 | `error.md` | Custom error classes |
 | `test.md` | Vitest + Testing Library |
 
-Every template stays within `FUSE_SOLID_MAX_LINES` (default 200).
+Every template stays within `FUSE_SOLID_MAX_LINES`.
 
 ---
 
@@ -149,7 +149,7 @@ Every template stays within `FUSE_SOLID_MAX_LINES` (default 200).
 
 - Coding without researching docs first (ALWAYS research)
 - Using outdated APIs without checking current year docs
-- Source files exceeding `FUSE_SOLID_MAX_LINES` (default 200)
+- Source files exceeding `FUSE_SOLID_MAX_LINES`
 - Interfaces in component files
 - Business logic in components
 - Class components

@@ -18,14 +18,14 @@ related: architecture-patterns.md, templates/service.md, templates/hook.md
 
 ### Symptoms of Violation
 
-1. **File approaches `FUSE_SOLID_MAX_LINES` (default 200)** → Split by responsibility
+1. **File approaches `FUSE_SOLID_MAX_LINES`** → Split by responsibility
 2. **Cannot describe file in one sentence** → Too many responsibilities
 3. **File has more than 15 imports** → Doing too much
 4. **File has more than 5 exports** → Mixed responsibilities
 
 ### Size Ceiling
 
-All source-file types (component, hook, service, store, other) use `FUSE_SOLID_MAX_LINES` (default 200) as the only size ceiling. Split by responsibility when cohesion drops. Exception: Zustand stores keep the owner rule of max 40 lines (`07-state-management.md`).
+All source-file types (component, hook, service, store, other) use `FUSE_SOLID_MAX_LINES` as the only size ceiling. Split by responsibility when cohesion drops. Exception: Zustand stores keep the owner rule of max 40 lines (`07-state-management.md`).
 
 ---
 
@@ -126,7 +126,7 @@ modules/users/components/UserDashboard.tsx        → UI only
 
 ## SRP Checklist
 
-- [ ] Source file stays within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Source file stays within `FUSE_SOLID_MAX_LINES`
 - [ ] Types in `interfaces/` only
 - [ ] Services in `services/`
 - [ ] Hooks in `hooks/`

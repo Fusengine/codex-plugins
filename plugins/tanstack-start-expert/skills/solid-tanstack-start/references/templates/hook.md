@@ -59,7 +59,7 @@ export function useUser(id: string) {
 
 ## Rules
 
-- Keep each hook within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one responsibility.
+- Keep each hook within `FUSE_SOLID_MAX_LINES` and focused on one responsibility.
 - Prefer route **loaders** for initial data; use hooks for user-triggered calls.
 - Wrap server functions in `useServerFn` inside components/hooks.
 - Import types from `../interfaces/`, JSDoc every export.

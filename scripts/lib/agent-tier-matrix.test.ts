@@ -9,8 +9,8 @@
  * Four checks, all against LITERAL tables written in this file (never derived
  * from `agent-toml.ts`, so a changed tier value or an extra allowed model in
  * the source turns a test red): (a) every `plugins/*\/agents/*.toml` on disk
- * sums to the exact 25 default / 6 judge / 1 design (`max`, the only
- * one, owner decision 2026-11-19) / 7 non-core / 1 security counts (40 agents)
+ * sums to the exact 25 default / 6 judge / 1 design (Sol/high since owner
+ * decision 2026-12-06; `max` retired for every agent) / 7 non-core / 1 security counts (40 agents)
  * with no agent outside those buckets and zero `ultra` (Sol 6.2 fleet, owner decisions 2026-11-18 in docs/decisions.md;
  * earlier policies are in docs/workflow/agents.md § History); (b)
  * `agent-toml.ts`'s `TIER_PROFILES` equals the literal {model, effort} per
@@ -34,7 +34,7 @@ const DEFAULT_NAMES = [
 	"shadcn-ui-expert", "swift-expert", "tailwindcss-expert", "tanstack-start-expert", "typescript-expert",
 ];
 const JUDGE_NAMES = ["sniper", "challenger", "brainstorming", "prompt-engineer", "skill-creator", "solid-orchestrator"];
-/** The ONLY agent allowed `max` effort (named exception, owner decision 2026-11-19, docs/decisions.md). */
+/** DESIGN tier: Sol/high (owner « Oui, high », 2026-12-06, docs/decisions.md; was Sol/max since 2026-11-19). */
 const DESIGN_NAMES = ["design-expert"];
 const NON_CORE_NAMES = ["commit-detector", "cartographer", "seo-images", "seo-sitemap", "sniper-faster", "websearch", "changelog-watcher"];
 const SECURITY_NAMES = ["security-expert"];
@@ -42,7 +42,7 @@ const SECURITY_NAMES = ["security-expert"];
 const EXPECTED_TIER_PROFILES = {
 	DEFAULT: { model: "gpt-6.2-sol", effort: "medium" },
 	JUDGE: { model: "gpt-6.2-sol", effort: "high" },
-	DESIGN: { model: "gpt-6.2-sol", effort: "max" },
+	DESIGN: { model: "gpt-6.2-sol", effort: "high" },
 	NON_CORE: { model: "gpt-6.1-terra", effort: "medium" },
 	SECURITY: { model: "gpt-6.1-terra", effort: "high" },
 };
@@ -92,7 +92,7 @@ function baselineV1_0_50(): Record<string, ShippedProfile> {
 
 test("shipped agent TOMLs match the exact 25/6/1/7/1 Sol 6.2 tier matrix", () => {
 	const profiles = shippedProfiles();
-	const byTier: Record<string, string[]> = { "gpt-6.2-sol|medium": [], "gpt-6.2-sol|high": [], "gpt-6.2-sol|max": [], "gpt-6.1-terra|medium": [], "gpt-6.1-terra|high": [] };
+	const byTier: Record<string, string[]> = { "gpt-6.2-sol|medium": [], "gpt-6.2-sol|high": [], "gpt-6.1-terra|medium": [], "gpt-6.1-terra|high": [] };
 	const outsideMatrix: string[] = [];
 	for (const [name, profile] of profiles) {
 		const key = `${profile.model}|${profile.effort}`;
@@ -102,8 +102,8 @@ test("shipped agent TOMLs match the exact 25/6/1/7/1 Sol 6.2 tier matrix", () =>
 
 	expect(profiles.size).toBe(40);
 	expect(byTier["gpt-6.2-sol|medium"]!.sort()).toEqual([...DEFAULT_NAMES].sort());
-	expect(byTier["gpt-6.2-sol|high"]!.sort()).toEqual([...JUDGE_NAMES].sort());
-	expect(byTier["gpt-6.2-sol|max"]!.sort()).toEqual([...DESIGN_NAMES].sort());
+	// JUDGE and DESIGN share Sol/high; DESIGN stays a named tier so its owner decisions stay traceable.
+	expect(byTier["gpt-6.2-sol|high"]!.sort()).toEqual([...JUDGE_NAMES, ...DESIGN_NAMES].sort());
 	expect(byTier["gpt-6.1-terra|medium"]!.sort()).toEqual([...NON_CORE_NAMES].sort());
 	expect(byTier["gpt-6.1-terra|high"]!.sort()).toEqual([...SECURITY_NAMES].sort());
 	expect(DEFAULT_NAMES).toHaveLength(25);
@@ -113,14 +113,14 @@ test("shipped agent TOMLs match the exact 25/6/1/7/1 Sol 6.2 tier matrix", () =>
 	expect(SECURITY_NAMES).toHaveLength(1);
 	expect(outsideMatrix).toEqual([]);
 	expect([...profiles.values()].filter((profile) => profile.effort === "ultra")).toEqual([]);
-	// `max` is a named exception: design-expert only, no other agent.
-	expect([...profiles].filter(([, profile]) => profile.effort === "max").map(([name]) => name)).toEqual(DESIGN_NAMES);
+	// `max` is retired for every agent (owner decision 2026-12-06: design-expert max → high).
+	expect([...profiles].filter(([, profile]) => profile.effort === "max").map(([name]) => name)).toEqual([]);
 });
 
 test("agent-toml.ts TIER_PROFILES equals the literal tier table (no extra model or effort)", () => {
 	expect<Record<string, ShippedProfile>>(TIER_PROFILES).toEqual(EXPECTED_TIER_PROFILES);
 	expect(new Set(Object.values(TIER_PROFILES).map((profile) => profile.model))).toEqual(new Set(["gpt-6.2-sol", "gpt-6.1-terra"]));
-	expect(new Set(Object.values(TIER_PROFILES).map((profile) => profile.effort))).toEqual(new Set(["medium", "high", "max"]));
+	expect(new Set(Object.values(TIER_PROFILES).map((profile) => profile.effort))).toEqual(new Set(["medium", "high"]));
 });
 
 test("every agent-toml.ts profile matches its shipped TOML on disk (0 mismatches)", () => {

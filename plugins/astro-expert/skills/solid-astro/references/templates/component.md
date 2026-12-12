@@ -5,7 +5,7 @@ applies-to: "**/*.astro"
 
 # Template: Astro Component with Props + JSDoc
 
-Canonical SOLID-compliant Astro component (within `FUSE_SOLID_MAX_LINES`, default 200).
+Canonical SOLID-compliant Astro component (within `FUSE_SOLID_MAX_LINES`).
 
 ## src/components/blog/BlogCard.astro
 

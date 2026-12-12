@@ -1,6 +1,7 @@
 /**
  * hooks-trust.ts — opt-in "Trust all fusengine hooks" installer step. Writes
- * `[hooks.state."<key>"]` with a bit-exact `trusted_hash` (hook-hash.ts) so Codex runs our
+ * `[hooks.state."<key>"]` with a bit-exact `trusted_hash` (hook-hash.ts) and the plugin-bundle
+ * `trusted_content_hash` (plugin-content-hash.ts; without it any re-cached plugin fails) so Codex runs our
  * plugin hooks without `--dangerously-bypass-hook-trust`. Idempotent marker block, rewritten
  * on every accepted run so a plugin version bump (which changes the hash) re-trusts
  * automatically. Same non-TTY/CI guard as harness-env.ts — never hangs an unattended install.
@@ -19,8 +20,8 @@ function staleManagedKey(marketplaceName: string): RegExp {
 	return new RegExp(`^hooks\\.state\\."[^"]*@${marketplaceName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:`);
 }
 
-function toToml(key: string, hash: string): string {
-	return `[hooks.state."${key}"]\ntrusted_hash = "${hash}"`;
+function toToml(key: string, hash: string, contentHash: string): string {
+	return `[hooks.state."${key}"]\ntrusted_hash = "${hash}"\ntrusted_content_hash = "${contentHash}"`;
 }
 
 /**
@@ -47,7 +48,7 @@ export async function promptHooksTrust(codexHome: string, marketplaceName: strin
 
 	const path = join(codexHome, "config.toml");
 	const current = existsSync(path) ? readFileSync(path, "utf8") : "";
-	const blocks = entries.map((e) => toToml(e.key, e.hash)).join("\n\n");
+	const blocks = entries.map((e) => toToml(e.key, e.hash, e.contentHash)).join("\n\n");
 	const next = upsertManagedBlock(current, START, END, blocks, [...entries.map((e) => `hooks.state."${e.key}"`), staleManagedKey(marketplaceName)]);
 	writeFileSync(path, next);
 	p.log.success(`Trusted ${entries.length} plugin hooks → ${path}`);

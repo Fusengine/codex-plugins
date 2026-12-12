@@ -24,7 +24,7 @@ next_step: references/03-execution.md
 ```text
 Use update_plan tool to create:
 1. Ordered list of implementation steps
-2. Each step within `FUSE_SOLID_MAX_LINES` (default 200) lines of code
+2. Each step within `FUSE_SOLID_MAX_LINES` lines of code
 3. Clear acceptance criteria
 4. Dependencies between tasks (addBlockedBy)
 Use update_plan to track status (in_progress/completed).
@@ -61,7 +61,7 @@ Use update_plan to track status (in_progress/completed).
 | --- | --- |
 | Well within `FUSE_SOLID_MAX_LINES` | Single file OK |
 | Approaching `FUSE_SOLID_MAX_LINES` | Plan split points NOW |
-| Over `FUSE_SOLID_MAX_LINES` (default 200) | MUST split before starting |
+| Over `FUSE_SOLID_MAX_LINES` | MUST split before starting |
 
 ### Split Strategy
 
@@ -143,7 +143,7 @@ tests
 ### Identify Risks
 
 ```text
-□ Complex logic requiring above `FUSE_SOLID_MAX_LINES` (default 200) lines?
+□ Complex logic requiring above `FUSE_SOLID_MAX_LINES` lines?
    → Plan split NOW
 
 □ Multiple external dependencies?
@@ -202,7 +202,7 @@ tests
 
 ```text
 □ update_plan plan created
-□ All tasks within `FUSE_SOLID_MAX_LINES` (default 200) lines each
+□ All tasks within `FUSE_SOLID_MAX_LINES` lines each
 □ Interfaces planned FIRST
 □ File splits pre-planned
 □ Dependencies mapped

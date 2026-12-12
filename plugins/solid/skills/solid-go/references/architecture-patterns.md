@@ -409,7 +409,7 @@ test/
 - [ ] Handler is thin, delegates to Service
 - [ ] Service uses Repositories/Ports
 - [ ] Repository is data access only
-- [ ] Every file within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Every file within `FUSE_SOLID_MAX_LINES`
 - [ ] Shared code in `internal/core/`
 - [ ] Handlers import ports, not services
 - [ ] Godoc on all exported functions

@@ -4,7 +4,21 @@ Read with `docs/decisions.md` at the start of every mandate. Done = shipped or a
 
 ## Done
 
-- v1.0.81 — `design-expert` on Sol 6.2 `max`, a named exception (owner « Oui, en max », `docs/decisions.md` 2026-11-19): new tier `DESIGN` `gpt-6.2-sol`/`max` (1 agent), `JUDGE` now 6; `max` stays retired for the other 39 agents. Code of record `TIER_PROFILES` + `AGENT_TIERS` in `scripts/lib/agent-toml.ts`; policy `docs/workflow/agents.md` § Model Policy.
+Design-expert tuning toward krazmail.app / fiduplex.ch (design-expert 2.1.91 → 2.1.97, ai-pilot 1.2.87 → 1.2.91; source + `~/.codex` cache, `docs/decisions.md` 2026-12-10..12, reports `docs/research/runs-44-45/`):
+
+- 2026-12-10 — Reference study first: Sol opens the nearest of the 15 `refs-design/*-recode` templates (render + `index.html`/`styles.css`) before any sketch, as inspiration, never copied.
+- 2026-12-10 — Tokens (type scale, spacing, radius, shadows) taken from the studied `styles.css`, hues re-tinted to the subject.
+- 2026-12-10 — Hero-first build: hero fully styled and captured vs the nearest reference, then section by section, never bare HTML then style.
+- 2026-12-11 — Heading scale per `fluid-typography.md`: no giant headings, no roman/italic or accent split on any heading, hero included.
+- 2026-12-11 — Gate 0 brief = owner words only, never a requirement or ban from analysis agents (`ask-sol-47.md`).
+- 2026-12-11 — Facts drafted with `<!-- mock -->` markers instead of dodges (« non publié »), plus a dodge-copy check before delivery.
+- 2026-12-11 — One-row mobile header with a `<details>` menu (`fix-nav-51.md`).
+- 2026-12-11 — Judge stricter (`design-review/references/review-procedure.md`): judged by capture vs krazmail/fiduplex; a wrapped mobile link row, a lost CTA or a dead burger blocks.
+- 2026-12-12 — Owner « la c'est qualitatif » on run 51: design-expert 2.1.97 / ai-pilot 1.2.91 is the accepted baseline.
+
+Earlier:
+
+- v1.0.81 — released (PR #67, tag `v1.0.81`): `design-expert` on Sol 6.2 `max`, a named exception (owner « Oui, en max », `docs/decisions.md` 2026-11-19): new tier `DESIGN` `gpt-6.2-sol`/`max` (1 agent), `JUDGE` now 6; `max` stays retired for the other 39 agents. Code of record `TIER_PROFILES` + `AGENT_TIERS` in `scripts/lib/agent-toml.ts`; policy `docs/workflow/agents.md` § Model Policy.
 - v1.0.80 — released (PR #66, tag `v1.0.80`): launchd job removed; the audited harness auto-update runs best-effort at the end of `bun run sync:agents` and the installer `./setup.sh` (skip with `FUSE_HARNESS_AUTO_UPDATE=0`; registry lookup bounded by `FUSE_HARNESS_REGISTRY_TIMEOUT_SEC`, default 15 s; setup keeps a `~/.codex` runtime newer than the repo pin instead of downgrading it).
 - v1.0.79 — released (PR #65, tag `v1.0.79`): harness auto-update with exact pin (owner « oui met le but estq ue ca ce mette a jours tous seul », « lance la tache », `docs/decisions.md` 2026-11-18). `update-harness` always writes an exact pin `X.Y.Z` and rewrites a `^X` spec. `bun run harness:auto-update` audits, validates and tests `<latest>` in a temporary `git worktree` of HEAD, and only then swaps the harness atomically into `~/.codex`; 3 backups kept, rollback on failure, 24 h stale-lock limit, log `~/Library/Logs/fusengine-harness-auto-update.log`. The scheduled background trigger shipped in this release was removed afterwards (see v1.0.80).
 - v1.0.78 — Sol 6.2 fleet + harness 0.1.126 commit cycle, merged as PR #64, tag `v1.0.78` (items below).
@@ -24,10 +38,14 @@ Read with `docs/decisions.md` at the start of every mandate. Done = shipped or a
 
 ## In progress
 
-- 1.0.81 commit cycle (owner « OUI CYCLE COMPLET AVEC FUSION DES BRANCHE ET CLEAN DES BRANCHE ET RESIDU », `docs/decisions.md` 2026-11-19): release of `chore/design-expert-sol-max`, `bun run sync:agents` into `~/.codex` (backup first), then merged-branch and residue cleanup to the Trash.
+- Commit cycle of the design-expert 2.1.97 / ai-pilot 1.2.91 tuning (owner « Oui, commit »).
 
 ## Next
 
+- Mobile header: capture the menu in its open state at 390px, not only closed (`fix-nav-51.md`, Not verified).
+- Product pages (bakery subject): show prices.
+- design-web `templates/responsive-mobile-nav.md` Pattern 2 (Hamburger + Drawer): rewrite — burger without `aria-expanded`.
+- `AGENTS.md:31` ("Real deliverables, no demo by default") — mock-data exception for design mockups: proposal pending owner decision.
 - Harness design-pipeline gate should accept an explicit output folder: in R2/R2b it demanded `design-system.md` at the cwd root of a read-only project and stopped `design-expert` (`docs/real-conditions-sol62-fleet-2026-11-18.md`, Deviations 1 and Not verified).
 - Redone support-workbench mockup lost content vs the "before": 5 of 7 sidebar nav items (Tickets, Messages, Clients, Équipe et rôles, Canaux), the message preview in each list row, and the System option of the Clair/Sombre/Système theme control (now a single dark-mode toggle) (`docs/validation/sol62-real-run/before-inbox-light.png` vs `after-inbox-light.png`).
 - Harness auto-update: audit the staged runtime before the swap — the transitive deps of the promoted binary are not audited today.

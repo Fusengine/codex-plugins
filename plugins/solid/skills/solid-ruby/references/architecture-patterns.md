@@ -104,7 +104,7 @@ require_relative '../../core/contracts/repository_contract'
 
 ## File Size Limits
 
-- Every file within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200)
+- Every file within the hook ceiling `FUSE_SOLID_MAX_LINES`
 - Split mixed responsibilities (fat controllers, fat models, multi-purpose contracts)
 
-Enforce: `find app/modules -name "*.rb" -exec wc -l {} \; | awk -v max="${FUSE_SOLID_MAX_LINES:-200}" '$1 > max'`
+Enforce: `find app/modules -name "*.rb" -exec wc -l {} \; | awk -v max="${FUSE_SOLID_MAX_LINES:?set FUSE_SOLID_MAX_LINES}" '$1 > max'`

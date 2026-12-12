@@ -411,5 +411,5 @@ handlers/
 - [ ] Proper HTTP status codes
 - [ ] Error responses formatted consistently
 - [ ] One file per handler action
-- [ ] Handler file within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Handler file within `FUSE_SOLID_MAX_LINES`
 - [ ] All exported functions documented

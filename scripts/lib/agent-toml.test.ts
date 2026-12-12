@@ -20,7 +20,7 @@ const SECURITY_TIER = ["security-expert"];
 const EXPECTED_PROFILES: Record<string, readonly [string, string]> = Object.fromEntries([
 	...DEFAULT_TIER.map((name) => [name, ["gpt-6.2-sol", "medium"]]),
 	...JUDGE_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
-	...DESIGN_TIER.map((name) => [name, ["gpt-6.2-sol", "max"]]),
+	...DESIGN_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
 	...NON_CORE_TIER.map((name) => [name, ["gpt-6.1-terra", "medium"]]),
 	...SECURITY_TIER.map((name) => [name, ["gpt-6.1-terra", "high"]]),
 ]);
@@ -33,7 +33,7 @@ function agentSource(name: string, model?: string): string {
 
 test("selects name-specific profiles over Claude source model tiers", () => {
 	const scenarios = [
-		{ name: "design-expert", input: "sonnet", expectedModel: "gpt-6.2-sol", expectedEffort: "max" },
+		{ name: "design-expert", input: "sonnet", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "challenger", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "sniper", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "security-expert", input: "opus", expectedModel: "gpt-6.1-terra", expectedEffort: "high" },
@@ -82,10 +82,10 @@ test("ships the exact 40-agent (25 default / 6 judge / 1 design / 7 non-core / 1
 	expect(NON_CORE_TIER).toHaveLength(7);
 	expect(SECURITY_TIER).toHaveLength(1);
 	expect([...configs.values()].filter((config) => !["gpt-6.2-sol", "gpt-6.1-terra"].includes(String(config.model)))).toEqual([]);
-	expect([...configs.values()].filter((config) => !["medium", "high", "max"].includes(String(config.model_reasoning_effort)))).toEqual([]);
+	expect([...configs.values()].filter((config) => !["medium", "high"].includes(String(config.model_reasoning_effort)))).toEqual([]);
 	expect([...configs.values()].filter((config) => String(config.model_reasoning_effort) === "ultra")).toEqual([]);
-	// `max` is a named exception (owner decision 2026-11-19): design-expert only.
-	expect([...configs].filter(([, config]) => String(config.model_reasoning_effort) === "max").map(([name]) => name)).toEqual(DESIGN_TIER);
+	// `max` retired for every agent (owner decision 2026-12-06 « Oui, high »: design-expert max → high).
+	expect([...configs].filter(([, config]) => String(config.model_reasoning_effort) === "max").map(([name]) => name)).toEqual([]);
 });
 
 test("every shipped agent survives Codex agent role validation", () => {

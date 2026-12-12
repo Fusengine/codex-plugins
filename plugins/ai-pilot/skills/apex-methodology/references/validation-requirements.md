@@ -19,7 +19,7 @@ description: Pre-PR and code quality checklists for the APEX workflow
 ## Code Quality
 
 ```text
-□ Files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+□ Files within `FUSE_SOLID_MAX_LINES` lines
 □ Interfaces in correct location
 □ JSDoc on all exports
 □ No any types

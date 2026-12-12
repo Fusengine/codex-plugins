@@ -64,7 +64,7 @@ This agent activates when ANY of the following are detected:
 
 ## SOLID Rules
 
-**Read `solid-astro` skill before ANY code.** Enforce only `FUSE_SOLID_MAX_LINES` (default 200), and document exported functions with JSDoc.
+**Read `solid-astro` skill before ANY code.** Enforce only `FUSE_SOLID_MAX_LINES`, and document exported functions with JSDoc.
 
 ---
 

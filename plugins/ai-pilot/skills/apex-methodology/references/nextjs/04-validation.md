@@ -89,7 +89,7 @@ pnpm build
 
 ```text
 Verify:
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines
 [ ] Interfaces in modules/[feature]/src/interfaces/
 [ ] No interfaces in component files
 [ ] Correct directory structure
@@ -275,7 +275,7 @@ Red flags:
 - Build time: 12s
 
 ### File Checks
-- All files within `FUSE_SOLID_MAX_LINES` (default 200) lines: PASS
+- All files within `FUSE_SOLID_MAX_LINES` lines: PASS
 - Interfaces location: PASS
 - JSDoc coverage: PASS
 
@@ -293,7 +293,7 @@ Red flags:
 [ ] tsc --noEmit passes
 [ ] eslint passes
 [ ] build succeeds
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines verified
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines verified
 [ ] No hydration warnings
 [ ] Bundle size acceptable
 ```

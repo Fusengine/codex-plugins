@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.85] - 2026-12-12
+
+### Changed
+
+- feat(design-expert): ref-bar study, review procedure and mobile nav from runs 44-51 — design-method ships the fiduplex/krazmail reference-bar captures (1440/390) it points to; design-method, design-review and design-web fold the run 44-51 findings: mobile header on one row with overflow into one `<details>` menu, review item checked at 390px closed and opened by keyboard, static `<details>` marketing nav template. Run 51 accepted by the owner as the baseline (`docs/decisions.md` 2026-12-12)
+- feat(ai-pilot): align agents, APEX references and hooks with current doctrine — brainstorming, challenger, skill-creator and sniper TOMLs, apex command and methodology references, agent-creator templates
+- chore(plugins): fleet hooks `additionalContextLimit: 0` on every SessionStart/SubagentStart/UserPromptSubmit/PreToolUse/PostToolUse handler; agent TOMLs and skills cite `FUSE_SOLID_MAX_LINES` as the only ceiling without a hardcoded default; codex-rules rules and AGENTS.md template updated
+- docs(workflow): AGENTS.md, `docs/workflow/agents.md`, `docs/plugins` pages (astro, laravel, nextjs, react, swift) and project skill references (commands, pitfalls)
+- chore(release): bump astro-expert 1.0.29 + cartographer 1.0.27 + changelog-watcher 1.0.29 + core-guards 1.1.57 + go-expert 1.0.25 + hermes-expert 1.0.3 + laravel-expert 1.2.30 + lessons 1.0.14 + memory-neural 1.0.11 + nextjs-expert 1.1.46 + php-expert 1.0.25 + react-expert 1.0.42 + rust-expert 1.0.25 + security-expert 1.0.35 + seo 1.0.28 + shadcn-expert 1.0.38 + solid 1.0.35 + swift-apple-expert 1.1.43 + tailwindcss 1.1.31 + tanstack-start-expert 1.0.27 + typescript-expert 1.0.25 (PATCH); ai-pilot 1.2.91, codex-rules 1.0.48 and design-expert 2.1.97 released at their run-51 validated versions; suite to 1.0.85; mirrored in `.agents/plugins/marketplace.json`; README version badge 1.0.85
+
+### Added
+
+- feat(install): `scripts/lib/install/plugin-content-hash.ts` (+ test), bit-exact port of Codex `plugin_content_hash`; hooks-trust persists `trusted_content_hash` so cached plugin hooks stay trusted after a content change; agent tier matrix retires `max` effort fleet-wide. Real-run proof in `docs/validation/agents-md-audit/injection.md`
+- docs(research): design-expert reference study — research notes, Claude baseline bakery, ref-site and run 13 captures, recodes audit, runs 44-51 reports, AGENTS.md injection audit; `docs/decisions.md` and `docs/roadmap.md` updated
+
 ## [1.0.84] - 2026-11-23
 
 ### Changed

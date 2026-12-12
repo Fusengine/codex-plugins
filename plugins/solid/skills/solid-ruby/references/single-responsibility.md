@@ -26,7 +26,7 @@ Each class has ONE reason to change.
 | Repository | SQL abstraction |
 | Model | Associations, validations, scopes |
 
-Every file stays within `FUSE_SOLID_MAX_LINES` (default 200).
+Every file stays within `FUSE_SOLID_MAX_LINES`.
 
 ---
 

@@ -133,7 +133,7 @@ class ServiceValidationError < ServiceError; end
 
 ## Key Rules
 
-- File within `FUSE_SOLID_MAX_LINES` (default 200)
+- File within `FUSE_SOLID_MAX_LINES`
 - One public method: `call`
 - Constructor accepts all dependencies
 - Raise custom errors

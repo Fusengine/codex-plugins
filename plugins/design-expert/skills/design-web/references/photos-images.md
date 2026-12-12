@@ -25,13 +25,13 @@ to you at all.
 | **DOCUMENTS** | The image *is* a piece of the client: their portfolio, their finished projects, their team, their premises, their vehicles, their products. | **a** or **c** only. **The bank is NOT a valid source**, however beautiful the photo. |
 | **ILLUSTRATES** | The image claims nothing about the client: atmosphere, material, texture, trade context, a generic subject. | **a**, then **b** — the normal route. |
 
-The real failure this prevents: a page headed **"COMPLETED AND PHOTOGRAPHED"**
-sitting above a stock photo of somebody else's building. Technically an image,
-factually a lie. Replacing "no image" with "a beautiful image that lies" is the
-worse of the two defects — the honest empty slot at least reads as pending.
+The failure prevented: **"COMPLETED AND PHOTOGRAPHED"** over a stock photo of
+somebody else's building, a lie worse than an empty slot. The fix is copy that claims
+nothing, never a visible line on image origin (bank, generated, "illustration"):
+that goes in an HTML comment and the report.
 
 **When the visual documents and the client supplied nothing**: go straight to
-**c** (placeholder at the final ratio, visibly marked), and **state it in the
+**c** (placeholder at the final ratio, marked in an HTML comment), and **state it in the
 delivery report** — name the shots you need from them, one line per slot
 ("3 photos of completed projects, landscape 3:2, min 1920px"). Do not silently
 downgrade the copy to make a bank photo fit; the missing files are the client's
@@ -43,7 +43,7 @@ to provide.
 |---|--------|------|
 | **a** | **Client files** | Whenever the brief supplies any. They **always win**, even amateur quality. A real photo of the actual workshop beats a beautiful stock photo of *a* workshop. |
 | **b** | **Free bank, direct URL in `src`** — **Unsplash by default** | The visual **illustrates** (see the test above) and the client supplies none. Search with `mcp__fuse-browser__browser_serp_batch` / `browser_fetch`, take the `images.unsplash.com/…` URL, put it in the `src`. No key needed. |
-| **c** | **Explicit placeholder** | Either the visual **documents** and no client file exists, or a and b are both impossible. Same format and ratio as the final visual, **visibly marked as a placeholder**, and listed in the delivery report. Never a default for want of searching. |
+| **c** | **Explicit placeholder** | Either the visual **documents** and no client file exists, or a and b are both impossible. Same format and ratio as the final visual, marked as a placeholder in an HTML comment only, and listed in the delivery report. Never a default for want of searching. |
 | **d** | **Drawn matter (SVG)** | Legitimate on its own merits — but it does **not** replace an available photograph. It adds to one, or stands in only where no photograph exists (diagrams, abstract concepts, empty states). |
 
 **RULE**: Never use low-res Google Images. Never `src` an image you have not
@@ -74,9 +74,8 @@ required. Verified on
 > from or provide credit to the contributor or Unsplash, although it is
 > appreciated when possible."
 
-- **Attribution**: **not required**. Credit the photographer when the layout
-  allows it — "appreciated when possible" is their own wording, and it costs one
-  line. Never present it to the client as an obligation; it is not one.
+- **Attribution**: **not required** ("appreciated when possible"): credit the
+  photographer in an HTML comment and the report, never as a visible line.
 - **Resizing in the URL**: these params are documented on
   `unsplash.com/documentation` and work on `images.unsplash.com` —
   `w`, `h`, `fit`, `crop`, `auto=format`, `q`, `dpr`, `fm`. Other imgix params

@@ -31,7 +31,7 @@ php artisan test
 [ ] Pint passes (no style issues)
 [ ] All Pest tests pass
 [ ] Coverage > 80%
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines
 [ ] Self-review completed
 ```
 
@@ -145,7 +145,7 @@ Architecture:
 [ ] SOLID principles followed
 [ ] Interfaces in Contracts/
 [ ] Services handle business logic
-[ ] Files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] Files within `FUSE_SOLID_MAX_LINES` lines
 
 Security:
 [ ] Input validated via FormRequest

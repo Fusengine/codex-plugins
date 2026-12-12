@@ -7,7 +7,7 @@ description: The 4-question gate to answer BEFORE writing any animation — shou
 
 Adapted from [emilkowalski/skills](https://github.com/emilkowalski/skills) (`review-animations/STANDARDS.md`, `emil-design-eng/SKILL.md`). Distilled from Emil Kowalski's design-engineering philosophy ([animations.dev](https://animations.dev/)).
 
-Run EVERY candidate animation through these four questions, in order, before writing a line of motion code. Most "let's animate this" ideas die at question 1 — that is the point. Taste is knowing what *not* to animate.
+Run EVERY candidate animation through these four questions, in order, before writing a line of motion code. Frequent UI actions die at question 1; page entrance, hover and subject motion pass.
 
 ## 1. Should this animate at all?
 

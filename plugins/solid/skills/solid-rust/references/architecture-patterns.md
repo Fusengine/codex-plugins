@@ -121,7 +121,7 @@ pub use self::service::UserService;
 
 ## File Size Rules (MANDATORY)
 
-**Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200).** Split well before it, as soon as a file mixes responsibilities.
+**Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`.** Split well before it, as soon as a file mixes responsibilities.
 
 | File | When to Split |
 |------|---------------|

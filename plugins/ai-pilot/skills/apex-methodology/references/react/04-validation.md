@@ -138,7 +138,7 @@ bun run build
 ### File Structure
 
 ```text
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines
 [ ] Interfaces in src/interfaces/
 [ ] Hooks in src/hooks/
 [ ] Components in components/
@@ -202,7 +202,7 @@ if (!user) return null
 - Biome: PASS (formatted)
 
 ### File Checks
-- All files within `FUSE_SOLID_MAX_LINES` (default 200) lines: PASS
+- All files within `FUSE_SOLID_MAX_LINES` lines: PASS
 - Interfaces location: PASS
 - Hooks separation: PASS
 
@@ -225,7 +225,7 @@ if (!user) return null
 [ ] All 6 phases completed
 [ ] ZERO linter errors
 [ ] ZERO type errors
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines verified
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines verified
 [ ] Build successful
 [ ] No React antipatterns
 ```

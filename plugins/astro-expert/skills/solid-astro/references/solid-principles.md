@@ -24,7 +24,7 @@ One component = one purpose. One function = one task.
 
 ### File Size
 
-Every file type (page, layout, UI component, utility/service, content schema, interface file) uses `FUSE_SOLID_MAX_LINES` (default 200) as the only size ceiling. Split by responsibility when cohesion drops — see `file-limits.md`.
+Every file type (page, layout, UI component, utility/service, content schema, interface file) uses `FUSE_SOLID_MAX_LINES` as the only size ceiling. Split by responsibility when cohesion drops — see `file-limits.md`.
 
 ## O — Open/Closed
 

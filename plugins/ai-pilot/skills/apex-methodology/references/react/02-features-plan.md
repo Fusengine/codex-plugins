@@ -52,7 +52,7 @@ next_step: references/react/03-execution.md
 | Well within `FUSE_SOLID_MAX_LINES` | Single component OK |
 | Logic mixed into JSX | Extract logic to a hook |
 | Approaching `FUSE_SOLID_MAX_LINES` | MUST split (hook + component) |
-| Over `FUSE_SOLID_MAX_LINES` (default 200) | Split into multiple components |
+| Over `FUSE_SOLID_MAX_LINES` | Split into multiple components |
 
 ### Split Strategy
 
@@ -152,7 +152,7 @@ modules/[feature]/
 
 ```text
 [ ] update_plan plan created
-[ ] All tasks within `FUSE_SOLID_MAX_LINES` (default 200) lines each
+[ ] All tasks within `FUSE_SOLID_MAX_LINES` lines each
 [ ] Interfaces planned FIRST
 [ ] Hooks separated from components
 [ ] File splits pre-planned

@@ -6,7 +6,7 @@ description: "Use when determining which language-specific SOLID skill to load, 
 <objective>
 SOLID Detection identifies a project's language/framework from its config files (package.json + next/@tanstack/react-start/astro/react, tsconfig.json/bun files, composer.json + laravel, Package.swift/*.xcodeproj, pom.xml/build.gradle, *.csproj/*.sln, go.mod, Gemfile+Rakefile, Cargo.toml, pyproject.toml/requirements.txt) in a fixed priority order, then maps it to the matching SOLID skill. It reads the `SOLID_PROJECT_TYPE`, `SOLID_FILE_LIMIT`, and `SOLID_INTERFACE_DIR` environment variables exported by the solid SessionStart hook.
 
-An interface found in the wrong location is a hard BLOCK; missing documentation, and exceeding the harness advisory `SOLID_FILE_LIMIT`, are WARNINGS only. The binding ceiling is `FUSE_SOLID_MAX_LINES` (default 200), which the write gate blocks. See `language-rules.md` for the full per-language interface-location, forbidden-zone, and line-counting rules.
+An interface found in the wrong location is a hard BLOCK; missing documentation, and exceeding the harness advisory `SOLID_FILE_LIMIT`, are WARNINGS only. The binding ceiling is `FUSE_SOLID_MAX_LINES`, which the write gate blocks. See `language-rules.md` for the full per-language interface-location, forbidden-zone, and line-counting rules.
 </objective>
 
 # SOLID Detection Skill

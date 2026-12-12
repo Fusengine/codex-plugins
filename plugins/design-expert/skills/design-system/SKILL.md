@@ -72,8 +72,8 @@ downstream, with no error surfaced at write time.
 Inspiration: https://example.com/the-actual-site-browsed-in-generate-step-2
 
 ### Colors
---color-accent: oklch(0.62 0.19 250);
---color-neutral-900: oklch(0.18 0.01 250);
+--color-accent: oklch(0.62 0.17 35);
+--color-neutral-900: oklch(0.18 0.01 35);
 ... (full token set — chroma > 0 required on at least the accent token)
 
 ### Typography
@@ -92,7 +92,8 @@ Inspiration: https://example.com/the-actual-site-browsed-in-generate-step-2
 4. Must **not** contain `Inter`, `Roboto`, `Arial`, or `Open Sans` anywhere in the file —
    this is the harness-checked subset of the full 6-font hard-forbidden tier in
    `references/forbidden-fonts.md` (which also bans `Lato`/`Poppins`, not harness-checked
-   but still enforced by this skill).
+   but still enforced by this skill). No Inter exception: if a studied reference template
+   ships Inter, use a non-banned grotesk (`design-method/SKILL.md` §Reference study).
 
 Check this list explicitly before writing `design-system.md` — don't rely on having "used
 OKLCH generally" earlier in the task; the gate reads the file, not the process.

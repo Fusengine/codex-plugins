@@ -65,7 +65,7 @@ Implement the solution:
 **Quality Standards**:
 - SOLID principles without exception
 - DRY, KISS, YAGNI
-- Max `FUSE_SOLID_MAX_LINES` (default 200) lines per file
+- Max `FUSE_SOLID_MAX_LINES` lines per file (HTML page markup exempt; content never cut to meet it — `AGENTS.md` RECURRING TRAPS "HTML is exempt")
 - Separate types/interfaces
 - Security validation (OWASP Top 10)
 

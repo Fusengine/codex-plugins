@@ -51,7 +51,7 @@ After implementation, run a named eLicit self-review and the applicable language
 
 | Rule | Requirement |
 |------|-------------|
-| Files | `FUSE_SOLID_MAX_LINES` (default: 200) is the only ceiling |
+| Files | `FUSE_SOLID_MAX_LINES` is the only ceiling |
 | Interfaces | separated, defined at the consumer, one contract per concern |
 | Documentation | doc comments on every exported identifier |
 | Validation | Language checks locally; lead-run `sniper` after changes |

@@ -150,7 +150,7 @@ export function getErrorMessage(error: unknown): string {
 
 ## Rules
 
-- Keep each error file within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one error family
+- Keep each error file within `FUSE_SOLID_MAX_LINES` and focused on one error family
 - Location: `modules/cores/errors/` or `modules/[feature]/src/errors/`
 - Extend base `AppError` class
 - Include error code and status code

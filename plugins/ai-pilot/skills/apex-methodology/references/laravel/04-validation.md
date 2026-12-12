@@ -225,14 +225,14 @@ composer quality
 ### Check File Lines
 
 ```bash
-# Find files above `FUSE_SOLID_MAX_LINES` (default 200) lines
-find app -name "*.php" -exec wc -l {} + | awk '$1 above `FUSE_SOLID_MAX_LINES` (default 200)'
+# Find files above `FUSE_SOLID_MAX_LINES` lines
+find app -name "*.php" -exec wc -l {} + | awk -v max="${FUSE_SOLID_MAX_LINES:?set FUSE_SOLID_MAX_LINES}" '$1 > max'
 ```
 
 ### Verify Structure
 
 ```text
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines
 [ ] Interfaces in Contracts/
 [ ] Services in Services/
 [ ] DTOs in DTOs/
@@ -295,7 +295,7 @@ public function find(int $id): ?User
 - Time: 2.3s
 
 ### File Checks
-- Files above `FUSE_SOLID_MAX_LINES` (default 200) lines: 0
+- Files above `FUSE_SOLID_MAX_LINES` lines: 0
 - Missing strict_types: 0
 ```
 
@@ -307,7 +307,7 @@ public function find(int $id): ?User
 [ ] Larastan level 8+ passed
 [ ] Pint --test passed
 [ ] All Pest tests passed
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines
 [ ] No type errors
 [ ] No code style issues
 ```

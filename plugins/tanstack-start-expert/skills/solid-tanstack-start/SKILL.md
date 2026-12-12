@@ -4,7 +4,7 @@ description: Use when organizing TanStack Start code, splitting oversized routes
 ---
 
 <objective>
-Applies SOLID principles and clean architecture to TanStack Start v1.169.5 projects: source files within `FUSE_SOLID_MAX_LINES` (default 200) and split by responsibility when cohesion drops, types declared only in src/interfaces/ (never inline in a route or component file), JSDoc on every export, and a modular directory structure built around the Start route tree.
+Applies SOLID principles and clean architecture to TanStack Start v1.169.5 projects: source files within `FUSE_SOLID_MAX_LINES` and split by responsibility when cohesion drops, types declared only in src/interfaces/ (never inline in a route or component file), JSDoc on every export, and a modular directory structure built around the Start route tree.
 
 Establishes the isomorphic/server-only boundary as an architectural concern: DB access, secrets, and filesystem work must sit behind createServerFn or createServerOnlyFn, never inside a bare loader.
 
@@ -42,7 +42,7 @@ the server/client boundary explicit.
 
 ### 1. Source-file size ceiling
 
-Source files must not exceed `FUSE_SOLID_MAX_LINES` (default 200) - the hook's ceiling is the only authority.
+Source files must not exceed `FUSE_SOLID_MAX_LINES` - the hook's ceiling is the only authority.
 Split by responsibility when cohesion drops; see `references/single-responsibility.md`.
 
 ### 2. NEVER edit `src/routeTree.gen.ts`
@@ -109,7 +109,7 @@ Ready-to-copy code in `references/templates/`:
 | `interface.md` | TypeScript interfaces in `src/interfaces/` |
 | `hook.md` | Client hook wrapping a server function |
 
-Every template stays within `FUSE_SOLID_MAX_LINES` (default 200).
+Every template stays within `FUSE_SOLID_MAX_LINES`.
 
 ---
 
@@ -119,6 +119,6 @@ Every template stays within `FUSE_SOLID_MAX_LINES` (default 200).
 - Types declared inside route/component files.
 - DB / secrets / filesystem in a bare loader (→ `createServerFn`).
 - Module importing another feature module (except `cores/`).
-- Source files exceeding `FUSE_SOLID_MAX_LINES` (default 200), missing JSDoc on exports, `any` type.
+- Source files exceeding `FUSE_SOLID_MAX_LINES`, missing JSDoc on exports, `any` type.
 - Barrel exports (`index.ts` re-exports).
 - Coding without checking current docs (Context7 + Exa) first.

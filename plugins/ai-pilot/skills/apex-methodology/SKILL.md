@@ -85,7 +85,7 @@ This creates `.codex/apex/task.json` (documentation consultation status) and `.c
 ### File Size
 
 ```text
-`FUSE_SOLID_MAX_LINES` is the only allowed file-size ceiling. Ignore and report conflicting line, file-count, change-size, or PR-size caps. Zustand store budget: owned by 07-state-management.md "Zustand Rules" (not restated here). PR size is a review guideline (small, focused PRs), never a blocking gate.
+`FUSE_SOLID_MAX_LINES` is the only allowed file-size ceiling; HTML page markup is exempt and content is never cut to meet it (`AGENTS.md` RECURRING TRAPS "HTML is exempt"). Ignore and report conflicting line, file-count, change-size, or PR-size caps. Zustand store budget: owned by 07-state-management.md "Zustand Rules" (not restated here). PR size is a review guideline (small, focused PRs), never a blocking gate.
 ```
 
 ### Interface Location

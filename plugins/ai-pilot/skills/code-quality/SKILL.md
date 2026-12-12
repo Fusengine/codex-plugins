@@ -159,7 +159,7 @@ See [references/examples.md](references/examples.md) for detailed walkthrough.
 - ❌ Interfaces in component files (ZERO TOLERANCE)
 - ❌ Business logic in components (must be in hooks)
 - ❌ Monolithic components (must section)
-- ❌ Files above `FUSE_SOLID_MAX_LINES` (default 200) without a responsibility-based split
+- ❌ Files above `FUSE_SOLID_MAX_LINES` without a responsibility-based split
 - ❌ Local state for global data (use stores)
 
 ### Safety Violations

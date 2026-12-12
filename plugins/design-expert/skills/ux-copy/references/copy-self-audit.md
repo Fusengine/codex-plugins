@@ -29,7 +29,7 @@ Each of these reads as machine-generated decoration. Ban by default; allow only 
 | **Scroll cues** | `Scroll`, `↓ scroll`, `Scroll to explore`, animated mouse-wheel | Remove. The hero is already the first thing they see. |
 | **Weather / locale strips** | `LIS 14:23 · 18°C`, `Lisbon, Portugal` in nav/header | Remove. Allowed only for a genuinely place/timezone-bound brand. |
 | **"Quietly trusted by"** | `Quietly in use at`, `Quietly trusted by` | Use plain language: `Trusted by`, `Used at`, or let logos speak. |
-| **Decorative photo-credit captions** | `Field study no. 12 · Ines Caetano`, `Frame XII · 35mm` under stock images | Skip, or one functional caption. Credit only real, permissioned photos. |
+| **Decorative photo-credit captions** | `Field study no. 12 · Ines Caetano`, `Frame XII · 35mm` under stock images | Skip, or one functional caption; credits and image origin go in an HTML comment. |
 | **Fabricated live counters** | `Reservation 412 of 800`, `last sync 4s ago` | Remove. Allowed only for a real limited-run waitlist with real data. |
 | **Poetic craftsman labels** | `From the field`, `Currently on the bench`, `Loose plates` | Plain functional labels (`Testimonials`, `Now working on`) or none. |
 | **Generic step labels** | `Stage 1 / 2 / 3`, `Phase 01 / 02 / 03` | Use the verb-noun directly (`Install`, `Configure`, `Ship`). |
@@ -39,7 +39,7 @@ Each of these reads as machine-generated decoration. Ban by default; allow only 
 Numbers such as `92%`, `4.1×`, `48k`, `5.8 mm`, `13.4 lb` must trace to one of:
 
 - **Real data** — brief, brand guidelines, or a public metric. Fine.
-- **Explicitly labelled mock** — `<!-- mock -->`, "example", "sample data". Fine.
+- **Mock marked in an HTML comment only** (`<!-- mock -->`). Fine. A visible "example" label: banned.
 - **AI-invented spec aesthetics** — banned. Do not fabricate engineering precision the brand never claims.
 
 Also avoid fake-perfect numbers (`99.99%`, `50%`, `1234567`); real data is organic and messy (`47.2%`).

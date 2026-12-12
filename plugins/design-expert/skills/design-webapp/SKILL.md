@@ -49,13 +49,10 @@ table first — if the surface is a marketing/landing page instead, use `design-
    dropped unedited into an unrelated product in the same category? If yes, it's furniture
    — name the product's real entities instead (`register/product.md` §2-3).
 
-   **This is where app structure comes from — not from the page-structure banks.** Page
-   structure in this plugin now comes from a *matched pair* of files, and both are marketing
-   instruments: a hero treatment from
-   `../design-method/references/macrostructure-bank.md` (eight treatments of the first
-   screen) **and** a body sequence from `../design-method/references/body-sequence-bank.md`
-   (ten sequences read off shipped code). Naming one without the other is an incomplete
-   plan — *there*.
+   **This is where app structure comes from — not from the marketing pair.** A marketing
+   page names a hero treatment and a body sequence (optional pointers:
+   `../design-method/references/macrostructure-bank.md`, `body-sequence-bank.md`); naming one
+   without the other is an incomplete plan — *there*.
 
    Neither applies to an app surface, and this is a real difference, not a shortcut: an app
    has no first screen to compose and no scroll narrative to order. It has a persistent
@@ -127,7 +124,9 @@ table first — if the surface is a marketing/landing page instead, use `design-
     rather than duplicating them — this skill only adds what's specific to apps: density,
     data-heavy states, and persistent navigation.
 
-11. **No sector browsing — but the corpus is opened, looked at, then read.** Apps are
+11. **No sector browsing — but the corpus is opened, looked at, then read.** This is the
+    `../design-method/SKILL.md` §Reference study for an app surface: run it **before step 2**
+    (reve + linear by default, plus a third template if the subject is nearer one). Apps are
     function-first: skip the fuse-browser step, don't go look at sector sites, and never
     pull taste from a template platform (banned plugin-wide,
     `../design-web/references/design-inspiration.md`). But skipping the browse is not

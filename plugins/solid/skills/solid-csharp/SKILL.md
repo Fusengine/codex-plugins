@@ -4,7 +4,7 @@ description: "Use when writing or refactoring C#/.NET code, structuring Modules/
 ---
 
 <objective>
-SOLID C# enforces a modular architecture for C# 14/.NET 10 projects: every feature lives under `Modules/[Feature]/` (Controllers, Services, Repositories, Contracts, Models) with shared code centralized in `Core/`, contracts are mandatory and live only in `Contracts/` directories, and interfaces stay small (1-3 members). File size is governed by the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200); controllers stay thin.
+SOLID C# enforces a modular architecture for C# 14/.NET 10 projects: every feature lives under `Modules/[Feature]/` (Controllers, Services, Repositories, Contracts, Models) with shared code centralized in `Core/`, contracts are mandatory and live only in `Contracts/` directories, and interfaces stay small (1-3 members). File size is governed by the hook ceiling `FUSE_SOLID_MAX_LINES`; controllers stay thin.
 
 Before writing any new code it requires a DRY check -- grep the codebase and `Core/Services`/`Core/Contracts` for existing logic to reuse before creating something new. See `principles.md` for the 5 SOLID principles and `patterns.md` for directory layout, testing, and record usage.
 </objective>
@@ -50,7 +50,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Rule | Value |
 |------|-------|
-| File limit | `FUSE_SOLID_MAX_LINES` (default 200) |
+| File limit | `FUSE_SOLID_MAX_LINES` |
 | Controllers | Thin, delegate to services |
 | Interfaces | `Contracts/` directory ONLY |
 | XML docs | Every public member documented |
@@ -73,7 +73,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Anti-Pattern | Fix |
 |--------------|-----|
-| Files over `FUSE_SOLID_MAX_LINES` (default 200) | Split by responsibility |
+| Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Interfaces in impl files | Move to `Contracts/` directory |
 | Fat interfaces (4+ members) | Split into focused interfaces |
 | Flat project structure | Use `Modules/[Feature]/` |

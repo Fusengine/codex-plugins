@@ -5,10 +5,10 @@ description: "Use when sourcing taste for a page or screen. Look in `refs-design
 
 ## Read First
 
-Taste is extracted, never cloned. Palette, typography, depth, craft technique:
-yes. Section flow, spacing rhythm, skeleton: never — structure comes from
-`design-method/references/register/brand.md` (or `product.md`) plus
-`design-method/references/macrostructure-bank.md`.
+Taste is studied, never cloned. Palette, typography, radius, depth, rhythm, how objects
+are built: study them in the reference templates. One reference's exact section sequence
+or its files: never — the page's structure is your own
+(`design-method/SKILL.md` §Reference study).
 
 That rule has not changed. What changed is **where you look**.
 
@@ -18,14 +18,11 @@ That rule has not changed. What changed is **where you look**.
 ./refs-design/README.md          (next to this file, inside the skill)
 ```
 
-Ten references, all of them public pages rebuilt by hand from their live source
-and accepted by the owner. Each folder carries two files: `tokens-<name>.md` for how the
-page is made (procedures, measured values, traps) and `design-system.md` for what
-it decided and why (register, tone, signature element, section sequence). Roughly
-6 500 lines of tokens and 25 indexed procedures across the corpus.
-
-**Open `README.md` first.** It holds the procedure index: which technique lives
-in which reference, and in which section of its `tokens-*.md`.
+Fifteen reference templates, all public pages rebuilt by hand from their live source
+and accepted by the owner. Each folder carries `index.html` + `styles.css` (open and read
+them first: `../../design-method/SKILL.md` §Reference study), `tokens-<name>.md` for how the
+page is made and `design-system.md` for what it decided and why. 37 procedures are indexed
+in `README.md` (which technique lives in which reference and section).
 
 Why this beats a template gallery, concretely:
 

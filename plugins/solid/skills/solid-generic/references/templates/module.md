@@ -88,7 +88,7 @@ await main()
 
 ## Rules
 
-- Module within `FUSE_SOLID_MAX_LINES` (default 200)
+- Module within `FUSE_SOLID_MAX_LINES`
 - Import feature types from `../interfaces/`, shared from `@/modules/cores/`
 - JSDoc for all exports
 - Entry points: wiring only

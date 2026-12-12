@@ -5,7 +5,7 @@ description: Use when applying SOLID principles to Laravel 13 / PHP 8.3+ code â€
 
 <objective>
 Enforces SOLID principles and DRY on Laravel 13 + PHP 8.3+ code: source files
-within `FUSE_SOLID_MAX_LINES` (default 200) and split by responsibility, interfaces separated into
+within `FUSE_SOLID_MAX_LINES` and split by responsibility, interfaces separated into
 FuseCore/[Module]/App/Contracts/ (or FuseCore/Core/App/Contracts/ for shared
 ones), and mandatory PHPDoc on all public methods. Auto-detects Laravel vs
 FuseCore modular architecture and routes code placement accordingly
@@ -85,7 +85,7 @@ New code needed?
 
 ## Critical Rules (MANDATORY)
 
-### 1. Files within `FUSE_SOLID_MAX_LINES` (default 200)
+### 1. Files within `FUSE_SOLID_MAX_LINES`
 - **Split well before the hook ceiling** - never work around it
 - Controllers: HTTP concerns only
 - Models: relations + casts only

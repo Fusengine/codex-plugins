@@ -49,7 +49,7 @@ Custom hooks provide:
 
 ## SOLID Compliance
 
-1. **Single Responsibility** - One purpose per hook; keep it within `FUSE_SOLID_MAX_LINES` (default 200)
+1. **Single Responsibility** - One purpose per hook; keep it within `FUSE_SOLID_MAX_LINES`
 2. **Types in interfaces/** - All types in separate interface files
 3. **JSDoc mandatory** - Document every exported hook
 4. **Location:**
@@ -80,7 +80,7 @@ Custom hooks provide:
 ## Key Points
 
 - Name with `use` prefix
-- Keep each hook within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one responsibility
+- Keep each hook within `FUSE_SOLID_MAX_LINES` and focused on one responsibility
 - Types in `interfaces/`
 - JSDoc on all exports
 - Test with `renderHook` from Testing Library

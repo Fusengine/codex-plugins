@@ -132,7 +132,7 @@ export function bootstrap(config: Config) {
 
 ## Rules
 
-- One factory per file, within `FUSE_SOLID_MAX_LINES` (default 200)
+- One factory per file, within `FUSE_SOLID_MAX_LINES`
 - Return interface type (not concrete)
 - JSDoc with `@param` for all parameters
 - One factory per file

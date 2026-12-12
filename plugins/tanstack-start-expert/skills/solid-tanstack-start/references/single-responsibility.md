@@ -14,14 +14,14 @@ related: architecture-patterns.md, templates/route.md, templates/server-fn.md
 
 ## Symptoms of Violation
 
-1. **File approaches `FUSE_SOLID_MAX_LINES` (default 200)** → split by responsibility.
+1. **File approaches `FUSE_SOLID_MAX_LINES`** → split by responsibility.
 2. A route file declares types, runs a DB query, AND renders UI.
 3. More than 15 imports, or more than 5 exports.
 4. `process.env` / DB access sitting directly in a `loader`.
 
 ## Size Ceiling
 
-All source-file types (route component, root route, server function, server-only helper, hook, service, other) use `FUSE_SOLID_MAX_LINES` (default 200) as the only size ceiling. Split by responsibility when cohesion drops.
+All source-file types (route component, root route, server function, server-only helper, hook, service, other) use `FUSE_SOLID_MAX_LINES` as the only size ceiling. Split by responsibility when cohesion drops.
 
 ---
 

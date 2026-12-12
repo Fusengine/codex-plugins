@@ -328,7 +328,7 @@ could reach:**
    This is the normal path when the brief supplies no file — not an exception, and not a
    reason to fall back to a drawing.
 3. **A marked placeholder — last resort only**, at the final visual's format and aspect
-   ratio, explicitly marked as a placeholder in the markup. An empty grey box is not a
+   ratio, marked as a placeholder in an HTML comment, never in visible text. An empty grey box is not a
    placeholder; it is what the failing pages actually shipped. A page resting on rung 3
    states in its report why rungs 1 and 2 were unreachable.
 4. **Drawn matter adds to the above, it never replaces it.** `<svg>` in place of an

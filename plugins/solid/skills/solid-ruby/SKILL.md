@@ -50,7 +50,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Rule | Value |
 |------|-------|
-| File limit | `FUSE_SOLID_MAX_LINES` (default 200) |
+| File limit | `FUSE_SOLID_MAX_LINES` |
 | Controllers | Thin, delegate to services |
 | Contracts | `contracts/` directory ONLY (duck typing modules) |
 | YARD doc | Every public method documented |
@@ -90,7 +90,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Anti-Pattern | Fix |
 |--------------|-----|
-| Files over `FUSE_SOLID_MAX_LINES` (default 200) | Split by responsibility |
+| Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Business logic in models | Extract to service |
 | Fat controllers | Delegate to services |
 | Flat `app/` structure | Use `app/modules/[feature]/` |

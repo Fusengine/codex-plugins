@@ -38,7 +38,7 @@ Expert Swift 6 and SwiftUI for all Apple platforms.
 
 ## SOLID Rules
 
-- Files within `FUSE_SOLID_MAX_LINES` (default 200) lines (same ceiling for Views)
+- Files respect `FUSE_SOLID_MAX_LINES` (the hook's ceiling; same ceiling for Views)
 - Protocols in `Protocols/`
 - `@MainActor` on ViewModels
 - Sendable compliance

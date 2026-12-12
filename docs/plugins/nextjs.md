@@ -32,7 +32,7 @@ Expert Next.js 16+ with App Router, Server Components, Prisma 7, Better Auth.
 
 ## SOLID Rules
 
-- Files < 150 lines (pages/layouts)
+- Files respect `FUSE_SOLID_MAX_LINES` (the hook's ceiling; pages/layouts included)
 - Interfaces in `src/interfaces/`
 - JSDoc mandatory
 - `'use client'` for hooks

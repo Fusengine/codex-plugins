@@ -47,8 +47,8 @@ shell.
    explicitly names a fictional example on purpose. Grep + rule:
    `design-method/references/register/copy.md` §2.
 3. **Fake-precise numbers** — `92%`, `4.1x`, `48k`, `99.99%`, or any figure not traced to
-   real data, brief/brand guidelines, or an explicitly labelled mock
-   (`<!-- mock -->`/"example"). Real data reads organic and messy (`47.2%`), not
+   real data, brief/brand guidelines, or a mock marked only in an HTML comment
+   (`<!-- mock -->`), never a visible "example" label. Real data reads organic (`47.2%`), not
    fake-perfect. `references/copy-self-audit.md` §3.
 4. **Title Case headlines** — sentence case is the default register for headings and body
    copy; reserve Title Case for UI labels, buttons, and eyebrows only, never a body

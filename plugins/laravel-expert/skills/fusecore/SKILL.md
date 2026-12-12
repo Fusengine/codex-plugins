@@ -47,7 +47,7 @@ FuseCore is a **Modular Monolith** architecture for Laravel 13 with React 19 int
 1. **All code in `/FuseCore/{Module}/`** - Never in `/app/`
 2. **One module.json per module** - Required for discovery
 3. **ServiceProvider per module** - Use `HasModule` trait
-4. **Files within `FUSE_SOLID_MAX_LINES`** (default 200) - Split larger files by responsibility (SOLID)
+4. **Files within `FUSE_SOLID_MAX_LINES`** - Split larger files by responsibility (SOLID)
 5. **Interfaces in `/App/Contracts/`** - Never in components
 6. **Migrations in module** - `/Database/Migrations/`
 7. **Routes in module** - `/Routes/api.php`
@@ -217,7 +217,7 @@ Route::middleware(['api', 'auth:sanctum'])->group(function () {
 | **Interface Segregation** | Separate contracts |
 | **Dependency Inversion** | Inject via ServiceProvider |
 
-**File limits**: All files within `FUSE_SOLID_MAX_LINES` (default 200). Split well before it.
+**File limits**: All files within `FUSE_SOLID_MAX_LINES`. Split well before it.
 
 ---
 

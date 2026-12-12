@@ -11,14 +11,10 @@ a numbering treatment, a hover reveal, a letter with a photo clipped into it,
 a tab crossfade. None of them describes a page, an order of sections, or a
 scroll.
 
-Structure comes from two other files, and only from them:
-
-- **First screen** — `../../../design-method/references/macrostructure-bank.md`,
-  eight hero treatments plus the forbidden centered-hero default.
-- **Body** — `../../../design-method/references/body-sequence-bank.md`, fifteen
-  body sequences read off shipped code, each with the principle that decides
-  its order and what it drops from the canon. Its rule 2 is the one that
-  matters here: *the canon is not the enemy, uniform treatment of it is* —
+Structure never comes from this file: it is the page's own, built at the level of
+the studied reference templates (`../../../design-method/SKILL.md` §Reference
+study), with `macrostructure-bank.md` and `body-sequence-bank.md` as optional
+pointers. The bank's rule 2 matters here: *the canon is not the enemy, uniform treatment of it is* —
   `fora` sets vertical padding section by section
   (160/180/180/160/180/180/180) rather than one value everywhere.
 
@@ -70,7 +66,7 @@ device per section, at most.
 | 05 | `05-fullbleed-hero/description.md` | Oversized low-opacity wordmark watermark + hue-tinted image overlay |
 | 06 | `06-gradient-steps/description.md` | Oversized ghost numeral as card background texture |
 | 07 | `07-cta-giant-typography/description.md` | Photograph clipped inside 1-2 display letters (`background-clip: text`) |
-| 08 | `08-radical-alternation/description.md` | One serif-italic connector word inside a sans display heading — gated |
+| 08 | `08-radical-alternation/description.md` | Serif-italic connector word in a sans heading — banned (never-do N8) |
 | 09 | `09-tabs-image-swap/description.md` | Pill-in-pill tab bar crossfading a paired image + text |
 | 10 | `10-accordion-carousel/description.md` | Single-open accordion; horizontal snap carousel with peeking card |
 
@@ -87,11 +83,11 @@ reached by omission":
 | Sector | Historically common | Consider instead |
 |--------|---------------------|-------------------|
 | SaaS | 02, 04, 06 | 01, 07 (bold typography breaks SaaS sameness) |
-| Agency/Creative | 01, 07, 08 | 04, 09 (structured grid breaks agency chaos-default) |
-| Fintech | 04, 06, 09 | 05, 08 (dramatic contrast breaks fintech blue-sameness) |
+| Agency/Creative | 01, 07 | 04, 09 (structured grid breaks agency chaos-default) |
+| Fintech | 04, 06, 09 | 05 (dramatic contrast breaks fintech blue-sameness) |
 | Healthcare | 02, 05, 09 | 01, 10 (numbered/expandable breaks healthcare-calm sameness) |
-| E-commerce | 03, 04, 10 | 07, 08 |
-| Luxury | 05, 07, 08 | 09, 10 |
+| E-commerce | 03, 04, 10 | 07 |
+| Luxury | 05, 07 | 09, 10 |
 | B2B | 01, 09, 10 | 04, 06 |
 
 The `seen-in:` key in each file's frontmatter records the sector the device was

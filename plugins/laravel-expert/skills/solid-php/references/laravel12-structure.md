@@ -95,7 +95,7 @@ Controller → Service → Repository → Model
 
 ## Split Strategy
 
-Every file stays within `FUSE_SOLID_MAX_LINES` (default 200); split by responsibility, not by line count.
+Every file stays within `FUSE_SOLID_MAX_LINES`; split by responsibility, not by line count.
 
 | Type | Split Strategy |
 |------|----------------|

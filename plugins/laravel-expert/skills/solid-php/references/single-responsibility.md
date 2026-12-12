@@ -18,14 +18,14 @@ related: decision-guide.md, templates/code-templates.md, templates/controller-te
 
 ### Symptoms of Violation
 
-1. **Class approaches `FUSE_SOLID_MAX_LINES` (default 200)** -> Split by responsibility
+1. **Class approaches `FUSE_SOLID_MAX_LINES`** -> Split by responsibility
 2. **Controller has business logic** -> Extract to Service
 3. **Model has queries AND business logic** -> Split
 4. **Service handles validation + logic + notifications** -> Extract each
 
 ### Size Ceiling
 
-All file types (Controller, FormRequest, Action, Service, Repository, Model, DTO, Policy) use `FUSE_SOLID_MAX_LINES` (default 200) as the only size ceiling. Split by responsibility when cohesion drops.
+All file types (Controller, FormRequest, Action, Service, Repository, Model, DTO, Policy) use `FUSE_SOLID_MAX_LINES` as the only size ceiling. Split by responsibility when cohesion drops.
 
 ---
 
@@ -106,7 +106,7 @@ Events/UserCreated.php                 -> Domain event
 
 ## SRP Checklist
 
-- [ ] Every file within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Every file within `FUSE_SOLID_MAX_LINES`
 - [ ] Controllers: HTTP only
 - [ ] Services: logic only
 - [ ] Repositories: queries only

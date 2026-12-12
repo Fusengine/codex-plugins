@@ -70,7 +70,7 @@ Feature: User Profile API
 
 ## File Size Estimation
 
-### Target: every file within `FUSE_SOLID_MAX_LINES` (default 200)
+### Target: every file within `FUSE_SOLID_MAX_LINES`
 
 | Component | Responsibility |
 | --- | --- |
@@ -213,7 +213,7 @@ Split large interfaces:
 
 ```text
 [ ] All components identified
-[ ] File sizes estimated within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] File sizes estimated within `FUSE_SOLID_MAX_LINES` lines
 [ ] Artisan commands listed
 [ ] Dependencies mapped
 [ ] Test coverage planned

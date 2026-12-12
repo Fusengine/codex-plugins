@@ -78,7 +78,7 @@ A public single-purpose tool (checker, converter, lookup, calculator) is `produc
   grouped by identical answer, values sorted stably, the outlier marked, per-source detail
   on demand (N1).
 - **Pre-use state shows the output** — the real result component, populated with a live or
-  clearly labelled sample, before the first input. Naming the object and the first action
+  plausible concrete sample (no "example" label), before the first input. Naming the object and the first action
   (§3 empty state) is necessary, not sufficient, for a data surface (N4).
 - **Visuals carry data** — a map/chart earns its area only by encoding the current result
   (N3). **States** stream per source: pending → answered / failed, inside the result

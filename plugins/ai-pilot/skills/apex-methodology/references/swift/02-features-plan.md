@@ -83,7 +83,7 @@ final class ProfileViewModel {
 - [ ] Research Apple docs for APIs
 - [ ] Check existing code for reusable components
 - [ ] Define protocols before implementations
-- [ ] Plan file splits if above `FUSE_SOLID_MAX_LINES` (default 200) lines expected
+- [ ] Plan file splits if above `FUSE_SOLID_MAX_LINES` lines expected
 - [ ] Identify localization keys
 
 ## Update Task Phase

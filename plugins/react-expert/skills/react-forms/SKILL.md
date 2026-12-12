@@ -30,7 +30,7 @@ After implementation, run **sniper** for validation.
 → See `../solid-react/SKILL.md` for complete rules
 
 **Key Rules:**
-- Source files stay within `FUSE_SOLID_MAX_LINES` (default 200) and split by responsibility when cohesion drops
+- Source files stay within `FUSE_SOLID_MAX_LINES` and split by responsibility when cohesion drops
 - Interfaces in `modules/[feature]/src/interfaces/`
 - JSDoc mandatory on all exports
 - No business logic in components

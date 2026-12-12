@@ -12,6 +12,12 @@ forbidden fonts must point here instead of restating its own list.
 
 `Inter`, `Roboto`, `Arial`, `Open Sans`, `Lato`, `Poppins`.
 
+No exception for the six above, `Inter` included: the harness check on `design-system.md`
+refuses it. If a reference template studied for this page (`../../design-method/SKILL.md`
+§Reference study) ships `Inter`, use a non-banned grotesk instead. Other typefaces a
+studied reference ships stay allowed, and those in the flag tier below (Geist, Instrument
+Serif) count as their declared rationale.
+
 ## Flag-when-undeclared
 
 `Fraunces`, `Instrument Serif`, `Playfair Display`, `Geist`, `Space Grotesk`. These fonts

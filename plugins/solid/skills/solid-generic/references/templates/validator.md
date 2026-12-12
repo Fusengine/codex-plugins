@@ -91,7 +91,7 @@ export type CliArgs = z.infer<typeof cliArgsSchema>
 
 ## Rules
 
-- Validator file within `FUSE_SOLID_MAX_LINES` (default 200)
+- Validator file within `FUSE_SOLID_MAX_LINES`
 - Export schema AND inferred type together
 - Use `.default()` for optional fields with defaults
 - JSDoc for complex schemas

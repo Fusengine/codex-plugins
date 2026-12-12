@@ -38,39 +38,25 @@ Set each on a 1-10 scale. These become **Inputs** of Phases 1+.
 | `VISUAL_DENSITY` | airy, gallery-like, calm | packed, information-dense | Adapted from taste-skill |
 | `MOTION_INTENSITY` | static / near-still | cinematic, scroll-driven | Fusengine design decision |
 
-`MOTION_INTENSITY` qualitative bands: **calm** (< 4) subtle fades/hovers only · **expressive** (4-7) scroll reveals + deliberate transitions · **cinematic** (> 7) pinned/scrubbed/parallax storytelling.
+`MOTION_INTENSITY` qualitative bands: **calm** (< 4) short reveals and hovers, still shipped (floor on disk 3; all fifteen references ship both) · **expressive** (4-7) scroll reveals + deliberate transitions · **cinematic** (> 7) pinned/scrubbed/parallax storytelling.
 
 ## What a notch actually looks like — read this before setting a dial
 
-The 1/10 poles above are the range, not a scale. Ten shipped pages carry measured
-triples in `../../design-web/references/refs-design/*/design-system.md`, and
-`../../design-method/SKILL.md` turns them into an anchored scale — which page sits at
-which notch, and what that gives on screen. **That file is canonical; read the scale
-there, do not restate it here.** Three things it establishes, which change how the
-tables below should be used:
-
-- A **low value is not a low score.** `fora` and `cursor` are at VARIANCE 3 and both
-  read specific. A value held and treated beats a value claimed and unmet.
-- **No page in the corpus is high on all three axes.** Every one gives something up.
-- A **high value obliges.** MOTION 6+ without a documented material/duration/curve
-  set, VARIANCE 7+ without a departing macrostructure and a repeated signature
-  procedure: lower the dial rather than ship the number.
-- **A low DENSITY obliges too, and this is the one the numbers hide.** The anchored
-  table in `design-method/SKILL.md` carries a fourth column stating what is physically
-  on screen at each notch, because the notch alone does not say. Both corpus pages at
-  DENSITY 2 are carrying real matter — `reve` has 51 images and 2 videos, `supercommon`
-  three photographs and a looping video under a 30vh scrim. **Density says how much
-  scroll a quantity of matter is spread over; it never says how much matter there is.**
-  A `2` copied onto a page with no assets does not reproduce `reve`, it reproduces the
-  number and drops the page.
+The 1/10 poles above are the range, not a scale. The fifteen reference templates carry
+their measured triples on the `Dials:` line of
+`../../design-web/references/refs-design/*/design-system.md`, and their `index.html` shows
+what each notch gives on screen. Anchor on the 2-3 you studied
+(`../../design-method/SKILL.md` §Reference study and §What each number means — canonical,
+not restated here). A low value is not a low score; a high value obliges; and **density
+never says how much matter there is** — both pages at DENSITY 2 carry real matter, so look
+at their render before copying the number.
 
 **Before setting DENSITY at all, check the screen-holding floor.** `VISUAL_DENSITY` ≤ 3
 combined with `DESIGN_VARIANCE` ≥ 6 **and** no visual asset in the brief is not a
 direction, it is an empty page: the variance drops the furniture, the density spreads
 what is left, and nothing is available to fill what they cleared. The corpus has no such
-page. The rule, its countable check and the three ways out (raise the density,
-manufacture the matter, lower the variance) are canonical in `design-method/SKILL.md`
-§*The screen-holding floor* — read them there, they are not restated here.
+page. The rule, its countable check and its three ways out are canonical in
+`design-method/SKILL.md` §*The screen-holding floor*, not restated here.
 
 ## Preset defaults by use-case (Fusengine — override from the Design Read)
 
@@ -83,9 +69,9 @@ corpus does. Taking a preset as the answer is the mechanism that pulls every out
 the middle. Start here only when the brief tells you nothing, then argue each dial up or
 down from the subject.
 
-Two rows fail the other way: agency 8·4·7 and luxury 5·3·7 sit **above** anything on disk,
-since the corpus tops out at variance 7 and motion 6. Those two are not anchored by any
-reference; claim them only with the obligations `design-method/SKILL.md` attaches to a high
+Two rows fail the other way: agency 8·4·7 claims a variance **above** anything on disk (the
+corpus tops out at variance 7 and motion 7), and luxury 5·3·7 sits at the motion ceiling with
+a single anchor (`dispatch`). Claim them only with the obligations `design-method/SKILL.md` attaches to a high
 value, and say in the plan that no page in the corpus demonstrates the number.
 
 **The luxury row carries a second, quieter trap: its `VISUAL_DENSITY 3`.** Luxury and
@@ -99,7 +85,7 @@ density is not a 3 — count first, per Gate 0 artefact 4, and set the dial afte
 |----------|:---:|:---:|:---:|
 | SaaS / product landing | 4 | 5 | 4 |
 | Editorial / magazine | 7 | 4 | 5 |
-| Public-sector / institutional | 3 | 6 | 2 |
+| Public-sector / institutional | 3 | 6 | 3 |
 | E-commerce / store | 5 | 6 | 4 |
 | Agency / creative / portfolio | 8 | 4 | 7 |
 | Luxury / cinematic | 5 | 3 | 7 |
@@ -111,7 +97,7 @@ documented fallback and note it in the Design Read:
 
 - `DESIGN_VARIANCE` → **5** (balanced; neither templated nor loud).
 - `VISUAL_DENSITY` → **5** (standard rhythm).
-- `MOTION_INTENSITY` → **3** (restraint by default; motion is added on evidence, not assumed).
+- `MOTION_INTENSITY` → **3** (the floor on disk: short reveals and hovers, never zero).
 
 Then bias each fallback toward the nearest matching preset row if even a rough
 use-case is known.

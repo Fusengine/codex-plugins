@@ -5,7 +5,7 @@ applies-to: "**/*.astro"
 
 # Template: TypeScript Interface File
 
-SOLID-compliant interface file in src/interfaces/ (split by domain, within `FUSE_SOLID_MAX_LINES`, default 200).
+SOLID-compliant interface file in src/interfaces/ (split by domain, within `FUSE_SOLID_MAX_LINES`).
 
 ## src/interfaces/content.interface.ts
 

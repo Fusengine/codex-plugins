@@ -4,7 +4,7 @@ description: "Use when building CLI tools, libraries, scripts, hooks, or non-fra
 ---
 
 <objective>
-SOLID Generic enforces a modular architecture for plain TypeScript/Bun/Node.js code with no framework (CLI tools, libraries, scripts, hooks): interfaces live in `modules/[feature]/src/interfaces/` or `modules/cores/interfaces/` for shared types, never in implementation files; files stay within `FUSE_SOLID_MAX_LINES` (default 200), one responsibility each; every export carries JSDoc.
+SOLID Generic enforces a modular architecture for plain TypeScript/Bun/Node.js code with no framework (CLI tools, libraries, scripts, hooks): interfaces live in `modules/[feature]/src/interfaces/` or `modules/cores/interfaces/` for shared types, never in implementation files; files stay within `FUSE_SOLID_MAX_LINES`, one responsibility each; every export carries JSDoc.
 
 Before writing any new code it requires a DRY check across `modules/cores/lib`, `modules/cores/interfaces`, and `modules/cores/errors`, extracting anything repeated 3+ times into a shared helper. Each of the 5 SOLID principles has its own detailed reference (`single-responsibility.md` through `dependency-inversion.md`), plus copy-paste-ready templates for modules, services, interfaces, validators, factories, errors, and tests.
 </objective>
@@ -36,7 +36,7 @@ After implementation, run **sniper** for validation.
 
 ## Absolute Rules (MANDATORY)
 
-### 1. Files within `FUSE_SOLID_MAX_LINES` (default 200)
+### 1. Files within `FUSE_SOLID_MAX_LINES`
 - **Split mixed responsibilities** before the hook ceiling is reached
 - One purpose per module, service and validator
 
@@ -95,7 +95,7 @@ See [solid-principles.md](references/solid-principles.md) for overview and [arch
 
 ## Forbidden
 
-- Files over `FUSE_SOLID_MAX_LINES` (default 200)
+- Files over `FUSE_SOLID_MAX_LINES`
 - Interfaces in implementation files
 - Business logic in entry points
 - Missing JSDoc on exports

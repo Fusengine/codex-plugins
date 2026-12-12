@@ -1,21 +1,21 @@
 ---
 name: design-motion
-description: "Use when adding or reviewing motion on an already-settled layout or component — never to hide or compensate for an unfinished one."
+description: "Use in the first draft of every page or component, once its static body exists, and when reviewing motion — never to hide an unfinished layout."
 ---
 
 <objective>
-A motion pass applied on top of an already-settled layout: the animation-decision gate (should this even animate, what's its purpose, what easing, what duration), transform/opacity-first materials, the 100/300/500ms duration scale, exponential/emphasized easing curves (bounce and elastic are banned outright), and the mandatory `prefers-reduced-motion` fallback shipped in the same pass.
+The motion layer every first draft ships on its static body: the animation-decision gate (should this even animate, what's its purpose, what easing, what duration), transform/opacity-first materials, the 100/300/500ms duration scale, exponential/emphasized easing curves (bounce and elastic are banned outright), and the mandatory `prefers-reduced-motion` fallback shipped in the same pass.
 
 Also enforces the ban on the AI motion signature (`opacity:0 + translateY(20px) + ease-in-out` applied uniformly to every entrance).
 
-Runs only after the static body/component exists (`design-web`, `design-webapp`, `design-ios`, `design-android`) — never used to hide or compensate for an unfinished layout.
+Runs in the same draft, right after the static body/component exists (`design-web`, `design-webapp`, `design-ios`, `design-android`) — never deferred, never used to hide an unfinished layout.
 </objective>
 
 ## Design Motion — Timing, Easing, Materials, Restraint
 
 ### When
-After the static body/component exists. Motion is applied on top of a settled layout —
-never used to compensate for or distract from an unfinished one. Hands off to
+In the first draft, once the static body exists: it ships scroll reveals, hover states
+and one subject motion, never hiding an unfinished layout. Hands off to
 `design-review` next (Part 1 checks the reduced-motion fallback + transform/opacity
 discipline; Part 2's `motion-verdict.md` issues the Block/Approve).
 
@@ -28,8 +28,8 @@ Run every candidate through `references/animation-decision-framework.md`'s 4 que
 in order: (1) should this animate at all — frequency decides, never animate
 keyboard-initiated or 100+/day actions; (2) what's the one-sentence purpose (spatial
 consistency / state indication / explanation / feedback / preventing jarring change); (3)
-what easing; (4) what duration. Most "let's animate this" ideas should die at question 1
-— that is the point, not a formality to skip.
+what easing; (4) what duration. Frequent UI actions die at question 1; a page's entrance,
+hover and subject motion pass it and are shipped.
 
 ### Materials — transform/opacity first, other properties gated
 Default to `transform` and `opacity` — they skip layout and paint and run on the GPU.
@@ -89,9 +89,8 @@ is not an edge case. `design-review` Part 1 treats a missing reduced-motion fall
 ### Ban — the AI motion signature
 The single most common AI-generated motion tell: `opacity: 0` + `translateY(20px)` +
 `ease-in-out`, applied uniformly to every entrance on the page with zero variation by
-element role. (No figure is attached to this one: the "~83%" belongs to the
-palette/font/radius triad and to it alone — see `../design-method/SKILL.md`
-§Absolute bans. Never borrow it for another ban or detector.) Vary
+element role. (No figure: the "~83%" belongs to the palette/font/radius triad
+alone, `../design-method/SKILL.md` §Absolute bans.) Vary
 instead: stagger timing and entrance direction/distance by section role, easing chosen
 per the Q3 decision table above, duration chosen per the tier table above — never one
 blanket transition rule copy-pasted down every section. `design-review` catches leftovers

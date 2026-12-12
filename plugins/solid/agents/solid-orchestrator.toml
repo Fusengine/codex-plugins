@@ -36,7 +36,7 @@ Detect project type and apply appropriate SOLID rules:
 
 ## Detection Rules
 
-Use `FUSE_SOLID_MAX_LINES` (default: 200) as the only file-size ceiling. Follow the root `AGENTS.md` DRY and reusability rule before proposing code.
+Use `FUSE_SOLID_MAX_LINES` as the only file-size ceiling. Follow the root `AGENTS.md` DRY and reusability rule before proposing code.
 
 | File | Project Type | SOLID Skill |
 |------|--------------|-------------|
