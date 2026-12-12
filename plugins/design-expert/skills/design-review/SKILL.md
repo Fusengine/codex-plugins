@@ -47,8 +47,8 @@ skipped, never reported as passed if it wasn't actually run
 - **The register** (`brand`/`product`, from `design-method` Gate 0) — an input, never
   inferred mid-review: check 14's floors, Part 2 item 8's floors and the Lookalike Test
   (item 8b) all branch on it.
-- **The reference bar** (Gate 0 artefact 3): two named best-in-class references of the
-  same domain and function, or the owner-named one. Absent ⇒ P0
+- **The reference bar** (Gate 0 artefact 3): krazmail.app + fiduplex.ch stored captures
+  (+ any owner-named), never self-picked (`never-do.md` §The reference bar). Absent ⇒ P0
   (`design-method/references/never-do.md` N12).
 
 ### The two assessments — ISOLATED, never in the same head
@@ -82,8 +82,7 @@ canon *treated* is legitimate; clusters 9-11 are
 FLAG-with-justification, not a block, if declared per `design-method` Step 2), the
 mechanical pre-flight (`references/pre-flight-checklist.md`), WCAG beyond contrast
 (`references/ux-wcag.md`), cross-component consistency (`references/consistency-checks.md`),
-mobile nav functionality, doc↔code animation diff, integrity (no fabricated numbers/false
-urgency), no-JS baseline, Type-Scale/Body-Size/Measure/Focal-Block floors, and
+mobile header (one row, working menu), doc↔code animation diff, integrity (item 12), no-JS baseline, Type-Scale/Body-Size/Measure/Focal-Block floors, and
 Dark-Elevation Direction, and theme existence (check 16: a designed dark theme unless the
 owner locked one; identical light/dark captures = P1). Any Critical/Major finding here is
 fixed before Part 2 runs.

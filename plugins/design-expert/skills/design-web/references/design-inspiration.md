@@ -1,20 +1,23 @@
 ---
 name: design-inspiration
-description: "Use before generating any page, to source taste — palette, typography, depth, craft technique. Order is fixed: the local corpus (`refs-design/`, fifteen pages with measured procedures) first and mandatory, then 1-2 real production sites in the client's own sector for register only. The corpus sets a floor of execution, never a ceiling: it also grants the right to invent a procedure no reference contains, provided it is derived from the subject and documented. Do NOT use for section structure — the first screen comes from macrostructure-bank, the body order from body-sequence-bank. Also holds the canonical Lookalike Test."
+description: "Use before generating any page, to source taste — palette, typography, depth, craft technique. Order is fixed: the local corpus (`refs-design/`, fifteen pages with measured procedures) first and mandatory, then 1-2 real production sites in the client's own sector for register only. The corpus sets a floor of execution, never a ceiling: it also grants the right to invent a procedure no reference contains, provided it is derived from the subject and documented. Never a structure to copy — the page's structure is its own, built at the references' level. Also holds the canonical Lookalike Test."
 ---
 
 ## What This Phase Is For (read before anything)
 
-This phase supplies **taste signals only**: palette, typography, visual depth, craft
-technique. It NEVER supplies the page's structure. Structure comes from the register locked
-at Gate 0 (`../../design-method/references/register/brand.md` or `product.md`) plus two
-named picks — a hero treatment for the first screen
+This phase supplies **taste and level**: palette, typography, radius, visual depth, how
+objects are built, craft technique. You study how the reference templates compose their
+hero, build their objects and set their rhythm (`../../design-method/SKILL.md` §Reference
+study); it never hands you a structure to copy. Your page's structure is your own, built
+at that level from the register locked at Gate 0
+(`../../design-method/references/register/brand.md` or `product.md`) plus two named
+decisions (the banks below are optional pointers) — a hero treatment for the first screen
 (`../../design-method/references/macrostructure-bank.md`) and a body sequence for everything
 after it (`../../design-method/references/body-sequence-bank.md`) — validated per-section by
 the Competitor Lift Test (`brand.md` §3).
 
-A reference is a taste donor, never a template. Cloning its section flow, spacing rhythm or
-copy skeleton is precisely the failure this file exists to prevent.
+A reference is studied, never cloned: copying one reference's exact section sequence, its
+files or its copy skeleton is the failure this file exists to prevent.
 
 ## Source order — not a menu
 
@@ -30,32 +33,18 @@ not overlap:
 
 | File | Answers | Holds |
 |---|---|---|
-| `tokens-<name>.md` | **how** | the procedures, the measured values, the traps — 38 indexed across the corpus |
+| `tokens-<name>.md` | **how** | the procedures, the measured values, the traps — 37 indexed across the corpus |
 | `design-system.md` | **what** and **why** | register, tone, signature element, the named macrostructure and its section sequence |
 
-**Open the rendered pages before you open any of this.** Each of the fifteen folders holds an
-`index.html` that opens by double-click — `file://`, no server, no build. Open the ones you
-are considering, scroll them to the bottom, and only then reach for a markdown file. These
-pages were accepted on the render, by eye; that judgment is not in the markdown and cannot
-be extracted from it. `refs-design/README.md` §*Look before you read* owns this rule and
-states the full order.
-
-```
-open ./refs-design/{reference}-recode/index.html
-```
-
-Then `README.md`: it holds the procedure index (technique → reference → section), which
-tells you **where** a procedure is written down. It does not tell you what that procedure
-looks like or whether it fits your subject — the render answers the first, the reference's
-`design-system.md` the second. Read a `design-system.md` when you want to see how a page's
-decisions were argued — never to lift its structure, which comes from the two banks named
-above. Reach for `tokens-*.md` **last**, for the values of a procedure you have already
-seen and already chosen: measured values let you *reproduce* a procedure, they never let
-you *choose* one.
-
-Reading two `tokens-*.md` sections instead of all fifteen files is a legitimate economy. Doing
-it without ever opening a page is not an economy, it is skipping the step that carries the
-taste — and it produces a deliverable that passes every check and reads dead.
+**Open the templates before any markdown, and read their code.** The procedure is
+`../../design-method/SKILL.md` §Reference study: pick the 2-3 nearest, open each
+`./refs-design/{reference}-recode/index.html` (`file://`, no server) and scroll it to the
+bottom, read its `index.html` and `styles.css`, write what you take from each. These pages
+were accepted on the render, by eye; that judgment is not in the markdown. Then `README.md`
+(the procedure index: **where** a procedure is written down) and the studied references'
+`tokens-*.md` for the values. Measured values let you *reproduce* a procedure, they never
+let you *choose* one; reading markdown without opening a page produces a deliverable that
+passes every check and reads dead (`refs-design/README.md` §*Look before you read*).
 
 **2. Real sites in the client's actual sector — 1-2, for register only.**
 
@@ -76,27 +65,15 @@ That is **deliberate**: it fixes the level of execution expected — tight token
 depth, motion that carries meaning, no filler section. Read it as a quality floor, not as a
 theme to apply.
 
-Three are not dark, and they are the only proof on disk that the floor is not a colour:
-`parley` is a fully light page and its `tokens-parley.md § 11` is the one place here that
-writes down what light costs (the hairline replaces the glow, shadows must be tinted with
-the page's ink, weight has to rise a step, alpha stops being free); `stripe` is light,
-saturated and the densest page in the corpus; `cursor` is light but grey and unaccented.
-
-Be aware of the corollary, which the three do **not** fix: the corpus is **single-sector**
-— all fifteen are software products — and it contains no page that proves the same rigour
-in a warm, printed, institutional or retail register. That the standard travels is a claim
-this folder still does not demonstrate — it holds anyway, but you are the one who has to
-carry it across.
-
-So: take the standard from every reference, take the register from the subject. A bakery
-built to this standard is not a dark product page; it is a bakery page that is actually
-built.
+Three are not dark, proof that the floor is not a colour: `parley` (fully light; its
+`tokens-parley.md § 11` writes down what light costs), `stripe` (light, saturated, densest),
+`cursor` (light, grey). All fifteen are software products: take the standard from every
+reference, the register from the subject.
 
 ### A floor, not a ceiling
 
-That protects against copying the corpus's *register*. The same thing has to be said one
-level down, about its *procedures*: the 25 indexed procedures are a point of departure, not
-a catalogue to work through. Two consequences, and they cut in opposite directions.
+The 37 indexed procedures are a point of departure, not a catalogue to work through. Two
+consequences, and they cut in opposite directions.
 
 - **A page that uses none of them and holds the same level of execution has succeeded.**
   There is no quota and no minimum. The question at review is never "which corpus
@@ -143,13 +120,11 @@ Inventing removes no obligation. It removes a boundary that was never there.
 
 ## Rules (CRITICAL)
 
-1. **Corpus first, every time — and rendered pages before markdown.** Open at least **two
-   of the fifteen `index.html`** in a browser and scroll them through; *then* read
-   `refs-design/README.md` plus at least **two `tokens-*.md` sections** relevant to what
-   you are building. All of it before any browsing and before any code. This is also the
-   Gate 0 evidence artefact: cite **the pages you opened** and **the sections you read**. A
-   citation naming only sections proves the corpus was read, not that it was seen — and the
-   gate asks for both.
+1. **References first, every time — templates before markdown.** Run the Reference study
+   (2-3 nearest opened, rendered, `index.html` + `styles.css` read, 3-5 lines written);
+   *then* read `refs-design/README.md` and the studied references' `tokens-*.md`. All of it
+   before any sketch, any browsing and any code. This is the Gate 0 evidence artefact: cite
+   **the pages you opened** and **the sections you read** — the gate asks for both.
 2. **Borrow a technique, never a composition.** The test: could the element you are about to
    reuse sit on a brand in an unrelated sector without changing a pixel? Then it is a
    composition — rework it. A technique carries a *function*, not a look. Borrowing is not
@@ -286,9 +261,9 @@ Before coding, write in `design-system.md`:
   nothing; never write "none" to fill it.
 - Sector sites (register only): {url1}, {url2}
 - Extracted: {palette oklch} / {typography} / {depth & craft technique(s)}
-- Macrostructure: {hero treatment from macrostructure-bank.md} + {body sequence from
-  body-sequence-bank.md, with its principle in this brief's terms} — chosen independently
-- NOT reproduced: section flow/order/copy skeleton
+- Macrostructure: {hero treatment} + {body sequence, with its principle in this brief's
+  terms} — the page's own, at the studied references' level
+- NOT reproduced: any one reference's exact section sequence, files or copy skeleton
 ```
 
 The `Corpus` line may legitimately be short, or name a single procedure, when most of the

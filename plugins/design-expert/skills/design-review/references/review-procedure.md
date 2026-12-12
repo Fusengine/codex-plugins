@@ -18,10 +18,10 @@ The last step before reporting the deliverable done.
   procedure, the craft) and **one tagged `[sector: {url} — register]`** (a register signal;
   `[sector: none — register from brief]` is a valid value, an empty slot is not).
   Present/absent check in Part 2 item 4. **A missing, truncated or untagged line is a
-  blocking Part 1 finding** — Part 2's binary verdict has no input without it, and reporting
-  it as passed on an absent declaration is the failure this gate exists to stop.
-- **The corpus pages opened**, from Gate 0 artefact 3 and the `2a pages OPENED` line of the
-  `generate` report: at least two `{reference}-recode/index.html`, named. The
+  blocking Part 1 finding** — Part 2's binary verdict has no input without it.
+- **The corpus pages opened**, from Gate 0 artefact 3 and the `2a references studied` line of the
+  `generate` report: the 2-3 `{reference}-recode/index.html` opened and whose `index.html`
+  + `styles.css` were read, named, with `design-process/reference-study.md`. The
   `[corpus: …/{tokens section}]` tags above prove the corpus was *read*; they do not prove
   it was *seen*, and a deliverable sourced from markdown alone is the documented cause of a
   page that clears every mechanical check and reads dead
@@ -33,17 +33,15 @@ The last step before reporting the deliverable done.
   `DESIGN_VARIANCE` ≥ 6; a reported finding otherwise.
 - Any declared premium pattern(s) — same present/absent check. The signature element
   (`design-method` Step 2) instead gets **Signature Dominance** in Part 2.
-- The plan's structural picks: the hero treatment from
-  `design-method/references/macrostructure-bank.md` **and** the body sequence from
-  `design-method/references/body-sequence-bank.md`. Both must be named; a plan naming
+- The plan's structural decisions: the hero treatment **and** the body sequence (the
+  page's own; the two `design-method` banks are optional pointers). Both must be named; a plan naming
   neither feeds check 6 entry 15 and item 8b below. `brand` register — a `product`
   deliverable carries neither, and is scoped out of both accordingly.
 - **The register itself** (`brand` / `product`, from `design-method` Gate 0). It is an
   input, not an inference made mid-review: checks 14, item 8's positive floors and item 8b
-  all branch on it, and guessing it wrong either exempts a page that should be gated or
-  fails one on a gate it cannot satisfy.
-- **The reference bar** (Gate 0 artefact 3): two named best-in-class references of the
-  same domain and function, or the owner-named one. Input of Part 2 item 8c; absent ⇒ P0.
+  all branch on it; a wrong guess exempts or fails the page on the wrong gates.
+- **The reference bar** (Gate 0 artefact 3): krazmail.app + fiduplex.ch stored captures
+  (+ any owner-named), never self-picked. Input of Part 2 items 8c and 9; absent ⇒ P0.
 
 ## Part 1 — Deterministic Checks (run first, mechanical, not vibes)
 
@@ -84,15 +82,16 @@ The last step before reporting the deliverable done.
    targets ≥ 44×44px (web) / role-appropriate for mobile, keyboard navigation intact.
 9. **Consistency** — `consistency-checks.md`: cross-component border-radius,
    shadow, spacing rhythm.
-10. **Mobile nav functionality** — at the mobile breakpoint, the menu control must
-    actually toggle (`aria-expanded` flips, or the panel becomes visible) when triggered.
-    A burger icon wired to no handler is a blocking fail.
+10. **Mobile header** — capture it at 390px closed, then opened by keyboard: one row
+    (`design-method` Non-negotiable floor), menu toggles, focus visible. A wrapped link
+    row, a lost CTA or a dead burger blocks.
 11. **Doc↔code animation diff** — grep every animation promised in `design-system.md`
     against the shipped CSS for a matching `@keyframes`/`transition` rule. A promise with
-    no matching implementation is a blocking fail.
-12. **Integrity** — no fabricated or unsourced numbers; no false urgency (a "live"
-    badge, a counter, or an "X spots left" line implying real-time state over static
-    data). Either is a blocking fail.
+    no matching implementation is a blocking fail; so is a page where under half the
+    sections below the fold reveal on scroll, or with no `:hover` transition.
+12. **Integrity** — blocking: an unsourced claim (stats, clients), fake urgency ("live",
+    counter, "X left" on static data), or a visible example/fictif/illustration tag. Prices,
+    hours, address missing, deferred ("ask us") or "not published" = blocking gap.
 13. **No-JS baseline** — content stays visible with JS disabled (inspect with
     `scripting: none`, or the DOM stripped of `<script>`). A blank or broken page without
     JS is a blocking fail.
@@ -198,15 +197,16 @@ taken wrong reviews the wrong pixels.
    after 8a/8b, before the challenger gate, inside the same 2-cycle cap.
    - Re-check every rule N1-N19 of `design-method/references/never-do.md` against the
      captures and the code; each hit is a finding at the severity that file gives.
-   - Reference bar: capture the two references named at Gate 0 (artefact 3) at the same
-     viewports as the build (desktop + mobile minimum), then compare **section by section**
+   - Reference bar: set the build beside the stored krazmail + fiduplex captures
+     (`never-do.md` §The reference bar; never a reference you or the judge pick) at the same
+     viewports (desktop + mobile minimum), then compare **section by section**
      (first screen, pre-use state, result/primary content, states, mobile), writing
      `better / equal / worse` + one line why. **Any `worse` = not done**: fix it in the
      loop, or report it as an open P1. No reference bar recorded at Gate 0 ⇒ P0 (N12).
    - This is a quality floor, not the Lookalike Test above: it never asks whether the
      page resembles the references and never borrows their structure. The challenger
      (item 9) receives the reference captures alongside the build's.
-9. **Challenger gate (mandatory, in-loop — not a trailing consultation)** — before any "done" claim, the design-expert hands the **lead** the PNG + brief; the **lead** invokes `challenger` (it holds the `spawn_agent` tool) to judge blind (named elicitation lenses, fresh-context — never this procedure's own reasoning), never the design-expert itself. A Block must be resolved or owner-accepted before "done" (consultative, not a veto — CLAUDE.md Rule 5). **Fallback**: only if `spawn_agent`/`Agent` is withdrawn at max nesting depth 5 → the design-expert marks the check `unverified` and escalates to the lead, never claiming it ran.
+9. **Challenger gate (mandatory, in-loop — not a trailing consultation)** — before any "done" claim, the design-expert hands the **lead** the PNG + brief; the **lead** invokes `challenger` (it holds the `spawn_agent` tool) to judge blind (named elicitation lenses, fresh-context — never this procedure's own reasoning), never the design-expert itself. Every judge (round judges too) compares only with the krazmail + fiduplex captures (`never-do.md` §The reference bar), never its own picks. A Block must be resolved or owner-accepted before "done" (consultative, not a veto — CLAUDE.md Rule 5). **Fallback**: only if `spawn_agent`/`Agent` is withdrawn at max nesting depth 5 → the design-expert marks the check `unverified` and escalates to the lead, never claiming it ran.
 
 ## Review mode — never-do ledger from pixels only
 Entry for any reviewer (item 8c, the lead, the challenger, a fresh agent). **Input: the

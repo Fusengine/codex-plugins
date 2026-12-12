@@ -4,7 +4,7 @@ description: "Use when building or revising a marketing/landing/campaign page, r
 ---
 
 <objective>
-Builds marketing sites, landing pages, and campaign pages under register `brand` (design IS the product). Structure comes from the register's point of view plus two named picks — a hero treatment for the first screen and a body sequence for everything after it — never from copying an inspiration site's section flow.
+Builds marketing sites, landing pages, and campaign pages under register `brand` (design IS the product). The reference templates are studied first; structure is the page's own — the register's point of view plus two named decisions, a hero treatment and a body sequence, built at the references' level — never a copy of one reference's section sequence.
 
 Covers hero discipline (headline/subhead word caps, single primary CTA), body-sequence selection against the canonical-order default, asymmetric grids instead of a uniform 3-column layout, and a set of mechanical anti-slop flags (uniform grids, uniform padding, the AI-signature entrance motion, the reflex blue/Inter/rounded-2xl combo).
 
@@ -30,30 +30,31 @@ routes here for that one page (see `design-webapp`'s reciprocal note).
 
 ### Steps
 
-1. **Structure comes from register + two structural picks, never from template
-   reproduction.** `references/design-inspiration.md` sources taste in a fixed order: the
-   local corpus (`references/refs-design/`, ten rebuilt pages whose `tokens-*.md` carry
-   measured procedures) supplies palette, typography, depth and craft; 1-2 real production
+1. **Study the reference templates first, then build your own structure.** Before any
+   sketch or structure decision, run `../design-method/SKILL.md` §Reference study: open the
+   2-3 nearest of the fifteen `references/refs-design/*-recode/`, render + `index.html` +
+   `styles.css`, and take inspiration from how they compose the hero, build objects, set
+   rhythm, radius and finish. `references/design-inspiration.md` then sources taste in a
+   fixed order: those references (with their measured `tokens-*.md`) supply palette,
+   typography, radius, depth and craft; 1-2 real production
    sites in the client's own sector supply **register only** — vocabulary, codes, level of
-   formality. Section flow, spacing rhythm and layout are never copied from either. The
-   actual skeleton is the pair named in `design-method`'s `generate` move: a **hero
-   treatment** from `../design-method/references/macrostructure-bank.md` (first screen
-   only — it decides nothing past the fold) plus a **body sequence** from
-   `../design-method/references/body-sequence-bank.md`, both filtered through the POV in
-   `register/brand.md`. Naming one without the other is an incomplete plan. Reproducing an
-   inspiration site's structure verbatim is the single biggest source of templated output —
-   treat it as a hard boundary, not a style preference.
+   formality. Never reproduce one reference's exact section sequence or copy its files: the
+   skeleton is your own, built at the studied references' level — a **hero treatment**
+   (first screen) plus a **body sequence** (everything after it), both filtered through the
+   POV in `register/brand.md` and named in `design-method`'s `generate` move
+   (`../design-method/references/macrostructure-bank.md` and `body-sequence-bank.md` are
+   optional pointers). Naming one without the other is an incomplete plan.
 
 2. **Pick a body sequence, and state what its principle becomes for this subject.** The
    body, not the hero, is the proven failure mode (`register/brand.md`). Choose one of the
-   ten sequences read off shipped code in
+   fifteen sequences indexed in
    `../design-method/references/body-sequence-bank.md` and name it in the plan in that
    file's own format: **"Body sequence: {name} — principle applied here: {one line}."**
    State the principle in the brief's own terms; a plan naming the sequence but not what
    its principle becomes here has copied a composition. Deviating from the chosen sequence
    is expected, not forbidden — report which section moved and why in the generate-move
    report's macrostructure line. The canonical skeleton
-   (nav → hero → features → testimonials → pricing → faq → cta → footer) is the detectable
+   (nav → hero → features → testimonials → pricing → cta → footer) is the detectable
    default **when it is reached by omission**; it is also entry 5 of the bank ("Bookended
    Canon"), legitimately choosable when it is actually *treated* — `fora` follows it almost
    to the letter without reading generic, for the measured reasons in its sheet (bank rule
@@ -88,7 +89,7 @@ routes here for that one page (see `design-webapp`'s reciprocal note).
    | Uniform section padding | Identical `py-20`/`py-24` (or equivalent) on every section | Step 4 — vary per section |
    | Eyebrow over every H1 | See `layout-discipline.md` Eyebrow Restraint (max 1 per 3 sections) | Already governed there — don't restate |
    | Signature entrance motion | `opacity:0 + translateY(20px)` + `ease-in-out` scroll-reveal — the most widespread AI-generated entrance signature | Vary offset/easing/stagger — `../design-motion/references/entrance-patterns.md` |
-   | Reflex palette+font+shape combo | Tailwind blue/indigo (hue 200–290°) + Inter + `rounded-2xl` used together as the default | Banned outright — pull real tokens from `design-system.md`/`../design-system/references/sector-palettes.md`/`typography-pairs.md` |
+   | Reflex palette+font+shape combo | Tailwind blue/indigo (hue 200–290°) + Inter + `rounded-2xl` used together as the default | Banned outright — tokens from `design-system.md` or the studied references' `styles.css`, hues re-tinted via `oklch-system.md` (generate Step 3) |
 
 6. **Select components against the brief, not by default.** Pull component patterns from
    `references/cards-guide.md`, `references/buttons-guide.md`,
@@ -191,7 +192,7 @@ restated or renumbered here). A fail is structural, never cosmetic: send it back
 | `references/buttons-guide.md` | Button states, sizing, CTA discipline |
 | `references/premium-patterns/PATTERNS.md` | 10 premium patterns with CSS specs + AI prompts, sector-mapped |
 | `references/design-inspiration.md` | Taste sourcing order (corpus first, then sector for register) + canonical Lookalike Test |
-| `references/refs-design/README.md` | The local corpus — ten rebuilt pages, procedure index (technique → reference → section) |
+| `references/refs-design/README.md` | The local corpus — fifteen reference templates, procedure index (technique → reference → section) |
 | `references/component-composition-ref.md` | Component composition rules |
 | `references/grids-layout.md`, `forms-guide.md`, `icons-guide.md`, `photos-images.md` | Supporting component guides |
 | `references/reference-index.md` | Full index of this skill's references and templates |

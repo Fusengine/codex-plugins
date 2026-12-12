@@ -45,8 +45,8 @@ recommendation.*
 - **Italic descendant clearance.** When a serif runs in italic, descenders (`y g j p q`)
   cut into the next line. Keep `line-height ≥ 1.1` on italic headings and reserve a small
   bottom gutter (`pb-1` / `mb-1`) so descenders never clip.
-- **Emphasis stays in one family.** Emphasize with the bold or italic of the *same* face —
-  never swap serif↔sans mid-headline.
+- **A heading keeps one family and one style** — no italic or accent-colour part, no
+  serif↔sans swap (never-do N8).
 
 ---
 

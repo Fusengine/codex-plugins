@@ -66,32 +66,16 @@ function MobileDrawer() {
 
 ## Pattern 3 — Collapsible Header Nav
 
-```tsx
-// Best for: marketing sites, blogs
-function MobileHeaderNav() {
-  const [open, setOpen] = useState(false);
-  return (
-    <header>
-      <div className="flex items-center justify-between h-16 px-4">
-        <Logo />
-        <button className="md:hidden" onClick={() => setOpen(!open)}>
-          {open ? <X /> : <Menu />}
-        </button>
-        <nav className="hidden md:flex gap-6">{desktopLinks}</nav>
-      </div>
-
-      {/* Mobile menu — slides down */}
-      <div className={`
-        md:hidden overflow-hidden transition-all duration-300
-        ${open ? 'max-h-96' : 'max-h-0'}
-      `}>
-        <nav className="flex flex-col p-4 gap-3 border-t">
-          {mobileLinks}
-        </nav>
-      </div>
-    </header>
-  );
-}
+```html
+<!-- Best for: marketing sites. One row on mobile, works without JS. -->
+<header class="bar">
+  <a href="/">Logo</a>
+  <nav class="desktop">…links</nav><a class="cta desktop" href="#">CTA</a>
+  <details class="mobile"><summary>Menu</summary>
+    <nav>…links <a class="cta" href="#">CTA</a></nav></details>
+</header>
+<!-- @media (max-width:740px){.desktop{display:none}} @media (min-width:741px){.mobile{display:none}}
+     summary ≥44px, :focus-visible ring, no wrap; panel absolute under the bar -->
 ```
 
 ## Safe Area (notch/home indicator)

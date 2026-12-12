@@ -24,10 +24,8 @@ combination as an unprompted, undeclared default and **read as generic "AI
 premium"**, not a real brand signature. Both stay documented here for accuracy;
 neither is a default to copy:
 
-- **Serif-italic-on-one-word** — only if the committed type pairing in
-  `design-system.md` explicitly calls for a serif display face. Never as a
-  headline-accent reflex. The same gate applies to pattern 08, whose whole
-  device is that accent; it carries a pointer back here.
+- **Serif-italic-on-one-word** — never, on any heading (never-do N8); pattern
+  08 included.
 - **Cream/warm-neutral background** — fine as one gated option among several
   card-bg variants, not a mandatory "premium" cue.
 
@@ -88,8 +86,7 @@ spans reset to 1.
 - Do not make all cells the same size — the asymmetry is the device.
 - Do not exceed 4 columns on desktop.
 - Do not add heavy shadows; 20px blur at 5% on hover is the ceiling.
-- Do not introduce a serif-italic accent word with the cream background — see
-  the Caution.
+- No serif-italic accent word (never-do N8).
 - Do not reuse the bento for a second section on the same page
   (`../../layout-discipline.md` §5).
 
@@ -103,5 +100,4 @@ the number at `clamp(2.5rem, 4.5vw, 3.75rem)` weight 700 tracking -0.03em and a
 0.8125rem muted label 8px below. One dark cell `oklch(0.14 0 0)` with light
 text. Hover: `translateY(-3px)` and `box-shadow: 0 6px 20px oklch(0 0 0 / 0.05)`.
 Emit exactly as many cells as there are real content items. No serif-italic
-accent word unless the design system already commits a serif display face.
-Nothing outside this section.
+accent word. Nothing outside this section.

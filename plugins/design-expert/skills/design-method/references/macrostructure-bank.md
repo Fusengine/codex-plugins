@@ -9,15 +9,10 @@ description: "Bank of eight hero treatments — how the FIRST SCREEN is composed
 meets before the first scroll. None of them decides the order of the body's sections, and
 five of them (1, 2, 5, 7, 8) describe nothing but the hero.
 
-## Read `body-sequence-bank.md` for the body — not optional
-
-`register/brand.md` states the diagnosis plainly: "The proven failure mode is **not the
-hero** … The failure mode is the **body**." Picking a treatment here leaves that failure
-mode untouched. A plan that names only a hero treatment has composed its first screen and
-improvised the rest of the scroll — which is exactly how interchangeable bodies get shipped.
-
-`body-sequence-bank.md` holds fifteen body sequences read off shipped code, each with the
-principle that decides its order and what it drops from the canon.
+The body is the proven failure mode (`register/brand.md`), so a treatment named here is
+always paired with a body sequence from `body-sequence-bank.md`. How a first screen is
+actually composed at the expected level is seen, not read: open the heroes of the
+references you studied (`../SKILL.md` §Reference study) before picking a treatment.
 
 ## The forbidden default
 

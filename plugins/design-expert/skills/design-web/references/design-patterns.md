@@ -340,7 +340,6 @@ F-PATTERN LAYOUT (eye-tracking research):
 - "Most Popular" badge → +38% selection rate
 - Annual billing as DEFAULT (higher LTV)
 - Feature comparison table below cards
-- FAQ section at bottom (objection handling)
 ```
 
 ### Onboarding Flow
