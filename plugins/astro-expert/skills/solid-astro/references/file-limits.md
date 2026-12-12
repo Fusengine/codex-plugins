@@ -7,7 +7,7 @@ applies-to: "**/*.astro"
 
 ## The Rule
 
-**Source files stay within `FUSE_SOLID_MAX_LINES` (default 200). Split by responsibility when cohesion drops.**
+**Source files stay within `FUSE_SOLID_MAX_LINES`. Split by responsibility when cohesion drops.**
 
 This is not a stylistic preference — it enforces Single Responsibility and prevents "god components." The hook's ceiling is the only size authority.
 
@@ -63,7 +63,7 @@ const { features, testimonials } = await getHomeData();
 ## Automated Check
 
 ```bash
-# Check files exceeding the hook ceiling (FUSE_SOLID_MAX_LINES, default 200)
+# Check files exceeding the hook ceiling (FUSE_SOLID_MAX_LINES)
 find src -name "*.astro" -o -name "*.ts" -o -name "*.tsx" \
-  | xargs wc -l | awk -v max="${FUSE_SOLID_MAX_LINES:-200}" '$1 > max {print $0}' | grep -v total
+  | xargs wc -l | awk -v max="${FUSE_SOLID_MAX_LINES:?set FUSE_SOLID_MAX_LINES}" '$1 > max {print $0}' | grep -v total
 ```

@@ -103,7 +103,7 @@ export function handleError(error: unknown): { code: string; message: string } {
 
 ## Rules
 
-- Error file within `FUSE_SOLID_MAX_LINES` (default 200)
+- Error file within `FUSE_SOLID_MAX_LINES`
 - Extend `AppError` base class
 - Include `code` for programmatic handling
 - Include `statusCode` for HTTP responses

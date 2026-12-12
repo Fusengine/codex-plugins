@@ -60,7 +60,7 @@ After implementation, run a named eLicit self-review and the applicable language
 
 | Rule | Requirement |
 |------|-------------|
-| Files | `FUSE_SOLID_MAX_LINES` (default: 200) is the only ceiling |
+| Files | `FUSE_SOLID_MAX_LINES` is the only ceiling |
 | Interfaces / types | `src/interfaces/` ONLY |
 | Documentation | JSDoc on every exported function |
 | Validation | Language checks locally; lead-run `sniper` after changes |

@@ -47,7 +47,7 @@ app/
 
 ## File Size Limits
 
-Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). One purpose per file: controllers stay thin, contracts hold duck-typing modules only; split mixed responsibilities.
+Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per file: controllers stay thin, contracts hold duck-typing modules only; split mixed responsibilities.
 
 ---
 
@@ -65,7 +65,7 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). O
 
 ## Quick Checklist
 
-- [ ] Files within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Files within `FUSE_SOLID_MAX_LINES`
 - [ ] Contracts in `modules/[feature]/contracts/` or `modules/core/contracts/`
 - [ ] Services accept duck-typed dependencies
 - [ ] `# frozen_string_literal: true` in every file

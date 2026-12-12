@@ -123,7 +123,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
 
 ## Rules
 
-- Keep each factory within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one construction responsibility
+- Keep each factory within `FUSE_SOLID_MAX_LINES` and focused on one construction responsibility
 - Location: `modules/cores/factories/` or `modules/[feature]/src/factories/`
 - Export factory function AND return type
 - JSDoc for all exports

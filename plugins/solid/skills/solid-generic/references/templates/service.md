@@ -115,7 +115,7 @@ export function createFileService(basePath: string): FileReader & FileWriter {
 
 ## Rules
 
-- Service file within `FUSE_SOLID_MAX_LINES` (default 200)
+- Service file within `FUSE_SOLID_MAX_LINES`
 - Import feature types from `../interfaces/`, shared from `@/modules/cores/interfaces/`
 - Use dependency injection for testability
 - JSDoc for all exports

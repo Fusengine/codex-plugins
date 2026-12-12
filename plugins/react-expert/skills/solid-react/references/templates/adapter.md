@@ -160,7 +160,7 @@ export function adaptToMixpanel(event: AnalyticsEvent): void {
 
 ## Rules
 
-- Keep each adapter within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one integration boundary
+- Keep each adapter within `FUSE_SOLID_MAX_LINES` and focused on one integration boundary
 - Location: `modules/[feature]/src/adapters/`
 - Transform external data to internal format
 - JSDoc for all exports

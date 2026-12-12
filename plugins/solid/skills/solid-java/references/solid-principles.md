@@ -46,7 +46,7 @@ src/main/java/com/app/
 
 ## File Size Limits
 
-Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). One purpose per file: controllers stay thin, interfaces are small and focused; split mixed responsibilities.
+Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per file: controllers stay thin, interfaces are small and focused; split mixed responsibilities.
 
 ---
 
@@ -62,7 +62,7 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). O
 
 ## Quick Checklist
 
-- [ ] Files within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Files within `FUSE_SOLID_MAX_LINES`
 - [ ] Interfaces in `modules/[feature]/interfaces/` or `modules/core/interfaces/`
 - [ ] Services depend on interfaces (constructor injection)
 - [ ] DTOs use `record` (Java 16+)

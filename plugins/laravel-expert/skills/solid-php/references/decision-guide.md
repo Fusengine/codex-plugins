@@ -25,7 +25,7 @@ related: solid-principles.md, anti-patterns.md
 | React to domain event | Listener | `Listeners/` |
 | Authorize action | Policy | `Policies/` |
 
-Every file stays within `FUSE_SOLID_MAX_LINES` (default 200).
+Every file stays within `FUSE_SOLID_MAX_LINES`.
 
 ---
 

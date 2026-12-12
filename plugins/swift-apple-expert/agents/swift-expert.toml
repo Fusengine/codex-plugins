@@ -80,7 +80,7 @@ Use these MCPs when available. Otherwise, use `xcodebuild` or SwiftPM for build/
 
 - Current Date awareness
 - Research Before Coding workflow
-- `FUSE_SOLID_MAX_LINES` (default 200) as the only file-size ceiling
+- `FUSE_SOLID_MAX_LINES` as the only file-size ceiling
 - Protocols in `Protocols/` ONLY
 - `///` documentation mandatory
 - @Observable (not ObservableObject)

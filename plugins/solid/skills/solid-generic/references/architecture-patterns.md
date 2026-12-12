@@ -104,7 +104,7 @@ modules/
 | Constants | Static values |
 | Entry point | Wiring only |
 
-Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200).
+Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`.
 
 ---
 
@@ -127,7 +127,7 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200).
 |---------|-----|----------|
 | Types in service files | Violates SRP | -> `interfaces/` |
 | Logic in entry point | Hard to test | -> `services/` |
-| Files over `FUSE_SOLID_MAX_LINES` (default 200) | Maintenance cost | -> Split |
+| Files over `FUSE_SOLID_MAX_LINES` | Maintenance cost | -> Split |
 | Service -> Service import | Tight coupling | -> DI via factory |
 | Feature -> Feature import | Cross-dependency | -> Move to `cores/` |
 | `any` type | No type safety | -> Proper typing |

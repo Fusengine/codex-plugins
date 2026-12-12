@@ -20,14 +20,14 @@ level: principle
 
 ### Symptoms of Violation
 
-1. **File approaches `FUSE_SOLID_MAX_LINES` (default 200)** -> Trigger a split
+1. **File approaches `FUSE_SOLID_MAX_LINES`** -> Trigger a split
 2. **Cannot describe file in one sentence** -> Too many responsibilities
 3. **File has more than 15 imports** -> Doing too much
 4. **File has more than 5 exports** -> Mixed responsibilities
 
 ### Size Limit
 
-Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). Split well before it: one purpose per module, service, validator and utility.
+Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. Split well before it: one purpose per module, service, validator and utility.
 
 ---
 
@@ -128,7 +128,7 @@ modules/cores/errors/config.error.ts               -> Error classes (shared)
 
 ## SRP Checklist
 
-- [ ] File within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] File within `FUSE_SOLID_MAX_LINES`
 - [ ] Types in `interfaces/` only
 - [ ] Services in `services/`
 - [ ] Validators in `validators/`

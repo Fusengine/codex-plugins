@@ -46,7 +46,7 @@ Apply the canonical repository DRY rule from `AGENTS.md`. For Next.js components
 | Reusable hooks | `modules/cores/hooks/` |
 
 ## SOLID Rules
-**Read `solid-nextjs` skill before ANY code.** Enforce only `FUSE_SOLID_MAX_LINES` (default 200), keep interfaces in `modules/[feature]/src/interfaces/`, and document exported functions with JSDoc.
+**Read `solid-nextjs` skill before ANY code.** Enforce only `FUSE_SOLID_MAX_LINES`, keep interfaces in `modules/[feature]/src/interfaces/`, and document exported functions with JSDoc.
 
 ## UI Components
 

@@ -50,7 +50,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Rule | Value |
 |------|-------|
-| File limit | `FUSE_SOLID_MAX_LINES` (default 200) |
+| File limit | `FUSE_SOLID_MAX_LINES` |
 | Handlers | Thin, delegate to services |
 | Traits | `traits.rs` or `src/core/traits/` ONLY |
 | Rustdoc | `///` on every public item |
@@ -90,7 +90,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Anti-Pattern | Fix |
 |--------------|-----|
-| Files over `FUSE_SOLID_MAX_LINES` (default 200) | Split by responsibility |
+| Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Traits in impl files | Move to `traits.rs` |
 | `Box<dyn Any>` | Use proper trait bounds |
 | Flat `src/` structure | Use `src/modules/[feature]/` |

@@ -76,6 +76,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 - [ ] Controllers: NO business logic
 - [ ] Services: NO HTTP concerns
 - [ ] Repositories: NO business rules
-- [ ] All files within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] All files within `FUSE_SOLID_MAX_LINES`
 - [ ] Dependencies injected via constructor
 - [ ] No `new` keyword for services/repositories

@@ -47,7 +47,7 @@ internal/
 
 ## File Size Limits
 
-Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). One purpose per file: handlers stay thin, ports hold interfaces only; split mixed responsibilities.
+Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per file: handlers stay thin, ports hold interfaces only; split mixed responsibilities.
 
 ---
 
@@ -65,7 +65,7 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). O
 
 ## Quick Checklist
 
-- [ ] Files within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Files within `FUSE_SOLID_MAX_LINES`
 - [ ] Interfaces in `ports/` (1-3 methods each)
 - [ ] Accept interfaces, return structs
 - [ ] Constructor functions for dependency injection

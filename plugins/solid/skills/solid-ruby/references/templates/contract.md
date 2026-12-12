@@ -134,7 +134,7 @@ end
 
 ## Key Rules
 
-- One small, focused contract per file (within `FUSE_SOLID_MAX_LINES`, default 200)
+- One small, focused contract per file (within `FUSE_SOLID_MAX_LINES`)
 - Use module, not class
 - YARD document all methods
 - Raise NotImplementedError in stubs

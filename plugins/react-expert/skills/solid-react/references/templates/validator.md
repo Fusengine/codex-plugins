@@ -130,7 +130,7 @@ export function paginatedSchema<T extends z.ZodTypeAny>(itemSchema: T) {
 
 ## Rules
 
-- Keep each validator file within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one validation domain
+- Keep each validator file within `FUSE_SOLID_MAX_LINES` and focused on one validation domain
 - Location: `modules/[feature]/src/validators/`
 - Export both schema and inferred type
 - Use `.catch()` for search params (graceful fallback)

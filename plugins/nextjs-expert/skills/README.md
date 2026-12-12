@@ -112,7 +112,7 @@ references:
 
 ### Large documentation
 1. **Split by theme** - One file per concept
-2. **Keep each file within `FUSE_SOLID_MAX_LINES`** (default 200) - Respect SOLID
+2. **Keep each file within `FUSE_SOLID_MAX_LINES`** - Respect SOLID
 3. **Clear index** - Easy navigation in SKILL.md
 
 ---

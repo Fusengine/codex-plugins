@@ -66,7 +66,7 @@ export const requireAuth = createServerFn().handler(async () => {
 
 ## Rules
 
-- Keep each server function file within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one concern.
+- Keep each server function file within `FUSE_SOLID_MAX_LINES` and focused on one concern.
 - Always `.validator()` before `.handler()` — inputs cross the network.
 - Import server-only internals from `../server/`, keep them out of client code.
 - Read `process.env` **inside** `.handler()`, never at module scope.

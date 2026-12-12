@@ -44,7 +44,7 @@ src/main/java/com/yourapp/
 | Interface | Contract definition | One per file, full Javadoc |
 | Model | Entities and DTOs | DTOs as `record` |
 
-Every file stays within `FUSE_SOLID_MAX_LINES` (default 200).
+Every file stays within `FUSE_SOLID_MAX_LINES`.
 
 ## Import Rules (CRITICAL)
 
@@ -109,7 +109,7 @@ public class OrderService {
 
 - [ ] All code in `modules/[feature]/`—no flat `src/`
 - [ ] Controllers thin, no business logic
-- [ ] Every file within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Every file within `FUSE_SOLID_MAX_LINES`
 - [ ] Interfaces small and focused, in `interfaces/` directory
 - [ ] DTOs as `record` (Java 16+)
 - [ ] Shared code in `modules/core/`

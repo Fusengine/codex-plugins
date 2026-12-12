@@ -78,7 +78,7 @@ useState triggers re-renders. If you use state values in callbacks:
 
 ## SOLID Compliance
 
-Source files stay within `FUSE_SOLID_MAX_LINES` (default 200). Split complex state logic by responsibility:
+Source files stay within `FUSE_SOLID_MAX_LINES`. Split complex state logic by responsibility:
 
 ```text
 modules/[feature]/components/

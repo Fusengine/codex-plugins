@@ -50,7 +50,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Rule | Value |
 |------|-------|
-| File limit | `FUSE_SOLID_MAX_LINES` (default 200) |
+| File limit | `FUSE_SOLID_MAX_LINES` |
 | Routes | Thin, delegate to services |
 | Interfaces | `interfaces/` directory ONLY |
 | Docstrings | Every public function documented |
@@ -73,7 +73,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Anti-Pattern | Fix |
 |--------------|-----|
-| Files over `FUSE_SOLID_MAX_LINES` (default 200) | Split by responsibility |
+| Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Interfaces in impl files | Move to `interfaces/` directory |
 | Fat interfaces (4+ methods) | Split into small Protocols |
 | Flat `src/` structure | Use `modules/[feature]/` |

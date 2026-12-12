@@ -78,7 +78,7 @@ modules/cores/
 | Service | API operations |
 | Store | State management (max 40 lines, owner rule) |
 
-All source files must stay within `FUSE_SOLID_MAX_LINES` (default 200).
+All source files must stay within `FUSE_SOLID_MAX_LINES`.
 
 ---
 
@@ -164,7 +164,7 @@ export const Route = createFileRoute('/products')({
 |---------|-----|----------|
 | Types in component | Violates SRP | → `interfaces/` |
 | Logic in component | Violates SRP | → `hooks/` or `services/` |
-| Source files exceeding `FUSE_SOLID_MAX_LINES` (default 200) | Hard to maintain | → Split by responsibility |
+| Source files exceeding `FUSE_SOLID_MAX_LINES` | Hard to maintain | → Split by responsibility |
 | Feature → Feature import | Tight coupling | → `cores/` |
 | `useEffect` for fetch | Race conditions | → TanStack Query |
 | Barrel exports | Bundle bloat | Direct imports |

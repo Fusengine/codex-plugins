@@ -50,7 +50,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Rule | Value |
 |------|-------|
-| File limit | `FUSE_SOLID_MAX_LINES` (default 200) |
+| File limit | `FUSE_SOLID_MAX_LINES` |
 | Handlers | Thin, delegate to services |
 | Interfaces | `ports/` directory ONLY |
 | Godoc | Every exported function documented |
@@ -90,7 +90,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 | Anti-Pattern | Fix |
 |--------------|-----|
-| Files over `FUSE_SOLID_MAX_LINES` (default 200) | Split by responsibility |
+| Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Interfaces in impl files | Move to `ports/` directory |
 | Fat interfaces (4+ methods) | Split into small interfaces |
 | Flat `internal/` structure | Use `internal/modules/[feature]/` |

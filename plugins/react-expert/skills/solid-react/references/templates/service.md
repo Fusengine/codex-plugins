@@ -129,7 +129,7 @@ export const userCommandService = {
 
 ## Rules
 
-- Keep each service within `FUSE_SOLID_MAX_LINES` (default 200) and focused on one responsibility
+- Keep each service within `FUSE_SOLID_MAX_LINES` and focused on one responsibility
 - Import types from `../interfaces/`
 - Use dependency injection for testability
 - JSDoc for all exports

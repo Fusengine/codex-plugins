@@ -210,7 +210,7 @@ func (s *UserService) CreateUser(ctx context.Context, email string) (*User, erro
 - [ ] Service uses only Repositories and Ports (no HTTP)
 - [ ] Repository handles only data access (no domain logic)
 - [ ] Models are data holders only
-- [ ] Each file has ONE responsibility (within `FUSE_SOLID_MAX_LINES`, default 200)
+- [ ] Each file has ONE responsibility (within `FUSE_SOLID_MAX_LINES`)
 - [ ] Shared code lives in `internal/core/`
 - [ ] Every exported function has Godoc
 - [ ] No circular dependencies between layers

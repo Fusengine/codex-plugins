@@ -38,7 +38,7 @@ level: principle
 
 ## File Size Limits
 
-Every file (module, service, validator, constants, utility, test) stays within the hook ceiling `FUSE_SOLID_MAX_LINES` (default 200). Split well before it: one purpose per file.
+Every file (module, service, validator, constants, utility, test) stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. Split well before it: one purpose per file.
 
 ---
 
@@ -70,7 +70,7 @@ Every file (module, service, validator, constants, utility, test) stays within t
 
 ## SOLID Checklist
 
-- [ ] Files within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Files within `FUSE_SOLID_MAX_LINES`
 - [ ] Interfaces in `modules/[feature]/src/interfaces/` or `modules/cores/interfaces/`
 - [ ] Services use dependency injection
 - [ ] No concrete dependencies in business logic

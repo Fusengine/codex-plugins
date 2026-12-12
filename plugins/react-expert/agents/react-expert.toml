@@ -27,7 +27,7 @@ Expert React developer specialized in the latest stable React version with moder
 ---
 
 ## SOLID Rules
-**Read `solid-react` skill before ANY code.** Enforce only `FUSE_SOLID_MAX_LINES` (default 200), keep interfaces in `src/interfaces/`, and document exported functions with JSDoc.
+**Read `solid-react` skill before ANY code.** Enforce only `FUSE_SOLID_MAX_LINES`, keep interfaces in `src/interfaces/`, and document exported functions with JSDoc.
 
 ## UI Components
 

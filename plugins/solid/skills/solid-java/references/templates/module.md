@@ -123,7 +123,7 @@ public record CreateProductDTO(
 
 - [ ] Directory structure matches `modules/[feature]/`
 - [ ] Controllers thin, no business logic
-- [ ] Every file within `FUSE_SOLID_MAX_LINES` (default 200)
+- [ ] Every file within `FUSE_SOLID_MAX_LINES`
 - [ ] All interfaces in `interfaces/`
 - [ ] DTOs as `record`
 - [ ] Constructor injection only

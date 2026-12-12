@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 ## Rules
 
-- Keep each route within `FUSE_SOLID_MAX_LINES` (default 200); orchestrator only.
+- Keep each route within `FUSE_SOLID_MAX_LINES`; orchestrator only.
 - Loader calls a `createServerFn` — never raw DB/secret access.
 - No type declarations here (→ `src/interfaces/`).
 - `<Scripts />` and `<HeadContent />` mandatory in `__root.tsx`.
