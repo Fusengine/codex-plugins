@@ -7,8 +7,8 @@ import type { AgentTomlOptions } from "./agent.types.ts";
 /** Codex model ids the fleet may use. The `ultra` effort is deliberately not representable. */
 export type AgentModel = "gpt-6.2-sol" | "gpt-6.1-terra";
 
-/** Reasoning efforts the fleet may use (`max` only via the `DESIGN` tier exception, `ultra` excluded). */
-export type AgentEffort = "medium" | "high" | "max";
+/** Reasoning efforts the fleet may use (`max` retired fleet-wide 2026-12-06, `ultra` excluded). */
+export type AgentEffort = "medium" | "high";
 
 /** A supported Codex model and reasoning-effort pair. */
 export type ModelProfile = {
@@ -27,20 +27,21 @@ export type AgentTier = "DEFAULT" | "JUDGE" | "DESIGN" | "NON_CORE" | "SECURITY"
  * excluded); 2026-11-18 "Sol 6.2 matrix approved" fixed the 40-agent split:
  * `DEFAULT` (25 agents, the code executors, `commit`, explorers, SEO), `JUDGE`
  * (6: `sniper`, `challenger`, `brainstorming`, `prompt-engineer`,
- * `skill-creator`, `solid-orchestrator`), `DESIGN` (1: `design-expert`, the
- * named `max` exception below), `NON_CORE` (7: utility agents such as
+ * `skill-creator`, `solid-orchestrator`), `DESIGN` (1: `design-expert`, see
+ * below), `NON_CORE` (7: utility agents such as
  * `websearch` and `sniper-faster`) and `SECURITY` (1: `security-expert`, a
  * capability exception that stays on the Terra model). 2026-11-19 "design-expert
- * max" (owner « Oui, en max », docs/decisions.md): `design-expert` moves from
- * `JUDGE` (Sol/high) to `DESIGN` (Sol/max), a NAMED EXCEPTION; the 2026-11-18
- * `max` retirement stays in force for every other agent (no `max` elsewhere).
+ * max" (owner « Oui, en max », docs/decisions.md): `design-expert` moved from
+ * `JUDGE` (Sol/high) to `DESIGN` (Sol/max), a named exception. 2026-12-06
+ * "design-expert high" (owner « Oui, high », docs/decisions.md) supersedes it:
+ * `DESIGN` is Sol/high, so `max` is retired for every agent (no `max` anywhere).
  * Superseded policies and their rationale live only in docs/workflow/agents.md
  * § Model Policy.
  */
 export const TIER_PROFILES: Record<AgentTier, ModelProfile> = {
 	DEFAULT: { model: "gpt-6.2-sol", effort: "medium" },
 	JUDGE: { model: "gpt-6.2-sol", effort: "high" },
-	DESIGN: { model: "gpt-6.2-sol", effort: "max" },
+	DESIGN: { model: "gpt-6.2-sol", effort: "high" },
 	NON_CORE: { model: "gpt-6.1-terra", effort: "medium" },
 	SECURITY: { model: "gpt-6.1-terra", effort: "high" },
 };

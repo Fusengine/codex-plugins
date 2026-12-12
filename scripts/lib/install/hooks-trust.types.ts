@@ -8,6 +8,8 @@ export interface TrustableHookEntry {
 	key: string;
 	/** `sha256:<hex>` trust hash (`computeCommandHookHash()` in hook-hash.ts). */
 	hash: string;
+	/** `sha256:<hex>` fingerprint of the cached plugin bundle (`pluginContentHash()`), persisted as `trusted_content_hash`. */
+	contentHash: string;
 	/** `"<pluginName>@<marketplace>"`. */
 	pluginId: string;
 	/** Codex PascalCase event name (`PreToolUse`, `SessionStart`, ...). */

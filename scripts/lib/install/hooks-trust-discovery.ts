@@ -6,6 +6,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { computeCommandHookHash, hookKey, pluginHookKeySource } from "./hook-hash";
+import { pluginContentHash } from "./plugin-content-hash";
 import type { HooksJsonFile, HooksJsonMatcherGroup } from "./hook-hash.types";
 import type { TrustableHookEntry } from "./hooks-trust.types";
 
@@ -28,6 +29,7 @@ function entriesForEvent(
 	groups: HooksJsonMatcherGroup[],
 	keySource: string,
 	pluginId: string,
+	contentHash: string,
 ): TrustableHookEntry[] {
 	const entries: TrustableHookEntry[] = [];
 	groups.forEach((group, groupIndex) => {
@@ -45,6 +47,7 @@ function entriesForEvent(
 			entries.push({
 				key: hookKey(keySource, eventName, groupIndex, handlerIndex),
 				hash,
+				contentHash,
 				pluginId,
 				eventName,
 				command: handler.command,
@@ -63,12 +66,14 @@ export async function discoverTrustableHooks(codexHome: string, marketplaceName:
 		if (!pluginDir.isDirectory()) continue;
 		const version = await latestVersion(join(cacheRoot, pluginDir.name));
 		if (!version) continue;
-		const hooksFile = await readHooksJson(join(cacheRoot, pluginDir.name, version, HOOKS_RELATIVE_PATH));
+		const pluginRoot = join(cacheRoot, pluginDir.name, version);
+		const hooksFile = await readHooksJson(join(pluginRoot, HOOKS_RELATIVE_PATH));
 		if (!hooksFile?.hooks) continue;
+		const contentHash = pluginContentHash(pluginRoot);
 		const pluginId = `${pluginDir.name}@${marketplaceName}`;
 		const keySource = pluginHookKeySource(pluginId, HOOKS_RELATIVE_PATH);
 		for (const [eventName, groups] of Object.entries(hooksFile.hooks)) {
-			entries.push(...entriesForEvent(eventName, groups, keySource, pluginId));
+			entries.push(...entriesForEvent(eventName, groups, keySource, pluginId, contentHash));
 		}
 	}
 	return entries;
