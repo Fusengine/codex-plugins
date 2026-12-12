@@ -26,7 +26,7 @@ spawn_agent: sniper
 Prompt: "Validate design component changes. Check:
 1. TypeScript errors
 2. ESLint issues
-3. File sizes within `FUSE_SOLID_MAX_LINES` (default 200) lines
+3. File sizes within `FUSE_SOLID_MAX_LINES` lines
 4. Import/export correctness
 5. JSDoc presence on exports"
 ```
@@ -117,7 +117,7 @@ function Card({ title }: CardProps) { }
 ### File Size
 
 ```text
-// If file above `FUSE_SOLID_MAX_LINES` (default 200) lines
+// If file above `FUSE_SOLID_MAX_LINES` lines
 1. Extract sub-components
 2. Extract animation variants
 3. Extract types to separate file
@@ -132,7 +132,7 @@ function Card({ title }: CardProps) { }
 [ ] TypeScript: zero errors
 [ ] ESLint: zero errors
 [ ] Prettier: formatted
-[ ] Files: all within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] Files: all within `FUSE_SOLID_MAX_LINES` lines (HTML page markup exempt; content never cut — `AGENTS.md` RECURRING TRAPS "HTML is exempt")
 [ ] Imports: all valid
 [ ] Exports: all documented
 ```

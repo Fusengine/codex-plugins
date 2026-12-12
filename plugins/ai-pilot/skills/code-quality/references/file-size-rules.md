@@ -11,7 +11,7 @@ related: solid-validation.md, architecture-patterns.md
 
 ## Limits
 
-`FUSE_SOLID_MAX_LINES` is the only file-size ceiling. Use its positive integer value when set; otherwise use the default of 200 total lines.
+`FUSE_SOLID_MAX_LINES` is the only file-size ceiling: respect it (the hook's ceiling); never hardcode a number in its place. HTML page markup (`*.html`) is exempt, and a file over the ceiling is split, never trimmed of content (`AGENTS.md` RECURRING TRAPS "HTML is exempt").
 
 | Measurement | Result | Action |
 |-------------|--------|--------|

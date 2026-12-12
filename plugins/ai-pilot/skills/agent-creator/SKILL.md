@@ -95,11 +95,11 @@ Choose the tier explicitly — always the full model id, never a bare alias. Fiv
 |------|----------------|--------|
 | `DEFAULT` (25) | `gpt-6.2-sol` / `medium` | Every agent not listed below (code executors, `research-expert`, `explore-codebase`, `commit`, `lessons-compactor`, SEO analysis agents) — the default for any new agent |
 | `JUDGE` (6) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator` |
-| `DESIGN` (1) | `gpt-6.2-sol` / `max` | `design-expert` (the only agent allowed `max`, named exception, owner decision 2026-11-19) |
+| `DESIGN` (1) | `gpt-6.2-sol` / `high` | `design-expert` (named tier; `max` from 2026-11-19, back to `high` by owner decision 2026-12-06) |
 | `NON_CORE` (7) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher` |
 | `SECURITY` (1) | `gpt-6.1-terra` / `high` | `security-expert` |
 
-Never `ultra` effort, never `max` for any agent except `design-expert` (named exception), and never a model other than `gpt-6.2-sol` / `gpt-6.1-terra`; any other model or effort needs a new owner decision. Owner correction rule: the owner's direct observation of a model's output outranks an older benchmark — a model/effort change the owner decided is applied without a new benchmark gate, and residual risks go to the real-condition run.
+Never `ultra` effort, never `max` for any agent, and never a model other than `gpt-6.2-sol` / `gpt-6.1-terra`; any other model or effort needs a new owner decision. Owner correction rule: the owner's direct observation of a model's output outranks an older benchmark — a model/effort change the owner decided is applied without a new benchmark gate, and residual risks go to the real-condition run.
 
 Rationale, decision dates and every superseded policy live only in [`docs/workflow/agents.md` § Model Policy](../../../../docs/workflow/agents.md#model-policy) — not reproduced here, to avoid the copies drifting.
 
@@ -179,4 +179,4 @@ Use **`skill-creator`** to create skills for the agent:
 - Skip the Agent Workflow section inside `developer_instructions`
 - Put a hooks table, a tool list, or a display color on the agent TOML
 - Create an agent without its skills
-- Assign a bare alias, any model other than `gpt-6.2-sol` / `gpt-6.1-terra`, or `ultra` effort to any agent, or `max` to any agent other than `design-expert` — always the full model id with the effort set by the Model Tier Matrix
+- Assign a bare alias, any model other than `gpt-6.2-sol` / `gpt-6.1-terra`, or `ultra` or `max` effort to any agent — always the full model id with the effort set by the Model Tier Matrix

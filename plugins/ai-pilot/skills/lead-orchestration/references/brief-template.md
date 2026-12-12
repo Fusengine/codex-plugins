@@ -53,7 +53,7 @@ Your deliverable is validated by sniper and challenged by the challenger before 
 - <what this task must not do, files it must not touch>
 - No commit, push, tag or publish yourself: the lead has the commit agent make a WIP commit once your task is verified.
 - No deletion outside your files; a needed deletion is reported to the lead, never executed.
-- No cap, timeout or limit not stated here or by the hook (`FUSE_SOLID_MAX_LINES`).
+- No cap, timeout or limit not stated here or by the hook (`FUSE_SOLID_MAX_LINES`). HTML page markup is exempt from it, and page content is never cut to meet a line count (`AGENTS.md` RECURRING TRAPS "HTML is exempt").
 
 ## TEAM
 - Lead: `/root`

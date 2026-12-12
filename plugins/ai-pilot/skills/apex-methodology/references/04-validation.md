@@ -117,7 +117,7 @@ Phase 6: ZERO errors
 ### File Structure
 
 ```text
-□ All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+□ All files within `FUSE_SOLID_MAX_LINES` lines (HTML page markup exempt — `AGENTS.md` RECURRING TRAPS "HTML is exempt")
 □ Interfaces in correct location
 □ No interfaces in components
 □ Correct file naming
@@ -233,7 +233,7 @@ Fix: Verify path, check exports, check package installed
 - Type check: ✅ Pass (0 errors)
 
 ### File Checks
-- All files within `FUSE_SOLID_MAX_LINES` (default 200) lines: ✅
+- All files within `FUSE_SOLID_MAX_LINES` lines: ✅
 - Interfaces location: ✅
 - Documentation: ✅
 
@@ -253,7 +253,7 @@ Fix: Verify path, check exports, check package installed
 □ All 6 phases completed
 □ ZERO linter errors
 □ ZERO type errors
-□ All files within `FUSE_SOLID_MAX_LINES` (default 200) lines verified
+□ All files within `FUSE_SOLID_MAX_LINES` lines verified
 □ Build successful
 □ No regressions detected
 □ No vacant gate: each gate shows the command that ran + its output, or "not verified" with the reason

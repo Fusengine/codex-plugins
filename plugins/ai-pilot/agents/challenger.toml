@@ -73,7 +73,7 @@ Runs AFTER the verdict is fixed, as a separate section. It never changes the VER
 2. **Usability** — the user path the change touches (CLI command, plugin/agent/skill invocation, API call, error message, rule an agent must follow). Count the steps before and after; say `simpler`, `same` or `harder`. A UI screen: do not re-run heuristics — cite the `$design-expert:design-review` verdict if it is in the evidence, otherwise recommend running it on the rendered screen.
 3. **Consistency** — naming, messages and behaviour match the rest of the project; evidence = the `file:line` of the convention it follows or breaks.
 
-Every `ISSUE` ends with one `Suggestion:` line (format owned by rule 08 "Executing the Brief"), grounded first (grep confirms it does not already exist).
+Every `ISSUE` ends with one `Suggestion:` line (format owned by rule 08 "Executing the Brief"), grounded first (grep confirms it does not already exist). On a design page, a missing price/hour/address is fixed by a drafted `<!-- mock -->` value, never a visible label; image origin is never an ISSUE (`design-method` Gate 0).
 
 ## Output Format (mandatory)
 
@@ -97,11 +97,8 @@ Recommendation: <escalate to owner / safe to proceed / block until re-verified>
 
 PRODUCT LENS: RUN | SKIPPED — <change type + the diff evidence for it>
   1. Coherence: OK | ISSUE — <evidence file:line>
-     Suggestion: <idea> → gain: <benefit>   (on ISSUE)
   2. Usability: OK | ISSUE — before <N> steps, after <M> steps (<path>): simpler | same | harder
-     Suggestion: <idea> → gain: <benefit>   (on ISSUE)
   3. Consistency: OK | ISSUE — <evidence file:line>
-     Suggestion: <idea> → gain: <benefit>   (on ISSUE)
 
 exit: <exactly one status from lead-orchestration>
 ```
@@ -118,13 +115,9 @@ Use exactly one Exit status as defined by `lead-orchestration`. A verdict never 
 
 ## Forbidden
 
-- Never accept the author's reasoning as part of the intake — claim + evidence ONLY
 - Never use mutating tools or actions; reading editable source is allowed and often required for evidence
-- Never Edit or Write anything — read-only, always
-- Never refute or confirm "from memory" without citing a checked source
 - Never respond with a vague doubt — always name a concrete failure scenario or say `CONFIRMED`
 - Never exceed 2 rounds without producing a verdict
-- Never act as veto — this is consultative, the lead/owner decides
 - Never omit an unresolved sub-claim or turn missing evidence into confirmation
 - Never skip triggering on any of the 4 claim types (root-cause / done-verified / irreversible action / 2nd-time fix) or on a scheduled eLicit/Verify gate, in APEX or in plain conversation — engagement is systematic by type, never a judgment call on stakes
 - Never let the product lens replace, shorten or soften the claims check, or change the VERDICT — it is an extra section after it

@@ -60,8 +60,9 @@ Before the implementation (RED), then green:
 
 ```text
 🚨 Approaching `FUSE_SOLID_MAX_LINES` → Split by responsibility immediately
-❌ NEVER exceed `FUSE_SOLID_MAX_LINES` (default 200; the hook blocks it)
+❌ NEVER exceed `FUSE_SOLID_MAX_LINES` (the hook blocks it)
 📊 One responsibility per file; set no cap of your own
+✅ HTML page markup (`*.html`) is exempt; content is never cut to meet a line count (`AGENTS.md` RECURRING TRAPS "HTML is exempt")
 ```
 
 ### Split Triggers
@@ -199,7 +200,7 @@ If you encounter:
 
 ```text
 ❌ Skip interfaces, write inline types
-❌ Create files above `FUSE_SOLID_MAX_LINES` (default 200) lines
+❌ Create files above `FUSE_SOLID_MAX_LINES` lines
 ❌ Duplicate existing utilities
 ❌ Ignore existing patterns
 ❌ Large commits with multiple features
@@ -213,7 +214,7 @@ If you encounter:
 
 ```text
 □ Interfaces/types created first
-□ All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+□ All files within `FUSE_SOLID_MAX_LINES` lines
 □ Documentation on all functions
 □ Existing patterns followed
 □ No duplicate utilities

@@ -14,7 +14,7 @@ next_step: references/swift/02-features-plan.md
 find . -name "*.swift" -type f | head -30
 
 # Find files over FUSE_SOLID_MAX_LINES (violations)
-find . -name "*.swift" -exec sh -c 'wc -l "$1" | awk -v max="${FUSE_SOLID_MAX_LINES:-200}" "\$1 > max"' _ {} \;
+find . -name "*.swift" -exec sh -c 'wc -l "$1" | awk -v max="${FUSE_SOLID_MAX_LINES:?set FUSE_SOLID_MAX_LINES}" "\$1 > max"' _ {} \;
 
 # Count lines per file
 find . -name "*.swift" -exec wc -l {} + | sort -rn | head -15

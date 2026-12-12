@@ -37,7 +37,7 @@ next_step: references/react/03.5-elicit.md
 
 ```text
 Approaching FUSE_SOLID_MAX_LINES -> Split by responsibility immediately
-NEVER exceed FUSE_SOLID_MAX_LINES (default 200; the hook blocks it)
+NEVER exceed FUSE_SOLID_MAX_LINES (the hook blocks it)
 One responsibility per file; set no cap of your own
 ```
 
@@ -171,7 +171,7 @@ import { useUser } from '../src/hooks/useUser'
 
 ```text
 - Skip interfaces, write inline types
-- Create files above `FUSE_SOLID_MAX_LINES` (default 200) lines
+- Create files above `FUSE_SOLID_MAX_LINES` lines
 - Put logic in components (extract to hooks)
 - useEffect for data fetching (use loaders/Query)
 - Class components
@@ -185,7 +185,7 @@ import { useUser } from '../src/hooks/useUser'
 
 ```text
 [ ] Interfaces created first
-[ ] All files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+[ ] All files within `FUSE_SOLID_MAX_LINES` lines
 [ ] JSDoc on all exports
 [ ] Hooks extract logic from components
 [ ] React 19 patterns used

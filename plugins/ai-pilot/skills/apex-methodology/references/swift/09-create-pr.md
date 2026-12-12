@@ -40,7 +40,7 @@ Brief description (1-2 sentences).
 ## Checklist
 - [ ] MVVM architecture followed
 - [ ] @Observable (not ObservableObject)
-- [ ] Files within `FUSE_SOLID_MAX_LINES` (default 200) lines
+- [ ] Files within `FUSE_SOLID_MAX_LINES` lines
 - [ ] SwiftLint passes
 - [ ] /// docs on public APIs
 - [ ] Unit tests added

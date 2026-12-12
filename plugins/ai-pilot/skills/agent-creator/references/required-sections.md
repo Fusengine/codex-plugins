@@ -94,7 +94,7 @@ replace the lead's Control gates.
 
 | Rule | Requirement |
 |------|-------------|
-| Files | Respect `FUSE_SOLID_MAX_LINES` (default 200) — never invent a stricter or looser cap |
+| Files | Respect `FUSE_SOLID_MAX_LINES` — never invent a stricter or looser cap |
 | Interfaces | `[location]` ONLY |
 | Documentation | JSDoc/PHPDoc on every exported function |
 | Validation | `sniper` after changes |

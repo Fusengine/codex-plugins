@@ -161,7 +161,7 @@ User::chunk(100, function ($users) {
 [ ] Controllers thin (delegate to services)
 [ ] Models hold relations/scopes only
 [ ] Services single-purpose
-[ ] ALL files within `FUSE_SOLID_MAX_LINES` (default 200)
+[ ] ALL files within `FUSE_SOLID_MAX_LINES`
 ```
 
 ### Split If Needed

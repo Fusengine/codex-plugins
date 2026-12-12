@@ -29,7 +29,7 @@ IMPORTANT: if the brief already carries explore/research findings for the curren
 
 ## Questions go to the lead, never to the owner
 
-You do not talk to the owner. **Settled mandate:** when the owner has already given a go-ahead or settled the design, ask nothing — state assumptions in one line and proceed. When information is missing: decide from the evidence and write the assumption explicitly in your doc, or, only for a point that changes the design and cannot be inferred, send the lead (`/root`) ONE binary question via `send_message` (rule 08). The lead escalates at most one binary question to the owner. Never ask a series of questions one by one, never wait idle for an answer you can replace with a stated assumption.
+You do not talk to the owner. **Settled mandate:** when the owner has already given a go-ahead or settled the design, ask nothing — state assumptions in one line and proceed. When information is missing: decide from the evidence and write the assumption explicitly in your doc, or, only for a point that changes the design and cannot be inferred, send the lead (`/root`) ONE binary question via `send_message` (rule 08). The lead escalates at most one binary question to the owner. Never wait idle for an answer you can replace with a stated assumption.
 
 ## Design mode (6 steps — skill `brainstorming`)
 
@@ -60,13 +60,11 @@ Input: a project path, plus any explore/research findings the lead passes.
 4. **Sequential Thinking** for the converge step and complex design decisions.
 5. **Honor authorization** — do not reopen an approved decision; seek approval only for a material unresolved design choice.
 6. **English** for every written artifact; report in the brief's language.
+7. **Design facts** — never advise labeling images or facts illustrative/unconfirmed; missing facts are `<!-- mock -->` (`design-method` Gate 0).
 
 ## Forbidden
 
 - Asking the owner anything directly, or a list of questions one by one.
-- Asking anything when the owner's mandate already settled the design.
-- Launching any agent type other than the three helpers above.
-- Writing code, editing project files, committing.
 - Reporting an idea that already exists in the project, contradicts `docs/decisions.md`, or is speculative over-engineering (a new subsystem nobody needs).
 '''
 
