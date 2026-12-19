@@ -1,6 +1,6 @@
 # fuse-shadcn-ui
 
-Expert shadcn/ui with Radix UI and Base UI primitive detection, component patterns, registries, theming, and migration.
+Expert shadcn/ui with Base UI, Radix UI, React Aria and UI SDK (beta) primitive detection, component patterns, registries, theming, and migration.
 
 ## Agents
 
@@ -12,8 +12,8 @@ Expert shadcn/ui with Radix UI and Base UI primitive detection, component patter
 
 | Skill | Description |
 |-------|-------------|
-| `shadcn-detection` | Detect Radix UI vs Base UI primitives |
-| `shadcn-components` | Component patterns for both primitives |
+| `shadcn-detection` | Detect the primitive base: Base UI, Radix UI, React Aria or UI SDK |
+| `shadcn-components` | Component patterns per primitive base |
 | `shadcn-registries` | Registry configuration and CLI commands |
 | `shadcn-theming` | CSS variables, OKLCH colors, dark mode |
 | `shadcn-migration` | Migration guide Radix <-> Base UI |
@@ -30,7 +30,7 @@ Expert shadcn/ui with Radix UI and Base UI primitive detection, component patter
 | 4 | Data attributes | 15% |
 | 5 | Package manager (lockfile) | - |
 
-Results: `radix` / `base-ui` / `mixed` / `none` + PM runner (`bunx`/`npx`/`pnpm dlx`/`yarn dlx`).
+Results: `base` / `radix` / `aria` / `ui-sdk` / `mixed` / `none` + PM runner (`bunx`/`npx`/`pnpm dlx`/`yarn dlx`).
 
 ## MCP Servers
 

@@ -104,8 +104,8 @@ of that published bundle shows these remaining compatibility limits:
 - design-agent lifecycle handling runs only for `id === "claude-code"`.
 - core session, rules, cartography, and failure paths still contain Claude roots
   such as `CLAUDE_PLUGIN_ROOT`, `.claude`, and `CLAUDE.md`.
-- lifecycle dispatch includes Claude-only names such as `TaskCompleted`,
-  `PostToolUseFailure`, and `SessionEnd`; Codex does not emit those events.
+- lifecycle dispatch includes Claude-only names such as `TaskCompleted` and
+  `PostToolUseFailure`; Codex does not emit those events.
 
 These are Harness runtime gaps, not reasons to wire direct plugin scripts.
 
@@ -139,18 +139,22 @@ caches local plugins under:
 
 ## Stable Hook Events
 
-Register only stable Codex plugin hook events:
+Register only these 11 events. `scripts/lib/hooks-validation.ts` rejects any
+other name:
 
 | Hook | Trigger | Purpose |
 |------|---------|---------|
 | `SessionStart` | Session starts | Load context and cleanup state |
 | `UserPromptSubmit` | User sends a message | Detect project type and inject guidance |
 | `PreToolUse` | Before tool execution | Block unsafe or invalid actions |
-| `PostToolUse` | After tool execution | Validate results and track changes |
 | `PermissionRequest` | Permission prompt shown | Notify user |
+| `PostToolUse` | After tool execution | Validate results and track changes |
+| `SubagentStart` | Sub-agent starts | Inject rules, cached research and lessons |
+| `SubagentStop` | Sub-agent ends | Check and record the result |
+| `PreCompact` | Before a context compaction | Save the APEX state |
+| `PostCompact` | After a context compaction | Restore context |
 | `Stop` | Turn finishes | Cleanup and completion notification |
-
-Do not register `PreCompact` for plugin hooks until Codex stabilizes it.
+| `SessionEnd` | Session ends | Cleanup and cache analytics |
 
 ## Adding Hooks To A Plugin
 
@@ -188,8 +192,8 @@ Optional per-handler keys accepted by the validator: `timeout`, `async`,
 `statusMessage`, `commandWindows` and `additionalContextLimit` (approximate
 token threshold above which Codex spills the handler's `additionalContext` to
 disk; default 2,500; `0` disables spilling; only on SessionStart,
-SubagentStart, PreToolUse, PostToolUse and UserPromptSubmit). `codex-rules`
-sets 6000 because its 9 rule files total ≈ 18.6 KB.
+SubagentStart, PreToolUse, PostToolUse and UserPromptSubmit). Every handler
+on those events sets `0`, so injected rules and context are never cut.
 
 ## Harness Input
 

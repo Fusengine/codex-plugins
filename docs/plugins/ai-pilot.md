@@ -11,7 +11,11 @@ APEX workflow orchestrator with sniper validation and research capabilities.
 | `explore-codebase` | Architecture discovery |
 | `research-expert` | Documentation with Context7/Exa |
 | `websearch` | Quick web research |
-| `seo-expert` | SEO/SEA/GEO optimization |
+| `brainstorming` | Design mode for a new feature, ideas mode for an existing project |
+| `challenger` | Tries to break a claim or a result before it reaches the owner |
+| `commit` | WIP commits and the full release flow |
+| `cleaner` | After the merge of a commit cycle, moves merged worktree folders and listed residue to the Trash |
+| `skill-creator` | Creates and restructures skills |
 
 ## Commands
 
@@ -26,15 +30,26 @@ APEX workflow orchestrator with sniper validation and research capabilities.
 
 ## Skills
 
-- `apex` - Full APEX methodology
-- `apex-quick` - Quick APEX flow
+- `apex-methodology` - Full APEX methodology
+- `lead-orchestration` - Lead delegation, from owner request to verified report
+- `brainstorming` - Design mode and ideas mode
 - `research` - Research methodology
 - `exploration` - Discovery techniques
-- `code-quality` - Validation with DRY detection (jscpd)
+- `tdd` - RED-GREEN-REFACTOR before implementation
 - `elicitation` - Self-review (75 techniques)
+- `challenge` - Refutation pass before a claim or an irreversible action
+- `verification` - Functional proof before closing a task
+- `code-quality` - Validation with DRY detection (jscpd)
+- `sniper-check` - sniper run in an isolated context
+- `connect-tool` - Small reusable tool for a service nobody connected yet (`scripts/connect/<service>`)
 - `skill-creator` - Create/restructure skills with SKILL.md + references/
 - `agent-creator` - Create expert agents with frontmatter, hooks, skills
+- `modularize` - Convert existing code to a modular architecture
+- `pr-summary` - Summarize the current pull request
 - `react-effects-audit` - Audit React useEffect anti-patterns (9 rules from "You Might Not Need an Effect")
+- `fuse-browser-usage` - Efficient use of the fuse-browser tools
+- `think-in-code` - One Bash pipeline instead of many file reads
+- `web-performance` - Performance defaults and audit for web apps
 
 ## Cache System (fusengine)
 

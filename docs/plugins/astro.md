@@ -1,6 +1,6 @@
 # fuse-astro
 
-Expert Astro 6 with Islands Architecture, Content Layer API, Server Actions, Server Islands, and multi-framework integration.
+Expert Astro 7 with Islands Architecture, Content Layer API, Server Actions, Server Islands, and multi-framework integration.
 
 ## Agents
 
@@ -12,7 +12,7 @@ Expert Astro 6 with Islands Architecture, Content Layer API, Server Actions, Ser
 
 | Skill | Description |
 |-------|-------------|
-| `astro-6` | Core framework, routing, View Transitions, middleware |
+| `astro-7` | Core framework, routing, output modes, middleware, CSP, Live Content Collections |
 | `astro-content` | Content Layer API, collections, loaders, MDX |
 | `astro-actions` | Server Actions, defineAction, forms |
 | `astro-islands` | Client/Server Islands, hydration directives |
@@ -39,6 +39,6 @@ Expert Astro 6 with Islands Architecture, Content Layer API, Server Actions, Ser
 ## SOLID Rules
 
 - Files respect `FUSE_SOLID_MAX_LINES` (the hook's ceiling)
-- Interfaces in `src/interfaces/`
+- Interfaces in `src/modules/[feature]/src/interfaces/`, shared ones in `src/interfaces/`
 - JSDoc mandatory
-- Business logic in `src/lib/`, not in pages
+- Business logic in the module's `services/`, or `src/lib/` when shared, not in pages

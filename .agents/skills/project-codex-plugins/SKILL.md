@@ -1,6 +1,6 @@
 ---
 name: project-codex-plugins
-description: "Use when working in the codex-plugins project: the Fusengine plugin suite ported to the Codex CLI (27 plugins, 40 agent TOMLs, codex-rules, installer, @fusengine/harness hooks). Read before exploring, editing agents/skills/hooks, bumping the harness or preparing a release."
+description: "Use when working in the codex-plugins project: the Fusengine plugin suite ported to the Codex CLI (30 plugins, 46 agent TOMLs, codex-rules, installer, @fusengine/harness hooks). Read before exploring, editing agents/skills/hooks, bumping the harness or preparing a release."
 ---
 
 # Project: codex-plugins

@@ -1,6 +1,6 @@
 # Commands
 
-33 Codex command prompts across 9 plugins.
+36 Codex command prompts across 10 plugins.
 
 Codex loads these Markdown files as custom prompts from `~/.codex/prompts`.
 Invoke them as `/prompts:<command-name>`.
@@ -19,6 +19,7 @@ Invoke them as `/prompts:<command-name>`.
 | `/prompts:fix-pr-comments` | Resolve PR review comments. |
 | `/prompts:prisma-optimize` | Prisma query optimization workflow. |
 | `/prompts:run-tasks` | Execute GitHub issue tasks with EPCT. |
+| `/prompts:update-harness` | Update the shared `@fusengine/harness`, audited before the version is advanced. |
 | `/prompts:watch-ci` | Monitor and triage CI failures. |
 
 ## cartographer
@@ -63,12 +64,19 @@ Invoke them as `/prompts:<command-name>`.
 | Command | Description |
 |---------|-------------|
 | `/prompts:lessons` | Read or append project lessons. |
+| `/prompts:lessons-compact` | Merge duplicate and superseded project lessons. |
 
 ## memory-neural
 
 | Command | Description |
 |---------|-------------|
 | `/prompts:memory` | Search, store, consolidate, and inspect memory. |
+
+## motion-expert
+
+| Command | Description |
+|---------|-------------|
+| `/prompts:motion` | Produce a short product film from a brief. |
 
 ## prompt-engineer
 

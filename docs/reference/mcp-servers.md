@@ -1,58 +1,65 @@
 # MCP Servers
 
-28 Model Context Protocol servers available for global installation.
+The setup lists 24 Model Context Protocol servers (`scripts/lib/install/mcp-catalog.ts`).
+For 13 of them it writes the server into `~/.codex/config.toml`; the 11 marked
+"manual" have no shipped definition, so add them with `codex mcp add`.
 
 ## Installation
 
 During setup, select MCP servers to install globally:
 
 ```
-◆  Select MCP servers to install globally:
-│  ◻ sequential-thinking  Dynamic problem-solving with step-by-step reasoning
-│  ◻ memory               Knowledge graph-based persistent memory system
-│  ◻ context7 [✓]         Up-to-date documentation for any library
-│  ◻ exa [⚠ key missing]  Advanced AI-powered web search and research
+◆  Select MCP servers to enable in ~/.codex/config.toml:
+│  ◻ sequential-thinking [no key needed]
+│  ◻ context7 [✓ key]
+│  ◻ exa [⚠ no key]
+│  ◻ treg [optional key]
 ```
 
-Servers with `[✓]` have API keys configured. Servers with `[⚠ key missing]` require an API key.
+`[✓ key]` means the API key is already stored; `[⚠ no key]` means setup will ask for it.
 
 ## No API Key Required
 
-| Server | Description |
-|--------|-------------|
-| sequential-thinking | Dynamic problem-solving with step-by-step reasoning |
-| memory | Knowledge graph-based persistent memory system |
-| filesystem | Secure local file operations with configurable access |
-| git | Read, search and manipulate local Git repositories |
-| fetch | Web content fetching and conversion for LLMs |
-| time | Time and timezone conversion capabilities |
-| astro-docs | Search official Astro framework documentation |
-| fuse-browser | Browser automation, SERP, visual diff and screenshots |
-| puppeteer | Headless Chrome automation and web scraping |
-| postgres | PostgreSQL database operations and queries |
-| sqlite | SQLite database for local data persistence |
-| docker | Docker container management and operations |
+| Server | Description | Definition |
+|--------|-------------|------------|
+| sequential-thinking | Dynamic problem-solving with step-by-step reasoning | shipped |
+| memory | Knowledge graph-based persistent memory system | shipped |
+| shadcn | shadcn/ui component registry | shipped |
+| next-devtools | Next.js development tools and debugging | shipped |
+| XcodeBuildMCP | Xcode build, run and test automation | shipped |
+| apple-docs | Apple developer documentation and WWDC | shipped |
+| fuse-browser | Browser automation, SERP, visual diff and screenshots | shipped |
+| astro-docs | Search official Astro framework documentation | manual |
+| filesystem | Secure local file operations with configurable access | manual |
+| postgres | PostgreSQL database operations and queries | manual |
+
+## API Key Optional
+
+| Server | Description | Env Variable | Definition |
+|--------|-------------|--------------|------------|
+| treg | Paid tool and data catalog, used by `marketing-expert` | `TREG_TOKEN` | shipped |
+
+Treg is never preselected. Left without a token, you sign in with a treg.to
+account from Codex. With one, `config.toml` holds the variable name
+(`bearer_token_env_var`), never the token.
 
 ## API Key Required
 
-| Server | Description | Env Variable |
-|--------|-------------|--------------|
-| context7 | Up-to-date documentation for any library | `CONTEXT7_API_KEY` |
-| exa | Advanced AI-powered web search and research | `EXA_API_KEY` |
-| magic | AI-powered UI component generation (21st.dev) | `MAGIC_API_KEY` |
-| gemini-design | Google Gemini for frontend generation | `GEMINI_DESIGN_API_KEY` |
-| shadcn | shadcn/ui component registry | - |
-| next-devtools | Next.js development tools and debugging | - |
-| XcodeBuildMCP | Xcode build, run and test automation | - |
-| apple-docs | Apple developer documentation and WWDC | - |
-| github | GitHub repository operations | `GITHUB_TOKEN` |
-| brave-search | Privacy-focused web search engine | `BRAVE_API_KEY` |
-| supabase | Supabase backend-as-a-service | `SUPABASE_ACCESS_TOKEN` |
-| notion | Notion workspace and page management | `NOTION_TOKEN` |
-| slack | Slack workspace messaging | `SLACK_TOKEN` |
-| stripe | Stripe payment processing | `STRIPE_SECRET_KEY` |
-| sentry | Sentry error tracking and monitoring | `SENTRY_AUTH_TOKEN` |
-| replicate | Replicate AI model hosting | `REPLICATE_API_TOKEN` |
+| Server | Description | Env Variable | Definition |
+|--------|-------------|--------------|------------|
+| context7 | Up-to-date documentation for any library | `CONTEXT7_API_KEY` | shipped |
+| exa | Advanced AI-powered web search and research | `EXA_API_KEY` | shipped |
+| serper-search | Google Search and page scraping via Serper | `SERPER_API_KEY` | shipped |
+| magic | AI-powered UI component generation (21st.dev) | `MAGIC_API_KEY` | shipped |
+| gemini-design | Google Gemini for frontend generation | `GEMINI_DESIGN_API_KEY` | shipped |
+| github | GitHub repository operations | `GITHUB_TOKEN` | manual |
+| brave-search | Privacy-focused web search engine | `BRAVE_API_KEY` | manual |
+| supabase | Supabase backend-as-a-service | `SUPABASE_ACCESS_TOKEN` | manual |
+| notion | Notion workspace and page management | `NOTION_TOKEN` | manual |
+| slack | Slack workspace messaging | `SLACK_TOKEN` | manual |
+| stripe | Stripe payment processing | `STRIPE_SECRET_KEY` | manual |
+| sentry | Sentry error tracking and monitoring | `SENTRY_AUTH_TOKEN` | manual |
+| replicate | Replicate AI model hosting | `REPLICATE_API_TOKEN` | manual |
 
 ## API Key URLs
 
@@ -60,6 +67,8 @@ Servers with `[✓]` have API keys configured. Servers with `[⚠ key missing]` 
 |---------|-------------|
 | Context7 | https://context7.com |
 | Exa | https://exa.ai |
+| Serper | https://serper.dev |
+| Treg | https://treg.to |
 | Magic | https://21st.dev |
 | Gemini Design | https://ai.google.dev |
 | GitHub | https://github.com/settings/tokens |
