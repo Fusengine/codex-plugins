@@ -1,6 +1,6 @@
 export type HarnessScope =
 	| "core" | "solid" | "rules" | "carto" | "security" | "changelog"
-	| "aipilot" | "lessons" | "seo" | "memory" | "tailwindcss";
+	| "aipilot" | "lessons" | "seo" | "memory" | "tailwindcss" | "motion";
 export interface HookHandlerTuple {
 	plugin: string;
 	event: string;

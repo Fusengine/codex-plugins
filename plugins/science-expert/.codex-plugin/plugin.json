@@ -1,0 +1,36 @@
+{
+  "name": "science-expert",
+  "version": "1.1.0",
+  "description": "Mathematics and data plugin with two agents: math-physics-expert computes and proves (algorithms, numerics, units and geodesy, physics simulation, optimization, differential testing, security mathematics, accounting, statistics, signals) and data-scientist analyses the user's own data (preparation, anomaly detection, simple machine-learning models, honest evaluation, traceable reports) — every result backed by executed code on Bun, Python stdlib or optional uv",
+  "author": {
+    "name": "Fusengine",
+    "email": "hello@fusengine.ch",
+    "url": "https://github.com/fusengine"
+  },
+  "repository": "https://github.com/fusengine/agents",
+  "homepage": "https://github.com/fusengine/agents",
+  "license": "MIT",
+  "keywords": [
+    "mathematics",
+    "physics",
+    "algorithms",
+    "numerics",
+    "optimization",
+    "statistics",
+    "forecasting",
+    "accounting",
+    "proof",
+    "testing",
+    "data",
+    "data-science",
+    "machine-learning",
+    "anomaly-detection",
+    "reporting"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Science Expert",
+    "shortDescription": "Mathematics, physics and data analysis where every figure comes from executed code",
+    "developerName": "Fusengine"
+  }
+}

@@ -562,5 +562,13 @@
     "event": "PostToolUse",
     "matcher": "",
     "scope": "core"
-  }
+  },
+  { "plugin": "motion-expert", "event": "PreToolUse", "matcher": "Bash", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "PreToolUse", "matcher": "apply_patch", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "PostToolUse", "matcher": "Bash", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "PostToolUse", "matcher": "apply_patch", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "UserPromptSubmit", "matcher": "", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "SubagentStart", "matcher": "", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "SubagentStop", "matcher": "", "scope": "motion" },
+  { "plugin": "motion-expert", "event": "Stop", "matcher": "", "scope": "motion" }
 ]

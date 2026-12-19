@@ -15,6 +15,7 @@ function buildOptions(env: Record<string, string>, available: string[]) {
 		.filter((name) => MCP_CATALOG[name])
 		.map((name) => {
 			const meta = MCP_CATALOG[name];
+			if (meta.optionalApiKey) return { value: name, label: `${name} [optional key]`, hint: meta.description };
 			const keyStatus = meta.requiresApiKey ? (hasKey(env, meta) ? "✓ key" : "⚠ no key") : "no key needed";
 			return { value: name, label: `${name} [${keyStatus}]`, hint: meta.description };
 		});

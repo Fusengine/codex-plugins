@@ -8,6 +8,13 @@ export interface McpMeta {
 	apiKeyEnv?: string;
 	apiKeyUrl?: string;
 	default?: boolean;
+	/** The key is offered but never required: left empty, the user signs in from the client instead. */
+	optionalApiKey?: boolean;
+	/**
+	 * Built-in server definition, used when no plugin `mcp.json.bak` ships this server.
+	 * `bearer_token_env_var` is the NAME of the env var (Codex reads it at runtime), never a value.
+	 */
+	server?: { url: string; bearer_token_env_var?: string };
 }
 
 export const MCP_CATALOG: Record<string, McpMeta> = {
@@ -33,5 +40,14 @@ export const MCP_CATALOG: Record<string, McpMeta> = {
 	stripe: { description: "Stripe payments, invoices, subscriptions", requiresApiKey: true, apiKeyEnv: "STRIPE_SECRET_KEY", apiKeyUrl: "https://dashboard.stripe.com/apikeys" },
 	notion: { description: "Notion pages, databases, knowledge base", requiresApiKey: true, apiKeyEnv: "NOTION_TOKEN", apiKeyUrl: "https://www.notion.so/my-integrations" },
 	"brave-search": { description: "Private web search via Brave API", requiresApiKey: true, apiKeyEnv: "BRAVE_API_KEY", apiKeyUrl: "https://brave.com/search/api" },
+	treg: {
+		description: "Paid tool and data catalog (HTTP); sign in with a treg.to account, or give a token",
+		requiresApiKey: false,
+		optionalApiKey: true,
+		apiKeyEnv: "TREG_TOKEN",
+		apiKeyUrl: "https://treg.to",
+		default: false,
+		server: { url: "https://treg.to/mcp/", bearer_token_env_var: "TREG_TOKEN" },
+	},
 	replicate: { description: "Run 1000+ AI models (HTTP)", requiresApiKey: true, apiKeyEnv: "REPLICATE_API_TOKEN", apiKeyUrl: "https://replicate.com/account/api-tokens" },
 };
