@@ -4,7 +4,7 @@
 
 - Bun, `engines.bun >= 1.2.15` (installed locally: 1.4.4); `"type": "module"`.
 - TypeScript (`typescript ^7.0.2`, `tsconfig.json` at the root); no build step — scripts run with `bun run`.
-- Target: Codex CLI (real-condition runs on `codex-cli 0.169.0`).
+- Target: Codex CLI (last real run on `codex-cli 0.179.0`, 2026-12-19).
 
 ## Key dependencies (`package.json`)
 

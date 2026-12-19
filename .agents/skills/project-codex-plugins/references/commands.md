@@ -30,6 +30,16 @@ Run `bun run validate` as the full gate: its hook check runs `validateHarnessHoo
 | `bun run migrate` | Regenerate `plugins/*` from `../claude-plugins/` (`scripts/migrate.ts`) |
 | `bun run conformance:fix` | `scripts/final-conformance.ts` conformance pass |
 
+## Port a claude-plugins update
+
+`scripts/port/three-way.ts` merges the last ported Claude commit, the new Claude version and Codex: the Claude change comes in, the Codex tuning stays. Source repo: `--source <dir>` or `CLAUDE_PLUGINS_SRC`, default `../claude-plugins`.
+
+1. Dry run: `bun scripts/port/three-way.ts --base <last ported ref> --head <tag>`. Give both refs; the defaults in `scripts/port/args.ts` may be one port behind.
+2. Same command with `--plugin <name> --apply`: writes clean and new files only. `--conflicts-dir <dir outside the repo>` receives the conflicts to merge by hand; `--delete-safe` also deletes files removed upstream and unmodified here.
+3. `ai-pilot` and `design-expert` are skipped by `--apply` unless `--allow-review-only`: review them line by line.
+4. `--verify` lists the Codex-only lines missing compared with `origin/main` and exits 1 if there is any: justify each one in the report. It does not see text that Claude removed and that comes back.
+5. Run the gates above, then a real Codex run (isolation: `pitfalls.md`). Report: `docs/reports/<YYYY-MM-DD>-port-claude-<version>.md`.
+
 ## Harness
 
 | Command | Effect |
@@ -53,4 +63,4 @@ Run `bun run validate` as the full gate: its hook check runs `validateHarnessHoo
 
 ## Release
 
-Every commit, push, PR, merge, tag and release goes through the `commit` agent (`$commit-pro:commit` + `$commit-pro:git-flow`): WIP commits on the working branch, then at the commit cycle push, PR, CI, merge (never squash), tag. It bumps `.codex-plugin/plugin.json` versions, mirrors them in `.agents/plugins/marketplace.json` and appends `CHANGELOG.md`.
+Every commit, push, PR, merge, tag and release goes through the `commit` agent (`$commit-pro:commit` + `$commit-pro:git-flow`): WIP commits on the working branch, then at the commit cycle push, PR, merge (never squash), tag. No CI workflow in this repo (owner, `docs/decisions.md` 2026-12-12): the gates run locally before the merge. The agent bumps `.codex-plugin/plugin.json` versions, mirrors them in `.agents/plugins/marketplace.json` and appends `CHANGELOG.md`.
