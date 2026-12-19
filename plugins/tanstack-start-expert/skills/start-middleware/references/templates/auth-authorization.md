@@ -87,7 +87,9 @@ export const workspaceMiddleware = createMiddleware({ type: 'function' })
   .middleware([authMiddleware]) // session is server-trusted
   .client(async ({ next }) =>
     // The client has no `context.workspaceId`: read the id from where the UI keeps it.
-    // .client() also runs during SSR: guard browser APIs (typeof window !== 'undefined').
+    // .client() also runs during SSR, where localStorage does not exist. A `typeof window` guard
+    // only avoids the ReferenceError: it sends null, which the server's uuid check rejects (500 in a loader).
+    // For SSR loaders, keep the id in a cookie read on both sides (createIsomorphicFn), or set `ssr: false` on the route.
     next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {

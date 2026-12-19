@@ -32,20 +32,20 @@ priority: high
 import { defineAction, ActionError } from 'astro:actions';
 
 handler: async (input, ctx) => {
+  // `locals.user` is set by middleware from a server-side session lookup.
+  if (!ctx.locals.user) {
+    throw new ActionError({
+      code: 'UNAUTHORIZED',
+      message: 'Please log in first.',
+    });
+  }
+
   const user = await db.users.findUnique({ where: { email: input.email } });
 
   if (!user) {
     throw new ActionError({
       code: 'NOT_FOUND',
       message: 'No account found with this email.',
-    });
-  }
-
-  // `locals.user` is set by middleware from a server-side session lookup.
-  if (!ctx.locals.user) {
-    throw new ActionError({
-      code: 'UNAUTHORIZED',
-      message: 'Please log in first.',
     });
   }
 }

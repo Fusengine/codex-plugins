@@ -49,7 +49,9 @@ import { getActiveWorkspaceId } from '~/lib/workspace'
 const workspace = createMiddleware({ type: 'function' })
   .client(async ({ next }) =>
     // Read the id from where the UI keeps it (store, URL, localStorage), not from `context`.
-    // .client() also runs during SSR: guard browser APIs (typeof window !== 'undefined').
+    // .client() also runs during SSR, where localStorage does not exist. A `typeof window` guard
+    // only avoids the ReferenceError: it sends null, which a server that validates the id (see "sendContext Security" below) rejects (500 in a loader).
+    // For SSR loaders, keep the id in a cookie read on both sides (createIsomorphicFn), or set `ssr: false` on the route.
     next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {

@@ -81,5 +81,5 @@ export function LikeButton({ postId, initialLikes }: Props) {
 ---
 import { LikeButton } from '../components/LikeButton.tsx';
 ---
-<LikeButton client:load postId="abc-123" initialLikes={42} />
+<LikeButton client:load postId="3f2c1d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f" initialLikes={42} />
 ```
