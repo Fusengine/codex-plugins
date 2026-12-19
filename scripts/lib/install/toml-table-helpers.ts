@@ -1,8 +1,9 @@
-const TABLE_HEADER = /^\s*\[\[?[^\]]+\]\]?\s*(?:#.*)?$/;
+// `\s*` after the comment, here and below: the `\r` of a CRLF line, which `.` never matches
+const TABLE_HEADER = /^\s*\[\[?[^\]]+\]\]?\s*(?:#.*)?\s*$/;
 
 function tableRange(lines: string[], table: string): [number, number] | undefined {
 	const escaped = table.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	const header = new RegExp(`^\\s*\\[${escaped}\\]\\s*(?:#.*)?$`);
+	const header = new RegExp(`^\\s*\\[${escaped}\\]\\s*(?:#.*)?\\s*$`);
 	const start = lines.findIndex((candidate) => header.test(candidate));
 	if (start < 0) return undefined;
 	const end = lines.findIndex((candidate, index) => index > start && TABLE_HEADER.test(candidate));
@@ -41,6 +42,19 @@ export function hasTableKey(src: string, table: string, key: string): boolean {
 	if (!range) return false;
 	const [start, end] = range;
 	return lines.slice(start + 1, end).some((candidate) => new RegExp(`^\\s*${key}\\s*=`).test(candidate));
+}
+
+/** Raw value text of a key inside one explicit TOML table (trailing comment stripped), or undefined. */
+export function getTableKey(src: string, table: string, key: string): string | undefined {
+	const lines = src.split("\n");
+	const range = tableRange(lines, table);
+	if (!range) return undefined;
+	const [start, end] = range;
+	for (const candidate of lines.slice(start + 1, end)) {
+		const match = candidate.match(new RegExp(`^\\s*${key}\\s*=\\s*(.*?)\\s*(?:#.*)?\\s*$`));
+		if (match) return match[1];
+	}
+	return undefined;
 }
 
 /** Remove a key from one TOML table while preserving its siblings. */

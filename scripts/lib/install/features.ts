@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
 import * as p from "@clack/prompts";
 import { hasKey } from "./toml-helpers";
-import { hasTableKey, removeRootKey, removeTableKey, setTableKey } from "./toml-table-helpers";
+import { getTableKey, hasTableKey, removeRootKey, removeTableKey, setTableKey } from "./toml-table-helpers";
 
 function ensureRootKey(src: string, key: string, value: string): string {
 	if (new RegExp(`^${key}\\s*=`, "m").test(src)) return src;
@@ -27,7 +27,10 @@ export async function ensureFeaturesEnabled(codexHome: string): Promise<void> {
 	next = removeTableKey(next, "features", "plugin_hooks");
 	next = removeTableKey(next, "agents", "max_threads");
 	next = setTableKey(next, "features", "hooks", "true");
-	next = setTableKey(next, "features", "multi_agent", "true");
+	// `features.multi_agent` is deprecated in Codex 0.179 (default true): the old installer's `= true` is dropped,
+	// an explicit `= false` is the owner's own choice and stays.
+	if (getTableKey(next, "features", "multi_agent") === "true") next = removeTableKey(next, "features", "multi_agent");
+	if (/^\s*features\.multi_agent\s*=\s*true\s*(?:#.*)?$/m.test(next.split(/^\s*\[/m)[0] ?? "")) next = removeRootKey(next, "features.multi_agent");
 	next = setTableKey(next, "features.multi_agent_v2", "enabled", "true");
 	next = setTableKey(next, "features.multi_agent_v2", "tool_namespace", '"fusengine_agents"');
 	next = setTableKey(next, "features.multi_agent_v2", "hide_spawn_agent_metadata", "false");

@@ -46,9 +46,9 @@ prompted value.
 | `model` | dynamic visible Codex model catalog | [config-sample](https://developers.openai.com/codex/config-sample) |
 | `model_reasoning_effort` | dynamic per selected model (from the live Codex catalog); shipped agents follow the [Model Policy](docs/workflow/agents.md#model-policy) | same |
 | `personality` | none, friendly, pragmatic | same |
-| `approval_policy` | untrusted, on-request (recommended — model decides when to ask), never | `on-failure` dropped (deprecated by Codex) |
+| `approval_policy` | on-request (pre-selected, recommended — model decides when to ask), never | Codex 0.179 accepts `on-request`, `never` or a `granular` table: `untrusted` is no longer supported and `on-failure` is deprecated, so neither is offered. An existing `approval_policy = "untrusted"` (root, `[profiles.*]`, project tables) is removed at the start of setup — Codex refuses to load a config that holds it — and the default applies; `trust_level = "untrusted"` is another key and is never touched |
 | `sandbox_mode` | read-only, workspace-write, danger-full-access | same |
-| `features.multi_agent` | auto-set `true` | enables stable multi-agent support |
+| `features.multi_agent` | not written | deprecated in Codex 0.179 (default `true`); the `= true` the old installer wrote is removed, an explicit `= false` is kept |
 | `features.multi_agent_v2.enabled` | auto-set `true` | enables the V2 agent lifecycle |
 | `features.multi_agent_v2.tool_namespace` | auto-set `"fusengine_agents"` | project namespace used for native V2 agent tools |
 | `features.multi_agent_v2.hide_spawn_agent_metadata` | auto-set `false` | exposes `agent_type` for exact custom-agent selection |
@@ -66,8 +66,44 @@ not.
 ### MCP API Keys
 
 The setup prompts key by key. Empty input skips a key. Signup URLs are shown as
-placeholders. Values are stored in `~/.codex/.env` with `chmod 600` and are
-loaded by the shell autoloader.
+placeholders. Values are stored in `~/.codex/.env` with `chmod 600`. Codex loads
+that file itself at startup (`$CODEX_HOME/.env`, names starting with `CODEX_`
+excepted; on Codex 0.179 a value in that file wins over the same variable
+exported in your shell), and the shell autoloader also sources it.
+
+Setup never writes a key value into `config.toml`: each server is written with
+the NAME of its variable (`env_vars`, `env_http_headers`,
+`bearer_token_env_var`). Servers that expect their key under another name
+(`magic`, `gemini-design` read `API_KEY`) start through
+`sh -c 'API_KEY="$MAGIC_API_KEY" exec "$@"'`, so those two need a POSIX shell
+(not available on plain Windows).
+
+Existing installs: at the start of setup, a clear key found in a catalogue
+server's table (in `env` or `http_headers`, under the variable name, `API_KEY` or
+`x-api-key`) is moved to `.env` and the table rewritten as references. A table
+setup cannot rewrite safely stays as it is, clear key included, and is reported
+by server name:
+
+- it has fields setup does not manage, or is an inline table: its key is also
+  copied to `.env` when that variable is not set there;
+- `.env` cannot hold the key unchanged for every reader (Codex, bash, zsh, fish),
+  for example a `'` together with a `$`, or a space followed by `#`;
+- `.env` already holds a DIFFERENT value: the variable name is reported too.
+
+Selecting the server in the MCP step then replaces the whole table by
+references: the `.env` value is the one used, and a different value from
+`config.toml` remains only in the timestamped backup. A key placed elsewhere
+(`url`, `args`, another header) is not detected.
+
+New backups (`config.toml.bak*`, `chmod 600`) never hold a migrated key, but they
+do hold the keys of tables left in place. Older timestamped backups with a clear
+key are listed by path and never touched — delete them yourself when you no
+longer need them. `config.toml.bak` is replaced on every run.
+
+In `.env`, put a value that contains `$`, `\`, `"` or a backtick between single
+quotes: between double quotes, Codex or a shell interprets these characters. Setup
+does it for the values it writes, and never rewrites a line whose value does not
+change: an older `KEY="a$b"` line stays as it is, and Codex reads it without `$b`.
 
 | Variable | MCP server | Signup |
 |---|---|---|
@@ -76,12 +112,16 @@ loaded by the shell autoloader.
 | `SERPER_API_KEY` | serper-search Google results | https://serper.dev |
 | `MAGIC_API_KEY` | 21st.dev magic UI generation | https://21st.dev |
 | `GEMINI_DESIGN_API_KEY` | gemini-design AI frontend | https://aistudio.google.com/apikey |
-| `GITHUB_TOKEN` | GitHub MCP | https://github.com/settings/tokens |
 | `TREG_TOKEN` (optional) | treg paid tool and data catalog, used by `marketing-expert` | https://treg.to |
 
-Treg is never preselected. Without `TREG_TOKEN` the server is still added and
-you sign in with a treg.to account from Codex; with it, `config.toml` holds the
-variable name (`bearer_token_env_var`), never the token.
+Treg is never preselected. Without `TREG_TOKEN` the server is still added
+(`url` only: Codex starts on it, then you sign in with `codex mcp login treg` —
+the connection itself is yours to confirm); with it, `config.toml` holds the
+variable name (`bearer_token_env_var`), never the token. Measured on Codex
+0.179: a server whose `bearer_token_env_var` names an unset variable is never
+contacted, so the name is only written when a token exists — add `TREG_TOKEN`
+to `.env` later and run setup again. An unset name in `env_vars` or
+`env_http_headers` is harmless (the server starts, the header is simply absent).
 
 You can pre-export keys before running `setup.sh`; existing environment values
 are detected and the prompt is skipped.
@@ -91,21 +131,24 @@ are detected and the prompt is skipped.
 1. `bun install` - installer dependencies
 2. `codex plugin marketplace add https://github.com/fusengine/codex.git` (or
    direct `~/.codex/config.toml` patch when Codex CLI is unavailable)
-3. Enables hooks and MultiAgentV2 in `~/.codex/config.toml`, removing incompatible legacy agent limits
+3. Enables hooks and MultiAgentV2 in `~/.codex/config.toml`, removing incompatible legacy agent limits and the deprecated `features.multi_agent = true`
 4. Copies `AGENTS.md` to `~/.codex/AGENTS.md` with overwrite prompt
 5. Enables the 30 plugins (`[plugins."NAME@fusengine-codex"] enabled = true`)
 6. Prompts for Codex config and auto-sets `suppress_unstable_features_warning`
 7. Prompts for API keys and writes `~/.codex/.env` with `chmod 600`
 8. Installs the shell autoloader
-9. Resolves `${VAR}` placeholders from plugin `mcp.json.bak` files into static
-   `[mcp_servers.X]` blocks in `~/.codex/config.toml`
+9. Turns the `${VAR}` placeholders of plugin `mcp.json.bak` files into
+   `[mcp_servers.X]` blocks in `~/.codex/config.toml` that reference the variable
+   NAMES (never the values)
 10. Prints the final MCP report and missing environment variables
 
-> **Why resolve variables during setup?** Codex CLI 0.130.x does not interpolate
-> `${VAR}` in plugin `mcp.json.bak` files
-> ([openai/codex#19582](https://github.com/openai/codex/issues/19582)). The
-> configurator resolves values during installation so Codex receives static
-> config entries.
+> **Why references, not values?** Codex CLI does not interpolate `${VAR}` in
+> plugin `mcp.json.bak` files
+> ([openai/codex#19582](https://github.com/openai/codex/issues/19582)), and a
+> value written into `config.toml` would sit there in clear (and in every
+> backup). The configurator writes `env_vars` / `env_http_headers` /
+> `bearer_token_env_var` instead; Codex reads the values from `~/.codex/.env`.
+> Before anything else, setup also cleans an existing `config.toml` (see above).
 
 ## Plugin Inventory
 
@@ -176,20 +219,21 @@ Every event is wired by at least one plugin; `PermissionRequest`, `PreCompact`
 and `PostCompact` by `core-guards` only. `scripts/lib/hooks-validation.ts`
 rejects any other event name.
 
-### 24 MCP Servers In The Setup List
+### 13 MCP Servers In The Setup List
 
-The `mcp-select` prompt shows the 24 entries of
-`scripts/lib/install/mcp-catalog.ts`.
+The `mcp-select` prompt offers only servers setup can really install: the 13
+that have a definition (`exa`, `sequential-thinking`, `context7`,
+`gemini-design`, `shadcn`, `magic`, `memory`, `next-devtools`, `XcodeBuildMCP`,
+`apple-docs`, `fuse-browser`, `serper-search` defined in the plugins'
+`mcp.json.bak`, and `treg` defined in the catalog, never preselected). Each one
+selected is written to `config.toml`.
 
-**Written to `config.toml` when selected (13):** `exa`, `sequential-thinking`,
-`context7`, `gemini-design`, `shadcn`, `magic`, `memory`, `next-devtools`,
-`XcodeBuildMCP`, `apple-docs`, `fuse-browser`, `serper-search` (defined in the
-plugins' `mcp.json.bak`) and `treg` (defined in the catalog, never preselected).
-
-**Listed without a server definition (11):** `astro-docs`, `filesystem`,
-`postgres`, `github`, `supabase`, `slack`, `sentry`, `stripe`, `notion`,
-`brave-search`, `replicate`. Setup stores their key when they need one, but
-writes no `[mcp_servers.*]` block: add the server with `codex mcp add`.
+**No longer offered (11):** `astro-docs`, `filesystem`, `postgres`, `github`,
+`supabase`, `slack`, `sentry`, `stripe`, `notion`, `brave-search`, `replicate`
+have no server definition in this repository (no command or URL to write), so
+selecting them could only do nothing. Their metadata stays in
+`scripts/lib/install/mcp-catalog.ts`; add such a server yourself with
+`codex mcp add`.
 
 ## Layout
 

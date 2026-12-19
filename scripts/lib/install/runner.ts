@@ -13,6 +13,8 @@ import { promptHooksTrust } from "./hooks-trust";
 import { ensureApprovalPolicy } from "./exec-policy-approval";
 import { installAgents, installCommands } from "./install-agents";
 import { backupConfig } from "./backup";
+import { sanitizeConfig } from "./config-sanitize";
+import { logSanitizeReport } from "./config-sanitize-log";
 import { scanAndPrepare } from "./setup-plugins";
 import { promptPerfEnv } from "./perf-env";
 import { runEnvPromptBlock } from "./runner-env";
@@ -72,6 +74,9 @@ function reportInstalledState(opts: SetupOptions): void {
 }
 
 export async function runCodexSetup(opts: SetupOptions): Promise<void> {
+	// First, before any Codex CLI call: an existing config holding `untrusted` makes Codex 0.179 refuse to load,
+	// and clear API keys leave config.toml for .env (backed up clean). Then the usual snapshot.
+	logSanitizeReport(await sanitizeConfig(opts.codexHome));
 	await backupConfig(opts.codexHome);
 	cleanupDeprecatedCodexFlags(opts.codexHome);
 	await scanAndPrepare(join(opts.projectRoot, "plugins"));

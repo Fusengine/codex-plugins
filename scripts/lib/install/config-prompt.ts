@@ -12,9 +12,9 @@ import { listCodexModels, type CodexModel } from "./model-catalog";
 
 export type ModelLoader = (codexHome: string) => Promise<CodexModel[]>;
 
-async function pick(label: string, options: Choice[], current: boolean): Promise<string | null> {
+async function pick(label: string, options: Choice[], current: boolean, initialValue?: string): Promise<string | null> {
 	const message = current ? `${label} (set — pick to override or skip)` : label;
-	const choice = await p.select({ message, options: [...options, { value: "__skip", label: "(skip)" }] });
+	const choice = await p.select({ message, options: [...options, { value: "__skip", label: "(skip)" }], initialValue });
 	if (p.isCancel(choice) || choice === "__skip") return null;
 	return choice as string;
 }
@@ -36,16 +36,17 @@ export async function promptCodexConfig(codexHome: string, loadModels: ModelLoad
 		p.log.warn("Codex model catalog unavailable — model selection skipped");
 	}
 
-	const fields: Array<[string, Choice[]]> = [
+	// Third item: the pre-selected answer (a bare Enter must land on a value Codex accepts).
+	const fields: Array<[string, Choice[], string?]> = [
 		["model_reasoning_effort", effortChoices(models, getRootKey(next, "model"))],
 		["personality", PERSONALITIES],
-		["approval_policy", APPROVALS],
+		["approval_policy", APPROVALS, APPROVALS[0]?.value],
 		["sandbox_mode", SANDBOXES],
 	];
 
 	let changes = next === existing ? 0 : 1;
-	for (const [key, options] of fields) {
-		const value = await pick(key, options, hasKey(next, key));
+	for (const [key, options, initial] of fields) {
+		const value = await pick(key, options, hasKey(next, key), initial);
 		if (value !== null) {
 			next = setRootKey(next, key, value);
 			changes++;
