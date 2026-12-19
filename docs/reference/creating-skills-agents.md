@@ -54,7 +54,7 @@ There is **no** `color`, `tools`, or `hooks` frontmatter on a Codex agent. Tool 
 ### Model policy
 
 The current matrix (2026-11-18 owner decision: `gpt-6.2-sol` default,
-`gpt-6.1-terra` for a non-core minority and `security-expert`, efforts
+`gpt-6.1-terra` for a non-core minority (`security-expert` moved to Sol 6.2 / `high` on 2026-12-19), efforts
 `medium`/`high` only), its per-agent assignment and its sourced rationale
 live only in [`docs/workflow/agents.md` § Model
 Policy](../workflow/agents.md#model-policy), not reproduced here, to avoid

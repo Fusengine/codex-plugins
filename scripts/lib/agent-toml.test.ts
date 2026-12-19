@@ -21,7 +21,7 @@ const EXPECTED_PROFILES: Record<string, readonly [string, string]> = Object.from
 	...JUDGE_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
 	...DESIGN_TIER.map((name) => [name, ["gpt-6.3-astra", "medium"]]),
 	...NON_CORE_TIER.map((name) => [name, ["gpt-6.1-terra", "medium"]]),
-	...SECURITY_TIER.map((name) => [name, ["gpt-6.1-terra", "high"]]),
+	...SECURITY_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
 ]);
 
 function agentSource(name: string, model?: string): string {
@@ -35,7 +35,7 @@ test("selects name-specific profiles over Claude source model tiers", () => {
 		{ name: "design-expert", input: "sonnet", expectedModel: "gpt-6.3-astra", expectedEffort: "medium" },
 		{ name: "challenger", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "sniper", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
-		{ name: "security-expert", input: "opus", expectedModel: "gpt-6.1-terra", expectedEffort: "high" },
+		{ name: "security-expert", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "commit", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "medium" },
 		{ name: "sniper-faster", input: "haiku", expectedModel: "gpt-6.1-terra", expectedEffort: "medium" },
 		{ name: "typescript-expert", input: "sonnet", expectedModel: "gpt-6.2-sol", expectedEffort: "medium" },

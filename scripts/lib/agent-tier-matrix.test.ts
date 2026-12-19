@@ -30,6 +30,7 @@ import { DEFAULT_NAMES, DESIGN_NAMES, EXPECTED_AGENT_TOTAL, JUDGE_NAMES, NON_COR
 type ShippedProfile = { model: string; effort: string };
 
 // Name lists live in `agent-tier-fixture.ts` (the one literal table).
+// SECURITY tier: Sol 6.2/high (owner « Terra 6.1 high security-expert je dirai sol high », 2026-12-19, docs/decisions.md; was Terra 6.1/high since 2026-11-18).
 // DESIGN tier: Astra 6.3/medium (owner « design-expert je dirait astra medium il est bon », 2026-12-19, docs/decisions.md; was Sol/high since 2026-12-06, Sol/max since 2026-11-19).
 /** Literal tier → profile table, deliberately duplicated from the source's `TIER_PROFILES`. */
 const EXPECTED_TIER_PROFILES = {
@@ -37,7 +38,7 @@ const EXPECTED_TIER_PROFILES = {
 	JUDGE: { model: "gpt-6.2-sol", effort: "high" },
 	DESIGN: { model: "gpt-6.3-astra", effort: "medium" },
 	NON_CORE: { model: "gpt-6.1-terra", effort: "medium" },
-	SECURITY: { model: "gpt-6.1-terra", effort: "high" },
+	SECURITY: { model: "gpt-6.2-sol", effort: "high" },
 };
 const AGENT_TOML_SOURCE = "scripts/lib/agent-toml.ts";
 /** End of the policy JSDoc region in `agent-toml.ts`: everything before this anchor is the cited text. */
@@ -85,7 +86,7 @@ function baselineV1_0_50(): Record<string, ShippedProfile> {
 
 test("shipped agent TOMLs match the exact tier matrix (Sol 6.2 fleet, Astra 6.3 design)", () => {
 	const profiles = shippedProfiles();
-	const byTier: Record<string, string[]> = { "gpt-6.2-sol|medium": [], "gpt-6.2-sol|high": [], "gpt-6.3-astra|medium": [], "gpt-6.1-terra|medium": [], "gpt-6.1-terra|high": [] };
+	const byTier: Record<string, string[]> = { "gpt-6.2-sol|medium": [], "gpt-6.2-sol|high": [], "gpt-6.3-astra|medium": [], "gpt-6.1-terra|medium": [] };
 	const outsideMatrix: string[] = [];
 	for (const [name, profile] of profiles) {
 		const key = `${profile.model}|${profile.effort}`;
@@ -95,11 +96,11 @@ test("shipped agent TOMLs match the exact tier matrix (Sol 6.2 fleet, Astra 6.3 
 
 	expect(profiles.size).toBe(EXPECTED_AGENT_TOTAL);
 	expect(byTier["gpt-6.2-sol|medium"]!.sort()).toEqual([...DEFAULT_NAMES].sort());
-	expect(byTier["gpt-6.2-sol|high"]!.sort()).toEqual([...JUDGE_NAMES].sort());
+	// Sol/high = JUDGE + SECURITY (owner decision 2026-12-19: security-expert moved from Terra/high to Sol/high).
+	expect(byTier["gpt-6.2-sol|high"]!.sort()).toEqual([...JUDGE_NAMES, ...SECURITY_NAMES].sort());
 	// DESIGN is the only Astra 6.3 tier (owner decision 2026-12-19).
 	expect(byTier["gpt-6.3-astra|medium"]!.sort()).toEqual([...DESIGN_NAMES].sort());
 	expect(byTier["gpt-6.1-terra|medium"]!.sort()).toEqual([...NON_CORE_NAMES].sort());
-	expect(byTier["gpt-6.1-terra|high"]!.sort()).toEqual([...SECURITY_NAMES].sort());
 	expect(DESIGN_NAMES).toHaveLength(1);
 	expect(SECURITY_NAMES).toHaveLength(1);
 	const listed = [...DEFAULT_NAMES, ...JUDGE_NAMES, ...DESIGN_NAMES, ...NON_CORE_NAMES, ...SECURITY_NAMES];

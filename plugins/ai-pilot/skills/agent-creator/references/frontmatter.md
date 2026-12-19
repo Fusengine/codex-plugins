@@ -78,7 +78,7 @@ Five role tiers (29 + 7 + 1 + 8 + 1 = 46), mirroring the Model Tier Matrix in
 | `JUDGE` (7) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator`, `motion-critic` |
 | `DESIGN` (1) | `gpt-6.3-astra` / `medium` | `design-expert` (named tier; `max` 2026-11-19, `high` 2026-12-06, Astra 6.3 `medium` 2026-12-19) |
 | `NON_CORE` (8) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher`, `cleaner` |
-| `SECURITY` (1) | `gpt-6.1-terra` / `high` | `security-expert` |
+| `SECURITY` (1) | `gpt-6.2-sol` / `high` | `security-expert` (named tier, single agent; 2026-12-19) |
 
 Never `ultra` or `max` effort, never a model other than `gpt-6.2-sol` /
 `gpt-6.3-astra` (`design-expert` only) / `gpt-6.1-terra`, never a bare alias; any other model or effort needs a new

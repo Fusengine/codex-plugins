@@ -29,8 +29,8 @@ export type AgentTier = "DEFAULT" | "JUDGE" | "DESIGN" | "NON_CORE" | "SECURITY"
  * (6: `sniper`, `challenger`, `brainstorming`, `prompt-engineer`,
  * `skill-creator`, `solid-orchestrator`), `DESIGN` (1: `design-expert`, see
  * below), `NON_CORE` (7: utility agents such as
- * `websearch` and `sniper-faster`) and `SECURITY` (1: `security-expert`, a
- * capability exception that stays on the Terra model). 2026-11-19 "design-expert
+ * `websearch` and `sniper-faster`) and `SECURITY` (1: `security-expert`, then a
+ * capability exception on the Terra model). 2026-11-19 "design-expert
  * max" (owner « Oui, en max », docs/decisions.md): `design-expert` moved from
  * `JUDGE` (Sol/high) to `DESIGN` (Sol/max), a named exception. 2026-12-06
  * "design-expert high" (owner « Oui, high », docs/decisions.md) supersedes it:
@@ -39,7 +39,10 @@ export type AgentTier = "DEFAULT" | "JUDGE" | "DESIGN" | "NON_CORE" | "SECURITY"
  * astra medium il est bon », docs/decisions.md) supersedes the 2026-12-06 and
  * 2026-12-08 decisions for this agent only: `DESIGN` is the Astra 6.3 model
  * (`gpt-6.3-astra`) at `medium`, the one tier on that model; every other
- * agent is unchanged. Superseded policies and their rationale live only in docs/workflow/agents.md
+ * agent is unchanged. 2026-12-19 "security-expert sol high" (owner « Terra 6.1
+ * high security-expert je dirai sol high », docs/decisions.md): `SECURITY` is
+ * the Sol 6.2 model at `high`, the Terra exception ends; the tier keeps its own
+ * name (single agent). Superseded policies and their rationale live only in docs/workflow/agents.md
  * § Model Policy.
  */
 export const TIER_PROFILES: Record<AgentTier, ModelProfile> = {
@@ -47,7 +50,7 @@ export const TIER_PROFILES: Record<AgentTier, ModelProfile> = {
 	JUDGE: { model: "gpt-6.2-sol", effort: "high" },
 	DESIGN: { model: "gpt-6.3-astra", effort: "medium" },
 	NON_CORE: { model: "gpt-6.1-terra", effort: "medium" },
-	SECURITY: { model: "gpt-6.1-terra", effort: "high" },
+	SECURITY: { model: "gpt-6.2-sol", effort: "high" },
 };
 
 /**

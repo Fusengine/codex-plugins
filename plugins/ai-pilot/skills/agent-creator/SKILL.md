@@ -89,7 +89,7 @@ plugins/<plugin-name>/
 
 ## Model Tier Matrix
 
-Choose the tier explicitly — always the full model id, never a bare alias. Five role tiers (29 + 7 + 1 + 8 + 1 = 46); `gpt-6.2-sol` is the fleet default, `gpt-6.1-terra` is kept only for non-core tasks and the security exception:
+Choose the tier explicitly — always the full model id, never a bare alias. Five role tiers (29 + 7 + 1 + 8 + 1 = 46); `gpt-6.2-sol` is the fleet default, `gpt-6.1-terra` is kept only for non-core tasks:
 
 | Tier | Model / effort | Agents |
 |------|----------------|--------|
@@ -97,7 +97,7 @@ Choose the tier explicitly — always the full model id, never a bare alias. Fiv
 | `JUDGE` (7) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator`, `motion-critic` |
 | `DESIGN` (1) | `gpt-6.3-astra` / `medium` | `design-expert` (named tier; `max` from 2026-11-19, `high` 2026-12-06, Astra 6.3 `medium` by owner decision 2026-12-19) |
 | `NON_CORE` (8) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher`, `cleaner` |
-| `SECURITY` (1) | `gpt-6.1-terra` / `high` | `security-expert` |
+| `SECURITY` (1) | `gpt-6.2-sol` / `high` | `security-expert` (named tier, single agent; owner decision 2026-12-19) |
 
 Never `ultra` effort, never `max` for any agent, and never a model other than `gpt-6.2-sol` / `gpt-6.3-astra` (`design-expert` only) / `gpt-6.1-terra`; any other model or effort needs a new owner decision. Owner correction rule: the owner's direct observation of a model's output outranks an older benchmark — a model/effort change the owner decided is applied without a new benchmark gate, and residual risks go to the real-condition run.
 
@@ -179,4 +179,4 @@ Use **`skill-creator`** to create skills for the agent:
 - Skip the Agent Workflow section inside `developer_instructions`
 - Put a hooks table, a tool list, or a display color on the agent TOML
 - Create an agent without its skills
-- Assign a bare alias, any model other than `gpt-6.2-sol` / `gpt-6.1-terra`, or `ultra` or `max` effort to any agent — always the full model id with the effort set by the Model Tier Matrix
+- Assign a bare alias, any model other than `gpt-6.2-sol` / `gpt-6.3-astra` (`design-expert` only) / `gpt-6.1-terra`, or `ultra` or `max` effort to any agent — always the full model id with the effort set by the Model Tier Matrix
