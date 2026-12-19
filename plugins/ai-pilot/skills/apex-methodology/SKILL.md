@@ -91,10 +91,9 @@ This creates `.codex/apex/task.json` (documentation consultation status) and `.c
 ### Interface Location
 
 ```text
-✅ src/interfaces/     (global)
-✅ src/types/          (type definitions)
-✅ Contracts/          (PHP/Laravel)
-❌ NEVER in component files
+✅ In the module that uses it; in the shared folder when several do
+✅ Paths per language: rule 04-solid-dry-rules, then the stack's SOLID skill
+❌ Never in component files
 ```
 
 ### Agent Usage

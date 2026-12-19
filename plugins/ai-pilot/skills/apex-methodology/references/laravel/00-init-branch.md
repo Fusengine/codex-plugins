@@ -22,18 +22,16 @@ next_step: references/laravel/01-analyze-code.md
 ### Format
 
 ```text
-<type>/<issue-id>-<short-description>
+<type>/<scope>
 ```
 
 ### Types for Laravel
 
 | Type | Use Case | Example |
 | --- | --- | --- |
-| `feature/` | New functionality | `feature/123-user-api` |
-| `fix/` | Bug fixes | `fix/456-auth-middleware` |
-| `hotfix/` | Urgent production fix | `hotfix/789-sql-injection` |
-| `refactor/` | Code improvement | `refactor/321-service-layer` |
-| `migration/` | Database changes | `migration/654-add-orders` |
+| `feat/` | New functionality, database changes | `feat/user-api` |
+| `fix/` | Bug fixes, urgent production fixes | `fix/auth-middleware` |
+| `refactor/` | Code improvement | `refactor/service-layer` |
 
 ---
 
@@ -50,7 +48,7 @@ git pull origin main
 ### Step 2: Create Branch
 
 ```bash
-git checkout -b feature/ISSUE-123-short-description
+git checkout -b feat/user-api
 ```
 
 ### Step 3: Install Dependencies

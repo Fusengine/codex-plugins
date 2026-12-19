@@ -148,7 +148,7 @@ export async function GET() {
 
 ```typescript
 // modules/users/src/services/user.service.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import type { User, CreateUserInput } from '../interfaces/user.interface'
 
 /**

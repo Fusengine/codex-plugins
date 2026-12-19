@@ -2,7 +2,7 @@
 name: sources
 description: Official Codex documentation URLs and fetch strategies
 when-to-use: When fetching Codex updates from official sources
-keywords: urls, docs, changelog, fetch, claude-code
+keywords: urls, docs, changelog, fetch, codex
 priority: high
 related: templates/changelog-report.md
 ---
@@ -13,21 +13,21 @@ related: templates/changelog-report.md
 
 | Page | URL | Content |
 |------|-----|---------|
-| Changelog | `code.claude.com/docs/en/changelog.md` | Release notes |
-| Docs Index | `code.claude.com/docs/llms.txt` | All pages list |
-| Hooks | `code.claude.com/docs/en/hooks.md` | Hook API reference |
-| Plugins | `code.claude.com/docs/en/plugins-reference.md` | Plugin schema |
-| Skills | `code.claude.com/docs/en/skills.md` | Skill format |
-| Sub-agents | `code.claude.com/docs/en/sub-agents.md` | Agent config |
-| Agent Teams | `code.claude.com/docs/en/agent-teams.md` | Team delegation |
-| CLI Reference | `code.claude.com/docs/en/cli-reference.md` | Commands/flags |
-| MCP | `code.claude.com/docs/en/mcp.md` | MCP server config |
-| Settings | `code.claude.com/docs/en/settings.md` | Config scopes |
+| Releases | `github.com/openai/codex/releases` | Release notes per tag |
+| Changelog | `learn.chatgpt.com/docs/changelog` (no `.md` twin) | Release notes |
+| Docs Index | `learn.chatgpt.com/docs/llms.txt` | All pages list |
+| Hooks | `learn.chatgpt.com/docs/hooks.md` | Hook API reference |
+| Plugins | `learn.chatgpt.com/docs/build-plugins.md` | Building plugins |
+| Skills | `learn.chatgpt.com/docs/build-skills.md` | Skill format |
+| Subagents | `learn.chatgpt.com/docs/agent-configuration/subagents.md` | Agent config |
+| CLI | `learn.chatgpt.com/docs/codex/cli.md` | Codex CLI |
+| MCP | `learn.chatgpt.com/docs/extend/mcp.md` | MCP server config |
+| Configuration | `learn.chatgpt.com/docs/config-file/config-reference.md` | Every `config.toml` key |
 
 ## Fetch Strategy
 
 1. Start with `llms.txt` to detect new pages
-2. Fetch `changelog.md` for version updates
+2. Read the GitHub releases for version updates (command in the skill)
 3. Fetch API pages (hooks, plugins, skills) for schema changes
 4. Compare page count/content with last check
 

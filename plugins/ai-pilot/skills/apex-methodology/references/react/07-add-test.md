@@ -113,9 +113,20 @@ describe('UserCard', () => {
 ## Hook Test Template
 
 ```typescript
-// modules/users/src/hooks/useUser.test.ts
+// modules/users/src/queries/useUser.test.tsx
+import type { ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
+import { userService } from '../services/user.service'
 import { useUser } from './useUser'
+
+/** Fresh client per test: no shared cache, no retry delay. */
+function createWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+}
 
 vi.mock('../services/user.service', () => ({
   userService: {
@@ -125,7 +136,7 @@ vi.mock('../services/user.service', () => ({
 
 describe('useUser', () => {
   it('should return user after loading', async () => {
-    const { result } = renderHook(() => useUser('1'))
+    const { result } = renderHook(() => useUser('1'), { wrapper: createWrapper() })
 
     expect(result.current.loading).toBe(true)
 
@@ -139,7 +150,7 @@ describe('useUser', () => {
   it('should return null for invalid id', async () => {
     vi.mocked(userService.getById).mockResolvedValueOnce(null)
 
-    const { result } = renderHook(() => useUser('invalid'))
+    const { result } = renderHook(() => useUser('invalid'), { wrapper: createWrapper() })
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false)

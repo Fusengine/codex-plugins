@@ -74,13 +74,13 @@ Brief description of design changes (1-2 sentences).
 ## Title Convention
 
 ```text
-design(scope): description
+<type>(<scope>): <description>
 
 Examples:
-- design(hero): add hero section with animations
-- design(cards): update card hover effects
-- design(theme): implement dark mode
-- design(a11y): improve focus states
+- feat(hero): add hero section with animations
+- style(cards): update card hover effects
+- feat(theme): implement dark mode
+- fix(a11y): improve focus states
 ```
 
 ---

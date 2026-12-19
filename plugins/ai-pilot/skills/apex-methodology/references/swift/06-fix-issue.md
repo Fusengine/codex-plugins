@@ -72,7 +72,7 @@ data = try await service.fetch()
 
 ```bash
 git checkout develop && git pull
-git checkout -b bugfix/ISSUE-123-profile-crash
+git checkout -b fix/profile-crash
 ```
 
 ## 4. Write Failing Test First

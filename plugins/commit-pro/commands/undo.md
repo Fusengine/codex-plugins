@@ -28,7 +28,7 @@ Safely undo the last commit while keeping changes.
 IF the last commit is already pushed to remote:
 - **REFUSE** to reset
 - Explain: "Cannot undo pushed commits with reset."
-- Suggest: `git revert HEAD` to create a reverting commit
+- Suggest: `git revert HEAD` to create a reverting commit, on a working branch (`commit` command Step 0)
 - Ask confirmation before executing revert
 
 IF the last commit is NOT pushed:

@@ -143,7 +143,7 @@ import type { User } from '@/modules/users/src/interfaces/user.interface'
 
 // WRONG - Direct imports bypassing module
 import { UserList } from '@/components/UserList'
-import { prisma } from '@prisma/client'
+import { PrismaClient } from '@/generated/prisma/client'
 ```
 
 ---

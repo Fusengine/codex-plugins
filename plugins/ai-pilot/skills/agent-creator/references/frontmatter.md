@@ -69,19 +69,19 @@ that — never add `color`, a `tools` list, or a `hooks` table here.
 
 ## Model Selection
 
-Four role tiers (25 + 7 + 7 + 1 = 40), mirroring the Model Tier Matrix in
+Five role tiers (29 + 7 + 1 + 8 + 1 = 46), mirroring the Model Tier Matrix in
 `SKILL.md`:
 
 | Tier | `model` / effort | Agents |
 |------|-------------------|--------|
-| `DEFAULT` (25) | `gpt-6.2-sol` / `medium` | Every agent not listed below, incl. code executors and `commit` — the default for any new agent |
-| `JUDGE` (6) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator` |
-| `DESIGN` (1) | `gpt-6.2-sol` / `high` | `design-expert` (named tier; `max` 2026-11-19, back to `high` 2026-12-06) |
-| `NON_CORE` (7) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher` |
+| `DEFAULT` (29) | `gpt-6.2-sol` / `medium` | Every agent not listed below, incl. code executors and `commit` — the default for any new agent |
+| `JUDGE` (7) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator`, `motion-critic` |
+| `DESIGN` (1) | `gpt-6.3-astra` / `medium` | `design-expert` (named tier; `max` 2026-11-19, `high` 2026-12-06, Astra 6.3 `medium` 2026-12-19) |
+| `NON_CORE` (8) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher`, `cleaner` |
 | `SECURITY` (1) | `gpt-6.1-terra` / `high` | `security-expert` |
 
 Never `ultra` or `max` effort, never a model other than `gpt-6.2-sol` /
-`gpt-6.1-terra`, never a bare alias; any other model or effort needs a new
+`gpt-6.3-astra` (`design-expert` only) / `gpt-6.1-terra`, never a bare alias; any other model or effort needs a new
 owner decision. Rationale, decision dates and every superseded policy live
 only in [`docs/workflow/agents.md` § Model
 Policy](../../../../../docs/workflow/agents.md#model-policy) — not

@@ -8,7 +8,7 @@ description: Full step-by-step APEX flows for Standard Feature, Bug Fix, and Hot
 ## Standard Feature Flow
 
 ```text
-1. 00-init-branch     → git checkout -b feature/xxx
+1. 00-init-branch     → git checkout -b feat/xxx
 2. 00.5-brainstorm    → Launched in the SAME message as the 01 trio; ask questions, propose alternatives, get design approval (owner's mandate already settled the design → it records it and asks nothing, still launched)
 3. 01-analyze-code    → explore-codebase + research-expert
 4. 02-features-plan   → update_plan task breakdown
@@ -36,7 +36,7 @@ description: Full step-by-step APEX flows for Standard Feature, Bug Fix, and Hot
 ## Hotfix Flow
 
 ```text
-1. 00-init-branch     → git checkout -b hotfix/xxx
+1. 00-init-branch     → git checkout -b fix/xxx
 2. 03-execution       → Minimal fix only
 3. 03.7-verification  → Verify fix resolves the issue
 4. 04-validation      → sniper agent

@@ -5,19 +5,21 @@
 | Condition | Architecture |
 |---|---|
 | `FuseCore/` dir + `artisan` file exist | FuseCore modular |
-| Neither condition met | Standard modular |
+| `app/Modules/` exists | Standard modular: an existing layout, kept as it is |
+| Neither | Plain Laravel (`app/Services/`, `app/Contracts/`…): this migration is what turns it into FuseCore modules |
 
 ## 2. Target Structure
 
 **FuseCore:**
 ```
-FuseCore/{Module}/App/{Models,Services,Controllers,Requests,
-  Events,Listeners,Jobs,Commands,Repositories,Observers,
-  Policies,Mail,Notifications,Resources,Console,Middleware}/
+FuseCore/{Module}/App/{Models,Services,Actions,Contracts,DTOs,
+  Events,Listeners,Jobs,Repositories,Observers,
+  Policies,Mail,Notifications,Console}/
+FuseCore/{Module}/App/Http/{Controllers,Requests,Resources,Middleware}/
 FuseCore/{Module}/module.json
 ```
 
-**Standard modular:**
+**Standard modular** (only in a project that already uses it, rule `04-solid-dry-rules`; never the target of a new migration):
 ```
 app/Modules/{Module}/{Models,Services,Controllers,...}/
 ```
@@ -35,11 +37,11 @@ app/Modules/{Module}/{Models,Services,Controllers,...}/
 ## 4. Migration Steps
 
 1. **Identify module** — group related classes by business domain
-2. **Create directory** — `FuseCore/{Module}/App/` (or `app/Modules/{Module}/`)
+2. **Create directory** — `FuseCore/{Module}/App/` (`app/Modules/{Module}/` in a project already laid out that way)
 3. **Create module.json** — add required fields (name, namespace, version)
 4. **Move files** — relocate classes into the module subdirectory
 5. **Update namespaces** — adjust `namespace` declarations and `use` imports
-6. **Move shared code to Core** — anything used by 2+ modules goes to `FuseCore/Core/`
+6. **Move shared code to Core** — anything used by 2+ modules goes to `FuseCore/Core/App/`, interfaces to `FuseCore/Core/App/Contracts/`
 7. **Validate** — run `php artisan` and confirm no class resolution errors
 
 ## 5. Cross-Module Isolation Rules

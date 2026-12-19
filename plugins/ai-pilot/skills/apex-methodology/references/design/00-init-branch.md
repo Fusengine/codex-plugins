@@ -13,32 +13,31 @@ next_step: references/design/01-analyze-design.md
 
 ```bash
 # Feature design
-git checkout -b design/TICKET-123-hero-section
+git checkout -b feat/hero-section
 
 # Redesign
-git checkout -b design/TICKET-456-redesign-dashboard
+git checkout -b style/redesign-dashboard
 
 # Component
-git checkout -b design/TICKET-789-new-button-variants
+git checkout -b feat/button-variants
 ```
 
 ## Naming Convention
 
 ```text
-design/[TICKET]-[short-description]
+<type>/<scope>
 
 Examples:
-- design/UI-001-landing-page
-- design/UI-002-dark-mode
-- design/FEAT-123-pricing-cards
+- feat/landing-page
+- feat/dark-mode
+- style/pricing-cards
 ```
 
 ## Pre-flight Checklist
 
 ```text
 [ ] On latest develop/main
-[ ] Branch created with design/ prefix
-[ ] Ticket/task ID included
+[ ] Branch created with feat/, fix/ or style/ prefix
 [ ] Description is clear and short
 ```
 
@@ -49,7 +48,7 @@ Examples:
 git checkout develop && git pull
 
 # Create branch
-git checkout -b design/UI-001-hero-section
+git checkout -b feat/hero-section
 
 # Verify
 git branch --show-current

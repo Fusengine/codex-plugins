@@ -37,7 +37,7 @@ next_step: references/laravel/06-fix-issue.md
 [ ] Requests in app/Http/Requests/
 [ ] Resources in app/Http/Resources/
 [ ] Services in app/Services/
-[ ] Contracts in app/Contracts/
+[ ] Contracts in app/Contracts/ (with modules: these folders under FuseCore/[Module]/App/)
 ```
 
 ---

@@ -190,7 +190,7 @@ Tests:
 ## Ready for Hand-off
 
 **Title:** feat(posts): add Post CRUD API
-**Branch:** feature/123-post-crud
+**Branch:** feat/post-crud
 
 ### Quality Status
 - Larastan: PASS

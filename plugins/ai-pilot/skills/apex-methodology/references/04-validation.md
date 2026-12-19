@@ -59,7 +59,7 @@ A check that has no tool in the project is vacant, not green. No linter, no type
 ### Mandatory After Every Change
 
 ```text
-sniper agent performs 6-phase validation:
+sniper agent performs 7-phase validation:
 
 Phase 1: explore-codebase
 → Verify file structure
@@ -72,16 +72,19 @@ Phase 3: grep usages
 → Find all references
 → Check for breaks
 
-Phase 4: run linters
+Phase 4: jscpd DRY scan
+→ Detect duplicated code
+
+Phase 5: run linters
 → Language-specific linters
 → Type checks
 → Style violations
 
-Phase 5: apply fixes
+Phase 6: apply fixes
 → Auto-fix what's possible
 → Manual fixes for complex issues
 
-Phase 6: ZERO errors
+Phase 7: zero errors
 → Must pass completely
 → No warnings ignored
 → A gate with no tool in the project is vacant: create the check or report "not verified" (Vacant Gate above)
@@ -250,9 +253,9 @@ Fix: Verify path, check exports, check package installed
 
 ```text
 □ sniper agent launched
-□ All 6 phases completed
-□ ZERO linter errors
-□ ZERO type errors
+□ All 7 phases completed
+□ Zero linter errors
+□ Zero type errors
 □ All files within `FUSE_SOLID_MAX_LINES` lines verified
 □ Build successful
 □ No regressions detected

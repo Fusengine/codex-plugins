@@ -19,7 +19,7 @@ Before any write action, ask explicit user confirmation. This includes `git add`
 
 Create a quick bugfix commit.
 
-1. Stage all changes: `git add -A`
+1. Branch check first (`commit` command Step 0), then stage all changes: `git add -A`
 2. Analyze modified files to determine scope
 3. Generate commit message:
    - If `$ARGUMENTS` provided: `fix(scope): $ARGUMENTS`

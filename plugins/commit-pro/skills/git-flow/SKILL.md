@@ -13,7 +13,7 @@ Covers Git workflow strategy end to end: the GitHub Flow (default) vs trunk-base
 
 | Strategy | When | Verdict |
 |----------|------|---------|
-| **Trunk-based** (direct main) | Solo dev, prototypes, strong CI | OK if you have automated tests |
+| **Trunk-based** (direct main) | Solo dev, prototypes, strong CI | Not used here: no direct commit on a protected branch |
 | **GitHub Flow** (feature branch → PR → merge → delete) | Teams, OSS, code review | ✅ Default |
 | **Git Flow** (develop/release/hotfix) | Heavy release cycles | ❌ Outdated for most projects |
 
@@ -39,7 +39,7 @@ Format: `<type>/<scope-or-summary>` (kebab-case).
 **Rules**:
 - kebab-case only (no underscores, no spaces, no caps)
 - < 50 chars total
-- No personal prefix (`bruno/...`) — collaborators don't know who you are 6 months later
+- No personal prefix (`alex/...`) — collaborators don't know who you are 6 months later
 - No issue number alone (`fix/123`) — meaningless once issue closed
 
 ## Protected Branches
@@ -49,7 +49,7 @@ Format: `<type>/<scope-or-summary>` (kebab-case).
 `commit` enforces this in Step 0:
 - Detects current branch
 - If protected → blocks + proposes auto-named feature branch from commit type/scope
-- Exceptions: solo prototype (no remote), explicit `--no-branch-check`, or post-commit version bump
+- No exception (rule `06-tooling-rules`, "Branch enforcement"): the post-commit version bump is committed on the feature branch too
 
 ## Branch Lifecycle
 
@@ -76,15 +76,15 @@ Format: `<type>/<scope-or-summary>` (kebab-case).
 
 ## CI Gate Before Merge
 
-**Cardinal rule: never merge before CI checks are resolved; never assume "zero CI" without verifying.**
+**Cardinal rule: never merge before CI checks are resolved, nor while a check that ran has failed, required or not (the PR stays open and the failing check is reported); never assume "zero CI" without verifying.**
 
-**Known race condition** ([cli/cli#7401](https://github.com/cli/cli/issues/7401), confirmed by GitHub CLI maintainers): checks take a few seconds to register on a freshly-created PR. Calling `gh pr checks --watch` immediately after `gh pr create` can error out — exit code 1, `no checks reported on the '<branch>' branch` — even though checks are about to appear. The GitHub API gives no way to tell "genuinely zero checks" apart from "not registered yet," so the client must either sidestep the race (native auto-merge) or poll for registration before watching.
+**Known race condition** ([cli/cli#7401](https://github.com/cli/cli/issues/7401), confirmed by GitHub CLI maintainers): checks take a few seconds to register on a freshly-created PR. Calling `gh pr checks --watch` immediately after `gh pr create` can error out — exit code 1, `no checks reported on the '<branch>' branch` — even though checks are about to appear. The GitHub API gives no way to tell "genuinely zero checks" apart from "not registered yet," so the client must poll for registration before watching.
 
 Determine which of the three cases applies from what actually exists on the PR — never from assumption. The key branch point is **whether the repo enforces *required* status checks in branch protection**, not merely whether auto-merge is available: `gh pr merge --auto` only ever waits for *required* checks. On a repo where checks run but aren't marked required (e.g. CodeQL/Analyze execute but aren't required), `--auto` merges **immediately without waiting**, silently reproducing the exact race this section exists to close. Check first with `gh pr checks <pr> --required` (empty output / `no required checks reported on the '<branch>' branch` → no required checks configured) before picking a branch:
 
-1. **Repo has required status checks in branch protection** → the only case where `--auto` actually gates. GitHub waits server-side for the *required* checks to appear and pass — no race, regardless of their state at call time:
+1. **Repo has required status checks in branch protection** → run case 2's poll first, then watch every check and merge with `--auto`: the watch stops on any failed check, and GitHub still waits server-side for a *required* check that registers late (`--auto` alone would merge past a failed non-required check):
    ```bash
-   gh pr merge <pr> --auto --merge --delete-branch
+   gh pr checks "$pr" --watch && gh pr merge "$pr" --auto --merge --delete-branch
    ```
    Also requires "Allow auto-merge" enabled in repo Settings → General (otherwise `GraphQL: Auto merge is not allowed for this repository`).
 2. **Repo has checks but none are required** (e.g. CodeQL/Analyze run but aren't required) — `--auto` would merge immediately without waiting, so don't use it here. Poll client-side until checks register, then watch: don't `--watch` right after `gh pr create`/a push. Poll `gh pr checks` until it stops reporting "no checks reported" (bounded retries), THEN watch. The poll's pipe to `grep` only detects check registration — it never gates the merge, which still runs un-piped via `&&`:
@@ -107,8 +107,6 @@ Determine which of the three cases applies from what actually exists on the PR �
    ```bash
    gh pr merge <pr> --merge --delete-branch
    ```
-
-**A non-required check never blocks the merge** — only *required* checks actually gate. Mark CI checks as required in branch protection so case 1's `--auto` has teeth; without that, checks stay in case 2 forever.
 
 **Note on `--required`**: the poll loop in case 2 intentionally queries `gh pr checks` *without* `--required` — it only needs to know "has *any* check registered yet." If a future revision adds `--required` to that same loop, the zero-checks message becomes `no required checks reported on the '<branch>' branch`, which does **not** contain the substring `no checks reported` (the inserted word "required" breaks the contiguous match) — the grep would need to change to `checks reported on the` (matches both variants) or handle both strings explicitly.
 
@@ -165,5 +163,4 @@ None / <description with migration path>
 If you're alone on a repo with no PR review:
 - Still use feature branches (rollback safety net)
 - Self-PR is fine for sanity check (you'll see the diff fresh)
-- Or commit-then-push on main with strong CI as safety
 - `commit` detects no-remote case and skips Step 7

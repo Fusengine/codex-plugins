@@ -15,8 +15,10 @@ Gathers and analyzes community feedback about Codex using Exa search tools.
 
 ## Modes
 
-- **Quick** (default): Exa web_search for recent mentions
-- **Deep** (--deep): Exa deep_researcher for comprehensive analysis
+- **Quick** (default): Exa `web_search_exa` for recent mentions
+- **Deep** (--deep): every category with `web_search_exa`, then the best pages read in full with `browser_fetch_batch`
+
+Deprecated by Exa, so not used here: `get_code_context_exa`, `deep_researcher_start`, `deep_researcher_check`.
 
 ## Search Categories
 

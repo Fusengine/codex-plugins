@@ -39,7 +39,8 @@ After each watch, update api-surface.md if new APIs discovered.
 - Always include year in queries (2025, 2026)
 - Use quotes around "Codex CLI" for exact match
 - Combine with specific terms (hooks, plugins, breaking)
-- Limit deep_researcher to --pulse mode (expensive)
+- `web_search_exa` takes a sentence describing the page you want, and the goal in `objective`
+- Read the best results in full before quoting them (`browser_fetch_batch`)
 
 ## Report Requirements
 

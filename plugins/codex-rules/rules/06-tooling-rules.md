@@ -41,11 +41,11 @@ Authorization (who may write Git, protected branches, force-push/reset): AGENTS.
 **Commit tool**: the lead follows the AGENTS.md commit route (`$commit-pro:commit` + `git-flow`); execution is delegated to agent `commit` (`plugins/ai-pilot/agents/commit.toml`), which loads those skills. NEVER `git commit` directly, never hand-roll the flow yourself. External executors (Kimi/Claude/Cursor) never push/PR/merge/tag/publish — release goes through agent `commit` only.
 - **WIP mode** — after each verified task, agent `commit` makes one WIP commit on the working branch (one per task, never one per gate): commit only, no push, bump, PR, merge, or tag. It still runs the branch check and the secret scan. Condition: the task's changed files are tracked in a Git working tree of the owner's project; when they are not (no repository, untracked target, a copy outside the repo), the lead spawns no `commit` agent and reports "no WIP commit: <reason>".
 - **Release mode** — at the end of the mandate, or on the owner's commit-cycle request, the same agent runs Steps 0-8 below: push the working branch, PR, CI wait, merge (never squash), post-merge tag, release — announced in the report.
-- **Commit cycle** — any owner wording that asks for the commit cycle, in any language, starts Release mode run to the end with no further owner step (WIP commits, push, PR, CI, merge never squash, tag, release); every gate below still holds.
+- **Commit cycle** — any owner wording that asks for the commit cycle, in any language, starts Release mode run to the end with no further owner step (WIP commits, push, PR, CI, merge never squash, tag, release); every gate below still holds. After the merge the lead launches agent `cleaner` (residue and merged worktree folders to the Trash; `$ai-pilot:lead-orchestration` step 11); deleting the merged branch and syncing the base branch stay with agent `commit`.
 - Relayed gos (commit cycle, release): AGENTS.md COORDINATOR PATH "Relayed message".
 
 **Branch enforcement**:
-- `main`, `master`, `develop`, `production` → **protected**: no direct commits, never pushed directly — they change only through the end-of-mandate or commit-cycle merge of the working branch (announced in the report). Force-push and reset need the owner (AGENTS.md HARD STOPS 1)
+- `main`, `master`, `develop`, `production` → **protected**: no direct commits, never pushed directly, with no exception (flag, repo without a remote, version bump) — they change only through the end-of-mandate or commit-cycle merge of the working branch (announced in the report). Force-push and reset need the owner (AGENTS.md HARD STOPS 1)
 - All work on feature branches: `<type>/<scope>` (e.g. `feat/seo`, `fix/sniper-loop`, `chore/deps`)
 - Types: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/`, `style/`
 - kebab-case, < 50 chars, no personal prefix
@@ -56,6 +56,7 @@ Authorization (who may write Git, protected branches, force-push/reset): AGENTS.
 3. Steps 2-5: conventional commit with auto-detection
 4. Step 6: post-commit (CHANGELOG + version bump — no tag)
 5. Step 7: push branch + PR + CI watch + merge
+   - A check that ran and failed stops the merge, required or not: the PR stays open and the failing check is reported.
 6. Step 8: post-merge — tag `vX.Y.Z` on `main` + push tag, only after the merge is validated ("Repository invariants")
 
 **Merge strategy**: merge (never squash) via `gh pr merge --merge --delete-branch` — the release tag points to the bump commit; squash rewrites history and orphans it. Keep branches < 3 days.

@@ -91,18 +91,12 @@ Define contracts before implementation:
 
 ### Location Rules (Language-Specific)
 
-| Language | Interface Location |
-| --- | --- |
-| TypeScript/JS | `src/interfaces/` or `src/types/` |
-| PHP/Laravel | `app/Contracts/` |
-| Swift | `Sources/Protocols/` |
-| Go | Same package or `internal/` |
-| Python | `interfaces/` module |
+Paths per language: rule `04-solid-dry-rules`, then the stack's SOLID skill.
 
 ```text
-✅ Centralized interface location
-❌ NEVER in component/implementation files
-❌ NEVER inline in implementation
+✅ In the module that uses it; in the shared folder when several do
+❌ Never in component/implementation files
+❌ Never inline in implementation
 ```
 
 ---

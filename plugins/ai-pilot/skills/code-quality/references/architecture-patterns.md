@@ -64,7 +64,13 @@ function App() {
 // stores/user.store.ts
 import { create } from 'zustand'
 
-export const useUserStore = create((set) => ({
+interface UserState {
+  user: { name: string } | null
+  setUser: (user: UserState['user']) => void
+  clearUser: () => void
+}
+
+export const useUserStore = create<UserState>()((set) => ({
   user: null,
   setUser: (user) => set({ user }),
   clearUser: () => set({ user: null })

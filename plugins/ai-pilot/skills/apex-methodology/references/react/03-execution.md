@@ -46,7 +46,7 @@ One responsibility per file; set no cap of your own
 ```typescript
 // modules/users/components/UserCard.tsx
 import type { UserCardProps } from '../src/interfaces/user.interface'
-import { useUser } from '../src/hooks/useUser'
+import { useUser } from '../src/queries/useUser'
 
 /**
  * Display user information card.
@@ -69,26 +69,24 @@ export function UserCard({ userId, onEdit }: UserCardProps) {
 }
 ```
 
-### Hook Template (one responsibility)
+### Query Template (server data, one responsibility)
+
+Server data is loaded with TanStack Query in `queries/`, never with `useEffect` + `useState`
+(rule `07-state-management`). Other hooks (`hooks/`) hold local logic only.
 
 ```typescript
-// modules/users/src/hooks/useUser.ts
-import { useState, useEffect } from 'react'
-import type { User } from '../interfaces/user.interface'
+// modules/users/src/queries/useUser.ts
+import { useQuery } from '@tanstack/react-query'
 import { userService } from '../services/user.service'
 
 /**
- * Fetch and manage user state.
+ * Fetch one user; the id is part of the query key.
  */
 export function useUser(id: string) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    userService.getById(id)
-      .then(setUser)
-      .finally(() => setLoading(false))
-  }, [id])
+  const { data: user, isPending: loading } = useQuery({
+    queryKey: ['users', id],
+    queryFn: () => userService.getById(id),
+  })
 
   return { user, loading }
 }
@@ -162,7 +160,7 @@ import { cn } from '@/modules/cores/lib/utils'
 
 // 4. Module relative
 import type { UserProps } from '../src/interfaces/user.interface'
-import { useUser } from '../src/hooks/useUser'
+import { useUser } from '../src/queries/useUser'
 ```
 
 ---

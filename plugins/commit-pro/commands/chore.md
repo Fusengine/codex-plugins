@@ -19,7 +19,7 @@ Before any write action, ask explicit user confirmation. This includes `git add`
 
 Create a maintenance/chore commit.
 
-1. Stage all changes: `git add -A`
+1. Branch check first (`commit` command Step 0), then stage all changes: `git add -A`
 2. Determine scope from files:
    - `package.json` → `deps`
    - Config files → `config`

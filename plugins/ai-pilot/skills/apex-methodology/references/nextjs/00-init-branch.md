@@ -38,18 +38,17 @@ ls -la | grep -E "(package-lock|pnpm-lock|bun.lock|yarn.lock)"
 ### Format
 
 ```text
-<type>/<issue-id>-<short-description>
+<type>/<scope>
 ```
 
 ### Next.js Specific Types
 
 | Type | Use Case | Example |
 | --- | --- | --- |
-| `feature/` | New route, component, API | `feature/123-user-dashboard` |
-| `fix/` | Bug fixes | `fix/456-hydration-error` |
-| `refactor/` | Server/Client component split | `refactor/321-rsc-migration` |
-| `api/` | API routes changes | `api/789-auth-endpoint` |
-| `perf/` | Performance optimization | `perf/654-image-lazy-load` |
+| `feat/` | New route, component, API | `feat/user-dashboard` |
+| `fix/` | Bug fixes | `fix/hydration-error` |
+| `refactor/` | Server/Client component split | `refactor/rsc-migration` |
+| `perf/` | Performance optimization | `perf/image-lazy-load` |
 
 ---
 
@@ -79,7 +78,7 @@ bun install
 ### Step 3: Create Branch
 
 ```bash
-git checkout -b feature/ISSUE-123-short-description
+git checkout -b feat/user-dashboard
 ```
 
 ### Step 4: Verify Setup

@@ -89,17 +89,17 @@ plugins/<plugin-name>/
 
 ## Model Tier Matrix
 
-Choose the tier explicitly — always the full model id, never a bare alias. Five role tiers (25 + 6 + 1 + 7 + 1 = 40); `gpt-6.2-sol` is the fleet default, `gpt-6.1-terra` is kept only for non-core tasks and the security exception:
+Choose the tier explicitly — always the full model id, never a bare alias. Five role tiers (29 + 7 + 1 + 8 + 1 = 46); `gpt-6.2-sol` is the fleet default, `gpt-6.1-terra` is kept only for non-core tasks and the security exception:
 
 | Tier | Model / effort | Agents |
 |------|----------------|--------|
-| `DEFAULT` (25) | `gpt-6.2-sol` / `medium` | Every agent not listed below (code executors, `research-expert`, `explore-codebase`, `commit`, `lessons-compactor`, SEO analysis agents) — the default for any new agent |
-| `JUDGE` (6) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator` |
-| `DESIGN` (1) | `gpt-6.2-sol` / `high` | `design-expert` (named tier; `max` from 2026-11-19, back to `high` by owner decision 2026-12-06) |
-| `NON_CORE` (7) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher` |
+| `DEFAULT` (29) | `gpt-6.2-sol` / `medium` | Every agent not listed below (code executors, `research-expert`, `explore-codebase`, `commit`, `lessons-compactor`, SEO analysis agents) — the default for any new agent |
+| `JUDGE` (7) | `gpt-6.2-sol` / `high` | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator`, `motion-critic` |
+| `DESIGN` (1) | `gpt-6.3-astra` / `medium` | `design-expert` (named tier; `max` from 2026-11-19, `high` 2026-12-06, Astra 6.3 `medium` by owner decision 2026-12-19) |
+| `NON_CORE` (8) | `gpt-6.1-terra` / `medium` | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher`, `cleaner` |
 | `SECURITY` (1) | `gpt-6.1-terra` / `high` | `security-expert` |
 
-Never `ultra` effort, never `max` for any agent, and never a model other than `gpt-6.2-sol` / `gpt-6.1-terra`; any other model or effort needs a new owner decision. Owner correction rule: the owner's direct observation of a model's output outranks an older benchmark — a model/effort change the owner decided is applied without a new benchmark gate, and residual risks go to the real-condition run.
+Never `ultra` effort, never `max` for any agent, and never a model other than `gpt-6.2-sol` / `gpt-6.3-astra` (`design-expert` only) / `gpt-6.1-terra`; any other model or effort needs a new owner decision. Owner correction rule: the owner's direct observation of a model's output outranks an older benchmark — a model/effort change the owner decided is applied without a new benchmark gate, and residual risks go to the real-condition run.
 
 Rationale, decision dates and every superseded policy live only in [`docs/workflow/agents.md` § Model Policy](../../../../docs/workflow/agents.md#model-policy) — not reproduced here, to avoid the copies drifting.
 

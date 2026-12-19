@@ -13,7 +13,7 @@ It generates the skill's structural and documentation content only, not the skil
 
 ## Agent Workflow (MANDATORY)
 
-Before ANY skill creation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before ANY skill creation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing skills, analyze structure
 2. **research-expert** - Fetch latest official documentation online

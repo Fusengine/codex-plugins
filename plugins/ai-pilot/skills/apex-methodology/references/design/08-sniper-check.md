@@ -33,7 +33,7 @@ Prompt: "Validate design component changes. Check:
 
 ---
 
-## Sniper 6 Phases
+## Sniper 7 Phases
 
 ### Phase 1: Explore Codebase
 
@@ -56,7 +56,13 @@ Prompt: "Validate design component changes. Check:
 -> Ensure no broken references
 ```
 
-### Phase 4: Run Linters
+### Phase 4: DRY Scan
+
+```bash
+npx jscpd src/
+```
+
+### Phase 5: Run Linters
 
 ```bash
 # TypeScript
@@ -69,7 +75,7 @@ npx eslint src/components/[new-component]
 npx prettier --check src/components/[new-component]
 ```
 
-### Phase 5: Apply Fixes
+### Phase 6: Apply Fixes
 
 ```text
 -> Auto-fix ESLint issues
@@ -77,7 +83,7 @@ npx prettier --check src/components/[new-component]
 -> Format with Prettier
 ```
 
-### Phase 6: Zero Errors
+### Phase 7: Zero Errors
 
 ```text
 -> Verify ALL issues resolved

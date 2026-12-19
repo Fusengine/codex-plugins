@@ -17,19 +17,19 @@ Automatically analyzes and optimizes your Prisma queries by detecting performanc
 **Goals**:
 
 - Obtain latest Prisma optimization documentation
-- Verify recommended patterns for Prisma Optimize
+- Verify recommended patterns for Query Insights (replaces Prisma Optimize)
 - Identify best practices 2024-2025
 
 **Actions**:
 
-- Search for Prisma Optimize, Query Optimization, Performance documentation
-- Verify `@prisma/extension-optimize` extension APIs
+- Search for Query Insights, Query Optimization, Performance documentation
+- Verify `@prisma/sqlcommenter-query-insights` APIs
 - Confirm patterns to avoid N+1 queries
 
 **Query Focus**:
 
 ```text
-"Prisma Optimize best practices, N+1 detection, query optimization patterns,
+"Prisma Query Insights best practices, N+1 detection, query optimization patterns,
 index recommendations, select vs include, relationLoadStrategy"
 ```
 
@@ -142,23 +142,27 @@ await prisma.user.findMany({
 
 ## Phase 3: EXECUTE 🛠️
 
-### Step 3.1: Install Prisma Optimize (Optional)
+### Step 3.1: Enable Query Insights attribution (Optional, Prisma Postgres)
 
-**If desired, install official extension**:
+**If desired, install the official package**:
 
 ```bash
-npm install @prisma/extension-optimize
+npm install @prisma/sqlcommenter-query-insights
 ```
 
 **Configuration**:
 
 ```typescript
-import { PrismaClient } from '@prisma/client'
-import { withOptimize } from '@prisma/extension-optimize'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { prismaQueryInsights } from '@prisma/sqlcommenter-query-insights'
+import { PrismaClient } from '../generated/prisma/client'
 
-const prisma = new PrismaClient().$extends(
-  withOptimize({ apiKey: process.env.OPTIMIZE_API_KEY })
-)
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+
+export const prisma = new PrismaClient({
+  adapter,
+  comments: [prismaQueryInsights()],
+})
 ```
 
 ---
@@ -220,7 +224,7 @@ Generate structured report with:
 - Network load reduced by ~40%
 
 ## 🎯 Additional Recommendations
-- Enable Prisma Optimize for monitoring
+- Enable Query Insights for monitoring
 - Add performance logs in development
 - Consider caching with Accelerate
 ```
@@ -239,4 +243,4 @@ Generate structured report with:
 
 - Command analyzes ALL Prisma files in the project
 - Recommendations based on official 2024-2025 documentation
-- Installing `@prisma/extension-optimize` is optional but recommended
+- Installing `@prisma/sqlcommenter-query-insights` is optional (Prisma Postgres only)

@@ -46,7 +46,7 @@ BLOCK direct commits and propose a feature branch:
 🌿 Branch Protection
 ───────────────────────────────
 Current: <branch>
-Issue: Direct commits to protected branches discouraged (GitHub Flow)
+Issue: Direct commits to protected branches not allowed (GitHub Flow)
 ───────────────────────────────
 
 Pre-detect commit type/scope from staged changes (Step 2 logic) to suggest branch name:
@@ -67,10 +67,7 @@ If user declines → STOP, do not commit.
 
 **If current branch already a feature branch** (e.g. `feat/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, `perf/*`, `test/*`, `ci/*`, `build/*`, `style/*`) → skip to Step 1 directly.
 
-**Exceptions** (allow direct commit on main):
-- Repo has only `main` branch and no remote (solo prototype)
-- User explicitly passes `--no-branch-check` in `$ARGUMENTS`
-- Commit type is `chore` AND scope is `release` or `version` (post-commit bump commits)
+**No exception** (rule `06-tooling-rules` "Branch enforcement"): a repo without a remote also commits on a working branch, and the Step 6 bump commit lands on that branch before the merge.
 
 ### Step 1: Security Check
 
@@ -221,16 +218,16 @@ After post-commit completes, if the current branch is a feature branch:
    EOF
    ```
 3. If only push/PR was authorized (never the case in commit-agent full mode, where the standing AGENTS.md policy is that authorization, unless the caller passes `--no-merge`), watch CI (it fills the report's `ci:` line, `--no-merge` included; poll until checks register, never pipe `--watch`), output the PR URL + `ci:` and STOP.
-4. **Surveillance + merge auto** — only when merge or full release flow was explicitly authorized (in commit-agent full mode, the standing AGENTS.md policy is that authorization). Use a real merge commit, **never squash**:
-   - Prefer GitHub native auto-merge (merges once required checks pass):
+4. **Surveillance + merge auto** — only when merge or full release flow was explicitly authorized (in commit-agent full mode, the standing AGENTS.md policy is that authorization). Use a real merge commit, **never squash**. A check that ran and failed stops the merge, required or not (PR left open, failing check reported): poll until checks register, then watch every check (`$commit-pro:git-flow` "CI Gate Before Merge"):
+   - Required checks configured: watch, then merge with `--auto`, which also waits for a required check that registers late:
      ```bash
-     gh pr merge <pr> --auto --merge --delete-branch
+     gh pr checks <pr> --watch && gh pr merge <pr> --auto --merge --delete-branch
      ```
      `--auto` may only enable auto-merge. Before Step 8, require proof that the merge completed:
      ```bash
      test -n "$(gh pr view <pr> --json mergedAt -q .mergedAt)" || { echo "merge pending; tag skipped"; exit 1; }
      ```
-   - If auto-merge is not enabled, watch checks then merge. Never pipe `gh pr checks`; preserve its exit status:
+   - If no check is required, or auto-merge is not enabled, watch checks then merge without `--auto`. Never pipe `gh pr checks`; preserve its exit status:
      ```bash
      gh pr checks <pr> --watch && gh pr merge <pr> --merge --delete-branch
      ```

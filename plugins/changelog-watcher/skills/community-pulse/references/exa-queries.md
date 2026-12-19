@@ -9,11 +9,13 @@ related: templates/pulse-report.md
 
 # Exa Query Reference
 
+`web_search_exa` takes a `query` that describes the page you want, and an `objective` that says which results rank first, which to exclude and what to extract. The lines below are topics: write each one as a sentence, with the current month and year.
+
 ## Update Tracking
 
 ```
 "Codex" changelog OR release OR "new version" 2026
-"Codex" update announcement Anthropic
+"Codex" update announcement OpenAI
 "Codex" breaking change OR migration
 ```
 
@@ -50,9 +52,9 @@ related: templates/pulse-report.md
 "switched from" OR "switched to" "Codex"
 ```
 
-## Deep Research Prompts
+## Deep Mode Prompt
 
-For Exa deep_researcher_start:
+Use it as the `objective` of several `web_search_exa` calls, one per topic:
 ```
 Analyze recent community feedback about Codex CLI tool.
 Focus on: plugin system changes, hooks API stability,
