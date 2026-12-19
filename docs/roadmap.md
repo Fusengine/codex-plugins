@@ -18,7 +18,7 @@ Design-expert tuning toward krazmail.app / fiduplex.ch (design-expert 2.1.91 →
 
 Earlier:
 
-- v1.0.86 — release pending (PATCH after 1.0.85): port of claude-plugins up to 1.40.22 as a three-way merge, Codex tuning kept (`docs/reports/2026-12-19-port-claude-1-40-21.md`). New plugins `science-expert`, `marketing-expert`, `motion-expert`; new agent `cleaner` and skill `connect-tool` in ai-pilot; 30 plugins, 46 agents, 274 skills. `design-expert` on `gpt-6.3-astra`/medium and `security-expert` on `gpt-6.2-sol`/high (owner, `docs/decisions.md` 2026-12-19). Merge tool `scripts/port/` and private-data check `bun run check:private`. Rule 08: a reminder after a successful call is not a block.
+- v1.0.86 — released (PR #72, tag `v1.0.86`): port of claude-plugins up to 1.40.22 as a three-way merge, Codex tuning kept (`docs/reports/2026-12-19-port-claude-1-40-21.md`). New plugins `science-expert`, `marketing-expert`, `motion-expert`; new agent `cleaner` and skill `connect-tool` in ai-pilot; 30 plugins, 46 agents, 274 skills. `design-expert` on `gpt-6.3-astra`/medium and `security-expert` on `gpt-6.2-sol`/high (owner, `docs/decisions.md` 2026-12-19). Merge tool `scripts/port/` and private-data check `bun run check:private`. Rule 08: a reminder after a successful call is not a block.
 - v1.0.85 — released (PR #71, tag `v1.0.85`): design-expert reference-bar study, review procedure and mobile nav from runs 44-51 (detail above); `trusted_content_hash` keeps cached plugin hooks trusted after a content change.
 - v1.0.84 — released (PR #70, tag `v1.0.84`): a headless run in an empty folder with no stack named defaults to TanStack Start through its official CLI.
 - v1.0.83 — released (PR #69, tag `v1.0.83`): shadcn/ui and Lucide required on React web stacks.
@@ -43,7 +43,7 @@ Earlier:
 
 ## In progress
 
-- Release of v1.0.86, the claude-plugins 1.40.22 port (entry under Done).
+None.
 
 ## Next
 
