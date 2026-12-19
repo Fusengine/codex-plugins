@@ -1,6 +1,6 @@
 # Fusengine Codex Plugins
 
-![version](https://img.shields.io/badge/version-1.0.85-blue?style=flat-square)
+![version](https://img.shields.io/badge/version-1.0.86-blue?style=flat-square)
 ![plugins](https://img.shields.io/badge/plugins-30-brightgreen?style=flat-square)
 ![runtime](https://img.shields.io/badge/runtime-Bun-black?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
@@ -115,36 +115,36 @@ normalized plugin name.
 
 | Folder | Manifest name | Version | Description |
 |---|---|---|---|
-| `ai-pilot` | `ai-pilot` | 1.2.91 | APEX workflow, sniper, research-expert, explore-codebase, websearch, commit, cleaner; `connect-tool` skill |
-| `astro-expert` | `astro-expert` | 1.0.29 | Astro 7: Islands, Content Layer, Actions, Server Islands |
-| `cartographer` | `cartographer` | 1.0.27 | Auto-generated plugin and project maps |
-| `changelog-watcher` | `changelog-watcher` | 1.0.29 | Codex CLI changelog watcher and breaking-change detection |
-| `codex-rules` | `codex-rules` | 1.0.48 | Global APEX / SOLID / DRY rules injection |
-| `commit-pro` | `commit-pro` | 1.2.40 | Conventional commits, security check, version bump, tag, push |
+| `ai-pilot` | `ai-pilot` | 1.2.92 | APEX workflow, sniper, research-expert, explore-codebase, websearch, commit, cleaner; `connect-tool` skill |
+| `astro-expert` | `astro-expert` | 1.0.30 | Astro 7: Islands, Content Layer, Actions, Server Islands |
+| `cartographer` | `cartographer` | 1.0.28 | Auto-generated plugin and project maps |
+| `changelog-watcher` | `changelog-watcher` | 1.0.30 | Codex CLI changelog watcher and breaking-change detection |
+| `codex-rules` | `codex-rules` | 1.0.49 | Global APEX / SOLID / DRY rules injection |
+| `commit-pro` | `commit-pro` | 1.2.41 | Conventional commits, security check, version bump, tag, push |
 | `core-guards` | `core-guards` | 1.1.57 | Pre-tool-use safety, SOLID enforcement hooks, statusline |
-| `design-expert` | `design-expert` | 2.1.97 | Design director for web, web apps, iOS and Android; OKLCH tokens, Gemini Design MCP |
-| `devops-expert` | `devops-expert` | 1.0.2 | Self-hosted IT/DevOps: Docker, Kubernetes, Linux, Proxmox, OpenStack, Terraform/OpenTofu, Ansible, CI/CD, observability, backup, secrets, databases |
-| `go-expert` | `go-expert` | 1.0.25 | Go 1.27: idioms, concurrency, backend services, golangci-lint v2, govulncheck |
-| `hermes-expert` | `hermes-expert` | 1.0.3 | Nous Research Hermes Agent 1.0+: deploy from a company description, config.yaml, profiles, delegation, cron, gateways, security, chief-of-staff patterns |
-| `laravel-expert` | `laravel-expert` | 1.2.30 | Laravel 13, PHP 8.3 to 8.6, Eloquent, Livewire, Reverb, AI SDK, Stripe |
+| `design-expert` | `design-expert` | 2.1.98 | Design director for web, web apps, iOS and Android; OKLCH tokens, Gemini Design MCP |
+| `devops-expert` | `devops-expert` | 1.0.3 | Self-hosted IT/DevOps: Docker, Kubernetes, Linux, Proxmox, OpenStack, Terraform/OpenTofu, Ansible, CI/CD, observability, backup, secrets, databases |
+| `go-expert` | `go-expert` | 1.0.26 | Go 1.27: idioms, concurrency, backend services, golangci-lint v2, govulncheck |
+| `hermes-expert` | `hermes-expert` | 1.0.4 | Nous Research Hermes Agent 1.0+: deploy from a company description, config.yaml, profiles, delegation, cron, gateways, security, chief-of-staff patterns |
+| `laravel-expert` | `laravel-expert` | 1.2.31 | Laravel 13, PHP 8.3 to 8.6, Eloquent, Livewire, Reverb, AI SDK, Stripe |
 | `lessons` | `lessons` | 1.0.14 | Project memory hooks for never-reproduce lessons in MEMORY/LESSON.md |
 | `marketing-expert` | `marketing-expert` | 1.0.0 | Digital marketing on Meta, TikTok, YouTube, LinkedIn and Google Ads: audits, creative, publishing, tracking, reports; accounts through Treg |
-| `memory-neural` | `memory-neural` | 1.0.11 | Persistent neural memory with Graphiti and Qdrant |
+| `memory-neural` | `memory-neural` | 1.0.12 | Persistent neural memory with Graphiti and Qdrant |
 | `motion-expert` | `motion-expert` | 1.0.5 | Short product films from a real UI or CLI: HTML scene, headless Chrome capture, ffmpeg, owner gates, blind critic |
-| `nextjs-expert` | `nextjs-expert` | 1.1.46 | Next.js 16, React 19.3, RSC, Server Actions, Prisma 7, Better Auth |
-| `php-expert` | `php-expert` | 1.0.25 | PHP 8.6 for non-Laravel projects: Symfony components, PER-CS 3.1, PHPStan, Pest |
-| `prompt-engineer` | `prompt-engineer` | 1.1.25 | Prompt and agent design, A/B testing, guardrails |
-| `react-expert` | `react-expert` | 1.0.42 | React 19.3, TanStack Router, Zustand, Testing Library, shadcn/ui |
-| `rust-expert` | `rust-expert` | 1.0.25 | Rust 1.100, 2024 edition, async/tokio, axum, cargo tooling |
+| `nextjs-expert` | `nextjs-expert` | 1.1.47 | Next.js 16, React 19.3, RSC, Server Actions, Prisma 7, Better Auth |
+| `php-expert` | `php-expert` | 1.0.26 | PHP 8.6 for non-Laravel projects: Symfony components, PER-CS 3.1, PHPStan, Pest |
+| `prompt-engineer` | `prompt-engineer` | 1.1.26 | Prompt and agent design, A/B testing, guardrails |
+| `react-expert` | `react-expert` | 1.0.43 | React 19.3, TanStack Router, Zustand, Testing Library, shadcn/ui |
+| `rust-expert` | `rust-expert` | 1.0.26 | Rust 1.100, 2024 edition, async/tokio, axum, cargo tooling |
 | `science-expert` | `science-expert` | 1.1.0 | Mathematics, physics and data analysis: every result backed by executed code (Bun, Python standard library, optional uv) |
-| `security-expert` | `security-expert` | 1.0.35 | OWASP Top 10, CVE research, dependency audit, security headers |
-| `seo` | `seo` | 1.0.28 | SEO / GEO 2026, AI Overviews, structured data, landing-page quality for paid traffic |
-| `shadcn-expert` | `shadcn-expert` | 1.0.38 | shadcn/ui with Base UI (default), Radix, React Aria and UI SDK (beta); theming, registries |
-| `solid` | `solid` | 1.0.35 | Multi-language SOLID orchestrator |
-| `swift-apple-expert` | `swift-apple-expert` | 1.1.43 | Swift 6.4 and SwiftUI for iOS 27 and all Apple platforms; Apple Intelligence, system frameworks, Metal, media (15 skills) |
-| `tailwindcss` | `tailwindcss` | 1.1.31 | Tailwind v4.3, Oxide engine, OKLCH, container queries |
-| `tanstack-start-expert` | `tanstack-start-expert` | 1.0.27 | TanStack Start: file-based routing, server functions, selective SSR, Nitro |
-| `typescript-expert` | `typescript-expert` | 1.0.25 | TypeScript 7.1 for CLIs, libraries and backends on Node or Bun |
+| `security-expert` | `security-expert` | 1.0.36 | OWASP Top 10, CVE research, dependency audit, security headers |
+| `seo` | `seo` | 1.0.29 | SEO / GEO 2026, AI Overviews, structured data, landing-page quality for paid traffic |
+| `shadcn-expert` | `shadcn-expert` | 1.0.39 | shadcn/ui with Base UI (default), Radix, React Aria and UI SDK (beta); theming, registries |
+| `solid` | `solid` | 1.0.36 | Multi-language SOLID orchestrator |
+| `swift-apple-expert` | `swift-apple-expert` | 1.1.44 | Swift 6.4 and SwiftUI for iOS 27 and all Apple platforms; Apple Intelligence, system frameworks, Metal, media (15 skills) |
+| `tailwindcss` | `tailwindcss` | 1.1.32 | Tailwind v4.3, Oxide engine, OKLCH, container queries |
+| `tanstack-start-expert` | `tanstack-start-expert` | 1.0.28 | TanStack Start: file-based routing, server functions, selective SSR, Nitro |
+| `typescript-expert` | `typescript-expert` | 1.0.26 | TypeScript 7.1 for CLIs, libraries and backends on Node or Bun |
 
 ## Codex CLI Conventions
 

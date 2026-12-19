@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.0.86] - 2026-12-19
+
+### Changed
+
+- feat(experts): port of claude-plugins up to 1.40.22, as a three-way merge: the Claude change comes in, the Codex tuning stays. 18 expert plugins merged; the plugins that carry the Codex workflow reviewed line by line. Detail, checks and known limits: [port report](docs/reports/2026-12-19-port-claude-1-40-21.md)
+- feat(design-expert): model `gpt-6.3-astra`, effort medium; skills, rules and instructions unchanged
+- feat(security-expert): model gpt-6.1-terra -> gpt-6.2-sol (effort stays high); SECURITY tier kept, now Sol 6.2 / high (owner decision 2026-12-19)
+- fix(codex-rules): rule 08, a reminder after a successful call is not a block: a sub-agent that cannot launch `sniper` finishes its task and reports the reminder
+- fix(commit-pro): no exception for commits on a protected branch; a failed check stops the merge
+- fix(astro-expert): four pages treated a request as signed in because a cookie existed; they now look the session up on the server
+- fix(react-expert, tanstack-start-expert): examples that did not compile or read an unfilled value corrected
+- fix(motion-expert): the review pack empties only a folder that carries its own marker; page addresses encoded for project paths that hold `#` or a sequence such as `%20`. A path that holds `%` still fails later, in ffmpeg
+- chore(nextjs-expert): 551 copied Prisma documentation files removed
+- chore(privacy): local paths replaced by neutral ones in maps and docs
+- chore(release): bump ai-pilot 1.2.92 + astro-expert 1.0.30 + cartographer 1.0.28 + changelog-watcher 1.0.30 + codex-rules 1.0.49 + commit-pro 1.2.41 + design-expert 2.1.98 + devops-expert 1.0.3 + go-expert 1.0.26 + hermes-expert 1.0.4 + laravel-expert 1.2.31 + memory-neural 1.0.12 + nextjs-expert 1.1.47 + php-expert 1.0.26 + prompt-engineer 1.1.26 + react-expert 1.0.43 + rust-expert 1.0.26 + security-expert 1.0.36 + seo 1.0.29 + shadcn-expert 1.0.39 + solid 1.0.36 + swift-apple-expert 1.1.44 + tailwindcss 1.1.32 + tanstack-start-expert 1.0.28 + typescript-expert 1.0.26 (PATCH); suite to 1.0.86; mirrored in `.agents/plugins/marketplace.json`; README version badge and table
+
+### Added
+
+- feat: three new plugins, science-expert 1.1.0 (2 agents, 15 skills), marketing-expert 1.0.0 (1 agent, 15 skills), motion-expert 1.0.5 (2 agents, 6 skills)
+- feat(ai-pilot): agent `cleaner` and skill `connect-tool`
+- feat(install): Treg in the MCP server list, never preselected; only the variable name of its token is written
+- feat(port): `scripts/port/`, three-way merge tool for claude-plugins updates (dry run by default)
+- feat(check): `bun run check:private`, looks for private data in the repository
+
 ## [1.0.85] - 2026-12-12
 
 ### Changed

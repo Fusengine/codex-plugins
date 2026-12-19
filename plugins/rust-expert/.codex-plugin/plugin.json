@@ -1,6 +1,6 @@
 {
   "name": "rust-expert",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "description": "Expert Rust (2024 edition) with ownership, error handling, async/tokio, axum backends, cargo tooling, and SOLID principles.",
   "author": {
     "name": "Fusengine",
