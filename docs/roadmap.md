@@ -18,6 +18,7 @@ Design-expert tuning toward krazmail.app / fiduplex.ch (design-expert 2.1.91 →
 
 Earlier:
 
+- v1.0.87 — PR pending: installer fix for Codex 0.179 (owner « oui il a treg?? », `docs/decisions.md` 2026-12-19). `untrusted` no longer offered, and removed from an existing config before any Codex call; `on-request` preselected; API keys referenced by name in `config.toml`, values in `$CODEX_HOME/.env`, old clear keys moved there; only MCP servers with a definition offered (Treg unchecked, optional key); deprecated `multi_agent` no longer written; a user's own MCP table never rewritten. Real runs: `docs/reports/2026-12-19-installer-real-run.md`.
 - v1.0.86 — released (PR #72, tag `v1.0.86`): port of claude-plugins up to 1.40.22 as a three-way merge, Codex tuning kept (`docs/reports/2026-12-19-port-claude-1-40-21.md`). New plugins `science-expert`, `marketing-expert`, `motion-expert`; new agent `cleaner` and skill `connect-tool` in ai-pilot; 30 plugins, 46 agents, 274 skills. `design-expert` on `gpt-6.3-astra`/medium and `security-expert` on `gpt-6.2-sol`/high (owner, `docs/decisions.md` 2026-12-19). Merge tool `scripts/port/` and private-data check `bun run check:private`. Rule 08: a reminder after a successful call is not a block.
 - v1.0.85 — released (PR #71, tag `v1.0.85`): design-expert reference-bar study, review procedure and mobile nav from runs 44-51 (detail above); `trusted_content_hash` keeps cached plugin hooks trusted after a content change.
 - v1.0.84 — released (PR #70, tag `v1.0.84`): a headless run in an empty folder with no stack named defaults to TanStack Start through its official CLI.
@@ -59,7 +60,14 @@ None.
 - Skill paths: `sync:agents` rewrites `~/.codex` agent skill paths cache→repo; align with the install mode.
 - Command files: 24 of the 36 still show `/prompts:`, which Codex removed; correct the text or turn them into skills — waiting for the owner (port report, § 7 Known limits).
 - `.cartographer` maps tracked in Git: the harness writes absolute local paths each time it regenerates one; stop tracking them or change the harness — waiting for the owner (port report, § 7 Known limits).
-- Installer: `scripts/lib/install/features.ts` writes `[features] multi_agent = true`, which Codex 0.179.0 reports as deprecated on every run; no other effect seen (Codex run of 2026-12-19).
+- Installer, open after v1.0.87 — waiting for the owner's go (files under `scripts/lib/install/`):
+  - `mcp.ts`: the final report looks only at the shell environment and at every bundled server, so it calls a key missing when it is in `.env` or when its server was not selected.
+  - `features.ts`, `config-prompt.ts` and `exec-policy-approval.ts` write `config.toml` in place (`Bun.write`), not atomically like `atomic-write.ts`.
+  - `mcp-configurator.ts`: a deselected server keeps its table on every later run; it stays active until the user edits the file by hand.
+  - `mcp-configurator.ts`: comments inside a rewritten MCP table are lost.
+  - `features.ts`: with dotted `features.*` keys or an inline `features` table, a setting that would make the file invalid is skipped with a warning (seen on `features.hooks`).
+  - `backup.ts`: the rolling `config.toml.bak` is overwritten on each run. `runner.ts` takes a second backup after the first cleaning step; within the same second it also overwrites the timestamped one, so the file as it was before cleaning is lost.
+  - Search for code left unused by this fix: not done.
 - `plugins/motion-expert/agents/motion-expert.toml:32` still tells the agent to end its turn when it asks for `sniper`; rule 08 now says to finish the task and report the reminder.
 - `scripts/port/args.ts`: after the release, move `DEFAULT_BASE` (`8784799b`) and `DEFAULT_HEAD` (`cc4420c5`, 1.40.21) to `v1.40.22`, the last ported version.
 - Harness: proposals from the read-only audit of 2026-12-19 (not filed in this repository), not started — owner rule « touche pas au harness » (`docs/decisions.md` 2026-12-06).
