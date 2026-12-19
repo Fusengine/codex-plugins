@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.88] - 2026-12-19
+
+### Fixed
+
+- fix(install): an MCP server left unchecked is removed from `config.toml`, sub-tables included; a key already in `.env` stays there. Its table stays, and is named, in two cases: no backup could be written, or the table has a form setup cannot edit safely (inline table, dotted keys)
+- fix(install): on later runs the boxes show the current state of `config.toml`, no longer the defaults
+- fix(install): a table the user wrote is never offered, rewritten or removed, wherever it sits in the file. Limit: a user's table identical to one setup writes or wrote is treated as setup's
+- fix(install): timestamped backups no longer overwrite each other
+
+### Changed
+
+- fix(install): when a server's table and `.env` hold different keys, neither is overwritten (1.0.87 let `.env` win). If that server is unchecked, the key of the table survives in the backup named on screen
+- docs: README and installation guide follow the new behaviour; [real run of the installer](docs/reports/2026-12-19-installer-deselect-real-run.md) on Codex 0.179.0, nine scenarios
+- chore(release): suite to 1.0.88 in `.agents/plugins/marketplace.json`; README version badge 1.0.88; no plugin changed, plugin versions unchanged
+
 ## [1.0.87] - 2026-12-19
 
 ### Fixed
