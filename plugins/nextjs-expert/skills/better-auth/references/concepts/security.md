@@ -17,22 +17,13 @@ related: security.md, rate-limiting.md, concepts/cookies.md
 - Custom security configuration
 - Compliance requirements
 
-## Why Security-First
-
-| DIY auth | Better Auth |
-|----------|-------------|
-| Missed vulnerabilities | Built-in protection |
-| Ad-hoc security | Defense in depth |
-| No rate limiting | Configurable limits |
-| Plain cookies | Secure defaults |
-
 ## Security Layers
 
 ```
-1. CSRF Protection → Token validation on mutations
+1. CSRF Protection → Origin and Fetch Metadata checks against trustedOrigins
 2. Rate Limiting → Prevent brute force
 3. Session Security → HttpOnly, Secure, SameSite cookies
-4. Password Hashing → Bcrypt/Argon2
+4. Password Hashing → scrypt (default), pluggable
 5. Token Security → Cryptographically random
 ```
 
@@ -57,13 +48,14 @@ export const auth = betterAuth({
 ## Password Security
 
 ```typescript
-// Automatic hashing with bcrypt (default)
-// Or configure custom hasher
+// Automatic hashing with scrypt (default)
+// Or configure a custom hasher
 export const auth = betterAuth({
-  advanced: {
+  emailAndPassword: {
+    enabled: true,
     password: {
       hash: async (password) => argon2.hash(password),
-      verify: async (hash, password) => argon2.verify(hash, password)
+      verify: async ({ hash, password }) => argon2.verify(hash, password)
     }
   }
 })

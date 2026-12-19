@@ -44,12 +44,14 @@ export const auth = betterAuth({
 ```
 
 ### Custom Schema
+Set the PostgreSQL `search_path` on the connection to use an `auth` schema instead of `public`. Create the schema and grant the role access before running the CLI migration.
+
 ```typescript
 export const auth = betterAuth({
-  database: pool,
-  advanced: {
-    database: { schema: "auth" }  // Use "auth" schema instead of public
-  }
+  database: new Pool({
+    connectionString: process.env.DATABASE_URL,
+    options: "-c search_path=auth"
+  })
 })
 ```
 
@@ -95,18 +97,19 @@ bun add kysely
 
 ```typescript
 import { betterAuth } from "better-auth"
-import { kyselyAdapter } from "better-auth/adapters/kysely"
-import { Kysely, PostgresDialect } from "kysely"
+import { PostgresDialect } from "kysely"
 import { Pool } from "pg"
 
-const db = new Kysely({
-  dialect: new PostgresDialect({ pool: new Pool({ connectionString: "..." }) })
-})
-
+// Pass a Kysely dialect and its type; Better Auth builds the Kysely instance itself
 export const auth = betterAuth({
-  database: kyselyAdapter(db, { type: "postgres" })
+  database: {
+    dialect: new PostgresDialect({ pool: new Pool({ connectionString: process.env.DATABASE_URL }) }),
+    type: "postgres"
+  }
 })
 ```
+
+To share an existing `Kysely` instance, use `kyselyAdapter(db, { type: "postgres" })` from the `@better-auth/kysely-adapter` package.
 
 Supported Kysely dialects: PostgreSQL, MySQL, SQLite, MS SQL Server.
 

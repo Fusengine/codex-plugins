@@ -35,36 +35,43 @@ related: server-actions.md, errors.md
 | `/sign-in/social` | POST | OAuth sign-in |
 | `/sign-out` | POST | Sign out |
 | `/get-session` | GET | Get session |
-| `/update-user` | PATCH | Update profile |
+| `/update-user` | POST | Update profile |
 | `/change-password` | POST | Change password |
-| `/forgot-password` | POST | Request reset |
+| `/request-password-reset` | POST | Request reset |
 | `/reset-password` | POST | Reset password |
+| `/list-sessions` | GET | List the user's sessions |
+| `/revoke-session` | POST | Revoke one session by token |
 
 ## Server API
 
 ```typescript
 import { auth } from "@/modules/auth/src/services/auth"
+import { headers } from "next/headers"
 
-const session = await auth.api.getSession({ headers })
-const user = await auth.api.createUser({ email, password, name })
-const sessions = await auth.api.listSessions({ userId })
-await auth.api.revokeSession({ sessionId })
-await auth.api.updateUser({ userId, data: { name: "New" } })
+const requestHeaders = await headers()
+
+const session = await auth.api.getSession({ headers: requestHeaders })
+const { user } = await auth.api.signUpEmail({ body: { email: "jane@example.com", password: "password123", name: "Jane" } })
+const sessions = await auth.api.listSessions({ headers: requestHeaders })
+await auth.api.revokeSession({ body: { token: "session_token" }, headers: requestHeaders })
+await auth.api.updateUser({ body: { name: "New" }, headers: requestHeaders })
 ```
+
+Endpoints that act on the signed-in user read the session from `headers`; pass the incoming request headers (`await headers()` in Next.js). Managing other users (create, ban, set role) comes from the admin plugin.
 
 ## Client API
 
 ```typescript
 const { signIn, signUp, signOut, useSession } = authClient
 
-await signUp.email({ email, password, name })
-await signIn.email({ email, password })
+await signUp.email({ email: "jane@example.com", password: "password123", name: "Jane" })
+await signIn.email({ email: "jane@example.com", password: "password123" })
 await signIn.social({ provider: "google" })
 await signOut()
 
 const { data: session, isPending } = useSession()
 await authClient.updateUser({ name: "New" })
-await authClient.changePassword({ currentPassword, newPassword })
+await authClient.changePassword({ currentPassword: "old-password", newPassword: "new-password" })
 ```
 
 ## Response Types
@@ -82,6 +89,9 @@ interface Session {
 |------|-------------|
 | `USER_NOT_FOUND` | User doesn't exist |
 | `INVALID_PASSWORD` | Wrong password |
+| `INVALID_EMAIL_OR_PASSWORD` | Sign-in failed (email or password wrong) |
 | `EMAIL_NOT_VERIFIED` | Not verified |
 | `SESSION_EXPIRED` | Session expired |
-| `RATE_LIMIT_EXCEEDED` | Too many requests |
+| `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL` | Email already registered (sign-up) |
+
+Rate limiting answers with HTTP 429 (no error code).

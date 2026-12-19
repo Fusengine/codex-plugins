@@ -17,25 +17,33 @@ related: plugins/sso.md
 - SAML 2.0 compliance
 - Corporate SSO deployment
 
-## Why SAML SSO
-
-| Password auth | SAML SSO |
-|---------------|----------|
-| Per-app credentials | One corporate login |
-| No IT control | Centralized management |
-| Manual offboarding | Auto-deprovisioning |
-| Audit complexity | IdP audit logs |
+An identity provider (IdP) removes access at its side; add SCIM to remove the user here too. An open session lasts until it expires or you revoke it.
 
 ## Prerequisites
 
 ```typescript
 import { betterAuth } from "better-auth"
-import { organization, sso } from "better-auth/plugins"
+import { organization } from "better-auth/plugins"
+import { sso } from "@better-auth/sso"  // bun add @better-auth/sso
+
+const ssoAdmins = (process.env.SSO_ADMIN_EMAILS ?? "").split(",")
 
 export const auth = betterAuth({
-  plugins: [organization(), sso()]
+  plugins: [
+    organization({ requireEmailVerificationOnInvitation: true }),
+    sso({
+      // Required: a provider signs nobody in until its domain is proven with a DNS TXT record
+      domainVerification: { enabled: true },
+      // Required: only your admins register providers; every other user gets 403
+      providersLimit: (user) => (user.emailVerified && ssoAdmins.includes(user.email) ? 10 : 0)
+    })
+  ]
 })
 ```
+
+Without these two settings any signed-in user can register `company.com` against a fake identity provider, and the next `ceo@company.com` sign-in is sent to the attacker's login page. See `plugins/sso.md`.
+
+The `{providerId}` below is the id you give the provider when you register it (step 3), for example `okta-acme`.
 
 ## Okta Setup
 
@@ -44,24 +52,30 @@ export const auth = betterAuth({
 1. Applications > Create App Integration
 2. Select SAML 2.0
 3. Configure:
-   - Single sign-on URL: `https://yourapp.com/api/auth/saml/callback`
-   - Audience URI: `https://yourapp.com`
+   - Single sign-on URL: `https://yourapp.com/api/auth/sso/saml2/sp/acs/{providerId}`
+   - Audience URI (SP Entity ID): the `issuer` you register, for example `https://yourapp.com`
    - Name ID format: `EmailAddress`
 
 ### 2. Get Okta Metadata
 
 Download from: `https://yourcompany.okta.com/app/xxx/sso/saml/metadata`
 
-### 3. Create SSO Connection
+### 3. Register the SAML Provider
 
 ```typescript
-await auth.api.createSSOConnection({
-  organizationId: "org_123",
-  type: "saml",
-  config: {
-    entryPoint: "https://yourcompany.okta.com/app/xxx/sso/saml",
-    certificate: "-----BEGIN CERTIFICATE-----...",
-    issuer: "http://www.okta.com/xxx"
+// The session of an admin listed in SSO_ADMIN_EMAILS (see Prerequisites) is required: pass the request headers.
+// The response holds a domainVerificationToken: publish it in DNS before sign-in works (Domain Mapping below).
+await auth.api.registerSSOProvider({
+  headers: await headers(),
+  body: {
+    providerId: "okta-acme",
+    issuer: "https://yourapp.com",          // Your SP entity ID
+    domain: "company.com",
+    organizationId: "org_123",              // Members join this organization
+    samlConfig: {
+      entryPoint: "https://yourcompany.okta.com/app/xxx/sso/saml",
+      idpMetadata: { metadata: oktaMetadataXml }  // Downloaded in step 2; carries the certificate
+    }
   }
 })
 ```
@@ -71,33 +85,38 @@ await auth.api.createSSOConnection({
 1. Enterprise Applications > New Application > SAML
 2. Basic SAML Configuration:
    - Identifier: `https://yourapp.com`
-   - Reply URL: `https://yourapp.com/api/auth/saml/callback`
+   - Reply URL: `https://yourapp.com/api/auth/sso/saml2/sp/acs/{providerId}`
 
 ## Sign In Flow
 
 ```typescript
 // User initiates SSO
 await authClient.signIn.sso({
-  organizationId: "org_123"
+  organizationSlug: "acme-corp",
   // or email: "user@company.com" for domain-based lookup
+  // or providerId: "okta-acme"
+  callbackURL: "/dashboard"
 })
 ```
 
 ## SP Metadata
 
-Expose for IdP configuration:
+Give the IdP your SP metadata (public GET endpoint, served as `application/xml`):
 ```
-GET /api/auth/saml/metadata
+GET /api/auth/sso/saml2/sp/metadata?providerId=okta-acme
 ```
 
 ## Domain Mapping
 
-```typescript
-await auth.api.updateOrganization({
-  id: "org_123",
-  data: { domain: "company.com" }
-})
+The provider's `domain` (set at registration) is what `signIn.sso({ email })` matches:
 
-// Auto-detect org by email domain
-await authClient.signIn.sso({ email: "user@company.com" })
+```typescript
+// Auto-detect the provider by email domain
+await authClient.signIn.sso({ email: "user@company.com", callbackURL: "/dashboard" })
 ```
+
+With `domainVerification` on (see Prerequisites), sign-in through the provider returns `401` ("Provider domain has not been verified") until the customer proves the domain:
+
+1. Take `domainVerificationToken` from the registration response (or call `authClient.sso.requestDomainVerification({ providerId: "okta-acme" })`).
+2. Publish a `TXT` record at `_better-auth-token-okta-acme.company.com` whose value is that token.
+3. Call `authClient.sso.verifyDomain({ providerId: "okta-acme" })` once the record has propagated; it answers `204` and the provider can sign users in.

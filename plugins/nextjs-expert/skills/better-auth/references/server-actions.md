@@ -65,7 +65,7 @@ export const getUser = cache(async () => {
 "use server"
 import { auth } from "./auth"
 import { headers } from "next/headers"
-import { prisma } from "@/modules/cores/database/prisma"
+import { prisma } from "@/modules/cores/db/prisma"
 
 export async function updateProfile(formData: FormData) {
   const session = await auth.api.getSession({ headers: await headers() })

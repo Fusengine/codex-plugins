@@ -17,22 +17,18 @@ related: security.md, rate-limiting.md
 - Reducing spam registrations
 - Compliance with anti-bot policies
 
-## Why CAPTCHA
-
-| Without | With |
-|---------|------|
-| Bot signups | Human verification |
-| Credential stuffing | Challenge required |
-| Resource abuse | Rate + CAPTCHA |
-| Spam accounts | Verified humans |
-
 ## Overview
-Add CAPTCHA verification to protect against bots.
+The plugin is server-only: it checks the `x-captcha-response` request header on the protected endpoints and rejects the request with a 400 when it is missing or fails verification. There is no client plugin; the client sends the token as a header.
 
 ## Supported Providers
-- reCAPTCHA v2/v3
-- hCaptcha
-- Turnstile (Cloudflare)
+
+| `provider` value | Service |
+|------------------|---------|
+| `"google-recaptcha"` | Google reCAPTCHA v2 / v3 |
+| `"cloudflare-turnstile"` | Cloudflare Turnstile |
+| `"hcaptcha"` | hCaptcha |
+| `"captchafox"` | CaptchaFox |
+| `"vercel-botid"` | Vercel BotID (no `secretKey`, uses `checkBotId`) |
 
 ## Installation
 
@@ -43,32 +39,32 @@ import { captcha } from "better-auth/plugins"
 export const auth = betterAuth({
   plugins: [
     captcha({
-      provider: "recaptcha",
-      secretKey: process.env.RECAPTCHA_SECRET_KEY!
+      provider: "google-recaptcha",
+      secretKey: process.env.RECAPTCHA_SECRET_KEY!,
+      minScore: 0.5  // reCAPTCHA v3 only
     })
   ]
 })
 ```
 
-## Client Setup
+## Client Usage
+
+Pass the widget token in the `x-captcha-response` header of each protected call:
 
 ```typescript
-import { createAuthClient } from "better-auth/react"
-import { captchaClient } from "better-auth/client/plugins"
-
-export const authClient = createAuthClient({
-  plugins: [captchaClient()]
-})
+await authClient.signUp.email(
+  { email: "user@example.com", password: "password", name: "Jane" },
+  { headers: { "x-captcha-response": token } }  // from grecaptcha, Turnstile or hCaptcha
+)
 ```
 
-## Usage with reCAPTCHA
+Or set it once for every request:
 
 ```typescript
-// Sign up with captcha
-await authClient.signUp.email({
-  email: "user@example.com",
-  password: "password",
-  captchaToken: grecaptcha.getResponse()
+createAuthClient({
+  fetchOptions: {
+    headers: { "x-captcha-response": token }
+  }
 })
 ```
 
@@ -76,17 +72,8 @@ await authClient.signUp.email({
 
 ```typescript
 captcha({
-  provider: "turnstile",
+  provider: "cloudflare-turnstile",
   secretKey: process.env.TURNSTILE_SECRET_KEY!
-})
-```
-
-```typescript
-// Client
-await authClient.signIn.email({
-  email,
-  password,
-  captchaToken: turnstileToken
 })
 ```
 
@@ -103,9 +90,12 @@ captcha({
 
 ```typescript
 captcha({
-  provider: "recaptcha",
+  provider: "google-recaptcha",
   secretKey: "...",
-  endpoints: ["/sign-up/email", "/sign-in/email"],  // Protected endpoints
-  scoreThreshold: 0.5  // reCAPTCHA v3 only
+  // Default: ["/sign-up/email", "/sign-in/email", "/request-password-reset"].
+  // Setting `endpoints` replaces the whole list: leave out a route and it is no longer protected.
+  endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset"],
+  minScore: 0.5,                       // reCAPTCHA v3 only
+  allowedHostnames: ["app.example.com"]  // reCAPTCHA and Turnstile only
 })
 ```

@@ -4,7 +4,7 @@ description: Use when working with database schema, migrations, queries, or rela
 ---
 
 <objective>
-Covers Prisma 7's Rust-free TypeScript ORM: the v6→v7 breaking changes (provider renamed `prisma-client-js` → `prisma-client`, output path now REQUIRED, import moves from `@prisma/client` to the generated path, database driver adapters now required — e.g. `@prisma/adapter-pg` for PostgreSQL — and config moved to a TS config file — `prisma7.config.ts` from 7.10 (`prisma.config.*` still read as fallback), `prisma.config.ts` on 7.0–7.9), schema modeling, CRUD/relations/filtering/pagination/transactions, TypedSQL for type-safe raw queries, and the Omit API for excluding sensitive fields.
+Covers Prisma 7's Rust-free TypeScript ORM: the v6→v7 breaking changes (provider renamed `prisma-client-js` → `prisma-client`, output path now required, import moves from `@prisma/client` to the generated path, database driver adapters now required — e.g. `@prisma/adapter-pg` for PostgreSQL — and config moved to a TS config file — `prisma7.config.ts` from 7.10 (`prisma.config.*` still read as fallback), `prisma.config.ts` on 7.0–7.9), schema modeling, CRUD/relations/filtering/pagination/transactions, TypedSQL for type-safe raw queries, and the Omit API for excluding sensitive fields.
 
 Also spans migrations (baselining, shadow database, squashing, zero-downtime), performance (N+1 detection, connection pooling, Accelerate), security (SQL injection prevention, row-level security, encryption), per-database guides (PostgreSQL, MySQL, SQLite, CockroachDB, Turso — MongoDB unsupported in all Prisma 7.x releases through 7.10; stay on 6.19), framework integrations (Next.js, Astro, SvelteKit, Remix, and more), and deployment across Vercel/Netlify/Railway/AWS Lambda/Cloudflare Workers/Docker. Includes SOLID-compliant TypeScript interface references for schema design. Does not cover Better Auth's own database adapter configuration in depth (better-auth) — this skill is the ORM layer itself.
 </objective>
@@ -13,15 +13,25 @@ Also spans migrations (baselining, shadow database, squashing, zero-downtime), p
 
 Rust-free TypeScript ORM with 90% smaller bundles and 3x faster queries.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing schema and database patterns
 2. **research-expert** - Verify latest Prisma 7 docs via Context7/Exa
 3. **mcp__context7__query-docs** - Check breaking changes and migration guide
 
 After implementation, run **sniper** for validation.
+
+## Versions
+
+Pinned versions:
+
+```yaml
+prisma: 7.10.1
+nodejs: 20.19
+typescript: 7.0.2
+```
 
 ---
 
@@ -50,12 +60,14 @@ After implementation, run **sniper** for validation.
 
 ## Breaking Changes from v6
 
+Step-by-step upgrade, with a check per step: `upgrade-from-v6.md` (official guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7).
+
 ### Critical Migration Points
 
 | Change | v6 | v7 |
 |--------|----|----|
 | Provider | `prisma-client-js` | `prisma-client` |
-| Output path | Optional | **REQUIRED** |
+| Output path | Optional | **required** |
 | Import | `@prisma/client` | `./generated/prisma/client` |
 | Drivers | Built-in | Adapter required |
 | Config | Schema only | `prisma7.config.ts` (7.10+, falls back to `prisma.config.*`); `prisma.config.ts` (7.0–7.9) — edit the file `prisma init` created |
@@ -132,12 +144,14 @@ Exclude fields globally or per-query. Perfect for passwords and sensitive data.
 
 ---
 
-## Reference Guide (130 files)
+## Reference Guide (132 files)
 
 ### Core Setup
 | Need | Reference |
 |------|-----------|
 | Initial setup | `installation.md` |
+| Upgrading from Prisma 6 | `upgrade-from-v6.md` |
+| Prisma Postgres (create-db, local `prisma dev`, pooled vs direct, Query Insights, Accelerate retirement) | `prisma-postgres.md` |
 | PrismaClient singleton | `client.md` |
 | Client API methods | `client-api.md` |
 | Configuration | `prisma-config.md` |
@@ -364,4 +378,6 @@ Exclude fields globally or per-query. Perfect for passwords and sensitive data.
 | `prisma-client-js` provider | Deprecated in v7 | Use `prisma-client` |
 | No output path | Required in v7 | Set `output` in generator |
 | MongoDB | Not supported in v7.x (7.0-7.10) | Stay on Prisma 6.19 |
-| url in datasource | Deprecated | Use the config file (`prisma7.config.ts` on 7.10+, `prisma.config.ts` on 7.0–7.9) |
+| `url` / `directUrl` / `shadowDatabaseUrl` in datasource | Rejected by Prisma 7 (P1012) | Set `datasource.url` in the config file (`prisma7.config.ts` on 7.10+, `prisma.config.ts` on 7.0–7.9) |
+| `"prisma": { "seed" }` in package.json, `$use()` middleware | No longer read / removed in v7 | `migrations.seed` in the config file, query extensions (`$extends`) |
+| `this.update()` inside a `query` extension component | `this` is not the client there | Use the base client received by `Prisma.defineExtension((base) => ...)` |

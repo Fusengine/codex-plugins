@@ -67,7 +67,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 ```typescript
 // ❌ v6 (deprecated) - Do not use
-import { PrismaClient } from '@prisma/client'
+// import { PrismaClient } from '@prisma/client'
 
 // ✅ v7 (required) - Use relative path
 import type { PrismaClient } from '../../generated/prisma/client'

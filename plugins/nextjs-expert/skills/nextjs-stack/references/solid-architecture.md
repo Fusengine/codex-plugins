@@ -10,13 +10,13 @@ src/
 │   └── layout.tsx         # Root layout
 ├── modules/
 │   ├── cores/             # Shared infrastructure
-│   │   ├── i18n/          # Internationalization
+│   │   ├── i18n/          # Shared text <lang>.json, routing, loader (nextjs-i18n)
 │   │   ├── shadcn/        # UI components
 │   │   ├── lib/           # Utilities (cn, etc.)
 │   │   └── db/            # Prisma client
 │   ├── auth/              # Authentication module
 │   └── [feature]/         # Feature modules
-└── proxy.ts               # Route protection
+└── proxy.ts               # Redirects, headers, optimistic checks
 ```
 
 ### Module Pattern
@@ -24,6 +24,8 @@ src/
 Each feature module contains:
 
 - **src/services/** - Business logic
-- **src/hooks/** - React hooks
-- **src/components/** - UI components
+- **src/queries/** - Prisma queries, TanStack Query definitions
+- **src/hooks/** - Other React hooks
+- **components/** - UI components
 - **src/interfaces/** - TypeScript types
+- **src/i18n/** - Visible text: one `<lang>.json` per language, same keys

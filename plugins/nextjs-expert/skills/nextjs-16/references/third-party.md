@@ -68,7 +68,7 @@ export default function Page() {
     <>
       <YouTubeEmbed videoid="dQw4w9WgXcQ" height={400} />
       <GoogleMapsEmbed
-        apiKey={process.env.GOOGLE_MAPS_KEY}
+        apiKey={process.env.GOOGLE_MAPS_KEY!}
         height={400}
         mode="place"
         q="Eiffel+Tower"

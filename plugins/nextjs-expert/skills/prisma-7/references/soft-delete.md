@@ -35,6 +35,7 @@ model Post {
   deletedAt DateTime?
 
   user      User @relation(fields: [userId], references: [id])
+  comments  Comment[]
 
   @@index([userId, deletedAt])
   @@map("posts")
@@ -65,12 +66,29 @@ import { Prisma } from '../../generated/prisma/client'  // v7: generated path
 
 const SOFT_DELETE_MODELS = ['User', 'Post', 'Comment']
 
+type Delegate = {
+  update(args: unknown): Promise<unknown>
+  updateMany(args: unknown): Promise<unknown>
+}
+
 /**
  * Extension for soft delete pattern using extensions (modern approach)
- * Replaces deprecated middleware with type-safe extension API
+ * Replaces the removed middleware (`$use`) with the extension API.
+ *
+ * `this` is not the client inside a query component, so `this.update(...)`
+ * throws "this.update is not a function". The callback form of
+ * `defineExtension` receives the client without this extension: calling it
+ * performs the real update and cannot loop back into `delete`.
  * @module modules/cores/db/src/extensions
  */
-export const softDeleteExtension = Prisma.defineExtension({
+export const softDeleteExtension = Prisma.defineExtension((base) => {
+  /** Delegate of the base client for a model name ('User' -> base.user). */
+  const delegate = (model: string) =>
+    (base as unknown as Record<string, Delegate>)[
+      model.charAt(0).toLowerCase() + model.slice(1)
+    ]
+
+  return base.$extends({
   query: {
     $allModels: {
       /**
@@ -101,13 +119,14 @@ export const softDeleteExtension = Prisma.defineExtension({
 
       /**
        * Replace hard delete with soft delete
+       * (the delegate is untyped here, hence `as never` to satisfy the result type)
        */
       async delete({ model, args, query }) {
         if (SOFT_DELETE_MODELS.includes(model)) {
-          return this.update({
+          return delegate(model).update({
             where: args.where,
             data: { deletedAt: new Date() },
-          })
+          }) as never
         }
         return query(args)
       },
@@ -117,15 +136,16 @@ export const softDeleteExtension = Prisma.defineExtension({
        */
       async deleteMany({ model, args, query }) {
         if (SOFT_DELETE_MODELS.includes(model)) {
-          return this.updateMany({
+          return delegate(model).updateMany({
             where: args.where,
             data: { deletedAt: new Date() },
-          })
+          }) as never
         }
         return query(args)
       },
     },
   },
+  })
 })
 ```
 
@@ -150,17 +170,34 @@ export const prisma = new PrismaClient({ adapter }).$extends(
 
 ## Extension Pattern (Modern)
 
+> **Transactions (both extensions):** the soft delete goes through the base client (`base`), which is not part of the caller's `$transaction`. A `tx.user.delete()` inside an interactive transaction is therefore written even if the transaction is rolled back. When the soft delete must roll back with the transaction, call `tx.user.update({ data: { deletedAt: new Date() } })` explicitly (see "Cascading Soft Deletes" below) instead of relying on `delete`.
+>
+> **Restore:** this extension also filters `update` on `deletedAt: null`, so `restoreUser` below fails (P2025) on a deleted row. Restore with the client of the first extension (it does not filter `update`) or with an unextended client.
+
 ```typescript
 // modules/cores/db/src/extensions/softDeleteFullExtension.ts
 import { PrismaPg } from '@prisma/adapter-pg'
 import { Prisma, PrismaClient } from '../../generated/prisma/client'  // v7: generated path
 
+type Delegate = {
+  update(args: unknown): Promise<unknown>
+  updateMany(args: unknown): Promise<unknown>
+}
+
 /**
  * Complete soft delete extension covering all query types
  * More comprehensive than basic extension pattern
+ * Calls the base client (`base`) for the soft delete: `this` is not the
+ * client inside a query component.
  * @module modules/cores/db/src/extensions
  */
-export const softDeleteFullExtension = Prisma.defineExtension({
+export const softDeleteFullExtension = Prisma.defineExtension((base) => {
+  const delegate = (model: string) =>
+    (base as unknown as Record<string, Delegate>)[
+      model.charAt(0).toLowerCase() + model.slice(1)
+    ]
+
+  return base.$extends({
   query: {
     $allModels: {
       /**
@@ -214,24 +251,25 @@ export const softDeleteFullExtension = Prisma.defineExtension({
       /**
        * Soft delete single record
        */
-      async delete({ args, query }) {
-        return this.update({
+      async delete({ model, args }) {
+        return delegate(model).update({
           where: args.where,
           data: { deletedAt: new Date() },
-        })
+        }) as never
       },
 
       /**
        * Soft delete multiple records
        */
-      async deleteMany({ args, query }) {
-        return this.updateMany({
+      async deleteMany({ model, args }) {
+        return delegate(model).updateMany({
           where: args.where,
           data: { deletedAt: new Date() },
-        })
+        }) as never
       },
     },
   },
+  })
 })
 
 /**
@@ -309,7 +347,7 @@ export async function getRecentlyDeleted(days: number = 30) {
   return prisma.$queryRaw`
     SELECT *
     FROM users
-    WHERE "deletedAt" > NOW() - INTERVAL '${days} days'
+    WHERE "deletedAt" > NOW() - (${days} * INTERVAL '1 day')
       AND "deletedAt" IS NOT NULL
     ORDER BY "deletedAt" DESC
   `
@@ -326,14 +364,16 @@ export async function getRecentlyDeleted(days: number = 30) {
 CREATE OR REPLACE FUNCTION soft_delete_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  NEW."deletedAt" = NOW();
-  RETURN NEW;
+  -- A DELETE trigger has no NEW row: update the row through OLD, then
+  -- return NULL to cancel the physical delete.
+  UPDATE "users" SET "deletedAt" = NOW() WHERE id = OLD.id;
+  RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 
--- No actual DELETE allowed
+-- No actual DELETE allowed (the table is "users": see @@map in the schema)
 CREATE TRIGGER prevent_user_delete
-BEFORE DELETE ON "User"
+BEFORE DELETE ON "users"
 FOR EACH ROW
 EXECUTE FUNCTION soft_delete_user();
 ```
@@ -405,19 +445,19 @@ export async function permanentlyDeleteOldRecords(
   return prisma.$transaction(async (tx) => {
     // Delete old comments first (foreign key constraint)
     await tx.$executeRaw`
-      DELETE FROM "Comment"
+      DELETE FROM "comments"
       WHERE "deletedAt" < ${cutoffDate}
     `
 
     // Delete old posts
     await tx.$executeRaw`
-      DELETE FROM "Post"
+      DELETE FROM "posts"
       WHERE "deletedAt" < ${cutoffDate}
     `
 
     // Delete old users last
     await tx.$executeRaw`
-      DELETE FROM "User"
+      DELETE FROM "users"
       WHERE "deletedAt" < ${cutoffDate}
     `
   })

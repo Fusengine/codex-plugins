@@ -30,13 +30,15 @@ related: plugins/passkey.md, plugins/2fa.md
 
 ```typescript
 // Server - modules/auth/src/services/auth.ts
-import { passkey } from "better-auth/plugins"
+import { betterAuth } from "better-auth"
+import { passkey } from "@better-auth/passkey"  // bun add @better-auth/passkey
 export const auth = betterAuth({
   plugins: [passkey({ rpID: "myapp.com", rpName: "My App", origin: "https://myapp.com" })]
 })
 
 // Client - modules/auth/src/hooks/auth-client.ts
-import { passkeyClient } from "better-auth/client/plugins"
+import { createAuthClient } from "better-auth/react"
+import { passkeyClient } from "@better-auth/passkey/client"
 export const authClient = createAuthClient({ plugins: [passkeyClient()] })
 ```
 
@@ -70,9 +72,13 @@ export function PasskeyLogin() {
 
 ```typescript
 "use client"
+import { useQuery } from "@tanstack/react-query"
+
 export function ManagePasskeys() {
-  const [passkeys, setPasskeys] = useState([])
-  useEffect(() => { authClient.passkey.listPasskeys().then(({ data }) => setPasskeys(data)) }, [])
+  const { data: passkeys = [] } = useQuery({
+    queryKey: ["passkeys"],
+    queryFn: async () => (await authClient.passkey.listUserPasskeys()).data ?? []
+  })
 
   return (
     <ul>

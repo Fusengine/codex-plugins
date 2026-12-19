@@ -16,7 +16,7 @@ MongoDB support status and migration guidance for Prisma 7.
 
 ## Support Status
 
-**MongoDB is NOT supported in any Prisma 7.x release (7.0 - 7.10)**
+**MongoDB is not supported in any Prisma 7.x release (7.0 - 7.10)**
 
 - Prisma v6 and earlier: Full MongoDB support ✅ (use v6.19, the latest v6 line)
 - Prisma v7.0 - v7.10: Not supported ❌
@@ -91,7 +91,7 @@ function migratePost(mongoPost: any): PostModel {
  * No type safety - requires manual type definitions.
  * @module modules/database/src/services/mongo
  */
-import { MongoClient } from 'mongodb'
+import { MongoClient, ObjectId } from 'mongodb'
 import type { Db, Collection } from 'mongodb'
 
 /**
@@ -113,7 +113,7 @@ async function getMongoDb(): Promise<Db> {
  */
 async function getUserById(userId: string) {
   const db = await getMongoDb()
-  const user = await db.collection('users').findOne({ _id: userId })
+  const user = await db.collection('users').findOne({ _id: new ObjectId(userId) })
   return user // Manual queries - no type safety
 }
 ```
@@ -129,7 +129,6 @@ Use these instead of Prisma for MongoDB:
 | **mongodb** | Manual | Official driver, minimal |
 | **mongoose** | Plugins | ODM with validation |
 | **typegoose** | TSDoc | TypeScript + Mongoose |
-| **drizzle** | ✅ | Experimental MongoDB support |
 
 ---
 
@@ -169,42 +168,9 @@ async function migrateToPostgres(): Promise<void> {
 
 ---
 
-## Drizzle ORM (Alternative)
+## Drizzle ORM
 
-Drizzle ORM has experimental MongoDB support:
-
-```typescript
-/**
- * Drizzle ORM with experimental MongoDB support.
- * See `DatabaseType` in /plugins/nextjs-expert/skills/prisma-7/references/interfaces/field-attributes.types.md
- * @module modules/database/src/services/drizzle-mongo
- */
-import { drizzle } from 'drizzle-orm/mongodb'
-import { MongoClient } from 'mongodb'
-import type { Db } from 'mongodb'
-
-/**
- * Initialize Drizzle ORM with MongoDB.
- * @returns {Promise<any>} Drizzle DB instance
- * @module modules/database/src/services/drizzle-mongo
- */
-async function initDrizzleDB() {
-  const client = new MongoClient(process.env.DATABASE_URL!)
-  const db: Db = client.db('myapp')
-  return drizzle(db)
-}
-
-/**
- * Query users using Drizzle with MongoDB.
- * @returns {Promise<any[]>} List of users
- * @module modules/database/src/services/users-drizzle
- */
-async function getUsers() {
-  const db = await initDrizzleDB()
-  // const users = await db.select().from(usersTable)
-  return []
-}
-```
+Drizzle ORM does not support MongoDB: `drizzle-orm` 0.45 has no `drizzle-orm/mongodb` entry and its connection guide lists SQL databases only. Do not plan a Prisma-to-Drizzle move for a MongoDB database.
 
 ---
 

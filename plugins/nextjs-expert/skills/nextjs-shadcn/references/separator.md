@@ -149,6 +149,7 @@ export function MenuSeparatorExample() {
 Customize separator appearance using Tailwind classes:
 
 ```tsx
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Thicker separator
 <Separator className="h-1" />
 

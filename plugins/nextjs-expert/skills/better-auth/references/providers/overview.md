@@ -1,6 +1,6 @@
 ---
 name: overview
-description: Guide to 40+ OAuth providers with configuration, callback URLs, and environment setup
+description: Guide to the 36 built-in OAuth providers with configuration, callback URLs, and environment setup
 when-to-use: adding social login, reducing signup friction, multi-provider setup, platform integration
 keywords: OAuth providers, Google, GitHub, Discord, Apple, Microsoft, social login, oauth callback
 priority: high
@@ -30,13 +30,13 @@ related: concepts/oauth.md
 
 | Provider | Config Key | Default Scopes |
 |----------|------------|----------------|
-| Google | `google` | email, profile |
-| GitHub | `github` | user:email |
+| Google | `google` | email, profile, openid |
+| GitHub | `github` | read:user, user:email |
 | Discord | `discord` | identify, email |
-| Apple | `apple` | name, email |
-| Microsoft | `microsoft` | User.Read |
+| Apple | `apple` | email, name |
+| Microsoft | `microsoft` | openid, profile, email, User.Read, offline_access |
 | Facebook | `facebook` | email, public_profile |
-| Twitter | `twitter` | users.read |
+| Twitter | `twitter` | users.read, tweet.read, offline.access, users.email |
 | LinkedIn | `linkedin` | openid, profile, email |
 | Spotify | `spotify` | user-read-email |
 
@@ -105,6 +105,8 @@ DISCORD_CLIENT_SECRET=xxx
 google: {
   clientId: process.env.GOOGLE_CLIENT_ID!,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-  scope: ["email", "profile", "openid"]
+  scope: ["https://www.googleapis.com/auth/drive.readonly"]  // Added to the default scopes
 }
 ```
+
+`scope` adds to the defaults; set `disableDefaultScope: true` to replace them.

@@ -69,7 +69,7 @@ SOLID-compliant type definitions for Prisma 7 schema design, separated from impl
 - **`enums.types.md`** - Enum definitions and usage
   - `EnumValue` - Single enum member with metadata
   - `EnumDefinition` - Collection of enum values
-  - `NativeDatabaseEnum` - PostgreSQL native enums
+  - `NativeDatabaseEnum` - PostgreSQL and MySQL native enums
   - `EnumFilter` - Type-safe enum filtering
   - `DiscriminatorEnum` - Discriminator tag enums
   - `EnumAddition` - Safe enum value addition

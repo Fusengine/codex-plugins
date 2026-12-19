@@ -29,70 +29,93 @@ related: concepts/plugins.md
 ## Plugin Structure
 
 ```typescript
-import { BetterAuthPlugin } from "better-auth"
+import type { BetterAuthPlugin } from "better-auth"
+import { createAuthEndpoint, createAuthMiddleware, sessionMiddleware } from "better-auth/api"
 
-export const myPlugin = (): BetterAuthPlugin => ({
-  id: "my-plugin",
-  endpoints: {
-    myEndpoint: {
-      path: "/my-plugin/action",
-      method: "POST",
-      handler: async (ctx) => {
-        const { user } = ctx.context
-        // Your logic
-        return ctx.json({ success: true })
+export const myPlugin = () =>
+  ({
+    id: "my-plugin",
+    endpoints: {
+      myEndpoint: createAuthEndpoint(
+        "/my-plugin/action",
+        { method: "POST", use: [sessionMiddleware] },  // sessionMiddleware requires a signed-in user
+        async (ctx) => {
+          const { user } = ctx.context.session
+          // Your logic
+          return ctx.json({ success: true, userId: user.id })
+        }
+      )
+    },
+    schema: {
+      myTable: {
+        fields: {
+          userId: {
+            type: "string",
+            required: true,
+            references: { model: "user", field: "id" }
+          },
+          data: { type: "string", required: false }
+        }
       }
+    },
+    hooks: {
+      after: [
+        {
+          matcher: (ctx) => ctx.path === "/sign-in/email",
+          handler: createAuthMiddleware(async (ctx) => {
+            // Post sign-in logic
+          })
+        }
+      ]
     }
-  },
-  schema: {
-    myTable: {
-      fields: {
-        id: { type: "string", required: true },
-        userId: { type: "string", required: true },
-        data: { type: "string" }
-      }
-    }
-  },
-  hooks: {
-    after: [{
-      matcher: (ctx) => ctx.path === "/sign-in/email",
-      handler: async (ctx) => {
-        // Post sign-in logic
-        return { response: ctx.response }
-      }
-    }]
-  }
-})
+  }) satisfies BetterAuthPlugin
 ```
+
+Run `npx auth@latest generate` after adding a plugin with a `schema`, so the table exists.
 
 ## Client Plugin
 
-```typescript
-import { BetterAuthClientPlugin } from "better-auth/client"
+The client infers endpoints from the server plugin through `$InferServerPlugin`. A path becomes an object, kebab-case becomes camelCase: `/my-plugin/action` is `authClient.myPlugin.action()`.
 
-export const myPluginClient = (): BetterAuthClientPlugin => ({
-  id: "my-plugin",
-  getActions: ($fetch) => ({
-    myAction: async (data: { input: string }) => {
-      return $fetch("/my-plugin/action", { method: "POST", body: data })
-    }
-  })
-})
+```typescript
+import type { BetterAuthClientPlugin } from "better-auth/client"
+import type { myPlugin } from "./my-plugin"
+
+export const myPluginClient = () =>
+  ({
+    id: "my-plugin",
+    $InferServerPlugin: {} as ReturnType<typeof myPlugin>
+  }) satisfies BetterAuthClientPlugin
+```
+
+Extra client-side logic goes in `getActions`:
+
+```typescript
+export const myActionsClient = () =>
+  ({
+    id: "my-actions",
+    getActions: ($fetch) => ({
+      myAction: async (data: { input: string }) =>
+        $fetch("/my-plugin/action", { method: "POST", body: data })
+    })
+  }) satisfies BetterAuthClientPlugin
 ```
 
 ## Usage
 
 ```typescript
 // Server
+import { betterAuth } from "better-auth"
 import { myPlugin } from "./my-plugin"
 export const auth = betterAuth({ plugins: [myPlugin()] })
 
 // Client
+import { createAuthClient } from "better-auth/react"
 import { myPluginClient } from "./my-plugin-client"
 export const authClient = createAuthClient({ plugins: [myPluginClient()] })
 
 // Use
-await authClient.myPlugin.myAction({ input: "data" })
+await authClient.myPlugin.action()
 ```
 
 ## Best Practices
@@ -110,6 +133,6 @@ await authClient.myPlugin.myAction({ input: "data" })
   "name": "better-auth-my-plugin",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "peerDependencies": { "better-auth": "^1.0.0" }
+  "peerDependencies": { "better-auth": "^1.7.0" }
 }
 ```

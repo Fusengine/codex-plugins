@@ -17,15 +17,6 @@ related: plugins/overview.md, concepts/plugins.md
 - Role-based access within teams
 - Invitation-based onboarding
 
-## Why Organizations
-
-| Without | With |
-|---------|------|
-| Single user scope | Team collaboration |
-| Manual role logic | Built-in RBAC |
-| Custom invitations | Managed invites |
-| No data isolation | Tenant separation |
-
 ## Server Configuration
 
 ```typescript
@@ -36,11 +27,16 @@ export const auth = betterAuth({
   plugins: [
     organization({
       allowUserToCreateOrganization: true,
-      organizationLimit: 5
+      organizationLimit: 5,
+      // Without this, anyone who signs up with an invited address (no proof they own it)
+      // can accept the invitation and take the invited role, admin included.
+      requireEmailVerificationOnInvitation: true
     })
   ]
 })
 ```
+
+`requireEmailVerificationOnInvitation` needs `emailAndPassword.requireEmailVerification` (or verified social sign-ins) so invited users can verify their address.
 
 ## Client Configuration
 
@@ -70,7 +66,7 @@ await authClient.organization.inviteMember({
   organizationId: "org_xxx"
 })
 await authClient.organization.acceptInvitation({ invitationId: "inv_xxx" })
-await authClient.organization.removeMember({ memberId: "m_xxx", organizationId: "org_xxx" })
+await authClient.organization.removeMember({ memberIdOrEmail: "m_xxx", organizationId: "org_xxx" })
 ```
 
 ## Get Organization (Server)
@@ -80,7 +76,7 @@ const session = await auth.api.getSession({ headers: await headers() })
 const orgId = session?.session.activeOrganizationId
 const org = await auth.api.getFullOrganization({
   headers: await headers(),
-  query: { organizationId: orgId }
+  query: { organizationId: orgId ?? undefined }
 })
 ```
 

@@ -11,9 +11,9 @@ related: query.md, service.md
 # Prisma Singleton
 
 ```typescript
-// modules/cores/database/prisma.ts — Prisma 7: generated client + required driver adapter
+// modules/cores/db/prisma.ts — Prisma 7: generated client + required driver adapter
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient } from '@/modules/cores/database/generated/prisma/client'  // generator `output` path
+import { PrismaClient } from '@/modules/cores/db/generated/prisma/client'  // generator `output` path
 
 /**
  * Prisma client singleton for database access
@@ -40,7 +40,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 ```typescript
 // modules/users/src/repositories/user.repository.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import type { User, CreateUserInput, UpdateUserInput } from '../interfaces/user.interface'
 
 /**

@@ -17,14 +17,7 @@ related: plugins/overview.md, user-accounts.md
 - Support team impersonation
 - Compliance user actions (ban, delete)
 
-## Why Admin Plugin
-
-| Manual | With Plugin |
-|--------|-------------|
-| Custom queries | `listUsers` API |
-| Build CRUD | Ready-to-use |
-| Risky impersonation | Secure, logged |
-| No audit trail | Action history |
+An impersonation session lasts 1 hour by default and carries `impersonatedBy` (the admin's id).
 
 ## Server Configuration
 
@@ -33,7 +26,7 @@ import { betterAuth } from "better-auth"
 import { admin } from "better-auth/plugins/admin"
 
 export const auth = betterAuth({
-  plugins: [admin({ adminRole: "admin", defaultRole: "user" })]
+  plugins: [admin({ adminRoles: ["admin"], defaultRole: "user" })]
 })
 ```
 
@@ -52,13 +45,15 @@ export const authClient = createAuthClient({
 
 ```typescript
 const { data } = await authClient.admin.listUsers({
-  limit: 10,
-  offset: 0,
-  sortBy: "createdAt",
-  sortOrder: "desc",
-  searchField: "email",
-  searchValue: "john",
-  searchOperator: "contains"
+  query: {
+    limit: 10,
+    offset: 0,
+    sortBy: "createdAt",
+    sortDirection: "desc",
+    searchField: "email",
+    searchValue: "john",
+    searchOperator: "contains"
+  }
 })
 ```
 
@@ -77,7 +72,7 @@ await authClient.admin.createUser({
 await authClient.admin.setRole({ userId: "user_xxx", role: "admin" })
 
 // Ban/unban
-await authClient.admin.banUser({ userId: "user_xxx", reason: "Violation" })
+await authClient.admin.banUser({ userId: "user_xxx", banReason: "Violation" })
 await authClient.admin.unbanUser({ userId: "user_xxx" })
 
 // Delete
@@ -88,5 +83,5 @@ await authClient.admin.removeUser({ userId: "user_xxx" })
 
 ```typescript
 await authClient.admin.impersonateUser({ userId: "user_xxx" })
-await authClient.admin.stopImpersonation()
+await authClient.admin.stopImpersonating()
 ```

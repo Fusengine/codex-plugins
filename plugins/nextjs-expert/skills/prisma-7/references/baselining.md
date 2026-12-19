@@ -45,13 +45,15 @@ bunx prisma migrate dev --name init
 // Module: prisma/schema.prisma
 // Purpose: Auto-generated schema from existing database (SOLID: SRP)
 // Auto-generated from database
+// v7: no `url` in the datasource, the connection URL lives in the config file
+// (`datasource.url` in prisma.config.ts, see prisma-config.md)
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../generated/prisma"
 }
 
 model User {

@@ -28,6 +28,8 @@ catalogs:
     typescript: ^7.0.2
 ```
 
+TypeScript: Prisma 7 accepts `typescript >=5.4.0` (peer range and system requirements). `^7.0.2` is inside it but Prisma documents no TypeScript 7 statement; tested 2026-12-19 with 7.1.2 and 6.0.3, both clean (see `installation.md`).
+
 ---
 
 ## Project Structure

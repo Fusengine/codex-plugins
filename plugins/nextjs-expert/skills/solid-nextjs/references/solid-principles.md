@@ -16,7 +16,7 @@ SOLID is an acronym for 5 design principles for maintainable, extensible code.
 
 ---
 
-## Modular Architecture (CRITICAL)
+## Modular Architecture (critical)
 
 All SOLID principles use this structure:
 
@@ -25,28 +25,30 @@ modules/[feature]/
 ├── api/                    # API routes
 ├── components/             # UI components
 └── src/
-    ├── interfaces/         # Types and contracts ONLY
+    ├── interfaces/         # Types and contracts only
     ├── services/           # Business logic
-    ├── queries/            # Database queries
-    ├── hooks/              # React hooks
+    ├── queries/            # Prisma queries, TanStack Query definitions
+    ├── hooks/              # Other React hooks
     ├── stores/             # Zustand stores
+    ├── adapters/           # Wrap external SDKs and APIs
+    ├── factories/          # Choose and build implementations
     ├── validators/         # Zod schemas
     ├── actions/            # Server actions
     ├── constants/          # Constants
-    └── i18n/               # Feature translations
+    └── i18n/               # Feature text: one <lang>.json per language
 ```
 
 Shared code goes in:
 ```
 modules/cores/
 ├── components/             # Shared UI
-├── database/               # Prisma singleton
+├── db/                     # Prisma singleton
 ├── hooks/                  # Shared hooks
 ├── stores/                 # Global stores
 ├── lib/
 │   └── factories/          # DI factories
 ├── middleware/             # Auth, rate-limit
-└── i18n/                   # Global translations
+└── i18n/                   # Shared text: <lang>.json
 ```
 
 ---
@@ -74,7 +76,7 @@ modules/cores/
 **Action:**
 - Interface in `modules/[feature]/src/interfaces/`
 - Each provider in `modules/[feature]/src/services/`
-- Factory in `modules/cores/lib/factories/`
+- Factory in `modules/[feature]/src/factories/`
 
 → See `open-closed.md`
 
@@ -113,7 +115,7 @@ modules/cores/
 **Action:**
 - Interface in `modules/[feature]/src/interfaces/`
 - Implementation in `modules/[feature]/src/services/`
-- Factory in `modules/cores/lib/factories/`
+- Factory in `modules/[feature]/src/factories/`
 
 → See `dependency-inversion.md`
 
@@ -133,13 +135,13 @@ modules/cores/
 
 ## Global Checklist
 
-- [ ] Types in `modules/[feature]/src/interfaces/` ONLY
+- [ ] Types only in `modules/[feature]/src/interfaces/`, or `modules/cores/interfaces/` when shared
 - [ ] Services in `modules/[feature]/src/services/`
 - [ ] Queries in `modules/[feature]/src/queries/`
 - [ ] Hooks in `modules/[feature]/src/hooks/`
 - [ ] Stores in `modules/[feature]/src/stores/`
 - [ ] Validators in `modules/[feature]/src/validators/`
-- [ ] Translations in `modules/[feature]/src/i18n/`
-- [ ] Factories in `modules/cores/lib/factories/`
+- [ ] Visible text in `modules/[feature]/src/i18n/<lang>.json`, none in the code
+- [ ] Factories in `modules/[feature]/src/factories/`
 - [ ] Source files within `FUSE_SOLID_MAX_LINES`
 - [ ] All exports have JSDoc

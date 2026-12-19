@@ -102,7 +102,7 @@ export default defineConfig({
 
 ```typescript
 // test-setup.ts
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest' // the /vitest entry types the matchers on Vitest's expect
 import { vi } from 'vitest'
 
 vi.mock('next-intl', async () => {

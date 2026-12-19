@@ -46,8 +46,14 @@ export const { Link, redirect, usePathname, useRouter, getPathname } =
 ```typescript
 import { Link } from '@/modules/cores/i18n/src/config/routing'
 
-<Link href="/about">About</Link>                    // Preserves locale
-<Link href="/about" locale="es">Acerca de</Link>    // Explicit locale
+export function Nav() {
+  return (
+    <>
+      <Link href="/about">About</Link>{/* Preserves locale */}
+      <Link href="/about" locale="es">Acerca de</Link>{/* Explicit locale */}
+    </>
+  )
+}
 ```
 
 ## useRouter Hook
@@ -70,17 +76,20 @@ function Component() {
 import { usePathname } from '@/modules/cores/i18n/src/config/routing'
 
 function Component() {
-  const pathname = usePathname()  // Returns path WITHOUT locale prefix
+  const pathname = usePathname()  // Returns path without locale prefix
 }
 ```
 
 ## redirect (Server)
 
 ```typescript
+import { getLocale } from 'next-intl/server'
 import { redirect } from '@/modules/cores/i18n/src/config/routing'
 
 async function serverAction() {
-  redirect('/dashboard')  // Preserves locale
+  const locale = await getLocale()
+  // next-intl 4: the Server Component `redirect` takes the locale explicitly
+  redirect({ href: '/dashboard', locale })
 }
 ```
 

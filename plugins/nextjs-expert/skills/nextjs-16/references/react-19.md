@@ -98,12 +98,25 @@ export default function Page({ dataPromise }) {
 ## useOptimistic
 ```typescript
 'use client'
-import { useOptimistic } from 'react'
+import { useOptimistic, useTransition } from 'react'
 
-export function LikeButton({ likes, onLike }) {
-  const [optimistic, addOptimistic] = useOptimistic(likes, (s) => s + 1)
+export function LikeButton({ likes, onLike }: { likes: number; onLike: () => Promise<void> }) {
+  // The reducer receives the current state and the value passed to addOptimistic
+  const [optimistic, addOptimistic] = useOptimistic(likes, (state, delta: number) => state + delta)
+  const [, startTransition] = useTransition()
 
-  return <button onClick={() => { addOptimistic(); onLike() }}>{optimistic}</button>
+  return (
+    <button
+      onClick={() =>
+        startTransition(async () => {
+          addOptimistic(1) // shown at once, reverts to `likes` when the transition ends
+          await onLike()
+        })
+      }
+    >
+      {optimistic}
+    </button>
+  )
 }
 ```
 
@@ -112,7 +125,9 @@ export function LikeButton({ likes, onLike }) {
 'use client'
 import { useActionState } from 'react'
 
-export function Form({ action }) {
+type FormState = { error?: string } | null
+
+export function Form({ action }: { action: (prev: FormState, formData: FormData) => Promise<FormState> }) {
   const [state, formAction, isPending] = useActionState(action, null)
   return (
     <form action={formAction}>

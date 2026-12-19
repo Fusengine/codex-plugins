@@ -87,12 +87,37 @@ const storeCreator: StateCreator<AppState> = (set) => ({
   // state and actions
 })
 
+// `enabled: false` turns the middleware into a pass-through, and the types stay valid
+// (a ternary between `devtools(...)` and `storeCreator` cannot be typed)
 export const useAppStore = create<AppState>()(
-  process.env.NODE_ENV === 'development'
-    ? devtools(storeCreator, { name: 'AppStore' })
-    : storeCreator
+  devtools(storeCreator, {
+    name: 'AppStore',
+    enabled: process.env.NODE_ENV === 'development',
+  })
 )
 ```
+
+### Dispatching Actions from Redux DevTools (5.1+)
+
+The `actionCreators` option exposes functions of the state in the Redux DevTools action dropdown.
+Keys are dot-notation paths (`*` matches one level, `**` any depth); values are `true`, `false` to leave a function out, or a replacement function. Not supported with the `redux` middleware.
+
+```typescript
+export const useCounterStore = create<CounterState>()(
+  devtools(
+    (set) => ({
+      count: 0,
+      actions: {
+        increment: (by: number) => set((s) => ({ count: s.count + by })),
+        reset: () => set({ count: 0 }),
+      },
+    }),
+    { name: 'CounterStore', actionCreators: { 'actions.*': true, 'actions.reset': false } }
+  )
+)
+```
+
+Source: https://zustand.docs.pmnd.rs/reference/middlewares/devtools
 
 ---
 
@@ -145,22 +170,25 @@ persist(
   {
     name: 'app-storage',
     version: 2,
-    migrate: (persistedState: any, version: number) => {
-      if (version === 0) {
+    migrate: (persistedState: unknown, version: number) => {
+      const state = persistedState as Partial<SettingsState>
+      if (version < 1) {
         // v0 → v1: add language field
-        persistedState.language = 'en'
+        state.language = 'en'
       }
-      if (version === 1) {
+      if (version < 2) {
         // v1 → v2: rename theme values
-        if (persistedState.theme === 'system') {
-          persistedState.theme = 'light'
+        if ((state.theme as string) === 'system') {
+          state.theme = 'light'
         }
       }
-      return persistedState as SettingsState
+      return state as SettingsState
     },
   }
 )
 ```
+
+Since 5.1.0, `migrate` may return a `PromiseLike` (and migration write-backs may be asynchronous).
 
 ---
 
@@ -254,3 +282,7 @@ persist(
   }
 )
 ```
+
+With an asynchronous storage the store is hydrated after creation, so read `persist.hasHydrated()` or await `persist.rehydrate()` before relying on persisted values. Since 5.1.0, `persist.rehydrate()` returns a native `Promise<void>` (`await`, `.then()`, `.catch()` and `.finally()` all work) and `persist` accepts `PromiseLike` results from storage reads, migrations and migration writes. `setState` returns whatever the storage's `setItem` returns (a `Promise` for an async storage).
+
+Sources: https://github.com/pmndrs/zustand/releases/tag/v5.1.0 and https://zustand.docs.pmnd.rs/reference/middlewares/persist

@@ -77,18 +77,19 @@ import '@formatjs/intl-datetimeformat/polyfill'
 // Lazy load specific namespace
 const messages = {
   ...baseMessages,
-  Dashboard: await import('./dashboard.json')
+  dashboard: (await import(`@/modules/dashboard/src/i18n/${locale}.json`)).default
 }
 ```
 
 ## Timezone Support
 
 ```typescript
-// Set timezone globally
-<NextIntlClientProvider timeZone="Europe/Paris">
+// Set timezone globally (app/[locale]/layout.tsx)
+<NextIntlClientProvider timeZone="Europe/Paris">{children}</NextIntlClientProvider>
 
-// Or per-request
+// Or per-request (request.ts)
 getRequestConfig(async () => ({
+  locale: 'en', // `locale` is required in the returned config
   timeZone: 'America/New_York'
 }))
 ```

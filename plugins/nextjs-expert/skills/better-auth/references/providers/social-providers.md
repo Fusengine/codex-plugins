@@ -37,7 +37,7 @@ socialProviders: {
 }
 ```
 
-Scopes: `tweet.read`, `users.read`, `offline.access`
+Default scopes: `users.read`, `tweet.read`, `offline.access`, `users.email`
 
 ## Facebook
 
@@ -70,7 +70,7 @@ Scopes: `openid`, `profile`, `email`
 ```typescript
 socialProviders: {
   tiktok: {
-    clientId: process.env.TIKTOK_CLIENT_KEY!,
+    clientKey: process.env.TIKTOK_CLIENT_KEY!,  // TikTok uses clientKey, not clientId
     clientSecret: process.env.TIKTOK_CLIENT_SECRET!
   }
 }
@@ -79,38 +79,26 @@ socialProviders: {
 ## Spotify
 
 ```typescript
-// Use generic OAuth
-import { genericOAuth } from "better-auth/plugins"
-
-plugins: [
-  genericOAuth({
-    config: [{
-      providerId: "spotify",
-      clientId: process.env.SPOTIFY_CLIENT_ID!,
-      clientSecret: process.env.SPOTIFY_CLIENT_SECRET!,
-      authorizationUrl: "https://accounts.spotify.com/authorize",
-      tokenUrl: "https://accounts.spotify.com/api/token",
-      scopes: ["user-read-email", "user-read-private"]
-    }]
-  })
-]
+socialProviders: {
+  spotify: {
+    clientId: process.env.SPOTIFY_CLIENT_ID!,
+    clientSecret: process.env.SPOTIFY_CLIENT_SECRET!
+  }
+}
 ```
 
 ## Twitch
 
 ```typescript
-// Use generic OAuth
-genericOAuth({
-  config: [{
-    providerId: "twitch",
+socialProviders: {
+  twitch: {
     clientId: process.env.TWITCH_CLIENT_ID!,
-    clientSecret: process.env.TWITCH_CLIENT_SECRET!,
-    authorizationUrl: "https://id.twitch.tv/oauth2/authorize",
-    tokenUrl: "https://id.twitch.tv/oauth2/token",
-    scopes: ["user:read:email"]
-  }]
-})
+    clientSecret: process.env.TWITCH_CLIENT_SECRET!
+  }
+}
 ```
+
+Providers without a built-in entry use the generic OAuth plugin (`providers/generic-oauth.md`).
 
 ## Client Usage
 
@@ -118,5 +106,5 @@ genericOAuth({
 await signIn.social({ provider: "twitter" })
 await signIn.social({ provider: "facebook" })
 await signIn.social({ provider: "linkedin" })
-await signIn.social({ provider: "spotify" })  // Custom provider
+await signIn.social({ provider: "spotify" })
 ```

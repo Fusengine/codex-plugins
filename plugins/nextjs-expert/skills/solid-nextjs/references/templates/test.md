@@ -9,10 +9,10 @@ description: Test templates for services, components, and hooks
 ```typescript
 // modules/users/src/__tests__/user.service.test.ts
 import { UserService } from '../services/user.service'
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import type { User } from '../interfaces/user.interface'
 
-vi.mock('@/modules/cores/database/prisma', () => ({
+vi.mock('@/modules/cores/db/prisma', () => ({
   prisma: {
     user: {
       findUnique: vi.fn(),

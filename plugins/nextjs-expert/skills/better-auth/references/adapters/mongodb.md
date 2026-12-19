@@ -51,27 +51,23 @@ export const auth = betterAuth({
 ## Connection Management
 
 ```typescript
-// modules/cores/database/mongodb.ts
+// modules/cores/db/mongodb.ts
 import { MongoClient } from "mongodb"
 
 const uri = process.env.MONGODB_URI!
 const options = {}
 
-let client: MongoClient
 let clientPromise: Promise<MongoClient>
 
 if (process.env.NODE_ENV === "development") {
+  // Reuse one connection across hot reloads
   const globalWithMongo = global as typeof globalThis & {
     _mongoClientPromise?: Promise<MongoClient>
   }
-  if (!globalWithMongo._mongoClientPromise) {
-    client = new MongoClient(uri, options)
-    globalWithMongo._mongoClientPromise = client.connect()
-  }
+  globalWithMongo._mongoClientPromise ??= new MongoClient(uri, options).connect()
   clientPromise = globalWithMongo._mongoClientPromise
 } else {
-  client = new MongoClient(uri, options)
-  clientPromise = client.connect()
+  clientPromise = new MongoClient(uri, options).connect()
 }
 
 export { clientPromise }
@@ -79,11 +75,11 @@ export { clientPromise }
 
 ## Collections Created
 
-Better Auth creates these collections:
-- `users` - User accounts
-- `sessions` - Active sessions
-- `accounts` - OAuth accounts
-- `verifications` - Email verifications
+Better Auth creates these collections (singular by default; pass `{ usePlural: true }` to `mongodbAdapter` for plural names):
+- `user` - User accounts
+- `session` - Active sessions
+- `account` - OAuth accounts
+- `verification` - Email verifications
 
 ## Database Joins (stable since v1.7)
 
@@ -105,7 +101,7 @@ MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/myapp
 ## Indexes (Recommended)
 
 ```javascript
-db.users.createIndex({ email: 1 }, { unique: true })
-db.sessions.createIndex({ token: 1 }, { unique: true })
-db.sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+db.user.createIndex({ email: 1 }, { unique: true })
+db.session.createIndex({ token: 1 }, { unique: true })
+db.session.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
 ```

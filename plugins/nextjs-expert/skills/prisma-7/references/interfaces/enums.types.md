@@ -52,8 +52,8 @@ export type EnumType<T extends string> = Record<T, T>
 ```typescript
 /**
  * Native database enum configuration.
- * Uses database enum type (@db.Enum).
- * PostgreSQL only.
+ * A Prisma `enum` block is a native database enum on PostgreSQL and MySQL
+ * (there is no `@db.Enum` attribute).
  * @param {string} name - Enum name
  * @param {string[]} values - Enum values
  * @param {string} [description] - Purpose documentation
@@ -76,7 +76,7 @@ export interface NativeDatabaseEnum {
  */
 export const NativeEnumTradeoffs = {
   advantages: ["Type safety at database", "Smaller storage", "Faster comparisons"],
-  disadvantages: ["Harder to add/remove values", "PostgreSQL only", "Requires migration"]
+  disadvantages: ["Harder to add/remove values", "SQLite stores enums as text (no database-level check)", "Requires migration"]
 }
 ```
 
@@ -209,7 +209,7 @@ export const EnumBestPractices = {
   creation: "Add values as enum evolves (safe change)",
   removal: "Plan removal carefully (breaking change)",
   migration: "Always provide default for deprecated values",
-  native: "Use @db.Enum for PostgreSQL (performance)",
+  native: "A Prisma enum is a native enum on PostgreSQL and MySQL (no @db.Enum attribute)",
   discriminator: "Use enum for type variants (single-table inheritance)",
   query: 'Treat as string in runtime: where: { role: "ADMIN" }'
 }

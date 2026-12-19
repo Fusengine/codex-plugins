@@ -41,6 +41,8 @@ export default function Nav() {
 }
 ```
 
+`prefetch="navigation"` (16.5): a per-link refinement for a route that already defers work with `await navigation()` (which requires `cacheComponents`); it loads that deferred content before the click. It only differs from `prefetch={true}` when Partial Prefetching (`partialPrefetching: true`) is enabled. Each such prefetch of content that reads request data is a server render for one user and one link, so reserve it for a few links. Use it only on a link the user is very likely to follow (e.g. "Next unread"): `<Link href="/message/42" prefetch="navigation">Next unread</Link>`. Sources: https://nextjs.org/blog/next-16-5, https://nextjs.org/docs/app/api-reference/functions/navigation
+
 ## useRouter (Client Components)
 ```typescript
 'use client'

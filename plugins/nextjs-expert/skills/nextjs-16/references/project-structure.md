@@ -29,7 +29,7 @@ related: app-router.md
 ## SOLID Architecture
 ```
 project/
-├── proxy.ts                  # Route protection
+├── proxy.ts                  # Redirects, headers, optimistic checks
 ├── instrumentation.ts        # Server monitoring
 ├── next.config.ts
 ├── app/
@@ -46,20 +46,22 @@ project/
 │       └── [...]/route.ts
 ├── modules/
 │   ├── public/               # Public pages
-│   │   ├── home/src/
-│   │   └── about/src/
+│   │   ├── home/
+│   │   └── about/
 │   ├── auth/                 # Auth pages
-│   │   ├── dashboard/src/
-│   │   └── settings/src/
+│   │   ├── dashboard/
+│   │   └── settings/
 │   ├── cores/                # Shared modules
 │   │   ├── database/         # Prisma client
 │   │   ├── auth/             # Better Auth
-│   │   └── ui/               # UI components
-│   └── [feature]/src/
+│   │   └── components/       # Shared UI components
+│   └── [feature]/            # Full tree: solid-nextjs
 │       ├── components/
-│       ├── services/
-│       ├── hooks/
-│       └── interfaces/
+│       └── src/
+│           ├── services/
+│           ├── queries/
+│           ├── hooks/
+│           └── interfaces/
 └── public/                   # Static assets
     ├── images/
     └── fonts/

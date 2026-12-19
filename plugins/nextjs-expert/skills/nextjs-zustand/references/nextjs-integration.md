@@ -21,8 +21,10 @@ In Next.js App Router, global stores are shared between requests. This can leak 
 ### 1. Create Vanilla Store
 
 ```typescript
-// modules/auth/src/stores/auth.store.ts
-import { createStore } from 'zustand/vanilla'
+// modules/auth/src/interfaces/auth-store.interface.ts
+import type { ReactNode } from 'react'
+import type { StoreApi } from 'zustand/vanilla'
+import type { User } from './user.interface'
 
 export interface AuthState {
   user: User | null
@@ -31,7 +33,18 @@ export interface AuthState {
   logout: () => void
 }
 
-export type AuthStore = ReturnType<typeof createAuthStore>
+export type AuthStore = StoreApi<AuthState>
+
+export interface AuthStoreProviderProps {
+  children: ReactNode
+  initialState?: Partial<AuthState>
+}
+```
+
+```typescript
+// modules/auth/src/stores/auth.store.ts
+import { createStore } from 'zustand/vanilla'
+import type { AuthState } from '../interfaces/auth-store.interface'
 
 export const createAuthStore = (initialState?: Partial<AuthState>) => {
   return createStore<AuthState>()((set) => ({
@@ -57,22 +70,17 @@ export const createAuthStore = (initialState?: Partial<AuthState>) => {
 // modules/auth/src/providers/auth-store-provider.tsx
 'use client'
 
-import { createContext, useContext, useRef, type ReactNode } from 'react'
-import { useStore } from 'zustand'
-import { createAuthStore, type AuthState, type AuthStore } from '../stores/auth.store'
+import { createContext, useRef } from 'react'
+import type { AuthStore, AuthStoreProviderProps } from '../interfaces/auth-store.interface'
+import { createAuthStore } from '../stores/auth.store'
 
-const AuthStoreContext = createContext<AuthStore | null>(null)
-
-interface AuthStoreProviderProps {
-  children: ReactNode
-  initialState?: Partial<AuthState>
-}
+export const AuthStoreContext = createContext<AuthStore | null>(null)
 
 export function AuthStoreProvider({
   children,
   initialState,
 }: AuthStoreProviderProps) {
-  const storeRef = useRef<AuthStore>()
+  const storeRef = useRef<AuthStore | null>(null)
 
   if (!storeRef.current) {
     storeRef.current = createAuthStore(initialState)
@@ -84,6 +92,16 @@ export function AuthStoreProvider({
     </AuthStoreContext.Provider>
   )
 }
+```
+
+```typescript
+// modules/auth/src/hooks/useAuthStore.ts
+'use client'
+
+import { useContext } from 'react'
+import { useStore } from 'zustand'
+import type { AuthState } from '../interfaces/auth-store.interface'
+import { AuthStoreContext } from '../providers/auth-store-provider'
 
 export function useAuthStore<T>(selector: (state: AuthState) => T): T {
   const store = useContext(AuthStoreContext)
@@ -122,10 +140,10 @@ export default function RootLayout({
 ### 4. Use in Client Components
 
 ```typescript
-// modules/auth/src/components/UserProfile.tsx
+// modules/auth/components/UserProfile.tsx
 'use client'
 
-import { useAuthStore } from '../providers/auth-store-provider'
+import { useAuthStore } from '../src/hooks/useAuthStore'
 
 export function UserProfile() {
   const user = useAuthStore((state) => state.user)
@@ -154,7 +172,7 @@ Pass initial state from Server Component to Provider.
 // app/dashboard/page.tsx
 import { getSession } from '@/modules/auth/src/services/session'
 import { AuthStoreProvider } from '@/modules/auth/src/providers/auth-store-provider'
-import { Dashboard } from '@/modules/auth/src/components/Dashboard'
+import { Dashboard } from '@/modules/auth/components/Dashboard'
 
 export default async function DashboardPage() {
   const session = await getSession()

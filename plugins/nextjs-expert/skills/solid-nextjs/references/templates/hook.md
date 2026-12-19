@@ -66,41 +66,30 @@ export function useAuth() {
 }
 ```
 
-## Data Fetching Hook
+## Data Fetching Hook (TanStack Query)
+
+A query hook goes in `queries/`, never `useEffect` + `useState`.
 
 ```typescript
-// modules/users/src/hooks/useUsers.ts
+// modules/users/src/queries/useUsers.ts
 'use client'
 
-import { useState, useEffect } from 'react'
-import { UserService } from '../services/user.service'
+import { useQuery } from '@tanstack/react-query'
 import type { User } from '../interfaces/user.interface'
 
 /**
- * Hook for fetching users list
+ * Users of a team.
  *
  * @param teamId - Team ID filter
  */
 export function useUsers(teamId: string) {
-  const [users, setUsers] = useState<User[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function fetchUsers() {
-      try {
-        const data = await UserService.findByTeam(teamId)
-        setUsers(data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load')
-      } finally {
-        setLoading(false)
-      }
+  return useQuery({
+    queryKey: ['users', { teamId }],
+    queryFn: async ({ signal }): Promise<User[]> => {
+      const response = await fetch(`/api/users?teamId=${encodeURIComponent(teamId)}`, { signal })
+      if (!response.ok) throw new Error(`Users request failed: ${response.status}`)
+      return response.json()
     }
-
-    fetchUsers()
-  }, [teamId])
-
-  return { users, loading, error }
+  })
 }
 ```

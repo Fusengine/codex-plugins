@@ -57,14 +57,14 @@ export interface MigrationStatus {
 export type SeedFn = () => Promise<void>
 
 /**
- * Seed configuration in package.json.
+ * Seed configuration. v7: set in the config file (`migrations.seed`);
+ * the v6 `"prisma": { "seed" }` key of package.json is no longer read.
  * @param {string} seed - Script path or command (bun run prisma/seed.ts)
  * @example
- * {
- *   "prisma": {
- *     "seed": "bun run prisma/seed.ts"
- *   }
- * }
+ * // prisma.config.ts (prisma7.config.ts on 7.10+)
+ * export default defineConfig({
+ *   migrations: { seed: 'bun run prisma/seed.ts' },
+ * })
  */
 export interface PrismaPackageConfig {
   seed: string

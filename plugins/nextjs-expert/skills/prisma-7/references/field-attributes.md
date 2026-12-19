@@ -16,10 +16,8 @@ Type definitions in `/references/interfaces/field-attributes.types.md`.
 ## Identity Fields
 
 ```prisma
-/**
- * User model with auto-increment primary key.
- * See IdentityType in /interfaces/field-attributes.types.md
- */
+/// User model with auto-increment primary key.
+/// See IdentityType in /interfaces/field-attributes.types.md
 model User {
   // Primary key (auto-increment)
   id Int @id @default(autoincrement())
@@ -31,9 +29,7 @@ model User {
   // id String @id @default(cuid())
 }
 
-/**
- * Post model with UUID primary key.
- */
+/// Post model with UUID primary key.
 model Post {
   id String @id @default(uuid())
 }
@@ -72,11 +68,9 @@ model Post {
 ## Database Column Mapping
 
 ```prisma
-/**
- * User model with column name mapping.
- * Bridge camelCase Prisma names to snake_case database columns.
- * See FieldMapping and ModelMapping in /interfaces/field-attributes.types.md
- */
+/// User model with column name mapping.
+/// Bridge camelCase Prisma names to snake_case database columns.
+/// See FieldMapping and ModelMapping in /interfaces/field-attributes.types.md
 model User {
   // Prisma field name → Database column name
   id          Int    @id @default(autoincrement()) @map("user_id")
@@ -84,17 +78,13 @@ model User {
   lastName    String @map("last_name")
   emailAddress String @unique @map("email")
 
-  /**
-   * Model table name mapping.
-   * @map directive bridges Prisma model to database table.
-   */
+  /// Model table name mapping.
+  /// @map directive bridges Prisma model to database table.
   @@map("users")
 }
 
-/**
- * Generated SQL from mapped model.
- * Prisma: User.firstName → Database: users.first_name
- */
+/// Generated SQL from mapped model.
+/// Prisma: User.firstName → Database: users.first_name
 // CREATE TABLE users (
 //   user_id INT PRIMARY KEY,
 //   first_name VARCHAR,
@@ -111,7 +101,7 @@ model Article {
   // PostgreSQL specific types
   content String  @db.Text
   metadata Json   @db.JsonB
-  tags    String[] @db.Array(String)
+  tags    String[]  // scalar list: native on PostgreSQL, no @db attribute needed
 
   // MySQL specific
   // largeData String @db.LongText

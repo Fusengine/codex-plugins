@@ -29,14 +29,18 @@ related: plugins/overview.md, guides/plugin-development.md
 ## Plugin Architecture
 
 ```typescript
+// Main fields of BetterAuthPlugin (from @better-auth/core)
 interface BetterAuthPlugin {
   id: string
-  init?: (ctx) => void | Promise<void>
+  version?: string
+  init?: (ctx: AuthContext) => void | { context?: object; options?: object } | Promise<void | object>
   endpoints?: Record<string, Endpoint>
-  middlewares?: Middleware[]
+  middlewares?: { path: string; middleware: Middleware }[]
+  onRequest?: (request: Request, ctx: AuthContext) => Promise<unknown>
+  onResponse?: (response: Response, ctx: AuthContext) => Promise<unknown>
+  hooks?: { before?: { matcher; handler }[]; after?: { matcher; handler }[] }
   schema?: Record<string, ModelDefinition>
-  hooks?: { before?: Hook[], after?: Hook[] }
-  rateLimit?: RateLimitConfig[]
+  rateLimit?: { pathMatcher: (path: string) => boolean; window: number; max: number }[]
 }
 ```
 
@@ -58,7 +62,7 @@ import { twoFactor, organization } from "better-auth/plugins"
 export const auth = betterAuth({
   plugins: [
     twoFactor({ issuer: "MyApp" }),
-    organization({ allowUserToCreateOrganization: true })
+    organization({ allowUserToCreateOrganization: true, requireEmailVerificationOnInvitation: true })
   ]
 })
 ```
@@ -74,8 +78,8 @@ export const authClient = createAuthClient({
 })
 
 // Now available
-await authClient.twoFactor.enable()
-await authClient.organization.create({ name: "My Org" })
+await authClient.twoFactor.enable({ password })
+await authClient.organization.create({ name: "My Org", slug: "my-org" })
 ```
 
 ## Plugin Isolation

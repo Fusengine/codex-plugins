@@ -12,6 +12,12 @@ related: clerk.md, betterauth.md
 
 Integrate Auth.js (NextAuth v5) with Prisma 7 for authentication.
 
+Auth.js v5 is still published under the `beta` tag (npm `latest` is the v4 line, which has no `NextAuthConfig` and a different API):
+
+```bash
+bun add next-auth@beta @auth/prisma-adapter
+```
+
 ## Schema Setup
 
 ```prisma

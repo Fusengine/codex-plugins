@@ -138,7 +138,7 @@ import { createBetterAuthConfig } from '../config/better-auth.config'
  * Initialize Better Auth with Prisma adapter
  */
 export const auth = betterAuth({
-  database: prismaAdapter(prisma),
+  database: prismaAdapter(prisma, { provider: 'postgresql' }),
   ...createBetterAuthConfig(),
 })
 ```
@@ -247,6 +247,7 @@ export default async function ProfilePage() {
 export interface SignUpRequest {
   email: string
   password: string
+  name: string
 }
 
 /**
@@ -257,7 +258,7 @@ export interface SignUpResponse {
     id: string
     email: string
   }
-  token?: string
+  token: string | null
 }
 
 /**
@@ -278,9 +279,13 @@ import type { SignUpRequest, SignUpResponse, UpdateProfileRequest } from '../int
  * Create new user account
  */
 export async function signUpUser(request: SignUpRequest): Promise<SignUpResponse> {
+  // Server API calls take their input in `body`
   return auth.api.signUpEmail({
-    email: request.email,
-    password: request.password,
+    body: {
+      email: request.email,
+      password: request.password,
+      name: request.name,
+    },
   })
 }
 
@@ -305,8 +310,8 @@ import type { SignUpRequest, UpdateProfileRequest } from '@/modules/auth/src/int
 /**
  * Server action to sign up new user
  */
-export async function signUpUserAction(email: string, password: string) {
-  const request: SignUpRequest = { email, password }
+export async function signUpUserAction(email: string, password: string, name: string) {
+  const request: SignUpRequest = { email, password, name }
   return signUpUser(request)
 }
 

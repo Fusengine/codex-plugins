@@ -18,11 +18,13 @@ Prisma schema syntax for Prisma 7.
 // prisma/schema.prisma
 datasource db {
   // Database provider: postgresql, mysql, sqlite, sqlserver, mongodb
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")  // Direct connection for migrations (bypass pooler)
+  provider = "postgresql"
+  // v7: `url`, `directUrl` and `shadowDatabaseUrl` are not allowed here.
+  // Set `datasource.url` (and optionally `shadowDatabaseUrl`) in prisma.config.ts.
 }
 ```
+
+`directUrl` no longer exists in v7: point `datasource.url` of the config file at the direct (non-pooled) connection used by the CLI, and give the pooled URL to the driver adapter at runtime.
 
 ---
 

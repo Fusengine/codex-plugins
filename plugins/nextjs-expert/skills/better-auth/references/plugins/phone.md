@@ -17,28 +17,22 @@ related: plugins/email-otp.md
 - Users without email addresses
 - Delivery/logistics applications
 
-## Why Phone Auth
-
-| Email | Phone |
-|-------|-------|
-| Requires email account | Universal phone ownership |
-| Spam folder issues | Direct SMS delivery |
-| Typing email address | Auto-fill phone number |
-| Desktop-first | Mobile-first |
-
 ## Installation
 
 ```typescript
 // modules/auth/src/services/auth.ts
 import { betterAuth } from "better-auth"
 import { phoneNumber } from "better-auth/plugins"
+import twilio from "twilio"
+
+const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
 
 export const auth = betterAuth({
   plugins: [
     phoneNumber({
       sendOTP: async ({ phoneNumber, code }) => {
         // Use Twilio, AWS SNS, etc.
-        await twilio.messages.create({
+        await client.messages.create({
           body: `Your code is: ${code}`,
           to: phoneNumber,
           from: process.env.TWILIO_PHONE_NUMBER
@@ -73,9 +67,17 @@ await phoneNumber.sendOtp({
 
 ### Verify OTP
 ```typescript
-const result = await phoneNumber.verifyOtp({
+const result = await phoneNumber.verify({
   phoneNumber: "+1234567890",
   code: "123456"
+})
+```
+
+### Sign In with Phone Number
+```typescript
+await authClient.signIn.phoneNumber({
+  phoneNumber: "+1234567890",
+  password: "password123"
 })
 ```
 
@@ -83,10 +85,16 @@ const result = await phoneNumber.verifyOtp({
 
 ```typescript
 phoneNumber({
-  sendOTP: async ({ phoneNumber, code }) => { ... },
+  sendOTP: async ({ phoneNumber, code }) => {
+    await sendSms(phoneNumber, `Your code is: ${code}`)
+  },
   otpLength: 6,          // Default: 6
   expiresIn: 300,        // Seconds (default: 5 min)
-  verifyPhoneOnSignUp: false
+  allowedAttempts: 3,    // Wrong codes before the OTP is invalidated
+  requireVerification: true,   // Unverified numbers cannot sign in (false lets a number nobody proved sign in)
+  signUpOnVerification: {      // Create the user when the OTP is verified
+    getTempEmail: (phoneNumber) => `${phoneNumber}@phone.yourapp.com`
+  }
 })
 ```
 

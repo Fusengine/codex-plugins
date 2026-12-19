@@ -60,7 +60,7 @@ Multiple focused interfaces in `modules/users/src/interfaces/`:
 
 ## Interface File Location
 
-ALL interfaces go in: `modules/[feature]/src/interfaces/`
+Interfaces go in `modules/[feature]/src/interfaces/`, shared ones in `modules/cores/interfaces/`.
 
 ```
 modules/[feature]/src/interfaces/
@@ -159,7 +159,7 @@ export interface UserCardProps {
 
 ## ISP Checklist
 
-- [ ] All interfaces in `modules/[feature]/src/interfaces/`
+- [ ] Interfaces in `modules/[feature]/src/interfaces/`, shared ones in `modules/cores/interfaces/`
 - [ ] Each interface < 6 methods
 - [ ] Interfaces named by role (`UserReader`, `UserWriter`)
 - [ ] Component props focused (not entire object)

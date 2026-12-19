@@ -41,8 +41,8 @@ interface User {
 export const auth = betterAuth({
   user: {
     additionalFields: {
-      role: { type: "string", defaultValue: "user" },
-      plan: { type: "string", defaultValue: "free" }
+      role: { type: "string", defaultValue: "user", input: false },  // input: false stops clients setting it at sign-up
+      plan: { type: "string", defaultValue: "free", input: false }
     }
   }
 })
@@ -54,16 +54,29 @@ export const auth = betterAuth({
 // Client
 await authClient.updateUser({ name: "New Name", image: "https://..." })
 
-// Server
-await auth.api.updateUser({ userId: "user_123", data: { name: "New", role: "admin" } })
+// Server: updates the signed-in user (session from the request headers)
+await auth.api.updateUser({ body: { name: "New" }, headers: await headers() })
+```
+
+As admin (needs the admin plugin):
+
+```typescript
+import { betterAuth } from "better-auth"
+import { admin } from "better-auth/plugins"
+import { headers } from "next/headers"
+
+export const auth = betterAuth({ plugins: [admin()] })
+
+await auth.api.adminUpdateUser({ body: { userId: "user_123", data: { role: "admin" } }, headers: await headers() })
+await auth.api.removeUser({ body: { userId: "user_123" }, headers: await headers() })
 ```
 
 ## Account Model (OAuth)
 
 ```typescript
 interface Account {
-  id: string; userId: string; provider: string
-  providerAccountId: string; accessToken?: string; refreshToken?: string
+  id: string; userId: string; providerId: string
+  accountId: string; accessToken?: string; refreshToken?: string
 }
 ```
 
@@ -71,24 +84,27 @@ interface Account {
 
 ```typescript
 await authClient.linkSocial({ provider: "github" })
-const accounts = await authClient.listAccounts()
-await authClient.unlinkAccount({ provider: "github", providerAccountId: "123" })
+const { data: accounts } = await authClient.listAccounts()
+const github = accounts?.find((a) => a.providerId === "github")
+if (github) await authClient.unlinkAccount({ accountId: github.id })
 ```
 
 ## Delete User
 
 ```typescript
-await authClient.deleteUser()  // Self-delete
-await auth.api.deleteUser({ userId: "user_123" })  // Admin
+// Self-delete (enable first: user: { deleteUser: { enabled: true } })
+await authClient.deleteUser()
 ```
+
+Admins delete other users with `auth.api.removeUser` (see Update User above).
 
 ## User Hooks
 
 ```typescript
-user: {
-  hooks: {
-    onCreate: async (user) => { await sendWelcomeEmail(user.email) },
-    onUpdate: async (user) => { await syncToExternalSystem(user) }
+databaseHooks: {
+  user: {
+    create: { after: async (user) => { await sendWelcomeEmail(user.email) } },
+    update: { after: async (user) => { await syncToExternalSystem(user) } }
   }
 }
 ```

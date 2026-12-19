@@ -2,7 +2,7 @@
 name: hooks
 description: Implement before/after hooks for custom logic, audit logging, and event handling
 when-to-use: custom validation, audit logging, welcome emails, tracking events, custom rate limiting
-keywords: hooks, before, after, onCreate, onSessionCreate, middleware, custom logic, events
+keywords: hooks, before, after, databaseHooks, middleware, custom logic, events
 priority: medium
 requires: server-config.md
 related: server-config.md, email.md
@@ -22,37 +22,34 @@ related: server-config.md, email.md
 
 | Hook Type | Use Case |
 |-----------|----------|
-| `before` | Validate, rate limit, modify request |
-| `after` | Log, notify, modify response |
-| `onCreate` | Welcome email, setup defaults |
-| `onSessionCreate` | Track logins |
+| `hooks.before` | Validate, rate limit, reject a request |
+| `hooks.after` | Log, notify, read the result of an endpoint |
+| `databaseHooks.user.create` | Welcome email, setup defaults |
+| `databaseHooks.session.create` | Track logins |
 
 ## Server Hooks
+
+`hooks.before` and `hooks.after` each take one `createAuthMiddleware` call; branch on `ctx.path` to handle several endpoints.
 
 ```typescript
 // modules/auth/src/services/auth.ts
 import { betterAuth } from "better-auth"
+import { createAuthMiddleware } from "better-auth/api"
 
 export const auth = betterAuth({
   hooks: {
-    before: [
-      {
-        matcher: (context) => context.path === "/sign-in/email",
-        handler: async (ctx) => {
-          console.log("Sign-in attempt:", ctx.body?.email)
-          return { context: ctx }
-        }
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-in/email") {
+        console.log("Sign-in attempt:", ctx.body?.email)
       }
-    ],
-    after: [
-      {
-        matcher: (context) => context.path.startsWith("/sign"),
-        handler: async (ctx) => {
-          await logAuthEvent(ctx.path, ctx.context.session?.userId)
-          return { response: ctx.response }
-        }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path.startsWith("/sign")) {
+        // Set when the request created a session
+        const newSession = ctx.context.newSession
+        await logAuthEvent(ctx.path, newSession?.user.id)
       }
-    ]
+    })
   }
 })
 ```
@@ -60,54 +57,62 @@ export const auth = betterAuth({
 ## Common Use Cases
 
 ```typescript
-// Rate limit custom logic
-before: [{
-  matcher: (ctx) => ctx.path === "/sign-up/email",
-  handler: async (ctx) => {
-    const ip = ctx.headers.get("x-forwarded-for")
-    if (await isRateLimited(ip)) {
-      return { response: Response.json({ error: "Too many attempts" }, { status: 429 }) }
-    }
-    return { context: ctx }
+import { createAuthMiddleware, APIError } from "better-auth/api"
+
+// Rate limit custom logic: reject the request by throwing
+const before = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== "/sign-up/email") return
+  const ip = ctx.headers?.get("x-forwarded-for") ?? "unknown"
+  if (await isRateLimited(ip)) {
+    throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts" })
   }
-}]
+})
 
 // Audit logging
-after: [{
-  matcher: () => true,
-  handler: async (ctx) => {
-    await auditLog({ path: ctx.path, userId: ctx.context.session?.userId })
-    return { response: ctx.response }
-  }
-}]
+const after = createAuthMiddleware(async (ctx) => {
+  await auditLog({ path: ctx.path, userId: ctx.context.newSession?.user.id })
+})
+
+// Redirect
+const redirecting = createAuthMiddleware(async (ctx) => {
+  throw ctx.redirect("/sign-up/name")
+})
 ```
 
-## Event Hooks
+Use `ctx.context.runInBackground(promise)` for fire-and-forget work after the response (configure `advanced.backgroundTasks`), and `ctx.context.returned` in an `after` hook to read the endpoint result (a response or an `APIError`).
+
+## Database Hooks
+
+Run code when a record is created, updated or deleted, whatever triggered it:
 
 ```typescript
 export const auth = betterAuth({
-  user: {
-    hooks: {
-      onCreate: async (user) => {
-        await sendWelcomeEmail(user.email)
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await sendWelcomeEmail(user.email)
+        }
       }
-    }
-  },
-  session: {
-    hooks: {
-      onSessionCreate: async (session) => {
-        await trackLogin(session.userId)
+    },
+    session: {
+      create: {
+        after: async (session) => {
+          await trackLogin(session.userId)
+        }
       }
     }
   }
 })
 ```
 
+A `before` database hook can return `false` to cancel the operation, or `{ data: { ... } }` to change the stored values.
+
 ## Hook Types
 
 | Type | Timing | Can Modify |
 |------|--------|------------|
-| `before` | Pre-request | Request context |
-| `after` | Post-request | Response |
-| `onCreate` | User created | N/A |
-| `onSessionCreate` | Session created | N/A |
+| `hooks.before` | Pre-request | Reject (throw) or redirect |
+| `hooks.after` | Post-request | Read the result, trigger side effects |
+| `databaseHooks.*.create.before` | Before insert | Cancel (`false`) or change data |
+| `databaseHooks.*.create.after` | After insert | N/A |

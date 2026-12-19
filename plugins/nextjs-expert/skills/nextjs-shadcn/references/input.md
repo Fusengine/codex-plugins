@@ -311,6 +311,7 @@ export function LoginForm() {
 All HTML input types supported:
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Text
 <Input type="text" />
 
@@ -403,6 +404,7 @@ export function UncontrolledInput() {
 ## Disabled & ReadOnly States
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Disabled: cannot interact
 <Input disabled placeholder="Disabled" />
 
@@ -437,6 +439,7 @@ For input without visible label:
 ### Required Fields
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 <Label>
   Email
   <span className="text-red-500">*</span>

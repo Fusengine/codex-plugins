@@ -16,36 +16,54 @@ Integrate OpenTelemetry for distributed tracing of Prisma queries.
 
 ```bash
 npm install @opentelemetry/api @opentelemetry/sdk-node \
-  @opentelemetry/auto @opentelemetry/exporter-trace-otlp-http \
+  @opentelemetry/exporter-trace-otlp-http \
   @opentelemetry/resources @opentelemetry/semantic-conventions \
-  @opentelemetry/instrumentation-prisma
+  @prisma/instrumentation
+# Optional: HTTP, fetch, etc. spans next to the Prisma spans
+npm install @opentelemetry/auto-instrumentations-node
 ```
+
+Prisma's tracing instrumentation ships as `@prisma/instrumentation` (there is no `@opentelemetry/instrumentation-prisma`). `@opentelemetry/api` is its peer dependency.
+
+Source: https://www.prisma.io/docs/orm/v7/prisma-client/observability-and-logging/opentelemetry-tracing (read 2026-12-12).
 
 ---
 
 ## Initialize Tracing
 
+`NodeSDK` is not compatible with the edge runtime, so Next.js loads it only on the Node.js runtime: `instrumentation.ts` stays tiny and imports `instrumentation.node.ts` conditionally.
+
+Source: https://nextjs.org/docs/app/guides/open-telemetry (Manual OpenTelemetry configuration, read 2026-12-12).
+
 ```typescript
-// instrumentation.ts
+// instrumentation.ts (project root, or src/ if you use it)
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    await import('./instrumentation.node')
+  }
+}
+```
+
+Do not pass `url` to `OTLPTraceExporter`: an explicit `url` is used as is, so traces would be posted to that exact path (`/` when you give the bare collector address) and lost. Without `url`, the exporter reads `OTEL_EXPORTER_OTLP_ENDPOINT` (for example `http://localhost:4318`) and appends `/v1/traces` itself.
+
+```typescript
+// instrumentation.node.ts
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http'
-import { Resource } from '@opentelemetry/resources'
-import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions'
+import { resourceFromAttributes } from '@opentelemetry/resources'
+import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions'
+import { PrismaInstrumentation } from '@prisma/instrumentation'
 
-const resource = Resource.default().merge(
-  new Resource({
-    [SemanticResourceAttributes.SERVICE_NAME]: 'my-app',
-    [SemanticResourceAttributes.SERVICE_VERSION]: '1.0.0',
-  })
-)
+const resource = resourceFromAttributes({
+  [ATTR_SERVICE_NAME]: 'my-app',
+  [ATTR_SERVICE_VERSION]: '1.0.0',
+})
 
 const sdk = new NodeSDK({
   resource,
-  traceExporter: new OTLPTraceExporter({
-    url: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318/v1/traces',
-  }),
-  instrumentations: [getNodeAutoInstrumentations()],
+  traceExporter: new OTLPTraceExporter(),
+  instrumentations: [getNodeAutoInstrumentations(), new PrismaInstrumentation()],
 })
 
 sdk.start()

@@ -11,17 +11,28 @@ Covers the Field API (state + handlers), validation timing (onChange/onBlur/onSu
 
 # TanStack Form for Next.js 16
 
-Type-safe, performant forms with Server Actions and signal-based reactivity.
+Type-safe, performant forms with Server Actions and store-based reactivity (TanStack Store).
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing forms and validation patterns
 2. **research-expert** - Verify latest TanStack Form docs via Context7/Exa
 3. **mcp__context7__query-docs** - Check form options and field API
 
 After implementation, run **sniper** for validation.
+
+## Versions
+
+Pinned versions:
+
+```yaml
+tanstack-form: 1.33
+nextjs: 16
+react: 19
+zod: 4.6
+```
 
 ---
 
@@ -39,7 +50,7 @@ After implementation, run **sniper** for validation.
 
 | Feature | Benefit |
 |---------|---------|
-| Signal-based state | Minimal re-renders, optimal performance |
+| Store-based state | Fields and `form.Subscribe` re-render only for the slice they select |
 | Full TypeScript | DeepKeys, DeepValue inference |
 | Server Actions native | Built-in Next.js 16 integration |
 | Standard Schema (Zod, Valibot…) | Schema-first validation, no adapter needed |
@@ -50,12 +61,12 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **formOptions shared** - Define once, use in client and server
-2. **Server validation** - DB checks in `onServerValidate`, not client
-3. **Zod schemas** - Client-side instant feedback
-4. **useActionState** - React 19 hook for Server Actions
-5. **mergeForm** - Combine server errors with client state
-6. **SOLID paths** - Forms in `modules/[feature]/src/components/forms/`
+1. **formOptions shared** - Define once, use in client and server; import it from `@tanstack/react-form-nextjs` when a Server Action uses it
+2. **Server validation** - DB checks and a second schema check in `onServerValidate`, never only on the client
+3. **Zod schemas** - Pass the schema to `validators` for instant client feedback (Standard Schema, no adapter)
+4. **useActionState** - React 19 hook for Server Actions, with `initialFormState`
+5. **mergeForm** - Combine server errors with client state through `useTransform`
+6. **SOLID paths** - Forms in `modules/[feature]/components/forms/`
 
 ---
 
@@ -65,7 +76,7 @@ After implementation, run **sniper** for validation.
 
 Forms organized by feature module:
 
-- `modules/auth/src/components/forms/` - Auth forms (login, signup)
+- `modules/auth/components/forms/` - Auth forms (login, signup)
 - `modules/auth/src/interfaces/` - Form types and schemas
 - `modules/auth/src/actions/` - Server Actions for form submission
 - `modules/cores/lib/forms/` - Shared form utilities
@@ -102,7 +113,7 @@ Each field has state (value, errors, touched, validating) and handlers (handleCh
 
 ### Error Management
 
-Errors exist at field-level and form-level. Use `field.state.meta.errors` for field errors, `form.state.errorMap` for form errors.
+Errors exist at field-level and form-level. Use `field.state.meta.errors` for field errors, `form.state.errors` / `form.state.errorMap` (through `form.Subscribe` or `useSelector(form.store, ...)`) for form errors. Their shape follows the validator: a function gives what it returns (a string), a field-level Standard Schema gives issue objects (render `error?.message`, never the object), a form-level Standard Schema gives `Record<field, issue[]>` at form level (its issues also reach the fields), `onServer` gives the string the server returned. See [field-api.md](references/field-api.md).
 
 ---
 
@@ -111,12 +122,13 @@ Errors exist at field-level and form-level. Use `field.state.meta.errors` for fi
 | Need | Reference |
 |------|-----------|
 | Initial setup | [installation.md](references/installation.md) |
-| Basic patterns | [basic-usage.md](references/basic-usage.md), [field-api.md](references/field-api.md) |
+| Basic patterns | [basic-usage.md](references/basic-usage.md), [field-api.md](references/field-api.md), [form-state.md](references/form-state.md) |
 | Validation | [validation-zod.md](references/validation-zod.md), [async-validation.md](references/async-validation.md) |
 | Server Actions | [server-actions.md](references/server-actions.md) |
 | Dynamic forms | [array-fields.md](references/array-fields.md), [multi-step-form.md](references/multi-step-form.md) |
 | UI integration | [shadcn-integration.md](references/shadcn-integration.md) |
 | TypeScript | [typescript.md](references/typescript.md) |
+| Performance, testing | [performance.md](references/performance.md), [testing.md](references/testing.md) |
 | Migration | [migration-rhf.md](references/migration-rhf.md) |
 | Client-side form component | [client-form.md](references/client-form.md) — load when wiring `useActionState` + `mergeForm` in a `'use client'` form component |
 | Server-side validation | [server-validation.md](references/server-validation.md) — load when writing `createServerValidate` + `ServerValidateError` in a Server Action |
@@ -139,8 +151,7 @@ Errors exist at field-level and form-level. Use `field.state.meta.errors` for fi
 | Aspect | TanStack Form | React Hook Form |
 |--------|---------------|-----------------|
 | Type Safety | 100% (DeepKeys) | Manual typing |
-| Performance | Signals (minimal) | Refs (good) |
+| Performance | Store subscriptions (minimal) | Refs (good) |
 | Server Actions | Native support | Manual integration |
-| Bundle Size | ~12KB | ~9KB |
 | Learning Curve | Medium | Low |
 | Use Case | Complex apps | Standard forms |

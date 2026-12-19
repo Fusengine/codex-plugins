@@ -116,7 +116,7 @@ import type { User } from './user.interface'
  */
 export interface UserCardProps {
   user: User
-  onClick?: (user: User) => void
+  onOpen?: (user: User) => void
   showActions?: boolean
 }
 

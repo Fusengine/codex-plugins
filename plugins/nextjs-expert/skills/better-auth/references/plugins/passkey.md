@@ -17,26 +17,19 @@ related: plugins/2fa.md, security.md
 - Modern UX with biometrics/security keys
 - Apple/Google passkey ecosystem
 
-## Why Passkeys
-
-| Traditional | Passkey |
-|-------------|---------|
-| Passwords stolen | Cryptographic proof |
-| Phishing attacks | Origin-bound |
-| Password fatigue | Biometric ease |
-| Database breaches | No server secrets |
-
 ## Server Configuration
+
+The plugin is its own package, `@better-auth/passkey` (`bun add @better-auth/passkey`), with a `/client` entry point. `better-auth/plugins/passkey` and `passkeyClient` from `better-auth/client/plugins` do not exist.
 
 ```typescript
 // lib/auth.ts
 import { betterAuth } from "better-auth"
-import { passkey } from "better-auth/plugins/passkey"
+import { passkey } from "@better-auth/passkey"
 
 export const auth = betterAuth({
   plugins: [
     passkey({
-      rpID: "localhost", // Your domain
+      rpID: "localhost", // Development only: use your real domain in production (see Production Configuration)
       rpName: "My App",
       origin: process.env.BETTER_AUTH_URL
     })
@@ -49,7 +42,7 @@ export const auth = betterAuth({
 ```typescript
 // lib/auth-client.ts
 import { createAuthClient } from "better-auth/react"
-import { passkeyClient } from "better-auth/client/plugins"
+import { passkeyClient } from "@better-auth/passkey/client"
 
 export const authClient = createAuthClient({
   plugins: [passkeyClient()]
@@ -85,17 +78,17 @@ if (error) {
 ## List User Passkeys
 
 ```typescript
-const { data } = await authClient.passkey.listPasskeys()
+const { data } = await authClient.passkey.listUserPasskeys()
 
 // Returns array of registered passkeys
-// { id, name, createdAt, lastUsedAt }
+// { id, name, createdAt, deviceType, backedUp, ... }
 ```
 
 ## Delete Passkey
 
 ```typescript
 await authClient.passkey.deletePasskey({
-  passkeyId: "passkey_xxx"
+  id: "passkey_xxx"
 })
 ```
 
@@ -111,12 +104,7 @@ passkey({
 
 ## Browser Support
 
-- Chrome 67+
-- Safari 14+
-- Firefox 60+
-- Edge 79+
-
-Check support:
+Passkeys need a browser and an operating system that support WebAuthn. Check at runtime instead of relying on a version list:
 ```typescript
 if (window.PublicKeyCredential) {
   // Passkeys supported

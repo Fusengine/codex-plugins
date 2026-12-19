@@ -1,6 +1,6 @@
 ---
 name: oauth-providers-all
-description: Complete list of all 40+ supported OAuth providers
+description: Complete list of all 36 built-in OAuth providers
 when-to-use: provider discovery, finding supported services, provider list
 keywords: providers list, all providers, oauth services, supported providers
 priority: medium
@@ -31,50 +31,59 @@ related: providers/overview.md
 All providers follow the same pattern:
 
 ```typescript
+// Replace `github` with any config key from the table below
 socialProviders: {
-  providerName: {
-    clientId: process.env.PROVIDER_CLIENT_ID!,
-    clientSecret: process.env.PROVIDER_CLIENT_SECRET!
+  github: {
+    clientId: process.env.GITHUB_CLIENT_ID!,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET!
   }
 }
 ```
 
+TikTok is the exception: it takes `clientKey` (not `clientId`) plus `clientSecret`.
+
 ## Provider List
 
-| Provider | Config Key | Scopes |
-|----------|------------|--------|
+Default scopes are the ones the provider requests when you set none (`scope` adds to them, `disableDefaultScope: true` removes them). "None" means Better Auth requests no scope of its own.
+
+| Provider | Config Key | Default scopes |
+|----------|------------|----------------|
 | Apple | `apple` | `email`, `name` |
-| Atlassian | `atlassian` | `read:me` |
-| Cognito | `cognito` | `openid`, `email` |
+| Atlassian | `atlassian` | `read:jira-user`, `offline_access` |
+| Cloudflare | `cloudflare` | `user-details.read` |
+| Cognito | `cognito` | `openid`, `profile`, `email` |
 | Discord | `discord` | `identify`, `email` |
 | Dropbox | `dropbox` | `account_info.read` |
 | Facebook | `facebook` | `email`, `public_profile` |
-| Figma | `figma` | `file_read` |
-| GitHub | `github` | `user:email` |
+| Figma | `figma` | `current_user:read` |
+| GitHub | `github` | `read:user`, `user:email` |
 | GitLab | `gitlab` | `read_user` |
-| Google | `google` | `openid`, `email`, `profile` |
-| HuggingFace | `huggingface` | `openid` |
-| Kakao | `kakao` | `profile`, `account_email` |
+| Google | `google` | `email`, `profile`, `openid` |
+| HuggingFace | `huggingface` | `openid`, `profile`, `email` |
+| Kakao | `kakao` | `account_email`, `profile_image`, `profile_nickname` |
 | Kick | `kick` | `user:read` |
-| LINE | `line` | `profile`, `openid`, `email` |
+| LINE | `line` | `openid`, `profile`, `email` |
 | Linear | `linear` | `read` |
-| LinkedIn | `linkedin` | `openid`, `profile`, `email` |
-| Microsoft | `microsoft` | `openid`, `profile`, `email` |
-| Naver | `naver` | `profile` |
-| Notion | `notion` | - |
-| PayPal | `paypal` | `openid`, `email` |
-| Polar | `polar` | `openid`, `profile` |
+| LinkedIn | `linkedin` | `profile`, `email`, `openid` |
+| Microsoft | `microsoft` | `openid`, `profile`, `email`, `User.Read`, `offline_access` |
+| Naver | `naver` | `profile`, `email` |
+| Notion | `notion` | None |
+| Paybin | `paybin` | `openid`, `email`, `profile` |
+| PayPal | `paypal` | None |
+| Polar | `polar` | `openid`, `profile`, `email` |
+| Railway | `railway` | `openid`, `email`, `profile` |
 | Reddit | `reddit` | `identity` |
 | Roblox | `roblox` | `openid`, `profile` |
-| Salesforce | `salesforce` | `openid`, `email` |
-| Slack | `slack` | `openid`, `email`, `profile` |
+| Salesforce | `salesforce` | `openid`, `email`, `profile` |
+| Slack | `slack` | `openid`, `profile`, `email` |
 | Spotify | `spotify` | `user-read-email` |
-| TikTok | `tiktok` | `user.info.basic` |
-| Twitch | `twitch` | `user:read:email` |
-| Twitter | `twitter` | `tweet.read`, `users.read` |
-| Vercel | `vercel` | `user` |
-| VK | `vk` | `email` |
-| Zoom | `zoom` | `user:read` |
+| TikTok | `tiktok` | `user.info.profile` |
+| Twitch | `twitch` | `user:read:email`, `openid` |
+| Twitter | `twitter` | `users.read`, `tweet.read`, `offline.access`, `users.email` |
+| Vercel | `vercel` | None |
+| VK | `vk` | `email`, `phone` |
+| WeChat | `wechat` | `snsapi_login` |
+| Zoom | `zoom` | None |
 
 ## Generic OAuth (Any Provider)
 
@@ -85,8 +94,8 @@ plugins: [
   genericOAuth({
     config: [{
       providerId: "custom",
-      clientId: "...",
-      clientSecret: "...",
+      clientId: process.env.CUSTOM_CLIENT_ID!,
+      clientSecret: process.env.CUSTOM_CLIENT_SECRET!,
       authorizationUrl: "https://provider.com/oauth/authorize",
       tokenUrl: "https://provider.com/oauth/token",
       scopes: ["email", "profile"]

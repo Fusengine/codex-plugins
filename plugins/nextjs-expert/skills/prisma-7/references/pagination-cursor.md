@@ -248,8 +248,7 @@ async function getBidirectionalPage(
   const posts = await prisma.post.findMany({
     orderBy: { createdAt: "asc" },
     take: pageSize + 1,
-    cursor: { id: cursor },
-    skip: 1
+    ...(cursor && { cursor: { id: cursor }, skip: 1 })
   });
 
   const hasPrev = posts.length > pageSize;
@@ -257,7 +256,7 @@ async function getBidirectionalPage(
 
   return {
     data,
-    nextCursor: cursor,
+    nextCursor: cursor ?? null,
     prevCursor: hasPrev ? data[0].id : null,
     hasMore: true,
     hasPrev

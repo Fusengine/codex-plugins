@@ -18,17 +18,25 @@ import type { PrismaClient } from '@/generated/prisma/client'
 
 /**
  * @description Analyzes query execution plan using EXPLAIN ANALYZE
- * @param sql Raw SQL query to analyze
- * @returns Promise<any> Query execution plan
+ * `$queryRaw` only accepts a tagged template, so a SQL string built at run
+ * time goes through `$queryRawUnsafe`. Pass trusted SQL only (a developer
+ * tool, never user input): ANALYZE executes the statement.
+ * @param prisma Prisma Client instance
+ * @param sql Trusted raw SQL query to analyze (no user input)
+ * @returns Promise<unknown> Query execution plan
  * @throws Error if query has syntax issues or index is missing
  * @example
  * const plan = await analyzeQueryPlan(
- *   `SELECT * FROM "User" WHERE email = $1`
+ *   prisma,
+ *   `SELECT * FROM "User" WHERE email = 'a@example.com'`
  * )
  */
-export async function analyzeQueryPlan(sql: string): Promise<any> {
+export async function analyzeQueryPlan(
+  prisma: PrismaClient,
+  sql: string
+): Promise<unknown> {
   try {
-    return await prisma.$queryRaw(
+    return await prisma.$queryRawUnsafe(
       `EXPLAIN ANALYZE ${sql}`
     )
   } catch (error) {
@@ -64,12 +72,13 @@ interface QueryMetrics {
 
 /**
  * @description Configures Prisma query logging with performance metrics
- * @param prisma PrismaClient instance
+ * @param prisma PrismaClient created with `log: [{ level: 'query', emit: 'event' }]`
+ *   (`$on` exists only on a `PrismaClient<'query'>`)
  * @returns void
  * @example
  * configureQueryLogging(prisma)
  */
-export function configureQueryLogging(prisma: PrismaClient): void {
+export function configureQueryLogging(prisma: PrismaClient<'query'>): void {
   prisma.$on('query', (e) => {
     const metrics: QueryMetrics = {
       duration: e.duration,
@@ -127,7 +136,7 @@ export async function getOptimizedUser(userId: string) {
 
 /**
  * @description Anti-pattern example (commented for documentation)
- * NEVER do this in production - fetches all posts and comments!
+ * Never do this in production - fetches all posts and comments!
  */
 // ❌ ANTI-PATTERN (for reference only):
 // const user = await prisma.user.findUnique({
@@ -145,13 +154,14 @@ export async function getOptimizedUser(userId: string) {
 model User {
   id        String   @id @default(cuid())
   email     String   @unique // ✅ Automatic index for uniqueness
-  status    String   @index  // ✅ Index frequent filter column
+  status    String           // ✅ Indexed below with @@index (there is no field-level @index)
   createdAt DateTime @default(now())
 
   posts     Post[]
   comments  Comment[]
 
   // ✅ Composite index for common WHERE combinations
+  @@index([status])
   @@index([status, createdAt])
   @@index([email, status])
 }

@@ -271,7 +271,7 @@ export async function getUsersWithPublishedPosts() {
 }
 
 /**
- * Find users where ALL posts are published.
+ * Find users where all posts are published.
  * Uses "every" for AND conditions on relations.
  *
  * @returns Array of users with all published posts
@@ -285,7 +285,7 @@ export async function getUsersWithAllPublished() {
 }
 
 /**
- * Find users with NO unpublished posts.
+ * Find users with no unpublished posts.
  * Uses "none" for NOT conditions on relations.
  *
  * @returns Array of users with no drafts

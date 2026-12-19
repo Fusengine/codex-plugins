@@ -17,14 +17,7 @@ related: plugins/passkey.md, security.md
 - Admin/elevated privilege protection
 - Financial or healthcare applications
 
-## Why 2FA
-
-| Without | With |
-|---------|------|
-| Password only | Password + TOTP |
-| Single point of failure | Defense in depth |
-| Credential stuffing risk | Phishing resistant |
-| Account takeover | Protected accounts |
+A TOTP code can be phished in real time; a passkey cannot (`plugins/passkey.md`).
 
 ## Server Configuration
 
@@ -54,7 +47,15 @@ import { createAuthClient } from "better-auth/react"
 import { twoFactorClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
-  plugins: [twoFactorClient()]
+  plugins: [
+    twoFactorClient({
+      // Called when a sign-in needs a second factor
+      onTwoFactorRedirect({ twoFactorMethods }) {
+        // twoFactorMethods is e.g. ["totp", "otp"]
+        window.location.href = "/verify-2fa"
+      }
+    })
+  ]
 })
 ```
 
@@ -78,7 +79,7 @@ if (data?.method === "totp") {
 
 ```typescript
 // After scanning QR code
-await authClient.twoFactor.verifyTOTP({
+await authClient.twoFactor.verifyTotp({
   code: "123456",
   trustDevice: true // Optional: remember device
 })
@@ -87,21 +88,26 @@ await authClient.twoFactor.verifyTOTP({
 ## Sign In with 2FA
 
 ```typescript
-const { data, error } = await authClient.signIn.email({
-  email: "user@example.com",
-  password: "password"
-})
-
-if (data?.twoFactorRedirect) {
-  // Redirect to 2FA verification page
-  router.push("/verify-2fa")
-}
+await authClient.signIn.email(
+  { email: "user@example.com", password: "password" },
+  {
+    onSuccess(context) {
+      // A 2FA-enabled user gets a challenge instead of a session
+      if (context.data.twoFactorRedirect) {
+        const methods = context.data.twoFactorMethods // e.g. ["totp", "otp"]
+        router.push("/verify-2fa")
+      }
+    }
+  }
+)
 ```
+
+`twoFactorRedirect` and `twoFactorMethods` are not in the inferred type of the sign-in response, so read them from `context.data` (or use `onTwoFactorRedirect` above). On the server, `auth.api.signInEmail` returns the same fields: test with `"twoFactorRedirect" in response`.
 
 ## Verify During Sign In
 
 ```typescript
-await authClient.twoFactor.verifyTOTP({
+await authClient.twoFactor.verifyTotp({
   code: "123456"
 })
 ```

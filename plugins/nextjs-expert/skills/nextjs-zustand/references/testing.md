@@ -126,7 +126,9 @@ export const useUserStore = vi.fn(() => ({
 
 ```typescript
 // Usage in test
-import { vi, describe, it } from 'vitest'
+import { vi, describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { UserProfile } from '../components/UserProfile'
 
 vi.mock('../stores/user.store')
 

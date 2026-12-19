@@ -28,6 +28,7 @@ related: styling.md
 
 ## next/dynamic (No SSR)
 ```typescript
+// fragment: Chart (takes a `data` prop), ChartSkeleton and chartData are defined elsewhere
 import dynamic from 'next/dynamic'
 
 const HeavyChart = dynamic(() => import('@/components/Chart'), {

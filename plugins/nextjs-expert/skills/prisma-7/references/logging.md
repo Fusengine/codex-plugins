@@ -105,9 +105,10 @@ const SLOW_QUERY_THRESHOLD = 100 // ms
 /**
  * Setup slow query monitoring
  * Logs queries that exceed performance threshold
- * @param prisma - Prisma client instance
+ * @param prisma - Prisma client created with `log: [{ level: 'query', emit: 'event' }]`.
+ *   `$on` only exists when the client type carries the event levels: `PrismaClient<'query'>`.
  */
-export function setupSlowQueryMonitoring(prisma: PrismaClient): void {
+export function setupSlowQueryMonitoring(prisma: PrismaClient<'query'>): void {
   prisma.$on('query', (e) => {
     if (e.duration > SLOW_QUERY_THRESHOLD) {
       console.warn(`[SLOW QUERY] ${e.duration}ms`)
@@ -195,9 +196,11 @@ const logger = pino({ level: 'info' })
 /**
  * Configure Prisma with structured logging using pino
  * Emits events to custom logger instead of console
- * @param prisma - Prisma client instance
+ * @param prisma - Prisma client created with `emit: 'event'` for the query, error and warn levels
  */
-export function setupStructuredLogging(prisma: PrismaClient): void {
+export function setupStructuredLogging(
+  prisma: PrismaClient<'query' | 'error' | 'warn'>
+): void {
   // Enable event emission for all log levels
   prisma.$on('query', (e) => {
     logger.debug({ query: e.query, duration: e.duration }, 'Database query')
@@ -247,9 +250,9 @@ const metrics: QueryMetrics = {
 /**
  * Setup metrics collection on Prisma client
  * Tracks all queries and aggregates performance data
- * @param prisma - Prisma client instance
+ * @param prisma - Prisma client created with `log: [{ level: 'query', emit: 'event' }]`
  */
-export function setupMetricsCollection(prisma: PrismaClient): void {
+export function setupMetricsCollection(prisma: PrismaClient<'query'>): void {
   prisma.$on('query', (e) => {
     metrics.count++
     metrics.totalDuration += e.duration

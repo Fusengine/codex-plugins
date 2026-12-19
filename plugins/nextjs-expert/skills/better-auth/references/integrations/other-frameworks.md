@@ -30,10 +30,16 @@ related: integrations/nextjs.md
 
 ```typescript
 // src/hooks.server.ts
+// SvelteKit 3: `Handle` comes from "@sveltejs/kit/hooks" and `building` from "$app/env"
+// ("$app/environment" still works but is deprecated). SvelteKit 2: "@sveltejs/kit" and "$app/environment".
+import type { Handle } from "@sveltejs/kit/hooks"
+import { building } from "$app/env"
 import { auth } from "$lib/auth"
 import { svelteKitHandler } from "better-auth/svelte-kit"
 
-export const handle = svelteKitHandler({ auth })
+export const handle: Handle = async ({ event, resolve }) => {
+  return svelteKitHandler({ event, resolve, auth, building })
+}
 
 // src/lib/auth-client.ts
 import { createAuthClient } from "better-auth/svelte"
@@ -77,7 +83,11 @@ import { toNodeHandler } from "better-auth/node"
 import { auth } from "./auth"
 
 const app = express()
-app.all("/api/auth/*", toNodeHandler(auth))
+
+// Mount before body-parsing middleware such as express.json()
+app.all("/api/auth/*splat", toNodeHandler(auth))  // Express v5; use "/api/auth/*" on Express v4
+
+app.use(express.json())
 ```
 
 ## Hono
@@ -94,12 +104,29 @@ app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
 
 ```typescript
 import Fastify from "fastify"
-import { toNodeHandler } from "better-auth/node"
+import { fromNodeHeaders } from "better-auth/node"
+import { auth } from "./auth"
+
+const fastify = Fastify({ logger: true })
 
 fastify.route({
   method: ["GET", "POST"],
   url: "/api/auth/*",
-  handler: toNodeHandler(auth)
+  async handler(request, reply) {
+    // Build a Fetch API Request from the Fastify request
+    const url = new URL(request.url, `http://${request.headers.host}`)
+    const req = new Request(url.toString(), {
+      method: request.method,
+      headers: fromNodeHeaders(request.headers),
+      ...(request.body ? { body: JSON.stringify(request.body) } : {})
+    })
+
+    // Hand the Fetch API Response back to Fastify
+    const response = await auth.handler(req)
+    reply.status(response.status)
+    response.headers.forEach((value, key) => reply.header(key, value))
+    return reply.send(response.body ? await response.text() : null)
+  }
 })
 ```
 

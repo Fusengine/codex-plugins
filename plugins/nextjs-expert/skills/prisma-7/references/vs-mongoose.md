@@ -31,7 +31,7 @@ related: ["vs-typeorm", "vs-sequelize", "mongodb"]
 ```prisma
 // Module: prisma/schema.prisma
 // Purpose: MongoDB schema definition (SOLID: SRP - schema only)
-// Prisma 6.19: MongoDB is NOT supported in any Prisma 7.x release (through 7.10),
+// Prisma 6.19: MongoDB is not supported in any Prisma 7.x release (through 7.10),
 // so this comparison uses the v6 `prisma-client-js` setup (url in schema, @prisma/client)
 datasource db {
   provider = "mongodb"
@@ -79,7 +79,10 @@ const userSchema = new Schema<IUser>({
     type: String,
     unique: true,
     required: true,
-    validate: { isEmail: true }, // Validation in schema
+    validate: {
+      validator: (value: string) => /^\S+@\S+\.\S+$/.test(value), // Validation in schema
+      message: "Invalid email",
+    },
   },
   name: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
@@ -92,6 +95,7 @@ export const User = model<IUser>("User", userSchema);
 
 **Prisma: Type-safe queries (SOLID: DIP - abstraction layer)**
 ```typescript
+// fragment: Prisma 6.19 code (MongoDB is unsupported in 7.x), compiles against 6.19 only
 // Module: src/queries/user.ts
 // Purpose: Type-safe user queries (SOLID: SRP - query logic only)
 import type { PrismaClient } from "@prisma/client"; // Prisma 6.19 (MongoDB unsupported in 7.x)
@@ -124,7 +128,7 @@ interface UserWithPosts extends IUser {
 
 /**
  * Find user by email with posts
- * Type safety NOT guaranteed - manual casting needed
+ * Type safety not guaranteed - manual casting needed
  */
 async function findUserWithPosts(
   email: string
@@ -162,6 +166,7 @@ async function findUserWithPosts(
 ## Validation Comparison
 
 ```typescript
+// fragment: a Prisma model next to a Mongoose schema (side by side, not one file)
 // Prisma: Declarative validation
 model User {
   email String @unique

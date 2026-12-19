@@ -28,18 +28,27 @@ related: data-fetching.md
 
 ## Server Action
 ```typescript
-// modules/auth/users/src/services/actions.ts
+// modules/auth/users/src/interfaces/user-form.interface.ts
+export interface UserFormState {
+  message?: string
+  errors?: { name?: string[]; email?: string[] }
+}
+```
+
+```typescript
+// modules/auth/users/src/actions/user.actions.ts
 'use server'
 import { z } from 'zod'
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import { revalidatePath } from 'next/cache'
+import type { UserFormState } from '../interfaces/user-form.interface'
 
 const schema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
 })
 
-export async function createUser(prevState: any, formData: FormData) {
+export async function createUser(prevState: UserFormState, formData: FormData): Promise<UserFormState> {
   const validation = schema.safeParse(Object.fromEntries(formData))
 
   if (!validation.success) {
@@ -54,13 +63,15 @@ export async function createUser(prevState: any, formData: FormData) {
 
 ## useActionState
 ```typescript
-// modules/auth/users/src/components/UserForm.tsx
+// modules/auth/users/components/UserForm.tsx
 'use client'
 import { useActionState } from 'react'
-import { createUser } from '../services/actions'
+import type { UserFormState } from '../src/interfaces/user-form.interface'
+import { createUser } from '../src/actions/user.actions'
+import { SubmitButton } from '@/modules/cores/components/SubmitButton'
 
 export function UserForm() {
-  const [state, formAction] = useActionState(createUser, { message: '' })
+  const [state, formAction] = useActionState<UserFormState, FormData>(createUser, {})
 
   return (
     <form action={formAction}>
@@ -79,7 +90,7 @@ export function UserForm() {
 
 ## useFormStatus
 ```typescript
-// modules/ui/components/SubmitButton.tsx
+// modules/cores/components/SubmitButton.tsx
 'use client'
 import { useFormStatus } from 'react-dom'
 
@@ -99,23 +110,32 @@ export function SubmitButton() {
 'use client'
 import { useOptimistic } from 'react'
 
-export function TodoList({ todos, addTodo }) {
+type Todo = { id: number; title: string; pending?: boolean }
+
+export function TodoList({ todos, addTodo }: { todos: Todo[]; addTodo: (formData: FormData) => Promise<void> }) {
   const [optimisticTodos, addOptimisticTodo] = useOptimistic(
     todos,
-    (state, newTodo) => [...state, { ...newTodo, pending: true }]
+    (state, newTodo: Todo) => [...state, { ...newTodo, pending: true }]
   )
 
   async function handleSubmit(formData: FormData) {
     const title = formData.get('title') as string
-    addOptimisticTodo({ title, id: Date.now() })
+    addOptimisticTodo({ title, id: Date.now() }) // a form action runs in a transition
     await addTodo(formData)
   }
 
   return (
-    <form action={handleSubmit}>
-      <input name="title" />
-      <button type="submit">Add</button>
-    </form>
+    <>
+      <ul>
+        {optimisticTodos.map((t) => (
+          <li key={t.id} style={{ opacity: t.pending ? 0.5 : 1 }}>{t.title}</li>
+        ))}
+      </ul>
+      <form action={handleSubmit}>
+        <input name="title" />
+        <button type="submit">Add</button>
+      </form>
+    </>
   )
 }
 ```

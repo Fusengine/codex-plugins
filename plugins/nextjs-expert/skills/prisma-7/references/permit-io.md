@@ -97,11 +97,8 @@ const permit: PermitAPI = new Permit({
  * Check if user has permission for action on resource
  */
 export async function checkPermission(request: PermissionCheckRequest): Promise<boolean> {
-  return permit.check({
-    user: request.user,
-    action: request.action,
-    resource: request.resource,
-  })
+  // Positional arguments: check(user, action, resource)
+  return permit.check(request.user, request.action, request.resource)
 }
 
 /**

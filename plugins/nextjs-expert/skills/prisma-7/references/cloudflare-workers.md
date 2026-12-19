@@ -52,7 +52,7 @@ wrangler d1 execute app-db --file schema.sql
 Use `@prisma/adapter-d1`:
 
 ```bash
-npm install @prisma/adapter-d1
+npm install @prisma/adapter-d1@7
 ```
 
 ## Prisma Schema

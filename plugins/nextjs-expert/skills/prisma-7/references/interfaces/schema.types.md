@@ -19,12 +19,21 @@ export interface GeneratorConfig {
 }
 
 /**
- * Prisma datasource configuration.
- * Defines database connection details.
+ * Prisma datasource block of the schema.
+ * v7: the schema only declares the provider; the connection URL
+ * (`url`, optional `shadowDatabaseUrl`) is set in the config file.
+ * MongoDB is not supported in Prisma 7.x.
  */
 export interface DatasourceConfig {
-  provider: "postgresql" | "mysql" | "sqlite" | "mongodb"
+  provider: "postgresql" | "mysql" | "sqlite" | "sqlserver" | "cockroachdb"
+}
+
+/**
+ * `datasource` of prisma.config.ts (prisma7.config.ts on 7.10+).
+ */
+export interface ConfigDatasource {
   url: string
+  shadowDatabaseUrl?: string
 }
 ```
 
@@ -102,7 +111,7 @@ export interface ModelDefinition {
  * Prisma enum type definition.
  * @param {string} name - Enum name (PascalCase)
  * @param {string[]} values - Enum values (UPPERCASE)
- * @param {boolean} [isNative] - Native database enum (@db.Enum)
+ * @param {boolean} [isNative] - Stored as a native database enum (PostgreSQL, MySQL)
  */
 export interface EnumDefinition {
   name: string

@@ -1,267 +1,93 @@
 ---
 name: mcp-server
-description: Prisma MCP Server for AI assistants and LLM integration
-when-to-use: Claude integration, AI-powered query generation, schema exploration
-keywords: mcp, ai-assistants, claude, llm-integration, server
+description: Prisma MCP servers (remote and local) for AI assistants
+when-to-use: Codex, Claude Code or Claude Desktop integration, managing Prisma Postgres from an AI tool, running migrations through an AI tool
+keywords: mcp, ai-assistants, codex, claude, prisma mcp, mcp.prisma.io
 priority: high
 requires: /plugins/nextjs-expert/skills/prisma-7/references/installation.md
 related: /plugins/nextjs-expert/skills/prisma-7/references/prisma-ai.md, /plugins/nextjs-expert/skills/prisma-7/references/github-copilot.md
 ---
 
-# Prisma MCP Server
+# Prisma MCP Servers
 
-Model Context Protocol server for integrating Prisma with AI assistants like Claude.
+Prisma ships two MCP servers. There is no `@prisma/mcp-server` npm package (it returns 404 on the registry): nothing to install as a dependency.
 
-## Installation
+| Server | How it runs | Scope |
+|--------|-------------|-------|
+| Remote | `https://mcp.prisma.io/mcp` (Streamable HTTP, sign in with a Prisma account) | Prisma Postgres databases, Compute, Object Storage, docs search |
+| Local | `npx -y prisma@7 mcp` (stdio, Prisma CLI 7 only) | Migrations and Studio of the project in the given working directory |
+
+## Setup with Codex
 
 ```bash
-# NPM
-npm install -D @prisma/mcp-server
+# Remote server (source: https://www.prisma.io/docs/ai/tools/mcp-server)
+codex mcp add prisma --url https://mcp.prisma.io/mcp
+codex mcp login prisma
 
-# Yarn
-yarn add -D @prisma/mcp-server
-
-# PNPM
-pnpm add -D @prisma/mcp-server
+# Local server: Prisma 7 only, removed in Prisma 8
+codex mcp add prisma-local -- npx -y prisma@7 mcp
 ```
 
-## Setup
+The same entries in `~/.codex/config.toml`:
 
-### Configuration
+```toml
+[mcp_servers.prisma]
+url = "https://mcp.prisma.io/mcp"
 
-Add to Claude configuration:
-
-```json
-// .claude/claude.json
-{
-  "mcpServers": {
-    "prisma": {
-      "command": "npx",
-      "args": ["@prisma/mcp-server"],
-      "env": {
-        "DATABASE_URL": "postgresql://...",
-        "PRISMA_SCHEMA_PATH": "./prisma/schema.prisma"
-      }
-    }
-  }
-}
+[mcp_servers.prisma-local]
+command = "npx"
+args = ["-y", "prisma@7", "mcp"]
 ```
 
-Or configure in Claude desktop:
+## Setup with Claude Code
 
-```json
-// ~/Library/Application Support/Claude/claude_desktop_config.json
-{
-  "mcpServers": {
-    "prisma": {
-      "command": "npx",
-      "args": ["@prisma/mcp-server"],
-      "env": {
-        "DATABASE_URL": "postgresql://user:pass@localhost/db"
-      }
-    }
-  }
-}
+```bash
+# Remote server
+claude mcp add --transport http prisma https://mcp.prisma.io/mcp
+
+# Local server: Prisma 7 only, removed in Prisma 8
+claude mcp add prisma-local -- npx -y prisma@7 mcp
 ```
 
-## Features
+## Setup with a JSON configuration
 
-- **Schema inspection** - Explore models and relations
-- **Query generation** - Create type-safe queries from descriptions
-- **Migration assistance** - Suggest schema changes
-- **Type definitions** - Generate TypeScript types
-- **Documentation** - Model documentation and examples
-- **Error debugging** - Diagnose Prisma errors
-
-## Usage with Claude
-
-### Query Generation
-
-```
-User: "Create a Prisma query to find all published posts by a specific author"
-
-Claude: "I'll use the Prisma MCP server to check your schema first."
-
-Generated:
-const posts = await prisma.post.findMany({
-  where: {
-    published: true,
-    author: {
-      id: authorId
-    }
-  },
-  orderBy: { createdAt: 'desc' }
-})
-```
-
-### Schema Exploration
-
-```
-User: "What relations does the Post model have?"
-
-Claude uses MCP to query schema:
-
-Response:
-The Post model has:
-- author (User): Back-reference to Post[]
-- comments (Comment[]): One-to-many relation
-- tags (Tag[]): Many-to-many relation
-- likes (Like[]): One-to-many relation
-```
-
-### Migration Planning
-
-```
-User: "I need to add a status field to posts with default 'draft'"
-
-Claude with MCP suggests:
-1. Update schema
-2. Generate migration
-3. Verify no data loss
-4. Create migration code
-
-model Post {
-  ...
-  status String @default("draft")
-}
-
-Migration:
-ALTER TABLE "Post" ADD COLUMN "status" TEXT NOT NULL DEFAULT 'draft';
-```
-
-## API Methods
-
-```typescript
-// Available MCP methods:
-
-// Get all models
-getSchemaModels()
-
-// Get model details
-getModelDetails(modelName: string)
-
-// Get relations
-getModelRelations(modelName: string)
-
-// Generate query
-generateQuery(
-  description: string,
-  modelName: string
-)
-
-// Validate query
-validateQuery(query: string)
-
-// Get type definitions
-generateTypes(modelName: string)
-
-// Get migration suggestion
-suggestMigration(changes: SchemaChange[])
-```
-
-## Example Integration
-
-```typescript
-// Your application can also use MCP programmatically
-import { PrismaMCPServer } from '@prisma/mcp-server'
-
-const mcp = new PrismaMCPServer({
-  databaseUrl: process.env.DATABASE_URL,
-  schemaPath: './prisma/schema.prisma'
-})
-
-// Query Claude with Prisma context
-const response = await mcp.generateQuery({
-  description: 'Find active users who commented in the last 7 days',
-  modelName: 'User'
-})
-
-console.log(response.query)
-// Returns type-safe Prisma query
-```
-
-## Configuration Options
+Claude Desktop, Cursor and other clients that read an `mcpServers` entry:
 
 ```json
 {
   "mcpServers": {
-    "prisma": {
-      "command": "npx",
-      "args": ["@prisma/mcp-server"],
-      "env": {
-        "DATABASE_URL": "postgresql://...",
-        "PRISMA_SCHEMA_PATH": "./prisma/schema.prisma",
-        "LOG_LEVEL": "info",
-        "ENABLE_QUERY_VALIDATION": "true",
-        "CACHE_SCHEMA": "true"
-      }
-    }
+    "Prisma": { "url": "https://mcp.prisma.io/mcp" },
+    "prisma-local": { "command": "npx", "args": ["-y", "prisma@7", "mcp"] }
   }
 }
 ```
 
-## Conversation Examples
+Claude Desktop reads `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows). The remote server asks you to sign in and select a workspace on first connection.
 
-### Complex Query with AI
+## Local server tools
 
-```
-User: "Get me the top 10 users by engagement (posts + comments)
-       with their recent content and follower count"
+Listed with a `tools/list` request against `npx -y prisma@7 mcp` (Prisma CLI 7.10.1). Each tool takes a `projectCWD` argument, the top-level directory of the project.
 
-Claude uses Prisma MCP:
-1. Checks User, Post, Comment models
-2. Verifies available fields
-3. Generates optimized query
+| Tool | Purpose |
+|------|---------|
+| `migrate-status` | Same as `prisma migrate status` |
+| `migrate-dev` | Same as `prisma migrate dev`; takes a required `name` |
+| `Prisma-Studio` | Opens Prisma Studio |
 
-Result:
-const topUsers = await prisma.user.findMany({
-  include: {
-    _count: {
-      select: {
-        posts: true,
-        comments: true,
-        followers: true
-      }
-    },
-    posts: {
-      take: 5,
-      orderBy: { createdAt: 'desc' }
-    },
-    comments: {
-      take: 5,
-      orderBy: { createdAt: 'desc' }
-    }
-  },
-  orderBy: {
-    // AI learns to sort by engagement
-    _count: { posts: 'desc' }
-  },
-  take: 10
-})
-```
+In Prisma 8, `prisma mcp` is not available (`[CLI.V7_COMMAND]`); the CLI message points to `npm install --save-dev @prisma/prisma7@7` and `prisma7 mcp` to keep the local server.
 
-### Schema Debugging
+## Remote server tools
 
-```
-User: "Why is this relation not working?"
+The remote server exposes tools for workspaces and databases (`list_prisma_postgres_databases`, `create_prisma_postgres_database`), connection strings, backups and point-in-time recovery, schema introspection and SQL (`introspect_database_schema`, `execute_sql_query`, `execute_prisma_postgres_schema_update`), Object Storage, Prisma Compute apps and deployments, and documentation search (`search_prisma_documentation`). Complete, current list: https://www.prisma.io/docs/ai/mcp-tools
 
-Claude with MCP:
-1. Inspects relation definition
-2. Checks foreign key configuration
-3. Suggests fixes
-
-Response:
-The relation is missing @relation on the Post side.
-Add: author User @relation("UserPosts", fields: [authorId], references: [id])
-```
+Tools that change or delete resources can cause data loss or interrupt live traffic: check the target workspace and resources before approving an operation.
 
 ## Best Practices
 
-1. **Keep schema updated** - MCP reads from schema file
-2. **Use descriptive names** - AI understands better
-3. **Document models** - Add /// comments to models
+1. **Review before approving** - Never auto-approve `execute_sql_query`, `execute_prisma_postgres_schema_update`, `migrate-dev` or any delete tool
+2. **Use the local server on development databases only** - `migrate-dev` applies migrations to the development database
+3. **Document models** - `///` comments in `schema.prisma` give the AI more context
 4. **Test generated code** - Always verify before deploying
-5. **Combine with human review** - AI is assistant, not replacement
 
 ```prisma
 /// User account in the system
@@ -279,34 +105,15 @@ model User {
 
 ## Troubleshooting
 
-### MCP Server Not Connecting
+### Local server does not start
 
 ```bash
-# Test connection
-npx @prisma/mcp-server --test
-
-# Check environment variables
-echo $DATABASE_URL
-echo $PRISMA_SCHEMA_PATH
+# Check the CLI resolves to Prisma 7 (Prisma 8 has no `mcp` command)
+npx -y prisma@7 --version
 ```
 
-### Schema Changes Not Reflected
+### Schema changes not reflected in the client
 
 ```bash
-# Clear cache
-rm -rf node_modules/.prisma
 npx prisma generate
 ```
-
-### Performance Issues
-
-```json
-{
-  "env": {
-    "CACHE_SCHEMA": "true",
-    "CACHE_TTL": "3600"
-  }
-}
-```
-
----

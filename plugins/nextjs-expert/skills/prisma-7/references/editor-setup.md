@@ -159,15 +159,18 @@ npm run format
 
 ## Prisma-Specific Config
 
-### prisma/package.json
+### Seed command
 
-```json
-{
-  "prisma": {
-    "seed": "ts-node prisma/seed.ts"
-  }
-}
+```typescript
+// prisma.config.ts (prisma7.config.ts on 7.10+)
+import { defineConfig } from 'prisma/config'
+
+export default defineConfig({
+  migrations: { seed: 'tsx prisma/seed.ts' },
+})
 ```
+
+The `"prisma": { "seed": ... }` key of `package.json` is a v6 setting and is no longer read in Prisma 7.
 
 ### tsconfig.json Extensions
 

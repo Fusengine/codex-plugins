@@ -30,8 +30,12 @@ related: providers/overview.md
 
 ```typescript
 // modules/auth/src/services/auth.ts
+import { betterAuth } from "better-auth"
+import { prismaAdapter } from "better-auth/adapters/prisma"
+import { prisma } from "@/modules/cores/db/prisma"
+
 export const auth = betterAuth({
-  database: prismaAdapter(prisma),
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
   socialProviders: {
     google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! },
     github: { clientId: process.env.GITHUB_CLIENT_ID!, clientSecret: process.env.GITHUB_CLIENT_SECRET! },
@@ -61,16 +65,21 @@ export function OAuthButtons() {
 
 ```typescript
 "use client"
+import { useQuery } from "@tanstack/react-query"
+import { authClient } from "@/modules/auth/src/hooks/auth-client"
+
 export function LinkedAccounts() {
-  const [accounts, setAccounts] = useState([])
-  useEffect(() => { authClient.listAccounts().then(setAccounts) }, [])
+  const { data: accounts = [] } = useQuery({
+    queryKey: ["accounts"],
+    queryFn: async () => (await authClient.listAccounts()).data ?? []
+  })
 
   return (
     <div>
       {accounts.map(acc => (
         <div key={acc.id}>
-          {acc.provider}
-          <button onClick={() => authClient.unlinkAccount({ provider: acc.provider, providerAccountId: acc.providerAccountId })}>
+          {acc.providerId}
+          <button onClick={() => authClient.unlinkAccount({ accountId: acc.id })}>
             Unlink
           </button>
         </div>

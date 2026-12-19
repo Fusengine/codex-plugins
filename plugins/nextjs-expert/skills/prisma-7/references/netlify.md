@@ -92,8 +92,9 @@ export const handler: Handler = async (_event, _context) => {
 import type { Context } from '@netlify/edge-functions'
 
 export default async (request: Request, context: Context) => {
-  const { auth } = context
-  if (!auth) return new Response('Unauthorized', { status: 401 })
+  // The edge Context has no `auth` field: read the credentials from the request
+  const authorization = request.headers.get('authorization')
+  if (!authorization) return new Response('Unauthorized', { status: 401 })
   return context.next()
 }
 ```

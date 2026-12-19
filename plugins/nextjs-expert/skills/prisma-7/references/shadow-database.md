@@ -26,16 +26,32 @@ SHADOW_DATABASE_URL="postgresql://user:password@localhost:5432/myapp_shadow"
 
 ```prisma
 // Module: prisma/schema.prisma
-// Purpose: Main configuration with shadow database for safe testing (SOLID: SRP)
+// Purpose: Main configuration for safe testing (SOLID: SRP)
+// v7: no `url` / `shadowDatabaseUrl` in the datasource (see prisma.config.ts below)
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
-  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../generated/prisma"
 }
+```
+
+## prisma.config.ts
+
+```typescript
+// prisma.config.ts (prisma7.config.ts on 7.10+, see prisma-config.md)
+import "dotenv/config"
+import { defineConfig, env } from "prisma/config"
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  datasource: {
+    url: env("DATABASE_URL"),
+    shadowDatabaseUrl: env("SHADOW_DATABASE_URL"),
+  },
+})
 ```
 
 ## Migration Workflow
@@ -85,6 +101,5 @@ psql -U user -d postgres -c "DROP DATABASE myapp_shadow;"
 ```
 
 **Connection pool limits**
-```env
-SHADOW_DATABASE_URL="postgresql://...?directUrl=true"
-```
+
+The shadow database needs a direct connection, not a pooler URL: point `SHADOW_DATABASE_URL` (and the `DATABASE_URL` used by the CLI) at the database itself.

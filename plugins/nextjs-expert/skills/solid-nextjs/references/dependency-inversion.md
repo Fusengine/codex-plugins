@@ -57,9 +57,9 @@ Advantages:
 
 ---
 
-## Interface Location (CRITICAL)
+## Interface Location (critical)
 
-ALL interfaces go in: `modules/[feature]/src/interfaces/`
+Interfaces go in `modules/[feature]/src/interfaces/`, shared ones in `modules/cores/interfaces/`.
 
 ```
 modules/[feature]/src/
@@ -93,23 +93,38 @@ Create service in `modules/[feature]/src/services/`:
 
 ```typescript
 // modules/payments/src/services/stripe.service.ts
+import type Stripe from 'stripe'
 import type { PaymentProvider } from '../interfaces/payment-provider.interface'
 
+/** Stripe implementation of the payment contract */
 export class StripeService implements PaymentProvider {
-  // Implementation
+  constructor(private readonly stripe: Stripe) {}
+
+  async charge(amount: number): Promise<string> {
+    const intent = await this.stripe.paymentIntents.create({ amount, currency: 'eur' })
+    return intent.id
+  }
+
+  async refund(transactionId: string): Promise<string> {
+    const refund = await this.stripe.refunds.create({ payment_intent: transactionId })
+    return refund.id
+  }
 }
 ```
 
 ### Step 3: Use Factory
 
-Create factory in `modules/cores/lib/factories/`:
+Create the factory next to the implementations it builds, in `modules/[feature]/src/factories/`. `modules/cores/` never imports a feature module:
 
 ```typescript
-// modules/cores/lib/factories/payment.factory.ts
-import type { PaymentProvider } from '@/modules/payments/src/interfaces/payment-provider.interface'
+// modules/payments/src/factories/payment.factory.ts
+import Stripe from 'stripe'
+import type { PaymentProvider } from '../interfaces/payment-provider.interface'
+import { StripeService } from '../services/stripe.service'
 
+/** The only place that knows which provider is used */
 export function createPaymentProvider(): PaymentProvider {
-  // Return implementation based on config
+  return new StripeService(new Stripe(process.env.STRIPE_SECRET_KEY!))
 }
 ```
 
@@ -121,7 +136,7 @@ export function createPaymentProvider(): PaymentProvider {
 |------|----------|
 | Interface/Contract | `modules/[feature]/src/interfaces/` |
 | Service implementation | `modules/[feature]/src/services/` |
-| Factory | `modules/cores/lib/factories/` |
+| Factory | `modules/[feature]/src/factories/`, or `modules/cores/lib/factories/` for implementations of `cores/` |
 
 ---
 
@@ -139,7 +154,7 @@ const service = new PrismaUserService()
 **Good:**
 ```typescript
 // In component
-import { createUserService } from '@/modules/cores/lib/factories/user.factory'
+import { createUserService } from '../src/factories/user.factory'
 const service = createUserService()
 ```
 
@@ -148,13 +163,13 @@ const service = createUserService()
 **Bad:**
 ```typescript
 // modules/users/src/services/user.service.ts
-export interface User { ... } // WRONG LOCATION
+export interface User { id: string } // wrong location
 ```
 
 **Good:**
 ```typescript
 // modules/users/src/interfaces/user.interface.ts
-export interface User { ... } // CORRECT LOCATION
+export interface User { id: string } // correct location
 ```
 
 ---
@@ -176,7 +191,7 @@ export interface User { ... } // CORRECT LOCATION
 
 ## Where to Find Code Templates?
 
-→ `templates/factory.md` - Factory in `modules/cores/lib/factories/`
+→ `templates/factory.md` - Factory template
 → `templates/service.md` - Service in `modules/[feature]/src/services/`
 → `templates/interface.md` - Interface in `modules/[feature]/src/interfaces/`
 
@@ -186,7 +201,7 @@ export interface User { ... } // CORRECT LOCATION
 
 - [ ] Interfaces in `modules/[feature]/src/interfaces/`
 - [ ] Implementations in `modules/[feature]/src/services/`
-- [ ] Factories in `modules/cores/lib/factories/`
+- [ ] Factories in the module of the implementations they build
 - [ ] No `new ConcreteService()` in components
 - [ ] No direct SDK imports in components
 - [ ] `import type` for interface imports

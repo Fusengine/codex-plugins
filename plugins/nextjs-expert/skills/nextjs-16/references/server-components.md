@@ -30,8 +30,8 @@ related: directives.md, rendering.md
 All components are Server Components by default.
 
 ```typescript
-// modules/auth/users/src/components/UsersPage.tsx
-import { prisma } from '@/modules/cores/database/prisma'
+// modules/auth/users/components/UsersPage.tsx
+import { prisma } from '@/modules/cores/db/prisma'
 
 export default async function UsersPage() {
   const users = await prisma.user.findMany()  // Direct DB access
@@ -49,7 +49,7 @@ export default async function UsersPage() {
 Add `'use client'` directive for interactivity.
 
 ```typescript
-// modules/ui/components/Counter.tsx
+// modules/cores/components/Counter.tsx
 'use client'
 import { useState } from 'react'
 
@@ -66,8 +66,8 @@ export default function Counter() {
 
 ## Composition Pattern
 ```typescript
-// modules/public/home/src/components/HomePage.tsx (Server)
-import Counter from '@/modules/ui/components/Counter'
+// modules/public/home/components/HomePage.tsx (Server)
+import Counter from '@/modules/cores/components/Counter'
 
 export default async function HomePage() {
   const data = await fetchData()  // Server-side
@@ -82,7 +82,7 @@ export default async function HomePage() {
 
 ## Passing Server to Client
 ```typescript
-// modules/ui/components/ClientWrapper.tsx
+// modules/cores/components/ClientWrapper.tsx
 'use client'
 export default function ClientWrapper({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -90,7 +90,7 @@ export default function ClientWrapper({ children }: { children: React.ReactNode 
 }
 
 // Server Component
-import ClientWrapper from '@/modules/ui/components/ClientWrapper'
+import ClientWrapper from '@/modules/cores/components/ClientWrapper'
 export default function Page() {
   return <ClientWrapper><ServerContent /></ClientWrapper>
 }

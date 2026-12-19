@@ -21,8 +21,8 @@ related: security.md, concepts/sessions.md, concepts/cookies.md
 
 | Security | Explanation |
 |----------|-------------|
-| **XSS Protection** | Token not accessible via JavaScript |
-| **CSRF Protection** | SameSite=Lax prevents cross-site requests |
+| **Token theft** | Token not readable by JavaScript (an injected script can still send requests as the user) |
+| **CSRF** | SameSite=Lax withholds the cookie on cross-site POST requests; the origin check covers the rest |
 | **Auto-send** | Browser automatically includes cookie |
 | **Secure flag** | HTTPS only in production |
 
@@ -34,9 +34,19 @@ export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 7,  // 7 days
     updateAge: 60 * 60 * 24,       // Refresh after 24h
-    freshAge: 60 * 10,             // Fresh for 10 min
-    cookieCache: { enabled: true, maxAge: 60 * 5 }
+    freshAge: 60 * 10              // Fresh for 10 min
   }
+})
+```
+
+### Cookie cache delays revocation
+
+`cookieCache` is off by default. When you turn it on (`cookieCache: { enabled: true, maxAge: 60 * 5 }`), reads skip the database and a signed cookie answers instead. A session you revoke, a user you ban or a password you reset then still counts as signed in until the cookie expires: up to `maxAge`, 5 minutes here. For actions that must see a revocation at once, bypass it:
+
+```typescript
+const session = await auth.api.getSession({
+  headers: await headers(),
+  query: { disableCookieCache: true }
 })
 ```
 
@@ -69,7 +79,7 @@ import { authClient } from "@/modules/auth/src/hooks/auth-client"
 
 const { data: session } = authClient.useSession()
 // or without hook
-const session = await authClient.getSession()
+const { data: session } = await authClient.getSession()
 ```
 
 ## Verify Session (Server)
@@ -85,7 +95,7 @@ const session = await auth.api.getSession({ headers: await headers() })
 
 ```typescript
 // List all active sessions
-const sessions = await authClient.listSessions()
+const { data: sessions } = await authClient.listSessions()
 
 // Revoke specific session
 await authClient.revokeSession({ token: sessionToken })
@@ -100,5 +110,5 @@ await authClient.revokeOtherSessions()
 |--------|---------|-------------|
 | `expiresIn` | 7 days | Total session lifetime |
 | `updateAge` | 24h | Refresh token after this time |
-| `freshAge` | 10 min | Session considered "fresh" |
-| `cookieCache` | disabled | Cache session in cookie |
+| `freshAge` | 1 day | Session considered "fresh" (counted from creation) |
+| `cookieCache` | disabled | Cache session in a signed cookie; revocation reaches readers only after `maxAge` |

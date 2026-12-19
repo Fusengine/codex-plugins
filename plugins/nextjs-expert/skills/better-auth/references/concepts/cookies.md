@@ -17,15 +17,6 @@ related: session.md, concepts/sessions.md, concepts/security.md
 - Cookie security configuration
 - Debugging cookie issues
 
-## Why Cookies
-
-| LocalStorage | Cookies |
-|--------------|---------|
-| XSS vulnerable | HttpOnly protection |
-| Manual handling | Automatic |
-| No CSRF protection | SameSite attribute |
-| Client-only | Server accessible |
-
 ## Session Cookie
 
 ```
@@ -39,12 +30,14 @@ MaxAge: 604800 (7 days)
 
 ## Cookie Structure
 
+Names are prefixed (`better-auth.` by default, see `advanced.cookiePrefix`):
+
 | Cookie | Purpose |
 |--------|---------|
 | `session_token` | Main session identifier |
-| `csrf_token` | CSRF protection |
-| `oauth_state` | OAuth flow state (temporary) |
-| `callback_url` | Redirect after auth (temporary) |
+| `session_data` | Signed session cache (only with `session.cookieCache`) |
+| `dont_remember` | Set when the user signed in without "remember me" |
+| `account_data` | Account data cookie (only with `account.storeAccountCookie`) |
 
 ## Configuration
 
@@ -57,40 +50,49 @@ export const auth = betterAuth({
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      path: "/",
-      domain: ".myapp.com"  // Cross-subdomain
+      path: "/"
     }
   }
 })
 ```
 
+The cookie stays on the host that set it. Adding `domain: ".myapp.com"` sends it to every subdomain (see Cross-Domain Auth below for the risk).
+
 ## Cross-Domain Auth
 
+Sharing the cookie with `.myapp.com` means every subdomain receives the session cookie, including a forgotten host, a marketing site or a customer-controlled `customer.myapp.com`. A takeover or XSS on any one of them steals the session. Use it only when every subdomain is fully yours, and list each one in `trustedOrigins`.
+
 ```typescript
-// For multiple domains sharing auth
-advanced: {
-  crossSubDomainCookies: {
-    enabled: true,
-    domain: ".myapp.com"  // Shared across *.myapp.com
+// For subdomains sharing auth (app.myapp.com, admin.myapp.com)
+export const auth = betterAuth({
+  advanced: {
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: ".myapp.com"  // Shared across *.myapp.com
+    }
   }
-}
+})
 ```
 
 ## Cookie Cache
 
 ```typescript
-session: {
-  cookieCache: {
-    enabled: true,
-    maxAge: 60 * 5  // 5 min cache, reduces DB lookups
+export const auth = betterAuth({
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 60 * 5  // 5 min cache, reduces DB lookups
+    }
   }
-}
+})
 ```
+
+A revoked session keeps answering as signed in until this copy expires (up to 5 minutes here). See `session.md` for `disableCookieCache`.
 
 ## Security Notes
 
-- `HttpOnly` prevents XSS access
+- `HttpOnly` stops scripts from reading the cookie (an XSS can still make requests as the user)
 - `Secure` requires HTTPS
-- `SameSite=Lax` prevents CSRF on GET
+- `SameSite=Lax` withholds the cookie on cross-site POST requests; the origin check covers the rest
 - Session token is cryptographically random
 - Never store sensitive data in cookies directly

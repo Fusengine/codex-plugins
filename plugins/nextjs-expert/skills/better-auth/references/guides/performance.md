@@ -36,19 +36,37 @@ export const auth = betterAuth({
 })
 ```
 
+Cost: for up to `maxAge` (5 minutes here) a revoked session, a banned user or a changed password still reads as signed in. Read with `query: { disableCookieCache: true }` for sensitive actions (see `session.md`).
+
 ## Secondary Storage (Redis)
 
 ```typescript
+import { betterAuth, type SecondaryStorage } from "better-auth"
 import { createClient } from "redis"
+
 const redis = createClient({ url: process.env.REDIS_URL })
+await redis.connect()
+
+// 1.7: get, getAndDelete, increment, set and delete are all required
+const redisSecondaryStorage: SecondaryStorage = {
+  get: (key) => redis.get(key),
+  getAndDelete: (key) => redis.getDel(key),
+  async increment(key, ttl) {
+    const [value] = await redis.multi().incr(key).expire(key, ttl, "NX").execTyped()
+    return Number(value)
+  },
+  async set(key, value, ttl) {
+    if (ttl) await redis.set(key, value, { EX: ttl })
+    else await redis.set(key, value)
+  },
+  async delete(key) {
+    await redis.del(key)
+  }
+}
 
 export const auth = betterAuth({
-  secondaryStorage: {
-    get: (key) => redis.get(key),
-    set: (key, value, ttl) => redis.setEx(key, ttl, value),
-    delete: (key) => redis.del(key)
-  },
-  session: { storage: "secondary-storage" },
+  // Sessions and rate limits go to Redis once a secondaryStorage is set
+  secondaryStorage: redisSecondaryStorage,
   rateLimit: { storage: "secondary-storage" }
 })
 ```
@@ -62,24 +80,31 @@ const prisma = new PrismaClient({ adapter })
 ```
 
 ```sql
--- Indexes
-CREATE INDEX idx_sessions_token ON sessions(token);
-CREATE INDEX idx_sessions_user ON sessions(user_id);
-CREATE INDEX idx_users_email ON users(email);
+-- Indexes (default table names are singular; "token" and "email" are already unique)
+CREATE INDEX idx_session_user ON "session"("userId");
+CREATE INDEX idx_account_user ON "account"("userId");
+CREATE INDEX idx_verification_identifier ON "verification"("identifier");
 ```
 
 ## Edge Runtime
 
+There is no runtime option: Better Auth runs on edge runtimes when its database adapter does (HTTP or edge-compatible drivers). Hand background work to the platform with `advanced.backgroundTasks`:
+
 ```typescript
+import { waitUntil } from "@vercel/functions"  // or `waitUntil` from "cloudflare:workers"
+
 export const auth = betterAuth({
-  advanced: { runtime: "edge" }
+  advanced: { backgroundTasks: { handler: waitUntil } }
 })
 ```
 
 ## Lazy Loading Plugins
 
 ```typescript
-const plugins = []
+import { betterAuth, type BetterAuthPlugin } from "better-auth"
+import { twoFactor } from "better-auth/plugins"
+
+const plugins: BetterAuthPlugin[] = []
 if (process.env.ENABLE_2FA) plugins.push(twoFactor())
 export const auth = betterAuth({ plugins })
 ```
@@ -87,13 +112,14 @@ export const auth = betterAuth({ plugins })
 ## Monitoring
 
 ```typescript
-hooks: {
-  after: [{
-    matcher: () => true,
-    handler: async (ctx) => {
+import { betterAuth } from "better-auth"
+import { createAuthMiddleware } from "better-auth/api"
+
+export const auth = betterAuth({
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
       metrics.track("auth_request", { path: ctx.path })
-      return { response: ctx.response }
-    }
-  }]
-}
+    })
+  }
+})
 ```

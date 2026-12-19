@@ -17,17 +17,10 @@ related: plugins/jwt.md, plugins/api-key.md
 - Server-to-server authentication
 - Mobile apps without cookie support
 
-## Why Bearer Tokens
-
-| Cookies | Bearer tokens |
-|---------|---------------|
-| Browser-only | Any HTTP client |
-| Domain-bound | Portable |
-| Automatic handling | Explicit control |
-| Session-based | Stateless |
-
 ## Overview
-API key / Bearer token authentication as alternative to cookies.
+The bearer plugin lets a client send the session token in an `Authorization: Bearer` header instead of a cookie. It adds no endpoints and has no client plugin: the token is the session token the server returns in the `set-auth-token` response header after sign-in.
+
+Use it only for APIs that cannot use cookies; a leaked token is a leaked session.
 
 ## Installation
 
@@ -37,55 +30,61 @@ import { betterAuth } from "better-auth"
 import { bearer } from "better-auth/plugins"
 
 export const auth = betterAuth({
-  plugins: [bearer()]
+  // requireSignature: only the signed value of `set-auth-token` is accepted. With the default `bearer()`,
+  // the raw session token stored in the database also works as a Bearer token, so anyone who can
+  // read a session row (a leaked backup, a log line) can sign in as that user.
+  plugins: [bearer({ requireSignature: true })]
 })
 ```
 
-## Client Setup
+## Obtain the Token
+
+Keep the token in the platform's secure store (the OS keychain on mobile, a credentials file readable only by the user for a CLI), never in `localStorage` or `sessionStorage`: any script running on a web page, such as an injected XSS payload or a compromised dependency, can read those and take over the session. A browser web app should use the session cookie instead of this plugin.
 
 ```typescript
 import { createAuthClient } from "better-auth/react"
-import { bearerClient } from "better-auth/client/plugins"
+import * as SecureStore from "expo-secure-store"
 
 export const authClient = createAuthClient({
-  plugins: [bearerClient()]
-})
-```
-
-## Create API Key
-
-```typescript
-const { bearer } = authClient
-
-const apiKey = await bearer.createToken({
-  name: "My API Key",
-  expiresIn: 60 * 60 * 24 * 30  // 30 days
-})
-// { token: "ba_xxx...", id: "key_123" }
-```
-
-## Use API Key
-
-```typescript
-// In API requests
-fetch("/api/data", {
-  headers: {
-    Authorization: `Bearer ${apiKey.token}`
+  fetchOptions: {
+    // Store the token every time the server returns one
+    onSuccess: async (ctx) => {
+      const authToken = ctx.response.headers.get("set-auth-token")
+      if (authToken) await SecureStore.setItemAsync("bearer_token", authToken)
+    }
   }
 })
 ```
 
-## List API Keys
+A cross-origin browser client can read `set-auth-token` only if the server lists it in `Access-Control-Expose-Headers`.
+
+## Send the Token
 
 ```typescript
-const keys = await bearer.listTokens()
-// [{ id, name, createdAt, lastUsedAt, expiresAt }]
+import { createAuthClient } from "better-auth/react"
+import * as SecureStore from "expo-secure-store"
+
+export const authClient = createAuthClient({
+  fetchOptions: {
+    auth: {
+      type: "Bearer",
+      token: async () => (await SecureStore.getItemAsync("bearer_token")) ?? ""
+    }
+  }
+})
+
+// Per request
+await authClient.listSessions({
+  fetchOptions: { headers: { Authorization: `Bearer ${token}` } }
+})
 ```
 
-## Revoke API Key
+Outside the auth client, any HTTP client works:
 
 ```typescript
-await bearer.revokeToken({ id: "key_123" })
+fetch("/api/data", {
+  headers: { Authorization: `Bearer ${token}` }
+})
 ```
 
 ## Server-Side Verification
@@ -111,11 +110,11 @@ export async function GET(request: Request) {
 
 ```typescript
 bearer({
-  tokenPrefix: "ba_",        // Token prefix
-  defaultExpiresIn: 30 * 24 * 60 * 60,  // 30 days
-  maxTokensPerUser: 10       // Limit tokens per user
+  requireSignature: true  // Only accept signed tokens (the value of `set-auth-token`); keep it on
 })
 ```
+
+`requireSignature` is the only option; leave it on (the default is off and accepts the raw database token). For long-lived machine credentials with names, expiry and permissions, use the API key plugin instead (`plugins/api-key.md`).
 
 ## Use Cases
 - API integrations

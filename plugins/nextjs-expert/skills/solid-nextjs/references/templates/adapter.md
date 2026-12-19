@@ -22,7 +22,7 @@ export class StripeAdapter implements PaymentProvider {
   private stripe: Stripe
 
   constructor(apiKey: string) {
-    this.stripe = new Stripe(apiKey, { apiVersion: '2024-01-01' })
+    this.stripe = new Stripe(apiKey)
   }
 
   /**

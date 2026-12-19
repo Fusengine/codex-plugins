@@ -323,7 +323,7 @@ const tags = await prisma.tag.findMany({
 ```
 
 ### Index Distinct Columns
-```typescript
+```prisma
 // In schema.prisma
 model User {
   id    Int     @id @default(autoincrement())

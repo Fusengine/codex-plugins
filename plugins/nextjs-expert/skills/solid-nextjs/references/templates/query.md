@@ -18,7 +18,7 @@ Location: `modules/[feature]/src/queries/`
 
 ```typescript
 // modules/users/src/queries/user.queries.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import type { User } from '../interfaces/user.interface'
 
 /**
@@ -56,7 +56,7 @@ export async function findUsersByRole(
 
 ```typescript
 // modules/orders/src/queries/order.queries.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 
 /**
  * Find order with all related data
@@ -93,7 +93,7 @@ export async function findUserOrders(userId: string) {
 
 ```typescript
 // modules/orders/src/queries/order-transaction.queries.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import type { CreateOrderInput } from '../interfaces/order.interface'
 
 /**
@@ -139,8 +139,10 @@ export async function createOrderWithItems(data: CreateOrderInput) {
 
 ```typescript
 // modules/analytics/src/queries/analytics.queries.ts
-import { prisma } from '@/modules/cores/database/prisma'
-import { getOrderStats } from '@prisma/client/sql'
+import { prisma } from '@/modules/cores/db/prisma'
+// With the custom generator `output` of Prisma 7 the TypedSQL functions are generated next to the client,
+// in `<output>/sql` (`@prisma/client/sql` only works without a custom output) (run `prisma generate --sql`, with `previewFeatures = ["typedSql"]`)
+import { getOrderStats } from '@/modules/cores/db/generated/prisma/sql'
 
 /**
  * Get order statistics using TypedSQL
@@ -171,7 +173,7 @@ ORDER BY date DESC
 
 ```typescript
 // modules/products/src/queries/product.queries.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 
 /**
  * Get product statistics

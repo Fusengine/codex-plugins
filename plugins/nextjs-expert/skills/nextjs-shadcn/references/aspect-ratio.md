@@ -267,7 +267,7 @@ export function DynamicAspectRatioExample({ src, width, height, alt }: MediaProp
 ```tsx
 // With rounded corners
 <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-lg">
-  <Image src="..." fill className="object-cover" />
+  <Image src="/cover.jpg" alt="Cover" fill className="object-cover" />
 </AspectRatio>
 ```
 
@@ -276,7 +276,7 @@ export function DynamicAspectRatioExample({ src, width, height, alt }: MediaProp
 ```tsx
 // With border
 <AspectRatio ratio={16 / 9} className="border-2 border-primary rounded-md">
-  <Image src="..." fill className="object-cover" />
+  <Image src="/cover.jpg" alt="Cover" fill className="object-cover" />
 </AspectRatio>
 ```
 
@@ -285,7 +285,7 @@ export function DynamicAspectRatioExample({ src, width, height, alt }: MediaProp
 ```tsx
 // With shadow
 <AspectRatio ratio={16 / 9} className="shadow-lg rounded-md overflow-hidden">
-  <Image src="..." fill className="object-cover" />
+  <Image src="/cover.jpg" alt="Cover" fill className="object-cover" />
 </AspectRatio>
 ```
 

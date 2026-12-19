@@ -10,7 +10,17 @@ related: sveltekit.md, remix.md, nuxt.md
 
 # SolidStart Integration
 
-Prisma 7 with SolidStart for full-stack Solid.js applications.
+Prisma 7 with SolidStart (`@solidjs/start`) for full-stack Solid.js applications.
+
+The old `solid-start` package (`server$`, `createServerAction$`, `solid-start/server`) is the pre-1.0 SolidStart and no longer exists: server code now uses `"use server"` functions wrapped in `query` / `action` from `@solidjs/router`.
+
+```bash
+bun add @solidjs/start @solidjs/router@1 solid-js@1
+```
+
+Use `@solidjs/start` (2.x) together with `@solidjs/router@1` and `solid-js@1` (the `query` / `createAsync` / `action` / `useSubmission` API below is Solid Router 1; `@solidjs/start` 2.2.5 peers on `solid-js` ^1.9.15 and a router below 2.0, so do not install the `latest` tag of `solid-js` or of the router, both 2.x). The `docs.solidjs.com` site now documents Solid 2.0 and its own router API, which differs from this page.
+
+Sources: https://github.com/solidjs/solid-start and https://github.com/solidjs/solid-router (package READMEs and the SolidStart data fetching / data mutation guides, read through Context7 on 2026-12-12; symbols checked against `@solidjs/start` 2.2.5 and `@solidjs/router` 1.0.3).
 
 ## Setup
 
@@ -52,12 +62,16 @@ if (process.env.NODE_ENV !== 'production') {
 
 ## Server Functions
 
-```typescript
+Put `"use server"` inside the function that touches Prisma, and wrap it in `query` so the route can preload it and `createAsync` can read it.
+
+```tsx
 // src/routes/users.tsx
-import { server$ } from 'solid-start/server'
+import { For, Show } from 'solid-js'
+import { createAsync, query, type RouteDefinition } from '@solidjs/router'
 import { prisma } from '~/server/db'
 
-const fetchUsers = server$(async () => {
+const fetchUsers = query(async () => {
+  'use server'
   return prisma.user.findMany({
     select: {
       id: true,
@@ -66,30 +80,21 @@ const fetchUsers = server$(async () => {
     },
     orderBy: { createdAt: 'desc' },
   })
-})
+}, 'users')
 
-const createUser = server$(
-  async (data: { name: string; email: string }) => {
-    return prisma.user.create({
-      data,
-    })
-  }
-)
+export const route = {
+  preload: () => fetchUsers(),
+} satisfies RouteDefinition
 
 export default function UsersPage() {
-  const users = createResource(() => fetchUsers())
+  const users = createAsync(() => fetchUsers())
 
   return (
     <div>
-      <Show
-        when={users()}
-        fallback={<div>Loading...</div>}
-      >
+      <Show when={users()} fallback={<div>Loading...</div>}>
         {(userList) => (
           <ul>
-            {userList().map((user) => (
-              <li key={user.id}>{user.name}</li>
-            ))}
+            <For each={userList()}>{(user) => <li>{user.name}</li>}</For>
           </ul>
         )}
       </Show>
@@ -102,7 +107,7 @@ export default function UsersPage() {
 
 ## Form Mutations
 
-```typescript
+```tsx
 // src/routes/interfaces/user.ts
 /**
  * User creation form data
@@ -112,65 +117,47 @@ export interface CreateUserFormData {
   name: string
   email: string
 }
+```
 
-/**
- * Server action context
- */
-export interface ServerActionContext {
-  pending: boolean
-}
-
+```tsx
 // src/routes/users/create.tsx
-import { server$ } from 'solid-start/server'
-import { createServerAction$ } from 'solid-start/server'
-import type { CreateUserFormData } from '../interfaces/user'
+import { action, useSubmission } from '@solidjs/router'
 import { prisma } from '~/server/db'
 
 /**
- * Server action to create new user
- * Validates form data and persists to database
+ * Action that creates a user from the submitted form.
+ * Validates form data and persists to database.
  * @param {FormData} data - Form data from submission
  * @returns {Promise<User>} - Created user object
  */
-const createUserAction = server$(
-  async (
-    data: FormData,
-    _info: unknown
-  ) => {
-    const name = data.get('name') as string
-    const email = data.get('email') as string
+const createUser = action(async (data: FormData) => {
+  'use server'
+  const name = data.get('name')
+  const email = data.get('email')
 
-    if (!name || !email) {
-      throw new Error('Missing fields')
-    }
-
-    return prisma.user.create({
-      data: { name, email },
-    })
+  if (typeof name !== 'string' || typeof email !== 'string' || !name || !email) {
+    throw new Error('Missing fields')
   }
-)
+
+  // After an action, the router revalidates the queries of the current route
+  return prisma.user.create({ data: { name, email } })
+}, 'createUser')
 
 /**
  * Form component for user creation
  * Handles submission state and form rendering
  */
 export default function CreateUserPage() {
-  const [creating, { Form }] = createServerAction$(
-    createUserAction
-  )
+  const submission = useSubmission(createUser)
 
   return (
-    <Form>
+    <form action={createUser} method="post">
       <input name="name" placeholder="Name" />
-      <input
-        name="email"
-        type="email"
-        placeholder="Email"
-      />
-      <button type="submit" disabled={creating.pending}>
+      <input name="email" type="email" placeholder="Email" />
+      <button type="submit" disabled={submission.pending}>
         Create
       </button>
-    </Form>
+    </form>
   )
 }
 ```
@@ -179,31 +166,26 @@ export default function CreateUserPage() {
 
 ## Dynamic Routes
 
-```typescript
+```tsx
 // src/routes/users/[id].tsx
-import { server$ } from 'solid-start/server'
-import { useParams, HttpStatusCode } from 'solid-start'
+import { Show } from 'solid-js'
+import { createAsync, query, type RouteSectionProps } from '@solidjs/router'
+import { HttpStatusCode } from '@solidjs/start'
+import { prisma } from '~/server/db'
 
-const getUserById = server$(async (id: string) => {
+const getUserById = query(async (id: string) => {
+  'use server'
   return prisma.user.findUnique({
     where: { id },
     include: { posts: true },
   })
-})
+}, 'user')
 
-export default function UserPage() {
-  const params = useParams<{ id: string }>()
-
-  const user = createResource(
-    () => params.id,
-    (id) => getUserById(id)
-  )
+export default function UserPage(props: RouteSectionProps) {
+  const user = createAsync(() => getUserById(props.params.id!))
 
   return (
-    <Show
-      when={user()}
-      fallback={<HttpStatusCode code={404} />}
-    >
+    <Show when={user()} fallback={<HttpStatusCode code={404} />}>
       {(userData) => (
         <div>
           <h1>{userData().name}</h1>
@@ -219,36 +201,40 @@ export default function UserPage() {
 
 ## Batch Data Loading
 
-```typescript
+```tsx
 // src/server/queries.ts
-export const getUsersWithPosts = server$(
-  async () => {
-    return prisma.user.findMany({
-      include: {
-        posts: {
-          select: { id: true, title: true },
-          take: 5,
-        },
+import { query } from '@solidjs/router'
+import { prisma } from '~/server/db'
+
+export const getUsersWithPosts = query(async () => {
+  'use server'
+  return prisma.user.findMany({
+    include: {
+      posts: {
+        select: { id: true, title: true },
+        take: 5,
       },
-    })
-  }
-)
+    },
+  })
+}, 'usersWithPosts')
 
-export const getPostComments = server$(
-  async (postId: string) => {
-    return prisma.comment.findMany({
-      where: { postId },
-      include: { author: { select: { name: true } } },
-    })
-  }
-)
+export const getPostComments = query(async (postId: string) => {
+  'use server'
+  return prisma.comment.findMany({
+    where: { postId },
+    include: { author: { select: { name: true } } },
+  })
+}, 'postComments')
+```
 
-// Usage in component
-export default function PostPage() {
-  const [comments] = createResource(
-    () => params.postId,
-    (id) => getPostComments(id)
-  )
+```tsx
+// src/routes/posts/[postId].tsx
+import { For } from 'solid-js'
+import { createAsync, type RouteSectionProps } from '@solidjs/router'
+import { getPostComments } from '~/server/queries'
+
+export default function PostPage(props: RouteSectionProps) {
+  const comments = createAsync(() => getPostComments(props.params.postId!))
 
   return (
     <For each={comments()}>
@@ -260,26 +246,26 @@ export default function PostPage() {
 
 ---
 
-## Streaming
+## API Routes
 
 ```typescript
 // src/routes/api/users.ts
-import { json } from 'solid-start/server'
+import type { APIEvent } from '@solidjs/start/server'
+import { prisma } from '~/server/db'
 
 export async function GET() {
   const users = await prisma.user.findMany()
-  return json(users)
+  return Response.json(users)
 }
 
-// Streaming response
-export async function POST({ request }: any) {
+export async function POST({ request }: APIEvent) {
   const data = await request.json()
 
   const user = await prisma.user.create({
     data,
   })
 
-  return json(user, { status: 201 })
+  return Response.json(user, { status: 201 })
 }
 ```
 
@@ -287,8 +273,8 @@ export async function POST({ request }: any) {
 
 ## Best Practices
 
-1. **Use server$** - Mark functions for server execution
-2. **createServerAction$** - Handle form submissions
-3. **createResource** - Load data reactively
+1. **`"use server"` inside the function** - Not at the top of a file that also runs on the client
+2. **`query` + `createAsync`** - Read data reactively, preload it in the route's `preload`
+3. **`action` + `useSubmission`** - Handle form submissions and pending state
 4. **Batch queries** - Fetch all needed data at once
-5. **Error boundaries** - Wrap in Show component for fallbacks
+5. **Fallbacks** - Wrap in `Show` / `ErrorBoundary`, return `HttpStatusCode` 404 when a row is missing

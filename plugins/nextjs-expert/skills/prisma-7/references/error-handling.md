@@ -27,7 +27,7 @@ Error handling patterns for Prisma 7.
 
 ```typescript
 // modules/cores/db/operations.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /**
  * Creates a new user with email and name
@@ -58,7 +58,7 @@ async function createUser(email: string, name: string) {
 
 ```typescript
 // modules/cores/db/error-handler.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /**
  * Identifies and handles specific Prisma error types
@@ -96,7 +96,7 @@ function handlePrismaError(error: unknown): void {
 
 ```typescript
 // modules/cores/db/operations.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /**
  * Creates a user and handles duplicate unique constraints
@@ -126,7 +126,7 @@ async function createUser(data: CreateUserInput) {
 
 ```typescript
 // modules/cores/db/operations.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /**
  * Updates user and throws on record not found
@@ -178,7 +178,7 @@ async function updateUserSafe(id: string, data: UpdateUserInput) {
 
 ```typescript
 // modules/cores/db/transactions.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /** Maximum retry attempts for transaction conflicts */
 const MAX_RETRIES = 3
@@ -226,7 +226,7 @@ async function transferWithRetry(
 
 ```typescript
 // modules/cores/db/error-handler.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /**
  * Centralized Prisma error handler

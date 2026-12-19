@@ -30,8 +30,8 @@ related: faq.md, guides/authjs-migration.md, guides/clerk-migration.md
 | Feature | Better Auth | Auth.js |
 |---------|-------------|---------|
 | TypeScript | First-class | Partial |
-| Database | Required | Optional |
-| Plugins | 50+ built-in | Limited |
+| Database | Recommended (a database-less stateless mode exists) | Optional |
+| Plugins | 20+ built-in | Limited |
 | Organizations | ✓ Built-in | ❌ |
 | 2FA/Passkeys | ✓ Built-in | Community |
 | SCIM/SSO | ✓ Built-in | ❌ |
@@ -41,7 +41,7 @@ related: faq.md, guides/authjs-migration.md, guides/clerk-migration.md
 
 | Feature | Better Auth | Clerk |
 |---------|-------------|-------|
-| Pricing | Free/OSS | Paid |
+| Pricing | Free/OSS (you run the infrastructure) | Free (Hobby plan) up to 50,000 monthly retained users, then paid |
 | Self-hosted | ✓ | ❌ |
 | Data ownership | ✓ Full | ❌ Hosted |
 | Customization | ✓ Full | Limited |
@@ -54,7 +54,7 @@ related: faq.md, guides/authjs-migration.md, guides/clerk-migration.md
 |---------|-------------|----------|
 | Database | Any | PostgreSQL |
 | Standalone | ✓ | Part of Supabase |
-| Plugins | 50+ | Limited |
+| Plugins | 20+ | Limited |
 | Organizations | ✓ | ❌ |
 | Custom fields | ✓ Easy | Complex |
 

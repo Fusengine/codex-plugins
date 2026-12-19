@@ -17,15 +17,6 @@ related: user-accounts.md, concepts/oauth.md
 - Implementing user management
 - Account linking strategies
 
-## Why User-Centric Model
-
-| Session-only | User model |
-|--------------|------------|
-| No profile | Rich data |
-| Anonymous | Identifiable |
-| No linking | Multi-provider |
-| Stateless | Full history |
-
 ## User Lifecycle
 
 ```
@@ -56,9 +47,9 @@ interface User {
 export const auth = betterAuth({
   user: {
     additionalFields: {
-      role: { type: "string", defaultValue: "user" },
-      plan: { type: "string", defaultValue: "free" },
-      stripeCustomerId: { type: "string", required: false }
+      role: { type: "string", defaultValue: "user", input: false },  // input: false stops clients setting it at sign-up
+      plan: { type: "string", defaultValue: "free", input: false },
+      stripeCustomerId: { type: "string", required: false, input: false }
     }
   }
 })
@@ -66,24 +57,33 @@ export const auth = betterAuth({
 
 ## User vs Account
 
-```typescript
-// ONE User can have MANY Accounts
+```text
+One User can have many Accounts
 User (id: "u1", email: "john@example.com")
-  ├── Account (provider: "credentials", password hash)
-  ├── Account (provider: "google", providerAccountId: "g123")
-  └── Account (provider: "github", providerAccountId: "gh456")
+  ├── Account (providerId: "credential", password hash)
+  ├── Account (providerId: "google", accountId: "g123")
+  └── Account (providerId: "github", accountId: "gh456")
 ```
 
 ## User Operations
 
 ```typescript
-// Update
+// Update the signed-in user
 await authClient.updateUser({ name: "New Name" })
 
-// Delete
+// Delete the signed-in user (enable it first: user: { deleteUser: { enabled: true } })
 await authClient.deleteUser()
+```
 
-// Admin operations
-await auth.api.updateUser({ userId: "u1", data: { role: "admin" } })
-await auth.api.deleteUser({ userId: "u1" })
+Admin operations come from the admin plugin and need a signed-in admin:
+
+```typescript
+import { betterAuth } from "better-auth"
+import { admin } from "better-auth/plugins"
+import { headers } from "next/headers"
+
+export const auth = betterAuth({ plugins: [admin()] })
+
+await auth.api.adminUpdateUser({ body: { userId: "u1", data: { role: "admin" } }, headers: await headers() })
+await auth.api.removeUser({ body: { userId: "u1" }, headers: await headers() })
 ```

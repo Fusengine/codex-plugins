@@ -400,6 +400,7 @@ export function CardWithDivider() {
 ### Card Size
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Small card
 <Card className="w-64">...</Card>
 
@@ -416,6 +417,7 @@ export function CardWithDivider() {
 ### Card Background Color
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Default (white)
 <Card>...</Card>
 
@@ -429,6 +431,7 @@ export function CardWithDivider() {
 ### Card Spacing
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Compact (default)
 <Card>
   <CardHeader>
@@ -449,6 +452,7 @@ export function CardWithDivider() {
 ### Card Border & Shadow
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Default (light border, subtle shadow)
 <Card>...</Card>
 

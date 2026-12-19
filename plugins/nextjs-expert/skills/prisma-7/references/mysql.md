@@ -19,14 +19,21 @@ MySQL-specific configuration and features in Prisma 7.
 See `DatabaseType` in `/plugins/nextjs-expert/skills/prisma-7/references/interfaces/field-attributes.types.md`
 
 ```prisma
+/// Prisma enums map to a native MySQL ENUM column (`@db.Enum` does not exist)
+enum ProductStatus {
+  active
+  inactive
+  pending
+}
+
 model Product {
-  id          String   @id @default(cuid())
-  name        String   @db.VarChar(255)
-  description String   @db.LongText
-  price       Decimal  @db.Decimal(10, 2)
-  status      String   @db.Enum("active", "inactive", "pending")
+  id          String        @id @default(cuid())
+  name        String        @db.VarChar(255)
+  description String        @db.LongText
+  price       Decimal       @db.Decimal(10, 2)
+  status      ProductStatus
   metadata    Json
-  createdAt   DateTime @db.DateTime
+  createdAt   DateTime      @db.DateTime
 }
 ```
 
@@ -61,7 +68,7 @@ type MySQLNativeTypes = {
 | `String @db.VarChar(n)` | `varchar(n)` | Strings up to n chars |
 | `String @db.Text` | `text` | Medium text (64KB) |
 | `String @db.LongText` | `longtext` | Large text (4GB) |
-| `String @db.Enum(...)` | `enum` | Fixed set of values |
+| `enum Name { ... }` field | `enum(...)` | Fixed set of values (Prisma enum, no `@db.Enum`) |
 | `Decimal @db.Decimal(p,s)` | `decimal(p,s)` | Precise numbers |
 | `DateTime @db.DateTime` | `datetime` | Timestamp |
 | `DateTime @db.Timestamp` | `timestamp` | Auto-managed timestamp |
@@ -113,8 +120,9 @@ async function getOrderStatus(orderId: string) {
 # .env - Connection URL with pooling
 DATABASE_URL="mysql://user:password@localhost:3306/dbname?schema=public"
 
-# Add pool parameters for serverless
-DATABASE_URL="mysql://user:password@localhost:3306/dbname?schema=public&connection_limit=10"
+# v7: pool size is set on the driver adapter (@prisma/adapter-mariadb), not in the URL:
+# `connection_limit` and the other pool URL parameters are no longer read by Prisma
+# (see connection-limits.md)
 ```
 
 ---

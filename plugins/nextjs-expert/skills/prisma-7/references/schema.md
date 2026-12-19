@@ -21,9 +21,10 @@ generator client {
   output   = "../src/generated/prisma" // v7 required
 }
 
+// v7: no `url` in the datasource, it is set in the config file
+// (`datasource.url` in prisma.config.ts)
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 ```
 
@@ -32,11 +33,9 @@ datasource db {
 ## Basic Model
 
 ```prisma
-/**
- * User model with profile and posts.
- * Uses CUID for distributed ID generation.
- * See GeneratorConfig and ModelDefinition in /interfaces/schema.types.md
- */
+/// User model with profile and posts.
+/// Uses CUID for distributed ID generation.
+/// See GeneratorConfig and ModelDefinition in /interfaces/schema.types.md
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -52,10 +51,8 @@ model User {
   @@map("users")
 }
 
-/**
- * Role enum for user access control.
- * See EnumDefinition in /interfaces/enums.types.md
- */
+/// Role enum for user access control.
+/// See EnumDefinition in /interfaces/enums.types.md
 enum Role {
   USER
   ADMIN
@@ -194,6 +191,30 @@ model Product {
   tags        String[]
 }
 ```
+
+---
+
+## Schema in Several Files
+
+Point the config file at a folder and the CLI reads every `.prisma` file in it (recursively). One file holds the `generator` and `datasource` blocks (the layout tried below); models, enums and views can live in any file.
+
+```text
+prisma/
+├── migrations/
+└── schema/
+    ├── base.prisma     # generator + datasource
+    ├── user.prisma     # model User
+    └── post.prisma     # model Post
+```
+
+```typescript
+// prisma.config.ts
+import { defineConfig } from 'prisma/config'
+
+export default defineConfig({ schema: 'prisma/schema' })
+```
+
+`prisma validate` on two such files reports "The schemas at prisma/schema are valid" (tried on 7.10.1). `--schema ./prisma/schema` works the same way for one command. Official page: https://www.prisma.io/docs/orm/v7/prisma-schema/overview/location.
 
 ---
 

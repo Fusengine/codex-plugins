@@ -44,7 +44,7 @@ const withNextIntl = createNextIntlPlugin(
 
 ```typescript
 import createNextIntlPlugin from 'next-intl/plugin'
-import { withSentryConfig } from '@sentry/nextjs'
+import { withSentryConfig } from '@sentry/nextjs/config' // @sentry/nextjs 11+: the build helper lives in /config
 
 const withNextIntl = createNextIntlPlugin()
 

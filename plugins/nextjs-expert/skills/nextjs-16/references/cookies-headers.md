@@ -88,6 +88,7 @@ export async function POST() {
 ```typescript
 // proxy.ts
 export function proxy(request: NextRequest) {
+  // Optimistic redirect only: the cookie's presence proves nothing, verify the session where the data is read (proxy.md)
   const token = request.cookies.get('auth-token')?.value
 
   if (!token && request.nextUrl.pathname.startsWith('/dashboard')) {

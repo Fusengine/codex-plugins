@@ -227,7 +227,7 @@ export async function getAdminUsers() {
 
 /**
  * Find non-banned users.
- * Demonstrates NOT condition (must NOT match).
+ * Demonstrates NOT condition (must not match).
  *
  * @returns Array of active user records
  */
@@ -443,6 +443,34 @@ export async function deleteInactiveGuests(beforeDate: Date): Promise<number> {
   return result.count
 }
 ```
+
+---
+
+## Undefined in queries (`strictUndefinedChecks`)
+
+Without it, a field set to `undefined` is silently left out of the query, so `deleteMany({ where: { id: undefined } })` deletes every row. The `strictUndefinedChecks` Preview feature turns that into an error and gives you `Prisma.skip` to omit a field on purpose.
+
+```prisma
+generator client {
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["strictUndefinedChecks"]
+}
+```
+
+```typescript
+import { Prisma } from '../generated/prisma/client'
+
+// Throws: explicitly `undefined` values are not allowed (tried on 7.10.1)
+await prisma.user.create({ data: { email: 'a@example.com', name: maybeName } })
+
+// Omit the field on purpose
+await prisma.user.create({
+  data: { email: 'a@example.com', name: maybeName ?? Prisma.skip },
+})
+```
+
+The check happens at run time: the types still accept `undefined`, so `tsc` will not find the calls to fix. Official page: https://www.prisma.io/docs/orm/v7/prisma-client/special-fields-and-types/null-and-undefined.
 
 ---
 

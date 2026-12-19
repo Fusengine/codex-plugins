@@ -12,6 +12,8 @@ related: typedsql.md
 
 Performance patterns for Prisma 7 following SOLID principles.
 
+To find which queries are slow in production, Prisma Postgres includes Query Insights (it replaces Prisma Optimize, which is no longer a separate product): https://www.prisma.io/docs/query-insights. Prisma ORM's own guidance: https://www.prisma.io/docs/orm/v7/prisma-client/queries/advanced/query-optimization-performance. SQL comments for tracing queries back to code: https://www.prisma.io/docs/orm/v7/prisma-client/observability-and-logging/sql-comments.
+
 ## N+1 Prevention
 
 ```typescript
@@ -242,16 +244,18 @@ model Post {
 
 ```typescript
 // lib/db/logging.ts
-import type { PrismaClient } from '@/generated/prisma/client'
+import { PrismaClient } from '@/generated/prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
 
 /**
  * @description Enables slow query monitoring for performance debugging
- * @param prisma PrismaClient instance
+ * @param prisma PrismaClient created with `log: [{ level: 'query', emit: 'event' }]`
+ *   (`$on` exists only on a `PrismaClient<'query'>`)
  * @param thresholdMs Query duration threshold in milliseconds
  * @returns void
  */
 export function enableSlowQueryLogging(
-  prisma: PrismaClient,
+  prisma: PrismaClient<'query'>,
   thresholdMs: number = 100
 ): void {
   prisma.$on('query', (e) => {
@@ -266,6 +270,7 @@ export function enableSlowQueryLogging(
 
 // Usage in lib/db/client.ts
 const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }), // v7: adapter required
   log: [{ level: 'query', emit: 'event' }],
 })
 

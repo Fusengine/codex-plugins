@@ -39,6 +39,7 @@ const activeUsersWithPosts = await prisma.user.findMany({
 AI recommends schema improvements:
 
 ```typescript
+// fragment: before / after schema suggestions (Prisma schema language, shown as a comparison)
 // Your current schema
 model User {
   id    Int     @id @default(autoincrement())
@@ -118,6 +119,7 @@ model Post {
 ## Index Recommendations
 
 ```typescript
+// fragment: queries followed by the Prisma schema indexes the AI suggests
 // Query patterns analyzed:
 const usersByEmail = await prisma.user.findUnique({ where: { email } })
 const activeUsers = await prisma.user.findMany({ where: { status: 'ACTIVE' } })
@@ -138,6 +140,7 @@ model User {
 AI detects and fixes relation issues:
 
 ```typescript
+// fragment: before / after Prisma schema models (Prisma schema language, shown as a comparison)
 // Missing back-reference detected
 model User {
   id    Int     @id
@@ -166,23 +169,16 @@ model Post {
 
 ## CLI Integration
 
-```bash
-# Get AI recommendations for current schema
-npx prisma ai schema-suggestions
+The Prisma CLI has no `prisma ai` command (`npx prisma@7 ai` answers `Unknown command "ai"` on 7.10.1). AI tooling goes through:
 
-# Optimize existing queries
-npx prisma ai query-suggestions
+- **MCP servers** - remote (`https://mcp.prisma.io/mcp`) and local (`npx -y prisma@7 mcp`), see [mcp-server.md](mcp-server.md)
+- **Agent skills** - `prisma init` installs Prisma agent skills unless you pass `--no-skills` (`npx prisma@7 init --help`)
 
-# Performance analysis
-npx prisma ai analyze-performance
-```
+Prisma also maintains setup guides and prompts for AI editors and agents (Cursor, Codex, ChatGPT and others): https://www.prisma.io/docs/ai. Its `npx prisma@prev init --prompt "..."` bootstrap is documented there; check it against the CLI you installed, since this page found no `ai` command on 7.10.1.
 
 ## VS Code Integration
 
-**With Prisma extension:**
-- Hover over relations → AI context menu
-- Right-click schema → "AI Suggestions"
-- Command Palette → "Prisma: Get AI Recommendations"
+Use the Prisma extension for schema editing (see [vscode.md](vscode.md)) and register the Prisma MCP server for AI chat: https://www.prisma.io/docs/ai/tools/mcp-server
 
 ## Best Practices
 

@@ -34,7 +34,7 @@ import { betterAuth } from "better-auth"
 export const auth = betterAuth({
   rateLimit: {
     enabled: true,        // Default: true in production
-    window: 60,           // Window in seconds (default: 60)
+    window: 60,           // Window in seconds (default: 10; 60 is an example)
     max: 100              // Max requests per window (default: 100)
   }
 })
@@ -51,8 +51,8 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 10, max: 3 },      // 3 attempts per 10s
       "/sign-up/email": { window: 60, max: 5 },      // 5 signups per minute
-      "/forgot-password": { window: 300, max: 3 },   // 3 resets per 5 min
-      "/two-factor/verify": { window: 60, max: 5 }   // 5 2FA attempts per min
+      "/request-password-reset": { window: 300, max: 3 },  // 3 resets per 5 min
+      "/two-factor/verify-totp": { window: 60, max: 5 }    // 5 2FA attempts per min
     }
   }
 })
@@ -68,29 +68,31 @@ rateLimit: { storage: "memory" }
 rateLimit: { storage: "database" }
 
 // Redis (recommended for production)
-import { redis } from "./redis"
+// redisSecondaryStorage implements SecondaryStorage: see concepts/sessions.md
+import { redisSecondaryStorage } from "./redis-storage"
 
 export const auth = betterAuth({
-  secondaryStorage: {
-    get: (key) => redis.get(key),
-    set: (key, value, ttl) => redis.set(key, value, "EX", ttl),
-    delete: (key) => redis.del(key)
-  },
+  secondaryStorage: redisSecondaryStorage,
   rateLimit: { storage: "secondary-storage" }
 })
 ```
 
+With a `secondaryStorage` configured, rate limiting uses it by default.
+
 ## IP Detection
 
+The client IP comes from the `advanced.ipAddress` option, not from `rateLimit`:
+
 ```typescript
-rateLimit: {
+export const auth = betterAuth({
   advanced: {
     ipAddress: {
+      // Headers to read the client IP from, in order; list only headers your proxy sets
       ipAddressHeaders: ["x-real-ip", "x-forwarded-for"],
-      disableIpRateLimiting: false
+      disableIpTracking: false  // true disables IP-based limiting: a security risk
     }
   }
-}
+})
 ```
 
 ## Disable for Development

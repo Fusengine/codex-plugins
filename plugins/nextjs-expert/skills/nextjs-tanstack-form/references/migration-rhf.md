@@ -13,61 +13,122 @@ related: validation-zod.md
 ## API Differences
 
 ### Register vs Field Component
-```typescript
-// RHF: register function
-const { register } = useForm()
-<input {...register('email')} />
 
-// TanStack: Field component approach
-<form.Field name="email">
-  {(field) => <input {...field.getInputProps()} />}
-</form.Field>
+React Hook Form spreads `register('email')` on the input. TanStack Form has no `register`: the control is rendered inside `<form.Field>` and bound by hand.
+
+```tsx
+// components/EmailInput.tsx
+'use client'
+
+import { useForm } from '@tanstack/react-form'
+
+// RHF:      const { register } = useForm();  <input {...register('email')} />
+export function EmailInput() {
+  const form = useForm({ defaultValues: { email: '' } })
+
+  return (
+    <form.Field name="email">
+      {(field) => (
+        <input
+          name={field.name}
+          value={field.state.value}
+          onBlur={field.handleBlur}
+          onChange={(e) => field.handleChange(e.target.value)}
+        />
+      )}
+    </form.Field>
+  )
+}
 ```
 
 ### Form State Access
-```typescript
-// RHF: watch, formState
-const { watch, formState } = useForm()
-const email = watch('email')
-const { errors, isDirty } = formState
 
-// TanStack: Direct form.state
-const form = useForm()
-const email = form.getFieldValue('email')
-const errors = form.state.fieldMeta
+| React Hook Form | TanStack Form |
+|-----------------|---------------|
+| `watch('email')` | `useSelector(form.store, (s) => s.values.email)` or `<form.Subscribe selector={(s) => s.values.email}>` |
+| `getValues('email')` | `form.getFieldValue('email')` (snapshot, no re-render) |
+| `formState.errors.email` | `field.state.meta.errors` inside `<form.Field>` |
+| `formState.isDirty` / `isSubmitting` / `isValid` | `state.isDirty` / `state.isSubmitting` / `state.isValid` through `form.Subscribe` |
+| `setValue('email', v)` | `form.setFieldValue('email', v)` |
+| `reset()` | `form.reset()` |
+| `handleSubmit(onValid)` | `useForm({ onSubmit })` + `form.handleSubmit()` |
+| `Controller` | `form.Field` (already controlled) |
+| `useFieldArray` | `<form.Field name="items" mode="array">` with `pushValue` / `removeValue` (see [array-fields.md](array-fields.md)) |
+
+```tsx
+// components/WatchedEmail.tsx
+'use client'
+
+import { useForm, useSelector } from '@tanstack/react-form'
+
+export function WatchedEmail() {
+  const form = useForm({ defaultValues: { email: '' } })
+
+  const email = useSelector(form.store, (state) => state.values.email) // RHF: watch('email')
+  const isDirty = useSelector(form.store, (state) => state.isDirty) // RHF: formState.isDirty
+
+  return <p>{email} {String(isDirty)}</p>
+}
 ```
 
 ## Validation Comparison
 
 ### RHF with Zod
-```typescript
+
+```text
+// React Hook Form, shown for comparison only (not TanStack Form)
 const form = useForm({
   resolver: zodResolver(schema),
-  mode: 'onChange'
+  mode: 'onChange',
 })
 ```
 
 ### TanStack with Zod
-```typescript
-const form = useForm({
-  defaultValues: { email: '' },
-  validators: {
-    onBlur: schema
-  }
-})
+
+No resolver: pass the schema to `validators`. The key is the timing (`onChange`, `onBlur`, `onSubmit`), which replaces `mode`.
+
+```tsx
+// components/ZodForm.tsx
+'use client'
+
+import { useForm } from '@tanstack/react-form'
+import { z } from 'zod'
+
+const schema = z.object({ email: z.email('Invalid email') })
+
+export function ZodForm() {
+  const form = useForm({
+    defaultValues: { email: '' },
+    validators: {
+      onBlur: schema, // RHF: resolver + mode 'onBlur'
+    },
+  })
+
+  return (
+    <form.Field name="email">
+      {(field) => (
+        <input
+          value={field.state.value}
+          onBlur={field.handleBlur}
+          onChange={(e) => field.handleChange(e.target.value)}
+        />
+      )}
+    </form.Field>
+  )
+}
 ```
 
 ## Migration Checklist
 
-- [ ] Install `@tanstack/react-form`
-- [ ] Remove `react-hook-form` and resolver
-- [ ] Replace `useForm()` with TanStack version
-- [ ] Convert `register()` calls to `<Field>` components
-- [ ] Update validation logic (validators prop)
-- [ ] Replace `watch()` with `form.getFieldValue()`
-- [ ] Update error handling (new error structure)
+- [ ] Install `@tanstack/react-form` (and `@tanstack/react-form-nextjs` for Server Actions)
+- [ ] Remove `react-hook-form` and `@hookform/resolvers`
+- [ ] Replace `useForm()` with the TanStack version and move defaults to `defaultValues`
+- [ ] Convert `register()` calls to `<form.Field>` render functions
+- [ ] Move validation to the `validators` prop (schema or function)
+- [ ] Replace `watch()` with `form.Subscribe` / `useSelector(form.store, ...)`
+- [ ] Update error rendering (schema errors are issue objects: read `.message`)
+- [ ] Call `form.handleSubmit()` from the native `onSubmit` after `preventDefault()`
 - [ ] Test form submission flow
-- [ ] Update type definitions
 
 ## When to Migrate
 

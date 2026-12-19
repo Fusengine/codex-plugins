@@ -48,9 +48,19 @@ export function validateCreateUser(data: unknown) {
 export function validateUpdateUser(data: unknown) {
   return updateUserSchema.safeParse(data)
 }
+```
 
-// Type inference
+The inferred types go with the module's other types:
+
+```typescript
+// modules/users/src/interfaces/user.interface.ts
+import type { z } from 'zod'
+import type { createUserSchema, updateUserSchema } from '../validators/user.validator'
+
+/** Validated payload to create a user */
 export type CreateUserInput = z.infer<typeof createUserSchema>
+
+/** Validated payload to update a user */
 export type UpdateUserInput = z.infer<typeof updateUserSchema>
 ```
 

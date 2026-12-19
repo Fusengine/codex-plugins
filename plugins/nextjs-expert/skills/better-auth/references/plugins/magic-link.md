@@ -17,15 +17,6 @@ related: plugins/email-otp.md, email.md
 - Reducing password reset friction
 - Low-frequency login applications
 
-## Why Magic Links
-
-| Password | Magic Link |
-|----------|------------|
-| User forgets | Email always works |
-| Reset flow needed | Direct sign-in |
-| Credential stuffing | No stored password |
-| User friction | One-click login |
-
 ## Installation
 
 ```typescript
@@ -64,24 +55,24 @@ export const authClient = createAuthClient({
 
 ### Send Magic Link
 ```typescript
-const { magicLink } = authClient
-
-await magicLink.sendMagicLink({
+await authClient.signIn.magicLink({
   email: "user@example.com",
   callbackURL: "/dashboard"  // Redirect after sign in
 })
 ```
 
 ### Verify (Automatic)
-User clicks link → automatically verified and signed in.
+User clicks link → automatically verified and signed in. To verify by hand (for example from a custom page), call `authClient.magicLink.verify({ query: { token } })`.
 
 ## Configuration Options
 
 ```typescript
 magicLink({
-  sendMagicLink: async ({ email, token, url }) => { ... },
+  sendMagicLink: async ({ email, token, url }) => {
+    await sendEmail({ to: email, subject: "Your sign-in link", html: `<a href="${url}">Sign in</a>` })
+  },
   expiresIn: 300,           // Token expiry in seconds (default: 5 min)
-  disableSignUp: false      // Allow new user creation
+  disableSignUp: false      // Anyone with a mailbox can create an account; true limits sign-in to existing users
 })
 ```
 

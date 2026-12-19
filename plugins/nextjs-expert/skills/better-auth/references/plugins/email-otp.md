@@ -17,15 +17,6 @@ related: plugins/magic-link.md, email.md
 - Password reset with OTP
 - Two-step verification without TOTP apps
 
-## Why Email OTP
-
-| Magic Link | Email OTP |
-|------------|-----------|
-| Clicks link | Enters code |
-| Context switch | Stays in app |
-| Link expiry issues | Code copy/paste |
-| Email client dependent | Universal |
-
 ## Installation
 
 ```typescript
@@ -83,10 +74,14 @@ const result = await emailOtp.verifyEmail({
 
 ```typescript
 emailOTP({
-  sendVerificationOTP: async ({ email, otp, type }) => { ... },
+  sendVerificationOTP: async ({ email, otp, type }) => {
+    await sendEmail({ to: email, subject: `Your ${type} code`, html: `<strong>${otp}</strong>` })
+  },
   otpLength: 6,              // OTP length (default: 6)
   expiresIn: 300,            // Expiry in seconds (default: 5 min)
-  sendVerificationOnSignUp: true  // Auto-send on signup
+  sendVerificationOnSignUp: true,  // Auto-send on signup
+  allowedAttempts: 3,        // Wrong codes allowed before the OTP is invalidated
+  disableSignUp: false       // Anyone with a mailbox can create an account by `sign-in`; true limits it to existing users
 })
 ```
 

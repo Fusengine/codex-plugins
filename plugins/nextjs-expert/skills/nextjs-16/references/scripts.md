@@ -98,7 +98,7 @@ export default function RootLayout({ children }) {
 
 ## Third-Party Scripts Module
 ```typescript
-// modules/cores/analytics/src/components/Analytics.tsx
+// modules/cores/analytics/components/Analytics.tsx
 import Script from 'next/script'
 
 export function Analytics() {

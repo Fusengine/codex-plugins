@@ -38,6 +38,8 @@ const nextConfig = {
 ```
 Requires the Node.js runtime: remove any `runtime` segment config export (including `'edge'`).
 
+**Security: patched minimum.** Run 16.5.2 or later (see [upgrade.md](upgrade.md), Security: patched minimum). Cache Components apps in particular need the November 2026 fixes (16.4.5, included in 16.5.2): earlier releases disclose cached content across tenants/users (GHSA-mfr8-8qww-v76h when the same `use cache` function is called directly and through `unstable_cache`; GHSA-vc7v-qv4w-wrv8 for nested `use cache` functions reading root params; GHSA-rhh4-g77r-r9qj for binary arguments) — https://nextjs.org/blog/november-2026-security-release.
+
 ## Keep Routes Static (16.4)
 ```typescript
 // app/blog/layout.tsx — build fails if dynamic content enters the stage
@@ -56,6 +58,12 @@ async function Thread({ id }: { id: string }) {
 }
 ```
 Both require `cacheComponents`; wrap the consumer in `<Suspense>` so a fallback renders in the prefetched output.
+
+Since 16.5, a link the user is very likely to click can prefetch that deferred content too (only effective with `partialPrefetching: true`; without it, `prefetch="navigation"` behaves like `prefetch={true}`):
+```tsx
+<Link href="/message/42" prefetch="navigation">Next unread</Link>
+```
+Source: https://nextjs.org/blog/next-16-5
 
 ## use cache Directive
 ```typescript
@@ -93,7 +101,8 @@ import { cacheLife } from 'next/cache'
 async function getData() {
   'use cache'
   cacheLife('hours')  // 'seconds' | 'minutes' | 'hours' | 'days' | 'weeks' | 'max'
-  return await fetch(url)
+  const res = await fetch(url)
+  return res.json() // return serializable data, never the Response
 }
 ```
 
@@ -108,8 +117,8 @@ export async function refreshProducts() {
 }
 
 // Immediate refresh (read-your-writes)
-export async function updateProduct(id: string) {
-  await db.product.update(...)
+export async function updateProduct(id: string, name: string) {
+  await db.product.update({ where: { id }, data: { name } })
   updateTag(`product-${id}`)  // Immediate consistency
 }
 ```
@@ -131,9 +140,12 @@ export function RefreshButton() {
 'use cache: remote'   // CDN/Edge cache
 ```
 
+### Remote entries across deployments (16.5)
+With Turbopack production builds, a `'use cache: remote'` entry is reused by the next deployment while the function's code, its dependencies, the Next.js version and the env vars it reads are unchanged (and the entry has not expired or been invalidated). Not reused: dynamic `process.env` access in cached code (`process.env[key]`, `parseConfig(process.env)`) and webpack builds, where the key includes the build ID. Read env vars by name in cached code to keep entries reusable. A durable cache handler is needed for entries to outlive a deployment. Sources: https://nextjs.org/blog/next-16-5, https://nextjs.org/docs/app/api-reference/directives/use-cache-remote
+
 ## vs Old Caching Model
 | Old (implicit) | New (explicit) |
 |----------------|----------------|
 | fetch cache | `use cache` directive |
 | revalidate option | `cacheLife()` |
-| unstable_cache | `use cache` function |
+| unstable_cache | `use cache` function (do not call the same `use cache` function from inside `unstable_cache`: GHSA-mfr8-8qww-v76h) |
