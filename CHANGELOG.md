@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.0.87] - 2026-12-19
+
+### Fixed
+
+- fix(install): `approval_policy = "untrusted"` is no longer offered, and is removed from an existing config before any Codex call: Codex 0.179 refuses to load it. `on-request` is preselected when no policy is set
+- fix(install): `config.toml` references API keys by variable name; the values are in `$CODEX_HOME/.env`. Clear keys found in the tables setup wrote are moved there. A key inside a user's own table stays there in clear, and old backups may still hold clear keys
+- fix(install): only the 13 MCP servers that setup can install are offered; the 11 without a definition are not. Treg stays unchecked, with an optional key
+- fix(install): the deprecated `features.multi_agent = true` is no longer written, and is removed when an older install left it
+- fix(install): a user's own MCP table is never rewritten; extra fields in a table setup wrote are kept
+- fix(install): an edit that would turn a valid `config.toml` into invalid TOML is skipped and named
+- fix(install): `.env` is written atomically, with quoting that Codex, bash, zsh and fish read the same way
+
+### Changed
+
+- docs: README and installation guide follow the new behaviour; [real run of the installer](docs/reports/2026-12-19-installer-real-run.md) on Codex 0.179.0, five scenarios
+- chore(release): suite to 1.0.87 in `.agents/plugins/marketplace.json`; README version badge 1.0.87; no plugin changed, plugin versions unchanged
+
 ## [1.0.86] - 2026-12-19
 
 ### Changed
