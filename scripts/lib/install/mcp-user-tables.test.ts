@@ -1,7 +1,6 @@
 /**
  * mcp-user-tables.test.ts — the MCP step only rewrites what setup wrote. A table is setup's when it
- * lies between our markers or matches the definition setup writes (old clear form or new form, key
- * value aside); anything else is the user's: never rewritten, reported by name. Fake keys only.
+ * matches a definition setup writes or wrote (key value aside), wherever it lies; anything else is the user's: never rewritten, reported by name. Fake keys only.
  */
 import { afterEach, expect, mock, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -32,7 +31,7 @@ async function run(config: string, names: string[], env?: string) {
 }
 
 const USER_TABLES: Record<string, [string, string]> = {
-	"custom args with --api-key": ["context7", '[mcp_servers.context7]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp", "--api-key", "FAKE-ARGKEY"]\nstartup_timeout_sec = 20\n'],
+	"custom args with --api-key": ["context7", '[mcp_servers.context7]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp", "--api-key", "FAKE-ARGKEY", "--debug"]\nstartup_timeout_sec = 20\n'],
 	"Authorization header": ["exa", '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp"\nhttp_headers = { Authorization = "Bearer FAKE-BEARER" }\n'],
 	"key in the URL": ["exa", '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp?exaApiKey=FAKE-URLKEY"\n'],
 	"own server named memory": ["memory", '[mcp_servers.memory]\ncommand = "my-own-memory"\nargs = ["--db", "FAKE-OWNDB"]\n'],
@@ -53,7 +52,7 @@ for (const [label, [name, table]] of Object.entries(USER_TABLES)) {
 }
 
 test("a setup table (old clear form, outside markers) keeps what Codex added, and its key moves to .env first", async () => {
-	const old = '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp?tools=web_search_exa"\nstartup_timeout_sec = 60\nenabled = false\n[mcp_servers.exa.http_headers]\nx-api-key = "FAKE-XF"\n[mcp_servers.exa.tools.web_search_exa]\napproval_mode = "approve"\n';
+	const old = '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp?tools=web_search_exa,get_code_context_exa,deep_researcher_start,deep_researcher_check"\nstartup_timeout_sec = 60\nenabled = false\n[mcp_servers.exa.http_headers]\nx-api-key = "FAKE-XF"\n[mcp_servers.exa.tools.web_search_exa]\napproval_mode = "approve"\n';
 	const { sanitizeConfig } = await import("./config-sanitize");
 	const h = home(old);
 	const report = await sanitizeConfig(h, PLUGINS);
@@ -69,18 +68,25 @@ test("a setup table (old clear form, outside markers) keeps what Codex added, an
 	expect(readFileSync(join(h, ".env"), "utf8")).toContain("FAKE-XF");
 });
 
-test("a table between our markers is setup's whatever it holds, and keeps its extra fields when rewritten", async () => {
+test("a table between our markers that matches no definition is the user's (position proves nothing), kept as it is", async () => {
 	const block = `${START}\n[mcp_servers.context7]\ncommand = "my-ctx"\nstartup_timeout_sec = 9\n[mcp_servers.context7.tools.resolve]\napproval_mode = "prompt"\n${END}\n`;
+	const { result, text } = await run(block, ["context7"]);
+	expect(result.written).toEqual([]);
+	expect(result.kept).toEqual(["context7"]);
+	expect((parse(text) as Tree).mcp_servers.context7?.command).toBe("my-ctx");
+});
+
+test("a setup table between our markers keeps its extra fields when rewritten", async () => {
+	const block = `${START}\n[mcp_servers.context7]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp"]\nenv_vars = ["CONTEXT7_API_KEY"]\nstartup_timeout_sec = 9\n[mcp_servers.context7.tools.resolve]\napproval_mode = "prompt"\n${END}\n`;
 	const { result, text } = await run(block, ["context7"]);
 	expect(result.written).toEqual(["context7"]);
 	const ctx = (parse(text) as Tree).mcp_servers.context7;
-	expect(ctx?.command).toBe("npx");
 	expect(ctx?.startup_timeout_sec).toBe(9);
 	expect(ctx?.tools).toEqual({ resolve: { approval_mode: "prompt" } });
 });
 
 test("a setup table whose clear key is not in .env is held back, so the key stays in config.toml at the END of the run", async () => {
-	const old = '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp?tools=web_search_exa"\n[mcp_servers.exa.http_headers]\nx-api-key = "FAKE-HELD"\n';
+	const old = '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp?tools=web_search_exa,get_code_context_exa,crawling_exa,company_research_exa,linkedin_search_exa,deep_researcher_start,deep_researcher_check"\n[mcp_servers.exa.http_headers]\nx-api-key = "FAKE-HELD"\n';
 	const { result, text } = await run(old, ["exa"]);
 	expect(text).toContain("FAKE-HELD");
 	expect(result.written).toEqual([]);

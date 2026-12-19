@@ -18,10 +18,9 @@ export function logSanitizeReport(report: SanitizeReport): void {
 	}
 	for (const variable of report.conflicts) {
 		p.log.warn(
-			`${variable}: config.toml and .env hold DIFFERENT values (or the .env line is not read the same way by Codex and the shells), nothing was overwritten here. If its server is selected in the MCP step ` +
-				"(pre-selected when .env holds its key), the .env value is the one used and the config.toml table becomes a reference; " +
-				"the other value then survives only in the timestamped backup config.toml.bak.<date>. To keep that one instead, put it in .env " +
-				"(replace the line, value between single quotes) and run setup again.",
+			`${variable}: config.toml and .env hold DIFFERENT values (or the .env line is not read the same way by Codex and the shells), nothing was overwritten, and the MCP step leaves that table as it is while the server is checked. ` +
+				"To use the config.toml value, put it in .env (replace the line, value between single quotes); to use the .env value, remove that server's table from config.toml; then run setup again. " +
+				"If the server is left unchecked, its table is removed and the config.toml value survives only in the timestamped backup config.toml.bak.<date> (named then).",
 		);
 	}
 	const others = report.leftInPlace.filter((name) => !report.userKeys.includes(name));

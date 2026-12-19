@@ -46,9 +46,6 @@ export function extrasToToml(name: string, extras: Rec): { fields: string[]; tab
 	return { fields, tables };
 }
 
-/** Header-less entries of a map that setup would carry as a key (the key is never kept). */
-const KEY_NAMES = (apiKeyEnv: string | undefined): Set<string> => new Set([apiKeyEnv ?? "", "API_KEY", "x-api-key"]);
-
 /**
  * Merge the entries of an existing table setup does not own into a freshly built definition: extra
  * `env` / `http_headers` / `env_http_headers` entries stay, key-carrying entries and entries the
@@ -56,13 +53,12 @@ const KEY_NAMES = (apiKeyEnv: string | undefined): Set<string> => new Set([apiKe
  *
  * @param existing - parsed existing table
  * @param ours - the definition setup writes (already in reference form)
- * @param apiKeyEnv - variable of the server's key, when it has one
+ * @param skip - names of the entries that carry the server's key (`keyNames` of mcp-legacy.ts): never kept
  * @returns the definition with the user's extra entries, and the extras of the table
  */
-export function mergeExisting(existing: Rec, ours: ServerCfg, apiKeyEnv?: string): { cfg: ServerCfg; extras: Rec } {
+export function mergeExisting(existing: Rec, ours: ServerCfg, skip: ReadonlySet<string>): { cfg: ServerCfg; extras: Rec } {
 	const cfg: ServerCfg = { ...ours };
 	const { known, extras } = splitTable(existing);
-	const skip = KEY_NAMES(apiKeyEnv);
 	for (const table of ["env", "http_headers", "env_http_headers"] as const) {
 		const mine = cfg[table] ?? {};
 		const kept = Object.fromEntries(Object.entries(known[table] ?? {}).filter(([key, value]) => typeof value === "string" && !skip.has(key) && !(key in mine)));

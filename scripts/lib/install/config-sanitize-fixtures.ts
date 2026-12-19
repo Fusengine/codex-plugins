@@ -26,7 +26,7 @@ args = ["-y", "@upstash/context7-mcp"]
 CONTEXT7_API_KEY = "${CTX}"
 
 [mcp_servers.exa]
-url = "https://mcp.exa.ai/mcp?tools=web_search_exa"
+url = "https://mcp.exa.ai/mcp?tools=web_search_exa,get_code_context_exa,crawling_exa,company_research_exa,linkedin_search_exa,deep_researcher_start,deep_researcher_check"
 [mcp_servers.exa.http_headers]
 "x-api-key" = "${EXA}"
 
@@ -44,7 +44,7 @@ API_KEY = "${GEM}"
 
 [mcp_servers.serper-search]
 command = "npx"
-args = ["-y", "serper-mcp"]
+args = ["-y", "serper-search-scrape-mcp-server"]
 [mcp_servers.serper-search.env]
 SERPER_API_KEY = "${SERPER}"
 ${END}

@@ -11,6 +11,7 @@ import { sanitizeConfig } from "./config-sanitize";
 import { configureMcpServers } from "./mcp-configurator";
 import { ALL, CTX, END, EXA, GEM, MAGIC, OLD_BLOCK, SERPER, START, cleanHomes, home } from "./config-sanitize-fixtures";
 import { loadEnvFile } from "./env-file";
+import { headerForm } from "./mcp-key-fixtures";
 
 afterEach(cleanHomes);
 
@@ -59,7 +60,7 @@ test("different value in .env: neither is overwritten, that table stays, the var
 });
 
 test("a stale table of a server no longer selected (outside the markers) is migrated too", async () => {
-	const h = home(`[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp"\n[mcp_servers.exa.http_headers]\n"x-api-key" = "${EXA}"\n\n[projects."/r"]\ntrust_level = "trusted"\n`);
+	const h = home(`${headerForm(EXA)}\n[projects."/r"]\ntrust_level = "trusted"\n`);
 	const report = await sanitizeConfig(h);
 	expect(report.migrated).toEqual(["exa"]);
 	const text = readFileSync(join(h, "config.toml"), "utf8");
@@ -68,7 +69,7 @@ test("a stale table of a server no longer selected (outside the markers) is migr
 	expect(loadEnvFile(h).EXA_API_KEY).toBe(EXA);
 });
 
-test("a server unselected on a later run keeps its (clear) table: known gap, sanitize still migrates it next run", async () => {
+test("a server neither selected nor passed as unchecked keeps its (clear) table, and sanitize migrates it on the next run", async () => {
 	const h = home(OLD_BLOCK);
 	await configureMcpServers(h, join(import.meta.dir, "..", "..", "..", "plugins"), new Set(["context7"]));
 	const after = readFileSync(join(h, "config.toml"), "utf8");
@@ -89,7 +90,7 @@ test("empty key entries written by an earlier run become references too", async 
 });
 
 test("a literal ${VAR} placeholder is not a value: never copied to .env, the table still becomes a reference", async () => {
-	const h = home('[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp"\n[mcp_servers.exa.http_headers]\n"x-api-key" = "${EXA_API_KEY}"\n');
+	const h = home(headerForm("${EXA_API_KEY}"));
 	const report = await sanitizeConfig(h);
 	expect(report.migrated).toEqual(["exa"]);
 	expect(existsSync(join(h, ".env"))).toBe(false);
@@ -99,7 +100,7 @@ test("a literal ${VAR} placeholder is not a value: never copied to .env, the tab
 });
 
 test("a placeholder next to a different .env value is no conflict, and a backup holding only a placeholder is not stale", async () => {
-	const src = '[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp"\n[mcp_servers.exa.http_headers]\n"x-api-key" = "${EXA_API_KEY}"\n';
+	const src = headerForm("${EXA_API_KEY}");
 	const h = home(src);
 	writeFileSync(join(h, ".env"), 'export EXA_API_KEY="FAKE-env-exa"\n', { mode: 0o600 });
 	writeFileSync(join(h, "config.toml.bak.2026-01-01T00-00-00"), src);

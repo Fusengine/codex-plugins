@@ -1,54 +1,41 @@
 /**
  * mcp-ownership.ts — whose is an `[mcp_servers.<name>]` table? Setup rewrites only what it wrote.
  *
- * A table is SETUP's when it lies between our markers, or when it matches the definition setup writes
- * (the old clear form or the current reference form): same command / args / url (a url may carry the
- * query parameters of the definition only), only the entries and variables the definition knows, key
- * value aside. Extra fields and sub-tables (`enabled`, `startup_timeout_sec`, `tools.*`) do not change
- * that. Anything else is the USER's. A table written as an inline table or dotted keys has no section
- * to rewrite in place: it is `unreachable`.
+ * A table is SETUP's when it matches a definition setup writes or wrote (the current reference form, the
+ * old clear form, or an old form of mcp-legacy.ts): same command / args / url (query included), only the
+ * entries and variables the definition knows, key value aside. Extra fields and
+ * sub-tables (`enabled`, `startup_timeout_sec`, `tools.*`) do not change that.
+ * Position proves nothing: `codex mcp add` writes the user's own tables INSIDE our marker block (measured on
+ * Codex 0.179.0), so a table between the markers that matches nothing is the USER's. A table written as an
+ * inline table or dotted keys has no section to rewrite in place: it is `unreachable`.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { MCP_CATALOG } from "./mcp-catalog";
-import { type McpDefinition, readMcpDefinitions } from "./mcp-definitions";
+import type { McpDefinition } from "./mcp-definitions";
 import { type Rec, isRec } from "./mcp-extras";
-import { MCP_BLOCK_END, MCP_BLOCK_START, type ServerCfg, toReferenceCfg } from "./mcp-server-config";
-import { parseConfig } from "./toml-guard";
+import { LEGACY_DEFINITIONS, keyNames } from "./mcp-legacy";
+import { type ServerCfg, toReferenceCfg } from "./mcp-server-config";
 import { ANY_TABLE_HEADER, bareHeaderPath, startsInsideValue } from "./toml-scan";
 
 /** `absent`: no such table; `setup`: ours to rewrite; `user`: theirs; `unreachable`: inline or dotted, cannot be rewritten in place. */
 export type Ownership = "absent" | "setup" | "user" | "unreachable";
 
-const VARIABLE = /\$\{([A-Z_][A-Z0-9_]*)\}/;
+/** A `${VAR}` of a definition. No capture group: `split` would keep the captured name as a literal piece. */
+const PLACEHOLDERS = /\$\{[A-Z_][A-Z0-9_]*\}/g;
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Whether `actual` equals `expected`, a `${VAR}` in `expected` standing for any text. */
-function sameText(actual: unknown, expected: string): boolean {
-	if (typeof actual !== "string") return false;
-	if (!VARIABLE.test(expected)) return actual === expected;
-	return new RegExp(`^${expected.split(new RegExp(VARIABLE.source, "g")).map(escapeRe).join(".*")}$`).test(actual);
+/** Match of `actual` against `expected`, each `${VAR}` in `expected` standing for any text (captured). */
+function matchText(actual: unknown, expected: string): RegExpExecArray | null {
+	if (typeof actual !== "string") return null;
+	return new RegExp(`^${expected.split(PLACEHOLDERS).map(escapeRe).join("(.*)")}$`).exec(actual);
 }
 
 function sameArgs(actual: unknown, expected: string[] = []): boolean {
 	const got = actual === undefined ? [] : actual;
-	return Array.isArray(got) && got.length === expected.length && expected.every((arg, i) => sameText(got[i], arg));
+	return Array.isArray(got) && got.length === expected.length && expected.every((arg, i) => matchText(got[i], arg) !== null);
 }
 
-/** Same url, except that the query may only use parameters the definition's url has (a key in the url is not setup's). */
-function sameUrl(actual: unknown, expected?: string): boolean {
-	if (expected === undefined) return actual === undefined;
-	if (typeof actual !== "string") return false;
-	if (VARIABLE.test(expected)) return sameText(actual, expected);
-	try {
-		const [got, want] = [new URL(actual), new URL(expected)];
-		if (got.origin !== want.origin || got.pathname !== want.pathname || got.username || got.password || got.hash) return false;
-		const allowed = new Set(want.searchParams.keys());
-		return [...got.searchParams.keys()].every((key) => allowed.has(key));
-	} catch {
-		return false;
-	}
-}
+/** Same url, query included: `codex mcp add exa --url https://mcp.exa.ai/mcp` or another `tools=` list is the user's. */
+const sameUrl = (actual: unknown, expected?: string): boolean => (expected === undefined ? actual === undefined : matchText(actual, expected) !== null);
 
 const safeReference = (def: ServerCfg): ServerCfg | undefined => {
 	try {
@@ -59,14 +46,13 @@ const safeReference = (def: ServerCfg): ServerCfg | undefined => {
 };
 
 /** Whether a parsed table is the definition setup writes in one of its forms, key value aside. */
-function matchesDefinition(table: Rec, variants: readonly ServerCfg[], apiKeyEnv?: string): boolean {
+function matchesDefinition(table: Rec, name: string, variants: readonly ServerCfg[], apiKeyEnv?: string): boolean {
 	return variants.some((def) => {
 		const reference = safeReference(def);
 		const forms = reference ? [def, reference] : [def];
-		const keyNames = [apiKeyEnv ?? "", "API_KEY", "x-api-key"];
 		const maps = forms.flatMap((f) => [f.env, f.http_headers, f.env_http_headers]);
-		const allowed = new Set([...keyNames, ...maps.flatMap((m) => Object.keys(m ?? {}))]);
-		const variables = new Set([...(apiKeyEnv ? [apiKeyEnv] : []), ...forms.flatMap((f) => f.env_vars ?? []), ...[...JSON.stringify(def).matchAll(new RegExp(VARIABLE.source, "g"))].map((m) => m[1] ?? "")]);
+		const allowed = new Set([...keyNames(name, apiKeyEnv), ...maps.flatMap((m) => Object.keys(m ?? {}))]);
+		const variables = new Set([...(apiKeyEnv ? [apiKeyEnv] : []), ...forms.flatMap((f) => f.env_vars ?? []), ...(JSON.stringify(def).match(PLACEHOLDERS) ?? []).map((v) => v.slice(2, -1))]);
 		const mapOk = (value: unknown): boolean => value === undefined || (isRec(value) && Object.entries(value).every(([key, v]) => allowed.has(key) && typeof v === "string"));
 		const varsOk = table.env_vars === undefined || (Array.isArray(table.env_vars) && table.env_vars.every((v) => typeof v === "string" && variables.has(v)));
 		const identity = forms.some((f) => table.command === f.command && sameArgs(table.args, f.args) && sameUrl(table.url, f.url) && (table.bearer_token_env_var === undefined || table.bearer_token_env_var === f.bearer_token_env_var));
@@ -83,26 +69,34 @@ function headerLines(lines: string[], inValue: boolean[], path: string): number[
 	});
 }
 
-/** `[start, end]` line pairs of every well-formed marker block. */
-function markerRegions(lines: string[], inValue: boolean[]): Array<[number, number]> {
-	const regions: Array<[number, number]> = [];
-	let open = -1;
-	for (const [i, line] of lines.entries()) {
-		if (inValue[i]) continue;
-		const text = line.trim();
-		if (text === MCP_BLOCK_START) open = i;
-		else if (text === MCP_BLOCK_END && open >= 0) {
-			regions.push([open, i]);
-			open = -1;
-		}
-	}
-	return regions;
-}
-
-/** Definitions an older or current install may have written for `name`: every plugin definition, plus the built-in one. */
+/** Definitions an older or current install may have written for `name`: every plugin definition, the built-in one, and the old forms. */
 export function variantsOf(definitions: ReadonlyMap<string, McpDefinition>, name: string): ServerCfg[] {
 	const builtin = MCP_CATALOG[name]?.server;
-	return [...(definitions.get(name)?.variants ?? []), ...(builtin ? [builtin] : [])];
+	return [...(definitions.get(name)?.variants ?? []), ...(builtin ? [builtin] : []), ...(LEGACY_DEFINITIONS[name] ?? [])];
+}
+
+/** A key an old release wrote in clear in `args` or `url`. `ambiguous`: it cannot be told from what follows it in a url. */
+interface LegacyKey {
+	value: string;
+	ambiguous: boolean;
+}
+
+/**
+ * The keys a parsed table holds in clear in `args` or `url`, as the old forms of {@link LEGACY_DEFINITIONS} wrote them
+ * (the key sits where the old plugin file had a `${VAR}`). A url key is read as a URL parameter (percent-decoded).
+ */
+export function legacyKeysOf(table: Rec, name: string): LegacyKey[] {
+	const found: LegacyKey[] = [];
+	for (const def of LEGACY_DEFINITIONS[name] ?? []) {
+		if (table.command !== def.command || !sameArgs(table.args, def.args) || !sameUrl(table.url, def.url)) continue;
+		for (const [i, expected] of (def.args ?? []).entries()) {
+			const value = matchText((table.args as unknown[])[i], expected)?.[1]; // undefined without a `${VAR}`
+			if (value !== undefined) found.push({ value, ambiguous: false });
+		}
+		const raw = def.url === undefined ? undefined : matchText(table.url, def.url)?.[1];
+		if (raw !== undefined) found.push({ value: new URLSearchParams(`k=${raw}`).get("k") ?? raw, ambiguous: /[&#]/.test(raw) });
+	}
+	return found;
 }
 
 /**
@@ -121,21 +115,5 @@ export function tableOwnership(src: string, tree: Rec, name: string, variants: r
 	const inValue = startsInsideValue(lines);
 	const headers = headerLines(lines, inValue, `mcp_servers.${name}`);
 	if (!isRec(table) || headers.length === 0) return "unreachable";
-	const regions = markerRegions(lines, inValue);
-	if (headers.every((i) => regions.some(([from, to]) => i > from && i < to))) return "setup";
-	return matchesDefinition(table, variants, apiKeyEnv) ? "setup" : "user";
-}
-
-/**
- * Ownership of several servers in `<codexHome>/config.toml`.
- *
- * @returns undefined when config.toml is not valid TOML (nothing can be told about it)
- */
-export async function serverOwnership(codexHome: string, pluginsRoot: string, names: readonly string[]): Promise<Map<string, Ownership> | undefined> {
-	const path = join(codexHome, "config.toml");
-	const src = existsSync(path) ? readFileSync(path, "utf8") : "";
-	const tree = parseConfig(src);
-	if (!tree) return undefined;
-	const definitions = await readMcpDefinitions(pluginsRoot).catch(() => new Map<string, McpDefinition>());
-	return new Map(names.map((name) => [name, tableOwnership(src, tree, name, variantsOf(definitions, name), MCP_CATALOG[name]?.apiKeyEnv)]));
+	return matchesDefinition(table, name, variants, apiKeyEnv) ? "setup" : "user";
 }

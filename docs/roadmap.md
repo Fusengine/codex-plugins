@@ -63,10 +63,9 @@ None.
 - Installer, open after v1.0.87 — waiting for the owner's go (files under `scripts/lib/install/`):
   - `mcp.ts`: the final report looks only at the shell environment and at every bundled server, so it calls a key missing when it is in `.env` or when its server was not selected.
   - `features.ts`, `config-prompt.ts` and `exec-policy-approval.ts` write `config.toml` in place (`Bun.write`), not atomically like `atomic-write.ts`.
-  - `mcp-configurator.ts`: a deselected server keeps its table on every later run; it stays active until the user edits the file by hand.
   - `mcp-configurator.ts`: comments inside a rewritten MCP table are lost.
   - `features.ts`: with dotted `features.*` keys or an inline `features` table, a setting that would make the file invalid is skipped with a warning (seen on `features.hooks`).
-  - `backup.ts`: the rolling `config.toml.bak` is overwritten on each run. `runner.ts` takes a second backup after the first cleaning step; within the same second it also overwrites the timestamped one, so the file as it was before cleaning is lost.
+  - `backup.ts`: the rolling `config.toml.bak` is overwritten on each run (the timestamped copies are now never overwritten).
   - Search for code left unused by this fix: not done.
 - `plugins/motion-expert/agents/motion-expert.toml:32` still tells the agent to end its turn when it asks for `sniper`; rule 08 now says to finish the task and report the reminder.
 - `scripts/port/args.ts`: after the release, move `DEFAULT_BASE` (`8784799b`) and `DEFAULT_HEAD` (`cc4420c5`, 1.40.21) to `v1.40.22`, the last ported version.
