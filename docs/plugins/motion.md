@@ -22,9 +22,9 @@ Short product films from a real UI or CLI: launch clips, social ads, README GIFs
 
 ## Commands
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:motion <brief>` | Starts the pipeline with `motion-expert` |
+| `motion` | Reference workflow (custom prompts are no longer run by Codex): ask for a product film in plain words or name `$motion-expert:motion-method` to start the pipeline with `motion-expert` |
 
 ## Owner Gates
 

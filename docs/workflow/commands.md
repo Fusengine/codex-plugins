@@ -1,92 +1,97 @@
 # Commands
 
-36 Codex command prompts across 10 plugins.
+36 command files across 10 plugins.
 
-Codex loads these Markdown files as custom prompts from `~/.codex/prompts`.
-Invoke them as `/prompts:<command-name>`.
+Codex removed custom prompts (documented as deprecated; the support was removed
+from the CLI, see [custom prompts](https://developers.openai.com/codex/custom-prompts)),
+so `/prompts:<name>` no longer works. The installer still links these Markdown
+files into `~/.codex/prompts`, and they are kept here as reference workflows.
+To run one, ask for it in plain words ("run the apex-quick flow on this fix").
+Where a skill with the same name exists, name it directly: `$commit-pro:commit`,
+`$memory-neural:memory`.
 
 ## ai-pilot
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:apex` | Full APEX workflow. |
-| `/prompts:apex-quick` | Quick flow for bounded fixes — full APEX route minus Brainstorm; Analyze trio, delegated execution, eLicit, Verify, challenger and full sniper always run. |
-| `/prompts:cleanup-context` | Clean and consolidate Codex context state. |
-| `/prompts:create-pull-request` | Generate a PR description and creation flow. |
-| `/prompts:deep-code-analysis` | Comprehensive codebase investigation. |
-| `/prompts:epct` | Explore-Plan-Code-Test workflow. |
-| `/prompts:explain-architecture` | Architecture explanation and diagrams. |
-| `/prompts:fix-pr-comments` | Resolve PR review comments. |
-| `/prompts:prisma-optimize` | Prisma query optimization workflow. |
-| `/prompts:run-tasks` | Execute GitHub issue tasks with EPCT. |
-| `/prompts:update-harness` | Update the shared `@fusengine/harness`, audited before the version is advanced. |
-| `/prompts:watch-ci` | Monitor and triage CI failures. |
+| `apex` | Full APEX workflow. |
+| `apex-quick` | Quick flow for bounded fixes — full APEX route minus Brainstorm; Analyze trio, delegated execution, eLicit, Verify, challenger and full sniper always run. |
+| `cleanup-context` | Clean and consolidate Codex context state. |
+| `create-pull-request` | Generate a PR description and creation flow. |
+| `deep-code-analysis` | Comprehensive codebase investigation. |
+| `epct` | Explore-Plan-Code-Test workflow. |
+| `explain-architecture` | Architecture explanation and diagrams. |
+| `fix-pr-comments` | Resolve PR review comments. |
+| `prisma-optimize` | Prisma query optimization workflow. |
+| `run-tasks` | Execute GitHub issue tasks with EPCT. |
+| `update-harness` | Update the shared `@fusengine/harness`, audited before the version is advanced. |
+| `watch-ci` | Monitor and triage CI failures. |
 
 ## cartographer
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:map` | Display and optionally enrich ecosystem maps. |
+| `map` | Display and optionally enrich ecosystem maps. |
 
 ## changelog-watcher
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:watch` | Scan Codex changes and plugin compatibility. |
+| `watch` | Scan Codex changes and plugin compatibility. |
 
 ## commit-pro
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:amend` | Amend the last commit safely. |
-| `/prompts:chore` | Create a chore commit. |
-| `/prompts:commit` | Smart conventional commit workflow. |
-| `/prompts:docs` | Create a documentation commit. |
-| `/prompts:feat` | Create a feature commit. |
-| `/prompts:fix` | Create a bugfix commit. |
-| `/prompts:refactor` | Create a refactor commit. |
-| `/prompts:test` | Create a test commit. |
-| `/prompts:undo` | Undo or revert the last commit safely. |
-| `/prompts:wip` | Create a WIP checkpoint commit. |
+| `amend` | Amend the last commit safely. |
+| `chore` | Create a chore commit. |
+| `commit` | Smart conventional commit workflow. |
+| `docs` | Create a documentation commit. |
+| `feat` | Create a feature commit. |
+| `fix` | Create a bugfix commit. |
+| `refactor` | Create a refactor commit. |
+| `test` | Create a test commit. |
+| `undo` | Undo or revert the last commit safely. |
+| `wip` | Create a WIP checkpoint commit. |
 
 ## design-expert
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:audit-design` | Audit an existing design. |
-| `/prompts:design` | Run the full design pipeline. |
-| `/prompts:design-component` | Generate one component from existing tokens. |
-| `/prompts:design-mobile` | Create iOS or Android mockups and handoff specs. |
-| `/prompts:design-page` | Add a page using an existing design system. |
+| `audit-design` | Audit an existing design. |
+| `design` | Run the full design pipeline. |
+| `design-component` | Generate one component from existing tokens. |
+| `design-mobile` | Create iOS or Android mockups and handoff specs. |
+| `design-page` | Add a page using an existing design system. |
 
 ## lessons
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:lessons` | Read or append project lessons. |
-| `/prompts:lessons-compact` | Merge duplicate and superseded project lessons. |
+| `lessons` | Read or append project lessons. |
+| `lessons-compact` | Merge duplicate and superseded project lessons. |
 
 ## memory-neural
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:memory` | Search, store, consolidate, and inspect memory. |
+| `memory` | Search, store, consolidate, and inspect memory. |
 
 ## motion-expert
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:motion` | Produce a short product film from a brief. |
+| `motion` | Produce a short product film from a brief. |
 
 ## prompt-engineer
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:prompt` | Create, optimize, review, or design prompts. |
-| `/prompts:prompt-history` | Manage prompt history and versions. |
+| `prompt` | Create, optimize, review, or design prompts. |
+| `prompt-history` | Manage prompt history and versions. |
 
 ## security-expert
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:scan` | Run a comprehensive security audit. |
+| `scan` | Run a comprehensive security audit. |

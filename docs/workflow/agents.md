@@ -92,8 +92,9 @@ Rationale (every number below is sourced):
   then back to `high` on 2026-12-06 (owner « Oui, high »), then to
   `gpt-6.3-astra` / `medium` on 2026-12-19 (owner « design-expert je dirait
   astra medium il est bon »). The model id and the `medium` effort were read
-  from the live catalog (`codex debug models`, codex-cli 0.179.0). `sniper` is
-  not decided; a benchmark is running.
+  from the live catalog (`codex debug models`, codex-cli 0.179.0). A benchmark of
+  `sniper` and the coding agents finished on 2026-12-19; it led to no change
+  for them in this release, they keep their tiers above.
 
 Real-condition check after the switch (`docs/decisions.md`): `design-expert`
 on Sol 6.2 redoes the `support-workbench` mockup; before/after captures are

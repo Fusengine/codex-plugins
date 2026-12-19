@@ -9,7 +9,7 @@
 - [Agents](workflow/agents.md) - 46 specialized agents
 - [Agent Teams](workflow/agent-teams.md) - Delegation, parallel execution, coordination
 - [Skills](workflow/skills.md) - 274 skills
-- [Commands](workflow/commands.md) - 36 Codex command prompts
+- [Commands](workflow/commands.md) - 36 command files (reference workflows)
 
 ## Plugins
 - [ai-pilot](plugins/ai-pilot.md) - APEX orchestrator, sniper, research

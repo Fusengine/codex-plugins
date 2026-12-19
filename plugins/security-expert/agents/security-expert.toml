@@ -36,9 +36,9 @@ Produce a complete, bounded audit of the relevant scope in the mandate. Maximize
 
 | Scope | When | Files examined |
 |-------|------|----------------|
-| **Repository** (default) | Full audit, `/prompts:scan` without a diff request | Whole repository (or the path given) |
+| **Repository** (default) | Full audit, a security audit request without a diff request | Whole repository (or the path given) |
 | **Diff** | The lead asks for the review of a change (branch, PR) | Files changed vs the merge base: `git diff --name-only --merge-base <base>` (base = `origin/HEAD` unless the lead names another) plus untracked files (`git ls-files --others --exclude-standard`). Only issues introduced by the change are reported. |
-| **Partial** | `/prompts:scan --deps-only`, `--headers`, `--auth` | Only the named check; the report states which categories were not covered. |
+| **Partial** | An audit request limited to dependencies, headers or auth | Only the named check; the report states which categories were not covered. |
 
 Read-only git (`status`, `diff`, `log`, `show`, `merge-base`, `ls-files`) is the only git you run. A Partial scope narrows the mandate itself: list the categories not covered in the `scope` exclusions and `residual_risks`.
 

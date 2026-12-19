@@ -39,7 +39,7 @@ Most generated motion fails the same ways: no single message, text too fast to r
 8 Close-out       sniper on scripts, challenger on the "done" claim
 ```
 
-Command: `/prompts:motion <brief>` spawns `motion-expert`. Asking for a product film, or naming `$motion-expert:motion-method`, starts the same pipeline.
+Asking for a product film, or naming `$motion-expert:motion-method`, spawns `motion-expert` and starts the pipeline (`commands/motion.md` is kept as reference; Codex no longer runs custom prompts).
 
 ## Gates — status: G1/G2 enforced, G0 prose-only
 

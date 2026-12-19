@@ -65,7 +65,7 @@ enabled = true
 
 ## Commands
 
-Commands need no registration: every `plugins/<plugin>/commands/*.md` is auto-discovered and copied as a Codex custom prompt (`scripts/lib/commands.ts`).
+Commands need no registration: every `plugins/<plugin>/commands/*.md` is auto-discovered and linked into `~/.codex/prompts` as a reference file (`scripts/lib/commands.ts`); Codex no longer runs custom prompts, so a reusable workflow users must be able to invoke is a skill.
 
 ---
 

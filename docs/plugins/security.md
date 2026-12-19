@@ -25,9 +25,9 @@ Security audit plugin that detects vulnerabilities, scans dependencies, checks O
 
 ## Commands (1)
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:scan` | Security audit — whole repository (default) or `--diff [base]` for a change vs its merge base ([command](../../plugins/security-expert/commands/scan.md)) |
+| `scan` | Reference workflow (custom prompts are no longer run by Codex; ask for a security audit in plain words or name `$security-expert:security-scan`). Security audit — whole repository (default) or `--diff [base]` for a change vs its merge base ([command](../../plugins/security-expert/commands/scan.md)) |
 
 ## Workflow
 
