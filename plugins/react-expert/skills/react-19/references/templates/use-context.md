@@ -321,4 +321,4 @@ const theme = condition ? use(ThemeContext) : null
 - Use `use(Context)` for conditional/loop reading
 - Always create custom hook with null check
 - Split state/dispatch for optimized re-renders
-- Export hooks, not raw context
+- Export hooks by default; export the raw context only when a component must read it conditionally with use(Context)

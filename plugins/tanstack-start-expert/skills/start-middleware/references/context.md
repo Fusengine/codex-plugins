@@ -48,7 +48,8 @@ import { getActiveWorkspaceId } from '~/lib/workspace'
 
 const workspace = createMiddleware({ type: 'function' })
   .client(async ({ next }) =>
-    // Read the id from where the UI keeps it (store, URL, localStorage), not from `context`
+    // Read the id from where the UI keeps it (store, URL, localStorage), not from `context`.
+    // .client() also runs during SSR: guard browser APIs (typeof window !== 'undefined').
     next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {

@@ -86,7 +86,8 @@ import { getActiveWorkspaceId } from '~/lib/workspace' // your client-side sourc
 export const workspaceMiddleware = createMiddleware({ type: 'function' })
   .middleware([authMiddleware]) // session is server-trusted
   .client(async ({ next }) =>
-    // The client has no `context.workspaceId`: read the id from where the UI keeps it
+    // The client has no `context.workspaceId`: read the id from where the UI keeps it.
+    // .client() also runs during SSR: guard browser APIs (typeof window !== 'undefined').
     next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {
