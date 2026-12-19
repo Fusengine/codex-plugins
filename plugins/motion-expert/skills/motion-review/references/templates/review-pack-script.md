@@ -61,7 +61,9 @@ OUT="${2:-.motion/review}"
 MOTION_DIR="$(dirname "$OUT")"
 if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then echo "ffmpeg/ffprobe missing" >&2; exit 3; fi
 [ -f "$VIDEO" ] || { echo "no such file: $VIDEO" >&2; exit 2; }
-rm -rf "$OUT" && mkdir -p "$OUT"
+if [ -f "$OUT/.review-pack" ]; then find "$OUT/" -mindepth 1 -delete   # only a folder carrying our marker is emptied
+elif [ -e "$OUT" ] && [ -n "$(ls -A "$OUT" 2>&1)" ]; then echo "refusing to overwrite $OUT: it is unreadable, or has content but no .review-pack marker (pack from an older version: move it away; else pass another outDir)" >&2; exit 2; fi
+mkdir -p "$OUT"; : >"$OUT/.review-pack"
 Q=(-hide_banner -loglevel error -y)
 FREEZE_NOISE=0.003   # freezedetect n: tolerates x264 noise on a true hold; a drift under it reads as a freeze (F6)
 FREEZE_S=0.75        # F6: no gesture-free span longer than this, except the final CTA still

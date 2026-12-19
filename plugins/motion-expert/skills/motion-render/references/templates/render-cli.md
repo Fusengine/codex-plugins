@@ -70,11 +70,12 @@ Edit the three constants at the top (`VIEW`, `BUDGET_MB`, `GIF`) from `.motion/b
  */
 import { mkdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { captureRange, sceneClock, withPage } from "./capture.js";
 import { blendSubframes, contactSheet, encodeGif, encodeMp4, logBudget, mb, probe, sha256, ssimAt } from "./encode.js";
 
 const HERE = import.meta.dir;
-const SCENE = `file://${join(HERE, "scene/index.html")}?capture`;
+const SCENE = `${pathToFileURL(join(HERE, "scene/index.html"))}?capture`;
 const STILLS_DIR = join(HERE, "stills");
 const OUT = join(HERE, "out");
 const WORK = join(HERE, "work"); // frames + Chrome profiles: gitignore it
