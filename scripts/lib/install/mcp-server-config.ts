@@ -15,6 +15,9 @@ import { extrasToToml } from "./mcp-extras";
 export const MCP_BLOCK_START = "# >>> fusengine-codex mcp servers >>>";
 export const MCP_BLOCK_END = "# <<< fusengine-codex mcp servers <<<";
 
+/** Whether setup has already written its block in `src` (even an empty one: every box was unchecked). */
+export const hasMcpMarkers = (src: string): boolean => src.split("\n").some((line) => line.trim() === MCP_BLOCK_START);
+
 /** One MCP server table (the subset of Codex fields the installer writes). */
 export interface ServerCfg {
 	command?: string;

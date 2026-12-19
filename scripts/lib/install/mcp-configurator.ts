@@ -13,16 +13,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as p from "@clack/prompts";
-import { writeFileAtomic } from "./atomic-write";
-import { clearKeysOf } from "./config-migrate-keys";
-import { loadEnvFile } from "./env-file";
+import { loadEnvFile, unreliableEnvNames } from "./env-file";
 import { MCP_CATALOG } from "./mcp-catalog";
+import { writeMcpBlock } from "./mcp-config-write";
 import { readMcpDefinitions } from "./mcp-definitions";
+import { planRemovals } from "./mcp-deselect";
 import { type Rec, isRec, mergeExisting } from "./mcp-extras";
-import { tableOwnership, variantsOf } from "./mcp-ownership";
-import { MCP_BLOCK_END, MCP_BLOCK_START, type ServerCfg, serverToToml, toReferenceCfg } from "./mcp-server-config";
+import { keyState } from "./mcp-key-state";
+import { keyNames } from "./mcp-legacy";
+import { type Ownership, tableOwnership, variantsOf } from "./mcp-ownership";
+import { type ServerCfg, serverToToml, toReferenceCfg } from "./mcp-server-config";
 import { parseConfig } from "./toml-guard";
-import { upsertManagedBlock } from "./toml-helpers";
 
 /** Outcome of {@link configureMcpServers}. */
 export interface ConfigureResult {
@@ -33,6 +34,8 @@ export interface ConfigureResult {
 	kept: string[];
 	/** Selected servers left as they are because their table cannot be rewritten safely (named in a warning). */
 	skipped: string[];
+	/** Unchecked servers whose setup table was dropped. */
+	removed: string[];
 }
 
 function resolveStr(s: string, env: Record<string, string>): string {
@@ -51,14 +54,21 @@ function resolveCfg(srv: ServerCfg, env: Record<string, string>): ServerCfg {
 }
 
 /** Text of one server's table (extras carried over), or the reason it must be left alone. */
-function planServer(name: string, ours: ServerCfg, owner: string, existing: Rec | undefined, env: Record<string, string>): { text?: string; skip?: string } {
+function planServer(name: string, ours: ServerCfg, owner: Ownership, existing: Rec | undefined, env: Record<string, string>, unreliable: ReadonlySet<string>): { text?: string; skip?: string } {
 	if (owner === "user") return { skip: `the [mcp_servers.${name}] table in config.toml is your own (setup did not write it): setup keeps it as it is. To use setup's definition, remove that table first, then run setup again` };
 	if (owner === "unreachable") return { skip: `its table is an inline table or dotted keys, which setup cannot rewrite in place: turn it into a [mcp_servers.${name}] section (or remove it) first` };
 	const apiKeyEnv = MCP_CATALOG[name]?.apiKeyEnv;
-	if (existing && apiKeyEnv && clearKeysOf(existing, apiKeyEnv).length > 0 && !env[apiKeyEnv]) {
-		return { skip: `its table still holds an API key in clear that is not in .env: add ${apiKeyEnv} to .env (the table is kept as it is, so the key is not lost)` };
+	const state = existing && apiKeyEnv ? keyState(existing, name, apiKeyEnv, env, unreliable) : "none";
+	if (state === "absent") return { skip: `its table still holds an API key in clear that is not in .env: add ${apiKeyEnv} to .env (the table is kept as it is, so the key is not lost)` };
+	if (state === "unstorable") return { skip: `its table holds an API key in clear that .env cannot store as it is, so the table is kept as it is (the key is not lost): to let setup manage this server, remove that table (keep the key somewhere safe), then run setup again` };
+	if (state === "different") {
+		return {
+			skip:
+				`its table holds an API key that differs from the one in .env (${apiKeyEnv}), or that .env line is not read the same way by Codex, so nothing is overwritten: to use the .env key, remove the [mcp_servers.${name}] table; ` +
+				"to use the table's key, put it in .env (replace the line, value between single quotes); then run setup again",
+		};
 	}
-	const merged = existing ? mergeExisting(existing, ours, apiKeyEnv) : { cfg: ours, extras: {} };
+	const merged = existing ? mergeExisting(existing, ours, keyNames(name, apiKeyEnv)) : { cfg: ours, extras: {} };
 	return { text: serverToToml(name, merged.cfg, merged.extras) };
 }
 
@@ -68,9 +78,13 @@ function planServer(name: string, ours: ServerCfg, owner: string, existing: Rec 
  * @param codexHome - Codex home directory
  * @param pluginsRoot - directory holding the plugins (their mcp.json.bak)
  * @param selected - names to write; all definitions when omitted
+ * @param deselect - servers offered and left unchecked: their setup table is dropped, a key it still holds
+ *   surviving in the named backup (only a table the user wrote, one that cannot be edited safely, or a
+ *   failed backup keep a table, named)
  */
-export async function configureMcpServers(codexHome: string, pluginsRoot: string, selected?: Set<string>): Promise<ConfigureResult> {
+export async function configureMcpServers(codexHome: string, pluginsRoot: string, selected?: Set<string>, deselect: ReadonlySet<string> = new Set()): Promise<ConfigureResult> {
 	const env = loadEnvFile(codexHome);
+	const unreliable = unreliableEnvNames(codexHome);
 	const definitions = await readMcpDefinitions(pluginsRoot);
 	const servers = new Map<string, ServerCfg>();
 	for (const [name, { cfg }] of definitions) {
@@ -89,8 +103,8 @@ export async function configureMcpServers(codexHome: string, pluginsRoot: string
 	}
 	const unavailable = [...(selected ?? [])].filter((name) => !servers.has(name));
 	if (unavailable.length > 0) p.log.warn(`No definition to install for: ${unavailable.join(", ")}`);
-	const result: ConfigureResult = { written: [], unavailable, kept: [], skipped: [] };
-	if (servers.size === 0) {
+	const result: ConfigureResult = { written: [], unavailable, kept: [], skipped: [], removed: [] };
+	if (servers.size === 0 && deselect.size === 0) {
 		p.log.info("No MCP servers selected");
 		return result;
 	}
@@ -106,36 +120,14 @@ export async function configureMcpServers(codexHome: string, pluginsRoot: string
 	for (const [name, ours] of servers) {
 		const owner = tableOwnership(current, tree, name, variantsOf(definitions, name), MCP_CATALOG[name]?.apiKeyEnv);
 		const table = isRec(tree.mcp_servers) ? tree.mcp_servers[name] : undefined;
-		const plan = planServer(name, ours, owner, isRec(table) ? table : undefined, env);
+		const plan = planServer(name, ours, owner, isRec(table) ? table : undefined, env, unreliable);
 		if (plan.text !== undefined) texts.set(name, plan.text);
 		else {
 			(owner === "user" ? result.kept : result.skipped).push(name);
 			p.log.warn(`MCP '${name}' not written: ${plan.skip}`);
 		}
 	}
-	const build = (names: string[]): string => upsertManagedBlock(current, MCP_BLOCK_START, MCP_BLOCK_END, names.map((n) => texts.get(n)).join("\n\n"), names.map((n) => `mcp_servers.${n}`));
-	let names = [...texts.keys()];
-	let next: string | undefined;
-	try {
-		next = names.length > 0 ? build(names) : undefined;
-	} catch (error) {
-		// one server's table breaks the file (a mix of dotted keys and sections...): leave that one out, write the others
-		const good = names.filter((n) => {
-			try {
-				build([n]);
-				return true;
-			} catch {
-				return false;
-			}
-		});
-		for (const n of names.filter((x) => !good.includes(x))) p.log.warn(`MCP '${n}' not written: its table in config.toml cannot be rewritten without breaking the file (${(error as Error).message.split("\n")[0]})`);
-		result.skipped.push(...names.filter((x) => !good.includes(x)));
-		names = good;
-		next = names.length > 0 ? build(names) : undefined;
-	}
-	if (next === undefined) return result;
-	writeFileAtomic(path, next, { label: "config.toml" });
-	p.log.success(`Wrote ${names.length} [mcp_servers.*] blocks → ${path}`);
-	result.written = names;
+	const { remove, lossy } = planRemovals(current, tree, deselect, definitions, env, unreliable);
+	await writeMcpBlock(codexHome, current, { texts, remove, lossy }, result);
 	return result;
 }

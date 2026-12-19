@@ -23,7 +23,8 @@ env -i HOME="$T/hhome" CODEX_HOME="$T/home" USER=throwaway SHELL=/bin/zsh \
 - `T` is a throwaway folder; print and check both homes before each command. `env -i` matters: without it the shell's real keys reach the installer.
 - Type fake keys only (`FAKE-...`). `--skip-env` skips the MCP step: leave it out to test keys and servers.
 - Upgrade test: install the old version, then put the new one at the SAME repo path. An already registered marketplace is not added again, so another path would keep pointing at the old copy.
-- Proof: `codex features list` and `codex mcp list` exit 0 in the same environment, no fake key left in `config.toml`, a second run changes nothing. Example: `docs/reports/2026-12-19-installer-real-run.md`.
+- Proof: `codex features list` and `codex mcp list` exit 0 in the same environment, no fake key left in `config.toml`, a second run answered with Enter changes no setting. Examples: `docs/reports/2026-12-19-installer-real-run.md` and `docs/reports/2026-12-19-installer-deselect-real-run.md`.
+- Driving the server list by arrow keys: user-owned servers are not in the list, so count the boxes shown on screen.
 
 ## Validate and test
 

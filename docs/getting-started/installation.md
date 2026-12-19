@@ -109,9 +109,18 @@ Expected:
 If you skipped API keys during setup, add them to `~/.codex/.env` (`chmod 600`),
 the file Codex loads at startup, then restart Codex. Setup writes variable names
 only into `config.toml`, never a key value; a table you wrote yourself is never
-rewritten (it is shown as already configured by you, and reported by name when it
-holds a clear key: move the key to `.env` and reference it yourself). An inline or
-dotted server table is skipped by name. Put a value that contains `$`, `\`, `"` or
+rewritten or removed (it is left out of the MCP list and named before the prompt;
+when it holds a clear key, move the key to `.env` and reference it yourself). An
+inline or dotted server table is skipped by name. An MCP server left unchecked in
+the setup list has no table in `config.toml` afterwards (its key stays in `.env`);
+the list pre-selects what `config.toml` holds on a later run. When a table holds a
+key that differs from the one in `.env`, a checked server keeps its table as it is
+(named, with what to do), and an unchecked one is removed with a warning naming the
+variable and the backup file `config.toml.bak.<date>` where the other key survives
+(also when the key is absent from `.env` or `.env` cannot store it; nothing is written
+to `.env` at that step). An unchecked server stays only when its backup cannot be
+written or when its table cannot be edited safely (a table you wrote, or declared by
+dotted keys, even partly): it is then named. A timestamped backup is never overwritten. Put a value that contains `$`, `\`, `"` or
 a backtick between single quotes; a value ending with an odd number of backslashes
 cannot be stored in `.env`. Only `~/.codex/.env` is read by the setup prompt, not
 keys exported in your shell.

@@ -12,9 +12,30 @@ export const ANY_TABLE_HEADER = /^\s*\[\[?\s*(.+?)\s*\]\]?\s*(?:#.*)?\s*$/;
 /** A blank or comment-only line. */
 export const BLANK_OR_COMMENT = /^\s*(?:#.*)?\s*$/;
 
-/** `[mcp_servers."ctx"]` and `[mcp_servers.ctx]` are the same table: unquote bare-safe header segments. */
+/**
+ * `[mcp_servers."ctx"]`, `[mcp_servers.ctx]` and `[mcp_servers . ctx]` are the same table: split the header on its
+ * dots (outside quotes), trim each segment and unquote the bare-safe ones. Every header comparison goes through here.
+ */
 export function bareHeaderPath(path: string): string {
-	return path.replace(/"([A-Za-z0-9_-]+)"|'([A-Za-z0-9_-]+)'/g, (_, a: string, b: string) => a ?? b);
+	const segments: string[] = [];
+	let current = "";
+	let quote = "";
+	for (let i = 0; i < path.length; i++) {
+		const c = path.charAt(i);
+		if (quote !== "") {
+			current += c;
+			if (c === "\\" && quote === '"') current += path.charAt(++i);
+			else if (c === quote) quote = "";
+		} else if (c === '"' || c === "'") {
+			quote = c;
+			current += c;
+		} else if (c === ".") {
+			segments.push(current);
+			current = "";
+		} else current += c;
+	}
+	segments.push(current);
+	return segments.map((s) => s.trim().replace(/^"([A-Za-z0-9_-]+)"$|^'([A-Za-z0-9_-]+)'$/, (_, a: string, b: string) => a ?? b)).join(".");
 }
 
 type Delim = '"""' | "'''" | null;

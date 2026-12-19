@@ -1,6 +1,6 @@
 # Fusengine Codex Plugins
 
-![version](https://img.shields.io/badge/version-1.0.87-blue?style=flat-square)
+![version](https://img.shields.io/badge/version-1.0.88-blue?style=flat-square)
 ![plugins](https://img.shields.io/badge/plugins-30-brightgreen?style=flat-square)
 ![runtime](https://img.shields.io/badge/runtime-Bun-black?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
@@ -79,20 +79,59 @@ the NAME of its variable (`env_vars`, `env_http_headers`,
 (not available on plain Windows).
 
 Existing installs. Setup only ever rewrites a `[mcp_servers.<name>]` table it
-wrote: one that lies between its `# >>> fusengine-codex mcp servers >>>` markers,
-or one that matches what setup writes for that server (the old form with the key
-in clear, or the current form, key value aside). Anything else is yours (custom
-`args` such as `--api-key`, an `Authorization` header, a key in the `url`, your
-own server named `memory`...): it is never rewritten, not pre-selected in the MCP
-list, shown there as `[already configured by you]`, and reported by name when
-kept. Selecting it explicitly still does not overwrite it: remove the table
-first, then run setup again.
+wrote: one that matches a definition setup writes or wrote for that server (the
+current form, the old form with the key in clear, or an older release's form such
+as a key in `args` or in the `url`; key value aside, extra fields such as
+`startup_timeout_sec` or `tools.*` allowed). Position proves nothing:
+`codex mcp add` writes your own tables inside setup's
+`# >>> fusengine-codex mcp servers >>>` markers, so a table between them that
+matches no definition is yours too. Anything else is yours (another argument, an
+`Authorization` header, exa added with `codex mcp add exa --url
+https://mcp.exa.ai/mcp` or with your own `tools=` list, your own server named
+`memory`...): it is never rewritten and never removed, it is taken out of the MCP
+list, and one line before the prompt names it ("already configured by you, kept as
+is"). To let setup manage that server, remove your table first, then run setup
+again. The limit: a table you typed that is identical to one setup writes or wrote
+(for example context7 through `npx` with `--api-key`) cannot be told apart and is
+treated as setup's.
+
+The MCP list tells the truth about `config.toml`. On a first install (no setup
+table and no setup markers yet) the defaults are pre-selected. On a later run a
+box is checked if and only if the server's setup table is present, so a server
+chosen earlier (Treg, serper-search...) stays checked, one unchecked earlier
+stays unchecked, and a server never offered before appears unchecked. A server
+left unchecked has no `[mcp_servers.<name>]` table (nor sub-table) in
+`config.toml` afterwards when that table is setup's: the run names the removed
+servers, their keys stay in `.env`, and a backup holding the removed table is
+taken before the write. Unchecking every box removes all setup tables and leaves
+the markers around an empty block (that is how the next run knows it is not a
+first install); every other table is kept byte for byte, user tables between the
+markers included. Nothing is removed when the question is not
+answered (cancel, `--skip-env`, nothing to offer), when `config.toml` is not
+valid TOML, or for a table you wrote or one declared as an inline table or with
+dotted keys, even partly (`exa.url = ...` under `[mcp_servers]`), which setup
+cannot edit safely (named, with what to do by hand). A setup table is removed
+whatever key it still holds (absent from `.env`, different from the one in `.env`,
+not storable in `.env`, or two different keys): the run warns, naming the server,
+the variable and the timestamped backup file (`config.toml.bak.<date>`, never the
+rolling `config.toml.bak`) where that key survives, and nothing is written to
+`.env` at that step. Only two cases keep a setup table that is unchecked, named: the
+backup cannot be written (nothing is removed in that run), and a result that would
+not be exactly the file without that server (the result is parsed before the write:
+a removed server must be entirely absent, a written one must equal what was meant,
+and everything else must be unchanged, otherwise that server is left as it is). The
+run never announces a removal that did not happen. A header written with spaces or
+quotes (`[mcp_servers . exa . env_http_headers]`) is the same table as its plain
+spelling. A second run answered with Enter changes nothing.
 
 At the start of setup, a clear key found in a table setup wrote (in `env` or
-`http_headers`, under the variable name, `API_KEY` or `x-api-key`) is moved to
-`.env` and the table rewritten as references. What Codex or you added to such a
-table (`startup_timeout_sec`, `enabled = false`, `tools.*.approval_mode`...) is
-kept. A clear key stays in `config.toml`, and is reported by server name, when:
+`http_headers`, under the variable name, `API_KEY` or `x-api-key`; or, for the
+forms of older releases, as `GEMINI_API_KEY` (gemini-design), in `args` after
+`--api-key` (context7), as `API_KEY=...` (magic) or as the `exaApiKey` parameter of
+the `url` (exa, read as a URL parameter)) is moved to `.env` and the table rewritten
+in today's form, as references. What Codex or you added to such a table (`startup_timeout_sec`,
+`enabled = false`, `tools.*.approval_mode`...) is kept. A clear key stays in
+`config.toml`, and is reported by server name, when:
 
 - the table is yours (see above): you move the key to `.env` and reference it
   yourself (`env_vars`, `env_http_headers`, `bearer_token_env_var`);
@@ -100,15 +139,26 @@ kept. A clear key stays in `config.toml`, and is reported by server name, when:
   for example a `'` together with a `$`, a space followed by `#`, or a value ending
   with an odd number of backslashes (Codex reads the last one as a line
   continuation or an escaped quote);
-- `.env` already holds a DIFFERENT value: the variable name is reported too.
+- `.env` already holds a DIFFERENT value (also for the old forms), or a line Codex
+  does not read the way it is written (a `$` between double quotes): the variable
+  name is reported and neither side is overwritten. A checked box must not swallow
+  a key, so the MCP step leaves that table as it is too and names it: to use the
+  `config.toml` key, put it in `.env` (replace the line, value between single
+  quotes); to use the `.env` key, remove that server's table; then run setup again.
 
-A table setup wrote that still holds a clear key which is not in `.env` is not
-rewritten by the MCP step either (the key would be lost): add the variable to
-`.env`, then run setup again. A server declared as an inline table
+A checked server whose setup table still holds a clear key which is not in `.env`
+(or that `.env` cannot store) is not rewritten by the MCP step either (the key
+would be lost): add the variable to `.env`, or remove the table, then run setup
+again. In an old `url`, a key ends at `&` or `#`: a url with anything after it
+(`...&exaApiKey=&numResults=5`) is yours, never rewritten or removed. "API keys of
+... moved to .env" names only the servers whose key was really moved (not a table
+whose key was empty). No key value ever appears in a message, an error or
+a log, only variable names and file names. A server declared as an inline table
 (`exa = { ... }`) or with dotted keys (`mcp_servers.exa.url = ...`) cannot be
 rewritten in place: that server alone is skipped and named, the others are
 written. If `config.toml` is not valid TOML, the MCP step is skipped with a
-warning. A key placed elsewhere (`url`, `args`, another header) is not detected.
+warning. A key in a place setup does not know (another header, an argument or a
+`url` it did not write) is not detected.
 
 Setup never turns a `config.toml` Codex accepts into one it refuses: before each
 edit of `features`, `approval_policy` and the prompted settings, the result is
@@ -119,9 +169,12 @@ kept and the question is not asked. In the prompt, the current value is
 pre-selected when Codex accepts it, so Enter keeps it.
 
 New backups (`config.toml.bak*`, `chmod 600`) never hold a migrated key, but they
-do hold the keys of tables left in place. Older timestamped backups with a clear
-key are listed by path and never touched — delete them yourself when you no
-longer need them. `config.toml.bak` is replaced on every run.
+do hold the keys of tables left in place. A timestamped backup
+(`config.toml.bak.<date>`) is never overwritten: it is created exclusively, with a
+`-1`, `-2`... suffix when several fall in the same second, and the path a message
+shows is the file really written. Older timestamped backups with a clear key are
+listed by path and never touched — delete them yourself when you no longer need
+them. `config.toml.bak` is replaced on every run (never count on it to find a key).
 
 In `.env`, put a value that contains `$`, `\`, `"` or a backtick between single
 quotes: between double quotes, Codex or a shell interprets these characters. Setup
@@ -139,7 +192,8 @@ rename; a symbolic link is followed), so a full disk leaves the previous file.
 | `GEMINI_DESIGN_API_KEY` | gemini-design AI frontend | https://aistudio.google.com/apikey |
 | `TREG_TOKEN` (optional) | treg paid tool and data catalog, used by `marketing-expert` | https://treg.to |
 
-Treg is never preselected. Without `TREG_TOKEN` the server is still added
+Treg is not preselected on a first install (on a later run it stays checked once
+chosen). Without `TREG_TOKEN` the server is still added
 (`url` only: Codex starts on it, then you sign in with `codex mcp login treg` —
 the connection itself is yours to confirm); with it, `config.toml` holds the
 variable name (`bearer_token_env_var`), never the token. Measured on Codex
@@ -251,8 +305,9 @@ The `mcp-select` prompt offers only servers setup can really install: the 13
 that have a definition (`exa`, `sequential-thinking`, `context7`,
 `gemini-design`, `shadcn`, `magic`, `memory`, `next-devtools`, `XcodeBuildMCP`,
 `apple-docs`, `fuse-browser`, `serper-search` defined in the plugins'
-`mcp.json.bak`, and `treg` defined in the catalog, never preselected). Each one
-selected is written to `config.toml`.
+`mcp.json.bak`, and `treg` defined in the catalog, not preselected on a first
+install). Each one selected is written to `config.toml`; each one left unchecked
+has no setup table there (see "Existing installs" above).
 
 **No longer offered (11):** `astro-docs`, `filesystem`, `postgres`, `github`,
 `supabase`, `slack`, `sentry`, `stripe`, `notion`, `brave-search`, `replicate`
