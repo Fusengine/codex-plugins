@@ -78,22 +78,45 @@ the NAME of its variable (`env_vars`, `env_http_headers`,
 `sh -c 'API_KEY="$MAGIC_API_KEY" exec "$@"'`, so those two need a POSIX shell
 (not available on plain Windows).
 
-Existing installs: at the start of setup, a clear key found in a catalogue
-server's table (in `env` or `http_headers`, under the variable name, `API_KEY` or
-`x-api-key`) is moved to `.env` and the table rewritten as references. A table
-setup cannot rewrite safely stays as it is, clear key included, and is reported
-by server name:
+Existing installs. Setup only ever rewrites a `[mcp_servers.<name>]` table it
+wrote: one that lies between its `# >>> fusengine-codex mcp servers >>>` markers,
+or one that matches what setup writes for that server (the old form with the key
+in clear, or the current form, key value aside). Anything else is yours (custom
+`args` such as `--api-key`, an `Authorization` header, a key in the `url`, your
+own server named `memory`...): it is never rewritten, not pre-selected in the MCP
+list, shown there as `[already configured by you]`, and reported by name when
+kept. Selecting it explicitly still does not overwrite it: remove the table
+first, then run setup again.
 
-- it has fields setup does not manage, or is an inline table: its key is also
-  copied to `.env` when that variable is not set there;
+At the start of setup, a clear key found in a table setup wrote (in `env` or
+`http_headers`, under the variable name, `API_KEY` or `x-api-key`) is moved to
+`.env` and the table rewritten as references. What Codex or you added to such a
+table (`startup_timeout_sec`, `enabled = false`, `tools.*.approval_mode`...) is
+kept. A clear key stays in `config.toml`, and is reported by server name, when:
+
+- the table is yours (see above): you move the key to `.env` and reference it
+  yourself (`env_vars`, `env_http_headers`, `bearer_token_env_var`);
 - `.env` cannot hold the key unchanged for every reader (Codex, bash, zsh, fish),
-  for example a `'` together with a `$`, or a space followed by `#`;
+  for example a `'` together with a `$`, a space followed by `#`, or a value ending
+  with an odd number of backslashes (Codex reads the last one as a line
+  continuation or an escaped quote);
 - `.env` already holds a DIFFERENT value: the variable name is reported too.
 
-Selecting the server in the MCP step then replaces the whole table by
-references: the `.env` value is the one used, and a different value from
-`config.toml` remains only in the timestamped backup. A key placed elsewhere
-(`url`, `args`, another header) is not detected.
+A table setup wrote that still holds a clear key which is not in `.env` is not
+rewritten by the MCP step either (the key would be lost): add the variable to
+`.env`, then run setup again. A server declared as an inline table
+(`exa = { ... }`) or with dotted keys (`mcp_servers.exa.url = ...`) cannot be
+rewritten in place: that server alone is skipped and named, the others are
+written. If `config.toml` is not valid TOML, the MCP step is skipped with a
+warning. A key placed elsewhere (`url`, `args`, another header) is not detected.
+
+Setup never turns a `config.toml` Codex accepts into one it refuses: before each
+edit of `features`, `approval_policy` and the prompted settings, the result is
+parsed, and an edit that would break the file (dotted `features.*` keys, an
+inline `features = { ... }`, `[approval_policy.granular]`) is not written; the
+setting is named and the rest goes on. An `approval_policy` set as a table is
+kept and the question is not asked. In the prompt, the current value is
+pre-selected when Codex accepts it, so Enter keeps it.
 
 New backups (`config.toml.bak*`, `chmod 600`) never hold a migrated key, but they
 do hold the keys of tables left in place. Older timestamped backups with a clear
@@ -104,6 +127,8 @@ In `.env`, put a value that contains `$`, `\`, `"` or a backtick between single
 quotes: between double quotes, Codex or a shell interprets these characters. Setup
 does it for the values it writes, and never rewrites a line whose value does not
 change: an older `KEY="a$b"` line stays as it is, and Codex reads it without `$b`.
+`.env` is written atomically (a temporary file beside it, `chmod 600`, then a
+rename; a symbolic link is followed), so a full disk leaves the previous file.
 
 | Variable | MCP server | Signup |
 |---|---|---|
@@ -123,8 +148,9 @@ contacted, so the name is only written when a token exists — add `TREG_TOKEN`
 to `.env` later and run setup again. An unset name in `env_vars` or
 `env_http_headers` is harmless (the server starts, the header is simply absent).
 
-You can pre-export keys before running `setup.sh`; existing environment values
-are detected and the prompt is skipped.
+The prompt only reads `$CODEX_HOME/.env`: a key exported in your shell is not
+detected, and the prompt still asks for it. To skip the prompt, put the key in
+`~/.codex/.env` before running `setup.sh`.
 
 ### What `setup.sh` Does
 

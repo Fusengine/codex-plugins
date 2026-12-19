@@ -17,8 +17,8 @@ import { getTableKey, setTableKey } from "./toml-table-helpers";
 
 afterEach(cleanHomes);
 
-/** A context7 table; `value` is raw TOML. */
-const table = (value: string, extra = ""): string => `[mcp_servers.context7]\ncommand = "npx"\n${extra}[mcp_servers.context7.env]\nCONTEXT7_API_KEY = ${value}\n`;
+/** A context7 table as setup writes it (so it is setup's); `value` is raw TOML. */
+const table = (value: string, extra = ""): string => `[mcp_servers.context7]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp"]\n${extra}[mcp_servers.context7.env]\nCONTEXT7_API_KEY = ${value}\n`;
 const config = (h: string): string => readFileSync(join(h, "config.toml"), "utf8");
 
 test("a key holding $ or \\ is migrated between single quotes", async () => {
@@ -33,7 +33,6 @@ test("a key .env cannot hold unchanged stays in config.toml and is reported by n
 		const h = home(table(value));
 		const report = await sanitizeConfig(h);
 		expect(report.leftInPlace).toEqual(["context7"]);
-		expect(report.copied).toEqual([]);
 		expect(config(h)).toBe(table(value));
 		expect(existsSync(join(h, ".env"))).toBe(false);
 	}
@@ -50,14 +49,13 @@ test("a .env line Codex reads differently is a conflict, never taken as the same
 	}
 });
 
-test("a table left in place has its key copied to .env too, once", async () => {
-	const src = table(`"${CTX}"`, "startup_timeout_sec = 60\n");
-	const h = home(src);
+test("a setup table with fields setup never writes is migrated and keeps them", async () => {
+	const h = home(table(`"${CTX}"`, "startup_timeout_sec = 60\n"));
 	const report = await sanitizeConfig(h);
-	expect([report.changed, report.leftInPlace, report.copied]).toEqual([false, ["context7"], ["CONTEXT7_API_KEY"]]);
-	expect(config(h)).toBe(src);
+	expect([report.changed, report.migrated, report.leftInPlace]).toEqual([true, ["context7"], []]);
+	expect(config(h)).toContain("startup_timeout_sec = 60");
+	expect(config(h)).not.toContain(CTX);
 	expect(loadEnvFile(h).CONTEXT7_API_KEY).toBe(CTX);
-	expect((await sanitizeConfig(h)).copied).toEqual([]);
 });
 
 test("a table with unknown fields but no real key is not reported as holding one", async () => {
@@ -82,13 +80,15 @@ test("CRLF, header comments, multi-line strings and arrays of tables around a mi
 	expect((await sanitizeConfig(h)).migrated).toEqual(["context7"]);
 	const { mcp_servers: servers, ...rest } = parse(config(h));
 	expect(rest).toEqual(parse(`${around.a}${around.b}`.replaceAll("\n", "\r\n")));
-	expect(servers as unknown).toEqual({ context7: { command: "npx", env_vars: ["CONTEXT7_API_KEY"] } });
+	expect(servers as unknown).toEqual({ context7: { command: "npx", args: ["-y", "@upstash/context7-mcp"], env_vars: ["CONTEXT7_API_KEY"] } });
 });
 
-test("other env values of a migrated table keep their exact content", async () => {
-	const h = home(`[mcp_servers.context7]\ncommand = "npx"\nenv = { CONTEXT7_API_KEY = "${CTX}", M = "a\\nb\\t\\"c\\"\\\\" }\n`);
-	await sanitizeConfig(h);
-	expect((parse(config(h)) as { mcp_servers: { context7: { env: unknown } } }).mcp_servers.context7.env).toEqual({ M: 'a\nb\t"c"\\' });
+test("a table with an env entry setup does not know is the user's: left byte for byte, key included, and named", async () => {
+	const src = `[mcp_servers.context7]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp"]\nenv = { CONTEXT7_API_KEY = "${CTX}", M = "a\\nb\\t\\"c\\"\\\\" }\n`;
+	const h = home(src);
+	const report = await sanitizeConfig(h);
+	expect([report.changed, report.userKeys]).toEqual([false, ["context7"]]);
+	expect(config(h)).toBe(src);
 });
 
 test("a config.toml that is a broken symbolic link gives a clear error and creates nothing", async () => {

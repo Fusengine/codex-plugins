@@ -12,6 +12,8 @@ import type { ServerCfg } from "./mcp-server-config";
 export interface McpDefinition {
 	cfg: ServerCfg;
 	plugins: string[];
+	/** Every distinct definition of the name across plugins (`cfg` is the first): any of them may be what an older install wrote. */
+	variants: ServerCfg[];
 }
 
 /**
@@ -28,8 +30,11 @@ export async function readMcpDefinitions(pluginsRoot: string): Promise<Map<strin
 		if (!(await file.exists())) continue;
 		for (const [name, cfg] of Object.entries((await file.json()) as Record<string, ServerCfg>)) {
 			const known = found.get(name);
-			if (known) known.plugins.push(entry.name);
-			else found.set(name, { cfg, plugins: [entry.name] });
+			if (!known) found.set(name, { cfg, plugins: [entry.name], variants: [cfg] });
+			else {
+				known.plugins.push(entry.name);
+				if (!known.variants.some((v) => JSON.stringify(v) === JSON.stringify(cfg))) known.variants.push(cfg);
+			}
 		}
 	}
 	return found;

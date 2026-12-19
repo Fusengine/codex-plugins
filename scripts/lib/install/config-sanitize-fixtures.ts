@@ -12,6 +12,8 @@ export const MAGIC = "FAKE-magic-0003";
 export const GEM = "FAKE-gemini-0004";
 export const SERPER = "FAKE-serper-0005";
 export const ALL = [CTX, EXA, MAGIC, GEM, SERPER];
+/** The repository's own plugins folder (their `mcp.json.bak` hold the definitions setup writes). */
+export const PLUGINS = join(import.meta.dir, "..", "..", "..", "plugins");
 export const START = "# >>> fusengine-codex mcp servers >>>";
 export const END = "# <<< fusengine-codex mcp servers <<<";
 

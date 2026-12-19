@@ -76,7 +76,7 @@ function reportInstalledState(opts: SetupOptions): void {
 export async function runCodexSetup(opts: SetupOptions): Promise<void> {
 	// First, before any Codex CLI call: an existing config holding `untrusted` makes Codex 0.179 refuse to load,
 	// and clear API keys leave config.toml for .env (backed up clean). Then the usual snapshot.
-	logSanitizeReport(await sanitizeConfig(opts.codexHome));
+	logSanitizeReport(await sanitizeConfig(opts.codexHome, join(opts.projectRoot, "plugins")));
 	await backupConfig(opts.codexHome);
 	cleanupDeprecatedCodexFlags(opts.codexHome);
 	await scanAndPrepare(join(opts.projectRoot, "plugins"));

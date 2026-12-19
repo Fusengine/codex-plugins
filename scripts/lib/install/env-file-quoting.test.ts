@@ -24,8 +24,9 @@ afterEach(() => {
 	for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-const STORABLE = ["FAKE-simple_1", "FAKE$HOME", "FAKE\\d\\n", 'FAKE"q', "FAKE`id`", "FAKE'q", "FAKE#1", "FAKE a b", "FAKE=x&y;z|(!)*~", "~FAKE", '"FAKE"', "FAKE\\"];
-const NOT_STORABLE = ["FAKE'$a", "FAKE'\\", "FAKE #1", "'FAKE'", "FAKE\nb", "FAKE\tb"];
+const STORABLE = ["FAKE-simple_1", "FAKE$HOME", "FAKE\\d\\n", 'FAKE"q', "FAKE`id`", "FAKE'q", "FAKE#1", "FAKE a b", "FAKE=x&y;z|(!)*~", "~FAKE", '"FAKE"', "FAKE\\\\"];
+// a trailing odd run of backslashes escapes the closing quote or the newline for Codex's reader (measured by the challenger)
+const NOT_STORABLE = ["FAKE'$a", "FAKE'\\", "FAKE #1", "'FAKE'", "FAKE\nb", "FAKE\tb", "FAKE\\", "FAKE\\\\\\"];
 
 const SHELLS: Array<[string, string[]]> = [
 	["bash", ["--noprofile", "--norc", "-c", '. "$CODEX_HOME/.env"; printf %s "$FAKE_KEY"']],

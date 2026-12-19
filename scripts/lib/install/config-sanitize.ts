@@ -9,12 +9,18 @@
  * Old `config.toml.bak*` holding a clear key are only LISTED (the stable `.bak` is rotated by the
  * normal backup, as on every run; timestamped ones are never touched).
  */
-import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { removeUntrustedApproval } from "./approval-sanitize";
+import { writeFileAtomic } from "./atomic-write";
 import { backupConfig } from "./backup";
 import { listClearKeyServers, migrateClearKeys } from "./config-migrate-keys";
 import { loadEnvFile, saveEnvFile, unreliableEnvNames } from "./env-file";
+import { type McpDefinition, readMcpDefinitions } from "./mcp-definitions";
+import { variantsOf } from "./mcp-ownership";
+
+/** The repository's own plugins folder: where the definitions setup writes live. */
+const DEFAULT_PLUGINS = join(import.meta.dir, "..", "..", "..", "plugins");
 
 /** A backup file that still holds a catalogue key in clear. */
 export interface StaleBackup {
@@ -32,8 +38,8 @@ export interface SanitizeReport {
 	/** Variable NAMES whose .env value differs from the one found in config.toml. */
 	conflicts: string[];
 	leftInPlace: string[];
-	/** Variable NAMES saved to .env although their table was left in place. */
-	copied: string[];
+	/** The part of `leftInPlace` that is the user's own table (setup never rewrites it). */
+	userKeys: string[];
 	staleBackups: StaleBackup[];
 }
 
@@ -59,30 +65,17 @@ function failure(step: string, error: unknown): Error {
 	return new Error(`config sanitize aborted at ${step} (${(error as NodeJS.ErrnoException).code ?? "error"}); config.toml left untouched`);
 }
 
-/** Write `text` to `path` through a temp file in the same folder, keeping the file mode. */
-function writeAtomic(link: string, text: string): void {
-	// A symlinked config.toml (dotfiles folder): write beside the REAL file, so the link survives and its target is cleaned.
-	const path = realpathSync(link);
-	const tmp = `${path}.${process.pid}.tmp`;
-	try {
-		writeFileSync(tmp, text, { mode: statSync(path).mode & 0o777 });
-		renameSync(tmp, path);
-	} catch (error) {
-		if (existsSync(tmp)) unlinkSync(tmp);
-		throw failure("config.toml write", error);
-	}
-}
-
 /**
  * Clean an existing config.toml (no-op when absent or already clean).
  *
  * @param codexHome - Codex home directory
+ * @param pluginsRoot - plugins folder holding the MCP definitions (decides which tables are setup's)
  * @returns report of what changed and what was left in place
  * @throws Error when config.toml is a broken symbolic link, or when the .env step fails (before any
  *   config.toml write); the message holds no value
  */
-export async function sanitizeConfig(codexHome: string): Promise<SanitizeReport> {
-	const report: SanitizeReport = { changed: false, removedUntrusted: 0, remainingUntrusted: 0, migrated: [], conflicts: [], leftInPlace: [], copied: [], staleBackups: [] };
+export async function sanitizeConfig(codexHome: string, pluginsRoot: string = DEFAULT_PLUGINS): Promise<SanitizeReport> {
+	const report: SanitizeReport = { changed: false, removedUntrusted: 0, remainingUntrusted: 0, migrated: [], conflicts: [], leftInPlace: [], userKeys: [], staleBackups: [] };
 	const path = join(codexHome, "config.toml");
 	if (!existsSync(path)) {
 		if (!lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return report;
@@ -98,14 +91,15 @@ export async function sanitizeConfig(codexHome: string): Promise<SanitizeReport>
 	} catch (error) {
 		throw failure(".env read", error);
 	}
-	const keys = migrateClearKeys(approval.text, env, unreliable);
+	const definitions = await readMcpDefinitions(pluginsRoot).catch(() => new Map<string, McpDefinition>());
+	const keys = migrateClearKeys(approval.text, env, unreliable, (name) => variantsOf(definitions, name));
 	Object.assign(report, {
 		removedUntrusted: approval.removed,
 		remainingUntrusted: approval.remaining,
 		migrated: keys.migrated,
 		conflicts: keys.conflicts,
 		leftInPlace: keys.leftInPlace,
-		copied: keys.copied,
+		userKeys: keys.userKeys,
 		staleBackups: staleBackups(codexHome),
 	});
 
@@ -122,7 +116,11 @@ export async function sanitizeConfig(codexHome: string): Promise<SanitizeReport>
 	}
 	if (keys.text === original) return report;
 	await backupConfig(codexHome, keys.migrated.length > 0 ? keys.text : original);
-	writeAtomic(path, keys.text);
+	try {
+		writeFileAtomic(path, keys.text, { label: "config.toml" });
+	} catch (error) {
+		throw failure("config.toml write", error);
+	}
 	report.changed = true;
 	return report;
 }

@@ -108,9 +108,13 @@ Expected:
 
 If you skipped API keys during setup, add them to `~/.codex/.env` (`chmod 600`),
 the file Codex loads at startup, then restart Codex. Setup writes variable names
-only into `config.toml`, never a key value; an existing table it leaves in place
-with a clear key is reported by server name. Put a value that contains `$`, `\`,
-`"` or a backtick between single quotes.
+only into `config.toml`, never a key value; a table you wrote yourself is never
+rewritten (it is shown as already configured by you, and reported by name when it
+holds a clear key: move the key to `.env` and reference it yourself). An inline or
+dotted server table is skipped by name. Put a value that contains `$`, `\`, `"` or
+a backtick between single quotes; a value ending with an odd number of backslashes
+cannot be stored in `.env`. Only `~/.codex/.env` is read by the setup prompt, not
+keys exported in your shell.
 
 Common keys:
 

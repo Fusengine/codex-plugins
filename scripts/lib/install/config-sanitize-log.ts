@@ -24,10 +24,13 @@ export function logSanitizeReport(report: SanitizeReport): void {
 				"(replace the line, value between single quotes) and run setup again.",
 		);
 	}
-	if (report.leftInPlace.length > 0) {
-		p.log.warn(`clear key left in config.toml for: ${report.leftInPlace.join(", ")} (edit the table by hand; selecting the server in the MCP step replaces the whole table)`);
+	const others = report.leftInPlace.filter((name) => !report.userKeys.includes(name));
+	if (report.userKeys.length > 0) {
+		p.log.warn(`clear key left in config.toml for ${report.userKeys.join(", ")}: that table is yours (setup never rewrites a table it did not write). Move the key to .env and reference it yourself (env_vars, env_http_headers, bearer_token_env_var)`);
 	}
-	if (report.copied.length > 0) p.log.info(`${report.copied.join(", ")} also saved to .env, so the key survives that replacement`);
+	if (others.length > 0) {
+		p.log.warn(`clear key left in config.toml for: ${others.join(", ")} (setup could not move it to .env: see the warnings above, or put it in .env by hand)`);
+	}
 	for (const backup of report.staleBackups) {
 		if (backup.path.endsWith(".bak")) {
 			p.log.info(`${backup.path} held a clear key (${backup.servers.join(", ")}); this run replaces it with a copy of the current config.toml`);

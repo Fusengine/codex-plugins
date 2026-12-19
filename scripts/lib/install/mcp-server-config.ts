@@ -9,6 +9,8 @@
  * into the file.
  */
 
+import { extrasToToml } from "./mcp-extras";
+
 /** Markers of the block the installer owns inside config.toml. */
 export const MCP_BLOCK_START = "# >>> fusengine-codex mcp servers >>>";
 export const MCP_BLOCK_END = "# <<< fusengine-codex mcp servers <<<";
@@ -93,17 +95,21 @@ const entries = (map: Record<string, string>): string[] => Object.entries(map).m
  *
  * @param name - server name (bare TOML key)
  * @param cfg - definition, normally already passed through {@link toReferenceCfg}
+ * @param extras - fields and sub-tables setup does not manage (see mcp-extras.ts), written back unchanged
  */
-export function serverToToml(name: string, cfg: ServerCfg): string {
+export function serverToToml(name: string, cfg: ServerCfg, extras: Record<string, unknown> = {}): string {
 	const lines = [`[mcp_servers.${name}]`];
 	if (cfg.command) lines.push(`command = "${esc(cfg.command)}"`);
 	if (cfg.args?.length) lines.push(`args = [${cfg.args.map((a) => `"${esc(a)}"`).join(", ")}]`);
 	if (cfg.env_vars?.length) lines.push(`env_vars = [${cfg.env_vars.map((v) => `"${esc(v)}"`).join(", ")}]`);
 	if (cfg.url) lines.push(`url = "${esc(cfg.url)}"`);
 	if (cfg.bearer_token_env_var) lines.push(`bearer_token_env_var = "${esc(cfg.bearer_token_env_var)}"`);
+	const kept = extrasToToml(name, extras);
+	lines.push(...kept.fields);
 	const tables: Array<[string, Record<string, string> | undefined]> = [["http_headers", cfg.http_headers], ["env_http_headers", cfg.env_http_headers], ["env", cfg.env]];
 	for (const [table, map] of tables) {
 		if (map && Object.keys(map).length > 0) lines.push(`[mcp_servers.${name}.${table}]`, ...entries(map));
 	}
+	lines.push(...kept.tables);
 	return lines.join("\n");
 }

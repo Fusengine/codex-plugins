@@ -15,8 +15,9 @@
  * literally; our fish/PowerShell loaders and {@link loadEnvFile} only strip the outer quotes and
  * unescape nothing. So no escape sequence is ever written: plain double quotes, else single quotes.
  */
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { writeFileAtomic } from "./atomic-write";
 
 type Quote = '"' | "'" | "";
 
@@ -66,6 +67,8 @@ export function loadEnvFile(codexHome: string): Record<string, string> {
 /** Whether `value` written in this quote style is read back unchanged by Codex, bash and zsh. */
 function isLiteral(value: string, quote: Quote): boolean {
 	if (CONTROL.test(value)) return false;
+	// an odd number of trailing backslashes escapes the closing quote or the newline for Codex's reader
+	if ((/\\+$/.exec(value)?.[0].length ?? 0) % 2 === 1) return false;
 	if (quote === "") return BARE_SAFE.test(value);
 	return quote === "'" ? !value.includes("'") : !ACTIVE_IN_DOUBLE.test(value);
 }
@@ -109,9 +112,9 @@ export function unreliableEnvNames(codexHome: string): Set<string> {
 /**
  * Upsert `env` into `${codexHome}/.env` on disk, preserving comments, blank lines, non-
  * `export` lines, and ordering. Keys present in `env` are updated in place (or appended if
- * new); keys absent from `env` but present on disk are removed. Mode is (re)applied to 0o600
- * on every write, since `writeFileSync`'s `mode` option is ignored by POSIX when the file
- * already exists.
+ * new); keys absent from `env` but present on disk are removed. The file is replaced atomically
+ * (temp file beside the real target, symbolic link resolved, mode 0o600, then rename): a failed
+ * write leaves the previous file whole and its error names `.env`.
  * @throws Error before any write when a new value cannot be stored unchanged (see {@link formatValue})
  */
 export function saveEnvFile(codexHome: string, env: Record<string, string>): void {
@@ -139,6 +142,5 @@ export function saveEnvFile(codexHome: string, env: Record<string, string>): voi
 	for (const [key, value] of Object.entries(env)) {
 		if (!handled.has(key)) lines.push(`export ${key}=${formatValue(key, value, '"')}`);
 	}
-	writeFileSync(file, `${lines.join("\n")}\n`, { mode: 0o600 });
-	chmodSync(file, 0o600); // writeFileSync's `mode` is ignored by POSIX when the file pre-exists
+	writeFileAtomic(file, `${lines.join("\n")}\n`, { mode: 0o600, label: ".env" });
 }
