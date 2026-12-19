@@ -16,8 +16,12 @@ export const FALLBACK_EFFORTS: Choice[] = ["none", "minimal", "low", "medium", "
 	.map((value) => ({ value, label: value }));
 export const PERSONALITIES: Choice[] = ["none", "friendly", "pragmatic"]
 	.map((value) => ({ value, label: value }));
+/**
+ * Approval policies Codex 0.179 accepts (schema: `on-request`, `never`, `{ granular = ... }`).
+ * `untrusted` is refused at config load ("no longer supported; remove this setting") and
+ * `on-failure` is deprecated, so neither is offered. The first entry is the pre-selected default.
+ */
 export const APPROVALS: Choice[] = [
-	{ value: "untrusted", label: "untrusted", hint: "asks before everything not allowlisted" },
 	{ value: "on-request", label: "on-request", hint: "the model decides when to ask (recommended)" },
 	{ value: "never", label: "never", hint: "never interrupts, returns failures to the model" },
 ];

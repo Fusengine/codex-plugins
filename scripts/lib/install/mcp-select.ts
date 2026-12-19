@@ -10,31 +10,39 @@ function hasKey(env: Record<string, string>, meta: McpMeta): boolean {
 	return !!env[meta.apiKeyEnv];
 }
 
-function buildOptions(env: Record<string, string>, available: string[]) {
+function buildOptions(env: Record<string, string>, available: string[], owned: ReadonlySet<string>) {
 	return available
 		.filter((name) => MCP_CATALOG[name])
 		.map((name) => {
 			const meta = MCP_CATALOG[name];
+			if (owned.has(name)) return { value: name, label: `${name} [already configured by you]`, hint: "your own table in config.toml: setup keeps it as it is" };
 			if (meta.optionalApiKey) return { value: name, label: `${name} [optional key]`, hint: meta.description };
 			const keyStatus = meta.requiresApiKey ? (hasKey(env, meta) ? "✓ key" : "⚠ no key") : "no key needed";
 			return { value: name, label: `${name} [${keyStatus}]`, hint: meta.description };
 		});
 }
 
-function buildDefaults(env: Record<string, string>, available: string[]): string[] {
+function buildDefaults(env: Record<string, string>, available: string[], owned: ReadonlySet<string>): string[] {
 	return available.filter((name) => {
 		const meta = MCP_CATALOG[name];
-		if (!meta) return false;
+		if (!meta || owned.has(name)) return false;
 		if (meta.default === true) return true;
 		if (meta.default === false) return false;
 		return !meta.requiresApiKey || hasKey(env, meta);
 	});
 }
 
-export async function selectMcpServers(codexHome: string, available: string[]): Promise<Set<string>> {
+/**
+ * Ask which MCP servers to enable.
+ *
+ * @param codexHome - Codex home directory (its .env tells which keys are set)
+ * @param available - servers setup can install
+ * @param owned - servers whose table in config.toml is the user's: shown as already configured, never pre-selected
+ */
+export async function selectMcpServers(codexHome: string, available: string[], owned: ReadonlySet<string> = new Set()): Promise<Set<string>> {
 	const env = loadEnvFile(codexHome);
-	const options = buildOptions(env, available);
-	const defaults = buildDefaults(env, available);
+	const options = buildOptions(env, available, owned);
+	const defaults = buildDefaults(env, available, owned);
 	if (options.length === 0) return new Set();
 	const picked = await p.multiselect({
 		message: "Select MCP servers to enable in ~/.codex/config.toml:",

@@ -33,7 +33,7 @@ test("writes MultiAgentV2 as the installer default", async () => {
 	await ensureFeaturesEnabled(home);
 	const config = readFileSync(join(home, "config.toml"), "utf-8");
 
-	expect(config).toContain("multi_agent = true");
+	expect(config).not.toMatch(/^multi_agent\s*=/m);
 	expect(config).toContain("[features.multi_agent_v2]");
 	expect(config).toContain("enabled = true");
 	expect(config).toContain('tool_namespace = "fusengine_agents"');
@@ -60,6 +60,27 @@ test("cleans incompatible agent keys and retains supported siblings", async () =
 		hide_spawn_agent_metadata: false,
 		max_concurrent_threads_per_session: 4,
 	});
+	rmSync(home, { recursive: true, force: true });
+});
+
+test("removes the deprecated features.multi_agent = true the old installer wrote", async () => {
+	const home = tmpHome();
+	const path = join(home, "config.toml");
+	await Bun.write(path, "[features]\nhooks = true\nmulti_agent = true\n");
+	await ensureFeaturesEnabled(home);
+	const parsed = parse(readFileSync(path, "utf-8")) as { features: Record<string, unknown> };
+	expect(parsed.features.multi_agent).toBeUndefined();
+	expect(parsed.features.hooks).toBe(true);
+	rmSync(home, { recursive: true, force: true });
+});
+
+test("keeps an explicit multi_agent = false (the owner's own choice)", async () => {
+	const home = tmpHome();
+	const path = join(home, "config.toml");
+	await Bun.write(path, "[features]\nmulti_agent = false\n");
+	await ensureFeaturesEnabled(home);
+	const parsed = parse(readFileSync(path, "utf-8")) as { features: Record<string, unknown> };
+	expect(parsed.features.multi_agent).toBe(false);
 	rmSync(home, { recursive: true, force: true });
 });
 

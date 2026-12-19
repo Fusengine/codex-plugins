@@ -61,7 +61,6 @@ The installer should set these flags automatically:
 ```toml
 [features]
 hooks = true
-multi_agent = true
 
 [features.multi_agent_v2]
 enabled = true
@@ -69,6 +68,9 @@ max_concurrent_threads_per_session = 4
 tool_namespace = "fusengine_agents"
 hide_spawn_agent_metadata = false
 ```
+
+`features.multi_agent` is deprecated in Codex 0.179 (it defaults to `true`), so
+the installer no longer writes it and removes the `= true` an older install left.
 
 Setup prompts for `max_concurrent_threads_per_session` with `4`, `6`, `8`,
 `12`, or `16`; skipping preserves any existing value. The limit includes the
@@ -98,14 +100,21 @@ bun run validate
 Expected:
 
 - `hooks` enabled
-- `multi_agent` and `multi_agent_v2` enabled
+- `multi_agent_v2` enabled (`multi_agent` is deprecated and on by default)
 - validation passes
 - every command handler matches its exact Harness route
 
 ## Manual API Keys
 
-If you skipped API keys during setup, configure the environment expected by the
-MCP server you enabled, then restart Codex.
+If you skipped API keys during setup, add them to `~/.codex/.env` (`chmod 600`),
+the file Codex loads at startup, then restart Codex. Setup writes variable names
+only into `config.toml`, never a key value; a table you wrote yourself is never
+rewritten (it is shown as already configured by you, and reported by name when it
+holds a clear key: move the key to `.env` and reference it yourself). An inline or
+dotted server table is skipped by name. Put a value that contains `$`, `\`, `"` or
+a backtick between single quotes; a value ending with an odd number of backslashes
+cannot be stored in `.env`. Only `~/.codex/.env` is read by the setup prompt, not
+keys exported in your shell.
 
 Common keys:
 
@@ -115,6 +124,10 @@ export EXA_API_KEY="xxx"
 export MAGIC_API_KEY="xxx"
 export GEMINI_DESIGN_API_KEY="xxx"
 ```
+
+`magic` and `gemini-design` start through `sh` (they read the key as `API_KEY`),
+so they need a POSIX shell. `treg` needs `codex mcp login treg` when no
+`TREG_TOKEN` is set.
 
 ## Troubleshooting
 

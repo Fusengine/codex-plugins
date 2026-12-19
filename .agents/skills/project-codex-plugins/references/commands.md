@@ -10,6 +10,21 @@ All `bun run` commands below are `package.json` scripts; `bun install` and `bun 
 
 End users install through `setup.sh` / `setup.ps1` from the Codex marketplace checkout (README § Installation); never run them from an agent without an owner mandate naming them.
 
+### Run the installer in isolation
+
+Never on the real home. Export the commit (`git archive`) to a throwaway folder, run `bun install` there, then start the real installer through a terminal (or `expect`):
+
+```bash
+env -i HOME="$T/hhome" CODEX_HOME="$T/home" USER=throwaway SHELL=/bin/zsh \
+  LANG=en_US.UTF-8 TERM=xterm-256color PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+  FUSE_HARNESS_AUTO_UPDATE=0 bun scripts/install-codex.ts
+```
+
+- `T` is a throwaway folder; print and check both homes before each command. `env -i` matters: without it the shell's real keys reach the installer.
+- Type fake keys only (`FAKE-...`). `--skip-env` skips the MCP step: leave it out to test keys and servers.
+- Upgrade test: install the old version, then put the new one at the SAME repo path. An already registered marketplace is not added again, so another path would keep pointing at the old copy.
+- Proof: `codex features list` and `codex mcp list` exit 0 in the same environment, no fake key left in `config.toml`, a second run changes nothing. Example: `docs/reports/2026-12-19-installer-real-run.md`.
+
 ## Validate and test
 
 | Command | Effect |

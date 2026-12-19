@@ -25,6 +25,17 @@
 3. Output: `plugins/<plugin>/agents/<name>.toml` (46 files).
 4. Install / `sync:agents`: the materializer writes `~/.codex/agents/*.toml` with a "Managed by fusengine-codex" header and absolute skill paths into this repo, plus `~/.codex/prompts` symlinks.
 
+## Installer: `config.toml` and API keys
+
+Files are under `scripts/lib/install/`; `runner.ts` gives the order of the steps.
+
+- **Keys:** `config.toml` holds variable names only (`env_vars`, `env_http_headers`, `bearer_token_env_var`, built in `mcp-server-config.ts`). The values live in `$CODEX_HOME/.env` (`env-file.ts`).
+- **How Codex reads that file** (measured on Codex 0.179.0, 2026-12-19; not documented behaviour): a value in `.env` wins over the same variable of the shell, and a stdio server receives every variable of the file, not only those in its `env_vars`. Names starting with `CODEX_` are excepted. The official docs say otherwise for stdio servers, so measure again after a Codex upgrade.
+- **First step on an existing config:** `config-sanitize.ts` removes `approval_policy = "untrusted"`, which Codex 0.179 refuses, and moves clear keys of setup's tables to `.env`, before any Codex call.
+- **Table ownership** (`mcp-ownership.ts`): a `[mcp_servers.<name>]` table is setup's when it lies between its markers or matches the definition it writes, key value aside. Any other table is the user's and is never rewritten. An inline table or dotted keys cannot be rewritten in place: skipped and named.
+- **Extra fields** that Codex or the user added to a setup table are kept (`mcp-extras.ts`).
+- **Other settings:** an edit that would turn a valid file into invalid TOML is skipped and named (`toml-guard.ts`).
+
 ## Hooks
 
 Every hook command routes through `@fusengine/harness`. A hook entry is valid only when it exists in three places: the plugin `hooks/hooks.json`, the `EVENTS` allowlist in `scripts/lib/hooks-validation.ts`, and the canonical route in `scripts/lib/harness-hook-routes.json`. `HARNESS_VERSION` in `scripts/lib/harness-hook-policy.ts` must equal the installed harness version.

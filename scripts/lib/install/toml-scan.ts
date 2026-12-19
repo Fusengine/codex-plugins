@@ -9,6 +9,14 @@ import { parse } from "smol-toml";
 // trailing `\s*` absorbs the `\r` of CRLF files (`.` never matches `\r`, so `#.*` stops before it)
 export const ANY_TABLE_HEADER = /^\s*\[\[?\s*(.+?)\s*\]\]?\s*(?:#.*)?\s*$/;
 
+/** A blank or comment-only line. */
+export const BLANK_OR_COMMENT = /^\s*(?:#.*)?\s*$/;
+
+/** `[mcp_servers."ctx"]` and `[mcp_servers.ctx]` are the same table: unquote bare-safe header segments. */
+export function bareHeaderPath(path: string): string {
+	return path.replace(/"([A-Za-z0-9_-]+)"|'([A-Za-z0-9_-]+)'/g, (_, a: string, b: string) => a ?? b);
+}
+
 type Delim = '"""' | "'''" | null;
 /** Scanner state at a line boundary: open multi-line string delimiter + open `[` nesting depth. */
 type ScanState = { delim: Delim; depth: number };
@@ -88,7 +96,8 @@ export function assertSafeUpsert(src: string, out: string, managed: (path: strin
 			parse(text);
 			return null;
 		} catch (e) {
-			return e instanceof Error ? e : new Error(String(e));
+			// smol-toml appends an excerpt of the file to its message; the file can hold a key: first line only
+			return new Error((e instanceof Error ? e.message : String(e)).split("\n")[0]);
 		}
 	};
 	// An already-invalid input (e.g. duplicated tables of ANOTHER block, fixed by a later pass) cannot be

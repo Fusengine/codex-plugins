@@ -11,7 +11,7 @@
  * would be misread as a table header, truncating the head early.
  */
 
-import { ANY_TABLE_HEADER, assertSafeUpsert, startsInsideValue } from "./toml-scan";
+import { ANY_TABLE_HEADER, BLANK_OR_COMMENT, assertSafeUpsert, bareHeaderPath, startsInsideValue } from "./toml-scan";
 
 const TABLE_HEADER = /^\[/m;
 
@@ -88,8 +88,6 @@ function removeMarkerLines(src: string, start: string, end: string): string {
 /** Whether `lines` is empty or ends with a blank line. */
 const endsBlank = (lines: readonly string[]): boolean => lines.length === 0 || lines[lines.length - 1]?.trim() === "";
 
-const BLANK_OR_COMMENT = /^\s*(?:#.*)?\s*$/;
-
 /**
  * Drops every table section whose header is one of `headers` or a sub-table of one
  * (`mcp_servers.foo` also removes `mcp_servers.foo.env`, but not `mcp_servers.foobar`).
@@ -151,10 +149,8 @@ export function upsertManagedBlock(src: string, start: string, end: string, body
 
 /** Predicate: is a header path in the managed set (exact / sub-table for strings, test() for RegExps). */
 function managedMatcher(headers: readonly (string | RegExp)[]): (path: string) => boolean {
-	// `[mcp_servers."ctx"]` and `[mcp_servers.ctx]` are the same table: unquote bare-safe segments first
-	const bare = (path: string): string => path.replace(/"([A-Za-z0-9_-]+)"|'([A-Za-z0-9_-]+)'/g, (_, a: string, b: string) => a ?? b);
 	return (raw) => {
-		const path = bare(raw);
+		const path = bareHeaderPath(raw);
 		return headers.some((h) => (typeof h === "string" ? path === h || path.startsWith(`${h}.`) : h.test(path)));
 	};
 }
