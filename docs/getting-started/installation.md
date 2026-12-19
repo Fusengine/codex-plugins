@@ -116,9 +116,11 @@ the setup list has no table in `config.toml` afterwards (its key stays in `.env`
 the list pre-selects what `config.toml` holds on a later run. When a table holds a
 key that differs from the one in `.env`, a checked server keeps its table as it is
 (named, with what to do), and an unchecked one is removed with a warning naming the
-variable and the backup file `config.toml.bak.<date>` where the other key survives;
-a key `.env` cannot store keeps its table even when unchecked (named). A timestamped
-backup is never overwritten. Put a value that contains `$`, `\`, `"` or
+variable and the backup file `config.toml.bak.<date>` where the other key survives
+(also when the key is absent from `.env` or `.env` cannot store it; nothing is written
+to `.env` at that step). An unchecked server stays only when its backup cannot be
+written or when its table cannot be edited safely (a table you wrote, or declared by
+dotted keys, even partly): it is then named. A timestamped backup is never overwritten. Put a value that contains `$`, `\`, `"` or
 a backtick between single quotes; a value ending with an odd number of backslashes
 cannot be stored in `.env`. Only `~/.codex/.env` is read by the setup prompt, not
 keys exported in your shell.

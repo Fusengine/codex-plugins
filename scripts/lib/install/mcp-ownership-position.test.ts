@@ -4,7 +4,7 @@
  * definition setup writes or wrote (key value aside, extra fields allowed). Fake keys, temp homes only.
  */
 import { afterEach, expect, mock, test } from "bun:test";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";
 import { clackPromptsMock } from "./clack-prompts-mock";
@@ -136,11 +136,12 @@ for (const [label, name, table] of OWN) {
 	});
 }
 
-test("an old form with a key in args is kept, not removed, when unchecked and .env lacks the key", async () => {
+test("an old form with a key in args is removed when unchecked, even if .env lacks the key: the backup holds it", async () => {
 	const h = home(OLD_ARGS[0]?.[1]);
-	await configureMcpServers(h, PLUGINS, new Set(), new Set(["context7"]));
-	expect(cfg(h)).toContain("FAKE-old-ctx");
-	writeFileSync(join(h, ".env"), "export CONTEXT7_API_KEY='FAKE-in-env'\n", { mode: 0o600 });
 	const result = await configureMcpServers(h, PLUGINS, new Set(), new Set(["context7"]));
 	expect(result.removed).toEqual(["context7"]);
+	expect(cfg(h)).not.toContain("FAKE-old-ctx");
+	const backups = readdirSync(h).filter((f) => f.startsWith("config.toml.bak."));
+	expect(backups.some((f) => readFileSync(join(h, f), "utf8").includes("FAKE-old-ctx"))).toBe(true);
+	expect(existsSync(join(h, ".env"))).toBe(false);
 });

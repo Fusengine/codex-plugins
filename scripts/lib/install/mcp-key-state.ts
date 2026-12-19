@@ -11,7 +11,7 @@
  *   - `unstorable`: .env cannot hold that key (or it cannot be told from what follows it in a url).
  * Values are compared, never returned: nothing here can reach a message.
  */
-import { clearKeysOf, hasAmbiguousKey } from "./config-migrate-keys";
+import { clearKeysOf } from "./config-migrate-keys";
 import { isEnvStorable } from "./env-file";
 import type { Rec } from "./mcp-extras";
 
@@ -28,7 +28,7 @@ export type KeyState = "none" | "same" | "absent" | "different" | "unstorable";
 export function keyState(table: Rec, name: string, apiKeyEnv: string, env: Record<string, string>, unreliable: ReadonlySet<string>): KeyState {
 	const keys = clearKeysOf(table, apiKeyEnv, name);
 	if (keys.length === 0) return "none";
-	if (hasAmbiguousKey(table, apiKeyEnv, name) || !keys.every(isEnvStorable)) return "unstorable";
+	if (!keys.every(isEnvStorable)) return "unstorable";
 	if (unreliable.has(apiKeyEnv)) return "different";
 	const inEnv = env[apiKeyEnv];
 	if (!inEnv) return "absent";

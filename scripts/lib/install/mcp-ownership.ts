@@ -23,10 +23,10 @@ export type Ownership = "absent" | "setup" | "user" | "unreachable";
 const PLACEHOLDERS = /\$\{[A-Z_][A-Z0-9_]*\}/g;
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Match of `actual` against `expected`, each `${VAR}` in `expected` standing for any text (captured). */
-function matchText(actual: unknown, expected: string): RegExpExecArray | null {
+/** Match of `actual` against `expected`, each `${VAR}` in `expected` standing for `wild` (captured): any text by default. */
+function matchText(actual: unknown, expected: string, wild = ".*"): RegExpExecArray | null {
 	if (typeof actual !== "string") return null;
-	return new RegExp(`^${expected.split(PLACEHOLDERS).map(escapeRe).join("(.*)")}$`).exec(actual);
+	return new RegExp(`^${expected.split(PLACEHOLDERS).map(escapeRe).join(`(${wild})`)}$`).exec(actual);
 }
 
 function sameArgs(actual: unknown, expected: string[] = []): boolean {
@@ -34,8 +34,11 @@ function sameArgs(actual: unknown, expected: string[] = []): boolean {
 	return Array.isArray(got) && got.length === expected.length && expected.every((arg, i) => matchText(got[i], arg) !== null);
 }
 
-/** Same url, query included: `codex mcp add exa --url https://mcp.exa.ai/mcp` or another `tools=` list is the user's. */
-const sameUrl = (actual: unknown, expected?: string): boolean => (expected === undefined ? actual === undefined : matchText(actual, expected) !== null);
+/**
+ * Same url, query included: `codex mcp add exa --url https://mcp.exa.ai/mcp` or another `tools=` list is the user's.
+ * A key in a url ends at `&` or `#`: anything after it makes the url the user's.
+ */
+const sameUrl = (actual: unknown, expected?: string): boolean => (expected === undefined ? actual === undefined : matchText(actual, expected, "[^&#]*") !== null);
 
 const safeReference = (def: ServerCfg): ServerCfg | undefined => {
 	try {
@@ -75,28 +78,44 @@ export function variantsOf(definitions: ReadonlyMap<string, McpDefinition>, name
 	return [...(definitions.get(name)?.variants ?? []), ...(builtin ? [builtin] : []), ...(LEGACY_DEFINITIONS[name] ?? [])];
 }
 
-/** A key an old release wrote in clear in `args` or `url`. `ambiguous`: it cannot be told from what follows it in a url. */
-interface LegacyKey {
-	value: string;
-	ambiguous: boolean;
-}
-
 /**
  * The keys a parsed table holds in clear in `args` or `url`, as the old forms of {@link LEGACY_DEFINITIONS} wrote them
  * (the key sits where the old plugin file had a `${VAR}`). A url key is read as a URL parameter (percent-decoded).
  */
-export function legacyKeysOf(table: Rec, name: string): LegacyKey[] {
-	const found: LegacyKey[] = [];
+export function legacyKeysOf(table: Rec, name: string): Array<{ value: string }> {
+	const found: Array<{ value: string }> = [];
 	for (const def of LEGACY_DEFINITIONS[name] ?? []) {
 		if (table.command !== def.command || !sameArgs(table.args, def.args) || !sameUrl(table.url, def.url)) continue;
 		for (const [i, expected] of (def.args ?? []).entries()) {
 			const value = matchText((table.args as unknown[])[i], expected)?.[1]; // undefined without a `${VAR}`
-			if (value !== undefined) found.push({ value, ambiguous: false });
+			if (value !== undefined) found.push({ value });
 		}
-		const raw = def.url === undefined ? undefined : matchText(table.url, def.url)?.[1];
-		if (raw !== undefined) found.push({ value: new URLSearchParams(`k=${raw}`).get("k") ?? raw, ambiguous: /[&#]/.test(raw) });
+		const raw = def.url === undefined ? undefined : matchText(table.url, def.url, "[^&#]*")?.[1];
+		if (raw !== undefined) found.push({ value: new URLSearchParams(`k=${raw}`).get("k") ?? raw });
 	}
 	return found;
+}
+
+const KEY_PATH = /^\s*((?:[A-Za-z0-9_-]+|"[^"]*"|'[^']*')(?:\s*\.\s*(?:[A-Za-z0-9_-]+|"[^"]*"|'[^']*'))*)\s*=/;
+
+/**
+ * Whether the table `path` is declared by dotted keys or an inline table inside another section
+ * (`[mcp_servers]` + `exa.url = ...`): it has no section of its own to edit in place.
+ */
+function declaredByKeys(lines: string[], inValue: boolean[], path: string): boolean {
+	let section = "";
+	return lines.some((line, i) => {
+		if (inValue[i]) return false;
+		const header = line.match(ANY_TABLE_HEADER)?.[1];
+		if (header !== undefined) {
+			section = bareHeaderPath(header);
+			return false;
+		}
+		if (section === path || section.startsWith(`${path}.`)) return false;
+		const key = line.match(KEY_PATH)?.[1];
+		const full = key === undefined ? undefined : [section, bareHeaderPath(key)].filter((s) => s !== "").join(".");
+		return full === path || full?.startsWith(`${path}.`) === true;
+	});
 }
 
 /**
@@ -114,6 +133,6 @@ export function tableOwnership(src: string, tree: Rec, name: string, variants: r
 	const lines = src.split("\n");
 	const inValue = startsInsideValue(lines);
 	const headers = headerLines(lines, inValue, `mcp_servers.${name}`);
-	if (!isRec(table) || headers.length === 0) return "unreachable";
+	if (!isRec(table) || headers.length === 0 || declaredByKeys(lines, inValue, `mcp_servers.${name}`)) return "unreachable";
 	return matchesDefinition(table, name, variants, apiKeyEnv) ? "setup" : "user";
 }

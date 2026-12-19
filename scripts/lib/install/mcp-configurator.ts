@@ -11,21 +11,19 @@
  * is and named, and what Codex added to a setup table (`tools.*`, timeouts...) is carried over.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import * as p from "@clack/prompts";
-import { writeFileAtomic } from "./atomic-write";
-import { backupConfig } from "./backup";
 import { loadEnvFile, unreliableEnvNames } from "./env-file";
 import { MCP_CATALOG } from "./mcp-catalog";
+import { writeMcpBlock } from "./mcp-config-write";
 import { readMcpDefinitions } from "./mcp-definitions";
 import { planRemovals } from "./mcp-deselect";
 import { type Rec, isRec, mergeExisting } from "./mcp-extras";
 import { keyState } from "./mcp-key-state";
 import { keyNames } from "./mcp-legacy";
 import { type Ownership, tableOwnership, variantsOf } from "./mcp-ownership";
-import { MCP_BLOCK_END, MCP_BLOCK_START, type ServerCfg, hasMcpMarkers, serverToToml, toReferenceCfg } from "./mcp-server-config";
+import { type ServerCfg, serverToToml, toReferenceCfg } from "./mcp-server-config";
 import { parseConfig } from "./toml-guard";
-import { upsertManagedBlock } from "./toml-helpers";
 
 /** Outcome of {@link configureMcpServers}. */
 export interface ConfigureResult {
@@ -62,7 +60,7 @@ function planServer(name: string, ours: ServerCfg, owner: Ownership, existing: R
 	const apiKeyEnv = MCP_CATALOG[name]?.apiKeyEnv;
 	const state = existing && apiKeyEnv ? keyState(existing, name, apiKeyEnv, env, unreliable) : "none";
 	if (state === "absent") return { skip: `its table still holds an API key in clear that is not in .env: add ${apiKeyEnv} to .env (the table is kept as it is, so the key is not lost)` };
-	if (state === "unstorable") return { skip: `its table holds an API key in clear that .env cannot store as it is: put ${apiKeyEnv} in .env by hand (the table is kept as it is, so the key is not lost)` };
+	if (state === "unstorable") return { skip: `its table holds an API key in clear that .env cannot store as it is, so the table is kept as it is (the key is not lost): to let setup manage this server, remove that table (keep the key somewhere safe), then run setup again` };
 	if (state === "different") {
 		return {
 			skip:
@@ -80,8 +78,9 @@ function planServer(name: string, ours: ServerCfg, owner: Ownership, existing: R
  * @param codexHome - Codex home directory
  * @param pluginsRoot - directory holding the plugins (their mcp.json.bak)
  * @param selected - names to write; all definitions when omitted
- * @param deselect - servers offered and left unchecked: their setup table is dropped (a table the user
- *   wrote, or one holding a clear key absent from .env, is kept and named)
+ * @param deselect - servers offered and left unchecked: their setup table is dropped, a key it still holds
+ *   surviving in the named backup (only a table the user wrote, one that cannot be edited safely, or a
+ *   failed backup keep a table, named)
  */
 export async function configureMcpServers(codexHome: string, pluginsRoot: string, selected?: Set<string>, deselect: ReadonlySet<string> = new Set()): Promise<ConfigureResult> {
 	const env = loadEnvFile(codexHome);
@@ -128,66 +127,7 @@ export async function configureMcpServers(codexHome: string, pluginsRoot: string
 			p.log.warn(`MCP '${name}' not written: ${plan.skip}`);
 		}
 	}
-	const plan = planRemovals(current, tree, deselect, definitions, env, unreliable);
-	for (const { name, reason } of plan.held) {
-		result.skipped.push(name);
-		p.log.warn(`MCP '${name}' not removed: ${reason}`);
-	}
-	let drops = plan.remove;
-	const build = (names: string[], dropped: string[]): string =>
-		upsertManagedBlock(current, MCP_BLOCK_START, MCP_BLOCK_END, names.map((n) => texts.get(n)).join("\n\n"), [...names, ...dropped].map((n) => `mcp_servers.${n}`));
-	const markers = hasMcpMarkers(current);
-	// Written when something changes, and once when setup's markers are not there yet: they are how a later run
-	// tells "everything was unchecked" from a first install.
-	const changes = (names: string[]): boolean => names.length > 0 || drops.length > 0 || !markers;
-	let names = [...texts.keys()];
-	let next: string | undefined;
-	try {
-		next = changes(names) ? build(names, drops) : undefined;
-	} catch (error) {
-		// one server's table breaks the file (a mix of dotted keys and sections...): leave that one out, write the others
-		const fits = (n: string): boolean => {
-			try {
-				build([n], []);
-				return true;
-			} catch {
-				return false;
-			}
-		};
-		const good = names.filter(fits);
-		for (const n of names.filter((x) => !good.includes(x))) p.log.warn(`MCP '${n}' not written: its table in config.toml cannot be rewritten without breaking the file (${(error as Error).message.split("\n")[0]})`);
-		result.skipped.push(...names.filter((x) => !good.includes(x)));
-		names = good;
-		try {
-			next = changes(names) ? build(names, drops) : undefined;
-		} catch {
-			// the removal itself would break the file: nothing is removed, the others are still written
-			p.log.warn(`MCP ${drops.join(", ")} not removed: dropping the table would make config.toml invalid TOML`);
-			result.skipped.push(...drops);
-			drops = [];
-			next = changes(names) ? build(names, drops) : undefined;
-		}
-	}
-	if (next === undefined) return result;
-	let backup: string | undefined;
-	if (drops.length > 0) {
-		// a copy holding the removed tables must exist before the write; without it nothing is removed
-		backup = await backupConfig(codexHome);
-		if (backup === undefined) {
-			p.log.warn(`MCP ${drops.join(", ")} not removed: config.toml could not be saved to a backup first (see the warning above), so the table is kept`);
-			result.skipped.push(...drops);
-			drops = [];
-			next = changes(names) ? build(names, drops) : undefined;
-			if (next === undefined) return result;
-		}
-	}
-	writeFileAtomic(path, next, { label: "config.toml" });
-	result.written = names;
-	result.removed = drops;
-	if (names.length > 0) p.log.success(`Wrote ${names.length} [mcp_servers.*] blocks → ${path}`);
-	if (drops.length > 0) p.log.info(`Removed from config.toml (unchecked; a key already moved to .env stays there): ${drops.join(", ")}`);
-	for (const { name, variable } of plan.lossy.filter((l) => drops.includes(l.name))) {
-		p.log.warn(`MCP '${name}' removed: the key in its table (${variable}) differed from the one in .env; it is no longer in config.toml and survives only in the backup ${basename(backup ?? "")}`);
-	}
+	const { remove, lossy } = planRemovals(current, tree, deselect, definitions, env, unreliable);
+	await writeMcpBlock(codexHome, current, { texts, remove, lossy }, result);
 	return result;
 }

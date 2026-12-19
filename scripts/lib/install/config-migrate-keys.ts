@@ -30,6 +30,8 @@ export interface KeyMigration {
 	envUpdates: Record<string, string>;
 	/** Server names whose table was rewritten. */
 	migrated: string[];
+	/** The part of `migrated` that held a key: only these are announced as "moved to .env". */
+	moved: string[];
 	/** Variable NAMES whose value in .env differs from the one in config.toml. */
 	conflicts: string[];
 	/** Server names whose clear key is still in the text (conflict, user table, inline table, unstorable...). */
@@ -38,8 +40,8 @@ export interface KeyMigration {
 	userKeys: string[];
 }
 
-/** What a key place holds. `ambiguous`: a url key that cannot be told from what follows it. */
-type Carrier = { value: string; ambiguous?: boolean };
+/** What a key place holds. */
+type Carrier = { value: string };
 
 /** Catalogue servers whose key a table can carry. */
 function keyServers(): Array<[string, McpMeta & { apiKeyEnv: string }]> {
@@ -65,9 +67,6 @@ function clearValues(found: Carrier[]): string[] {
 
 /** Distinct key values written in clear in a parsed table of server `name` whose key variable is `apiKeyEnv`. */
 export const clearKeysOf = (server: Rec, apiKeyEnv: string, name: string): string[] => clearValues(carriers(server, apiKeyEnv, name));
-
-/** Whether a key of the table cannot be told from what surrounds it (a url parameter followed by others). */
-export const hasAmbiguousKey = (server: Rec, apiKeyEnv: string, name: string): boolean => carriers(server, apiKeyEnv, name).some((c) => c.ambiguous === true && c.value !== "");
 
 /**
  * Names of catalogue servers whose key sits in clear in `src` (a config or one of its backups).
@@ -107,7 +106,7 @@ function rewriteTable(src: string, name: string, server: Rec, variable: string, 
  * @param variants - definitions setup writes for a server name (decides whose a table is)
  */
 export function migrateClearKeys(src: string, env: Record<string, string>, unreliable: ReadonlySet<string>, variants: (name: string) => readonly ServerCfg[]): KeyMigration {
-	const result: KeyMigration = { text: src, envUpdates: {}, migrated: [], conflicts: [], leftInPlace: [], userKeys: [] };
+	const result: KeyMigration = { text: src, envUpdates: {}, migrated: [], moved: [], conflicts: [], leftInPlace: [], userKeys: [] };
 	const tree = parseConfig(src);
 	if (!tree) return { ...result, leftInPlace: listClearKeyServers(src) };
 	const servers = isRec(tree.mcp_servers) ? tree.mcp_servers : {};
@@ -132,7 +131,7 @@ export function migrateClearKeys(src: string, env: Record<string, string>, unrel
 			result.leftInPlace.push(name);
 			continue;
 		}
-		if (values.length > 1 || hasAmbiguousKey(server, variable, name) || (value !== undefined && !inEnv && !isEnvStorable(value))) {
+		if (values.length > 1 || (value !== undefined && !inEnv && !isEnvStorable(value))) {
 			result.leftInPlace.push(name);
 			continue;
 		}
@@ -146,6 +145,7 @@ export function migrateClearKeys(src: string, env: Record<string, string>, unrel
 		if (value !== undefined && !inEnv) result.envUpdates[variable] = value;
 		result.text = next;
 		result.migrated.push(name);
+		if (value !== undefined) result.moved.push(name);
 	}
 	return result;
 }

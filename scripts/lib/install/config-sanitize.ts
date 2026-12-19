@@ -35,6 +35,8 @@ export interface SanitizeReport {
 	/** `untrusted` values a line removal cannot reach (inline tables): the owner must edit them. */
 	remainingUntrusted: number;
 	migrated: string[];
+	/** Servers whose key was taken out of config.toml (a table with an empty key is rewritten but moves nothing). */
+	moved: string[];
 	/** Variable NAMES whose .env value differs from the one found in config.toml. */
 	conflicts: string[];
 	leftInPlace: string[];
@@ -75,7 +77,7 @@ function failure(step: string, error: unknown): Error {
  *   config.toml write); the message holds no value
  */
 export async function sanitizeConfig(codexHome: string, pluginsRoot: string = DEFAULT_PLUGINS): Promise<SanitizeReport> {
-	const report: SanitizeReport = { changed: false, removedUntrusted: 0, remainingUntrusted: 0, migrated: [], conflicts: [], leftInPlace: [], userKeys: [], staleBackups: [] };
+	const report: SanitizeReport = { changed: false, removedUntrusted: 0, remainingUntrusted: 0, migrated: [], moved: [], conflicts: [], leftInPlace: [], userKeys: [], staleBackups: [] };
 	const path = join(codexHome, "config.toml");
 	if (!existsSync(path)) {
 		if (!lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return report;
@@ -97,6 +99,7 @@ export async function sanitizeConfig(codexHome: string, pluginsRoot: string = DE
 		removedUntrusted: approval.removed,
 		remainingUntrusted: approval.remaining,
 		migrated: keys.migrated,
+		moved: keys.moved,
 		conflicts: keys.conflicts,
 		leftInPlace: keys.leftInPlace,
 		userKeys: keys.userKeys,

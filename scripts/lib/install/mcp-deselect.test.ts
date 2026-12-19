@@ -131,13 +131,15 @@ test("4. no option shown: nothing is asked and nothing removed", async () => {
 	expect(calls.length).toBe(0);
 });
 
-test("5. a setup table that still holds a clear key absent from .env is kept and named", async () => {
+test("5. a setup table that still holds a clear key absent from .env goes too: the warning names the backup that holds the key", async () => {
 	const old = `[mcp_servers.exa]\nurl = "https://mcp.exa.ai/mcp?tools=web_search_exa,get_code_context_exa,crawling_exa,company_research_exa,linkedin_search_exa,deep_researcher_start,deep_researcher_check"\n[mcp_servers.exa.http_headers]\nx-api-key = "FAKE-CLEAR-EXA"\n`;
 	const h = homeWithKeys(old, ["EXA_API_KEY"]);
 	await step(h, () => ["context7"]);
-	expect(cfg(h)).toContain("FAKE-CLEAR-EXA");
+	expect(servers(h)).not.toContain("exa");
 	const said = logs.filter((l) => l.includes("exa"));
-	expect(said.some((l) => l.includes("EXA_API_KEY"))).toBe(true);
+	const file = readdirSync(h).find((f) => f.startsWith("config.toml.bak.") && said.some((l) => l.includes(f) && l.includes("EXA_API_KEY")));
+	expect(file).toBeDefined();
+	expect(readFileSync(join(h, file as string), "utf8")).toContain("FAKE-CLEAR-EXA");
 	expect(said.some((l) => l.includes("FAKE-CLEAR-EXA"))).toBe(false);
 });
 

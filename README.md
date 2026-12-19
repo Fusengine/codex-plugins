@@ -108,16 +108,21 @@ the markers around an empty block (that is how the next run knows it is not a
 first install); every other table is kept byte for byte, user tables between the
 markers included. Nothing is removed when the question is not
 answered (cancel, `--skip-env`, nothing to offer), when `config.toml` is not
-valid TOML, for a table you wrote, for an inline or dotted table (named, with
-what to do by hand), or for a setup table that still holds a clear key missing
-from `.env` or that `.env` cannot store (kept and named: the only exceptions, so
-that no key is lost). A setup table whose clear key DIFFERS from the one in `.env`
-is removed like any other (an unchecked box means absent): the run warns, naming
+valid TOML, or for a table you wrote or one declared as an inline table or with
+dotted keys, even partly (`exa.url = ...` under `[mcp_servers]`), which setup
+cannot edit safely (named, with what to do by hand). A setup table is removed
+whatever key it still holds (absent from `.env`, different from the one in `.env`,
+not storable in `.env`, or two different keys): the run warns, naming the server,
 the variable and the timestamped backup file (`config.toml.bak.<date>`, never the
-rolling `config.toml.bak`) where that other key survives, and nothing is written to
-`.env`. If that backup cannot be written, nothing is removed in that run and the
-servers kept are named with the reason. A second run answered with Enter changes
-nothing.
+rolling `config.toml.bak`) where that key survives, and nothing is written to
+`.env` at that step. Only two cases keep a setup table that is unchecked, named: the
+backup cannot be written (nothing is removed in that run), and a result that would
+not be exactly the file without that server (the result is parsed before the write:
+a removed server must be entirely absent, a written one must equal what was meant,
+and everything else must be unchanged, otherwise that server is left as it is). The
+run never announces a removal that did not happen. A header written with spaces or
+quotes (`[mcp_servers . exa . env_http_headers]`) is the same table as its plain
+spelling. A second run answered with Enter changes nothing.
 
 At the start of setup, a clear key found in a table setup wrote (in `env` or
 `http_headers`, under the variable name, `API_KEY` or `x-api-key`; or, for the
@@ -141,9 +146,13 @@ in today's form, as references. What Codex or you added to such a table (`startu
   `config.toml` key, put it in `.env` (replace the line, value between single
   quotes); to use the `.env` key, remove that server's table; then run setup again.
 
-A table setup wrote that still holds a clear key which is not in `.env` is not
-rewritten by the MCP step either (the key would be lost): add the variable to
-`.env`, then run setup again. No key value ever appears in a message, an error or
+A checked server whose setup table still holds a clear key which is not in `.env`
+(or that `.env` cannot store) is not rewritten by the MCP step either (the key
+would be lost): add the variable to `.env`, or remove the table, then run setup
+again. In an old `url`, a key ends at `&` or `#`: a url with anything after it
+(`...&exaApiKey=&numResults=5`) is yours, never rewritten or removed. "API keys of
+... moved to .env" names only the servers whose key was really moved (not a table
+whose key was empty). No key value ever appears in a message, an error or
 a log, only variable names and file names. A server declared as an inline table
 (`exa = { ... }`) or with dotted keys (`mcp_servers.exa.url = ...`) cannot be
 rewritten in place: that server alone is skipped and named, the others are

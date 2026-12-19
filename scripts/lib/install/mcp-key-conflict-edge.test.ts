@@ -4,7 +4,7 @@
  * listing of suffixed backups. Fake keys only; no value may appear in any message.
  */
 import { afterEach, expect, mock, test } from "bun:test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { clackPromptsMock } from "./clack-prompts-mock";
 import { PLUGINS, cleanHomes, home } from "./config-sanitize-fixtures";
@@ -20,6 +20,7 @@ afterEach(() => {
 
 const { sanitizeConfig } = await import("./config-sanitize");
 const { configureMcpServers } = await import("./mcp-configurator");
+const { loadEnvFile } = await import("./env-file");
 
 const cfg = (h: string): string => readFileSync(join(h, "config.toml"), "utf8");
 const said = (): string => logs.join("\n");
@@ -67,21 +68,34 @@ test("3. the backup cannot be written: nothing is removed, the server is kept an
 	noValue(A, B);
 });
 
-test("4. unchecked box, key .env cannot store, .env holds another: kept and named, never removed", async () => {
+/** An unchecked server is removed whatever its key: the warning names the server, the variable and the backup file that holds the key. */
+const removedWithBackup = async (table: string, env: string | undefined, key: string): Promise<void> => {
+	const h = home(table);
+	if (env) setEnv(h, env);
+	const result = await configureMcpServers(h, PLUGINS, new Set(), new Set(["exa"]));
+	expect(result.removed).toEqual(["exa"]);
+	expect(cfg(h)).not.toContain("exa");
+	const files = readdirSync(h).filter((f) => f.startsWith("config.toml.bak."));
+	const named = files.filter((f) => logs.some((l) => l.includes(`backup ${f} `) && l.includes("exa") && l.includes("EXA_API_KEY")));
+	expect(named.length).toBe(1);
+	expect(readFileSync(join(h, named[0] as string), "utf8")).toContain(key);
+	expect(loadEnvFile(h).EXA_API_KEY === (env ? B : undefined)).toBe(true); // nothing written to .env at this step
+	noValue(key, B);
+};
+
+test("5. unchecked box, key .env cannot store, .env holds another: removed, the backup holds the key", () => removedWithBackup(headerForm(ODD), `EXA_API_KEY=${B}`, ODD));
+test("5. unchecked box, key .env cannot store, absent from .env: removed, the backup holds the key", () => removedWithBackup(headerForm(ODD), undefined, ODD));
+test("5. unchecked box, key absent from .env: removed, the backup holds the key, .env untouched", () => removedWithBackup(headerForm(A), undefined, A));
+test("5. unchecked box, two different keys in one table: removed, the backup holds them", () =>
+	removedWithBackup(`${headerForm(A)}[mcp_servers.exa.env]\nAPI_KEY = "FAKE-second-C"\n`, undefined, "FAKE-second-C"));
+
+test("5. unchecked box, the backup cannot be written: kept and named, nothing removed", async () => {
 	const h = home(headerForm(ODD));
-	setEnv(h, `EXA_API_KEY=${B}`);
+	mkdirSync(join(h, "config.toml.bak"));
 	const result = await configureMcpServers(h, PLUGINS, new Set(), new Set(["exa"]));
 	expect(result.removed).toEqual([]);
 	expect(result.skipped).toEqual(["exa"]);
 	expect(cfg(h)).toContain(ODD);
-	expect(said()).toContain("EXA_API_KEY");
-	noValue(ODD, B);
-});
-
-test("4. unchecked box, key .env cannot store, absent from .env: kept and named", async () => {
-	const h = home(headerForm(ODD));
-	const result = await configureMcpServers(h, PLUGINS, new Set(), new Set(["exa"]));
-	expect(result.skipped).toEqual(["exa"]);
 	noValue(ODD);
 });
 

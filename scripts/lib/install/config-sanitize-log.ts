@@ -13,8 +13,8 @@ export function logSanitizeReport(report: SanitizeReport): void {
 	if (report.remainingUntrusted > 0) {
 		p.log.warn(`approval_policy = "untrusted" still present ${report.remainingUntrusted}x (inline table): edit it by hand, Codex refuses to start on it`);
 	}
-	if (report.migrated.length > 0) {
-		p.log.success(`API keys of ${report.migrated.join(", ")} moved to .env; config.toml now holds variable names only`);
+	if (report.moved.length > 0) {
+		p.log.success(`API keys of ${report.moved.join(", ")} moved to .env; config.toml now holds variable names only`);
 	}
 	for (const variable of report.conflicts) {
 		p.log.warn(

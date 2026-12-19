@@ -78,7 +78,7 @@ for (const [name, variable, table] of oldForms(A)) {
 		const result = await configureMcpServers(h, PLUGINS, new Set(), new Set([name]));
 		expect(result.removed).toEqual([name]);
 		expect(cfg(h)).not.toContain(`mcp_servers.${name}`);
-		const named = readdirSync(h).filter((f) => f.startsWith("config.toml.bak.") && logs.some((l) => l.endsWith(f) && l.includes(variable)));
+		const named = readdirSync(h).filter((f) => f.startsWith("config.toml.bak.") && logs.some((l) => l.includes(`backup ${f} `) && l.includes(variable)));
 		expect(named.length).toBe(1);
 		const file = join(h, named[0] as string);
 		expect(statSync(file).mode & 0o777).toBe(0o600);
@@ -108,13 +108,12 @@ test("1. old form with an empty key: rewritten, nothing to move", async () => {
 	expect(loadEnvFile(h).CONTEXT7_API_KEY).toBeUndefined();
 });
 
-test("1. old url with something after the key: left in place (the key cannot be told from the rest)", async () => {
+test("1. old url with something after the key is the user's (see mcp-remove-whole.test.ts): left exactly as it is", async () => {
 	const table = `[mcp_servers.exa]\nurl = "${EXA_URL}&exaApiKey=${A}&x=1"\n`;
 	const h = home(table);
 	const report = await sanitizeConfig(h, PLUGINS);
-	expect(report.leftInPlace).toEqual(["exa"]);
+	expect(report.migrated).toEqual([]);
 	expect(cfg(h)).toBe(table);
 	logSanitizeReport(report);
-	expect(said()).toContain("exa");
 	noValue(A);
 });

@@ -1,10 +1,9 @@
 /**
- * mcp-deselect.ts — which unchecked servers lose their table, which are kept (and why).
+ * mcp-deselect.ts — which unchecked servers lose their table.
  *
- * An unchecked box means "absent from config.toml", but only for a table setup wrote. A table the user
- * wrote (or an inline / dotted one) is never touched. A setup table whose clear key is not in .env, or
- * which .env cannot store, is kept and named: removing it would lose the key. A key that differs from the
- * one in .env does not keep the table: it goes, and the key survives in the backup (see `lossy`).
+ * An unchecked box means "absent from config.toml", for every table setup wrote, whatever key it still
+ * holds: the backup taken before the write holds that key (see mcp-config-write.ts), and the warning names
+ * the server, the variable and the file. A table the user wrote (or an inline / dotted one) is never touched.
  */
 import { MCP_CATALOG } from "./mcp-catalog";
 import type { McpDefinition } from "./mcp-definitions";
@@ -16,9 +15,7 @@ import { tableOwnership, variantsOf } from "./mcp-ownership";
 export interface RemovalPlan {
 	/** Setup tables to drop. */
 	remove: string[];
-	/** Setup tables that stay, with the reason to show. */
-	held: Array<{ name: string; reason: string }>;
-	/** Dropped tables whose key differs from the one in .env: it survives only in the backup. Names and variables, never values. */
+	/** Dropped tables whose clear key is not (or not the same) in .env: it survives only in the backup. Names and variables, never values. */
 	lossy: Array<{ name: string; variable: string }>;
 }
 
@@ -31,23 +28,17 @@ export interface RemovalPlan {
  * @param definitions - definitions read from the plugins
  * @param env - parsed `.env`
  * @param unreliable - names whose .env line Codex reads differently
- * @returns the tables to drop, the setup tables kept with their reason, and the drops that lose a key from config.toml
+ * @returns the tables to drop, and the drops that take a key out of config.toml without it being in .env
  */
 export function planRemovals(current: string, tree: Rec, deselect: ReadonlySet<string>, definitions: ReadonlyMap<string, McpDefinition>, env: Record<string, string>, unreliable: ReadonlySet<string>): RemovalPlan {
-	const plan: RemovalPlan = { remove: [], held: [], lossy: [] };
+	const plan: RemovalPlan = { remove: [], lossy: [] };
 	for (const name of deselect) {
 		const apiKeyEnv = MCP_CATALOG[name]?.apiKeyEnv;
 		if (tableOwnership(current, tree, name, variantsOf(definitions, name), apiKeyEnv) !== "setup") continue;
 		const table = isRec(tree.mcp_servers) ? tree.mcp_servers[name] : undefined;
 		const state = isRec(table) && apiKeyEnv ? keyState(table, name, apiKeyEnv, env, unreliable) : "none";
-		if (state === "absent") {
-			plan.held.push({ name, reason: `its table still holds an API key in clear that is not in .env: add ${apiKeyEnv} to .env, then run setup again (the table is kept, so the key is not lost)` });
-		} else if (state === "unstorable") {
-			plan.held.push({ name, reason: `its table holds an API key in clear that .env cannot store as it is: put ${apiKeyEnv} in .env by hand (or remove the table if you no longer need that key), then run setup again (the table is kept, so the key is not lost)` });
-		} else {
-			plan.remove.push(name);
-			if (state === "different" && apiKeyEnv) plan.lossy.push({ name, variable: apiKeyEnv });
-		}
+		plan.remove.push(name);
+		if (apiKeyEnv && state !== "none" && state !== "same") plan.lossy.push({ name, variable: apiKeyEnv });
 	}
 	return plan;
 }
