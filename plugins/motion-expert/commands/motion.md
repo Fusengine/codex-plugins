@@ -2,7 +2,7 @@
 description: "Short product film or social ad from real UI: brief (genre ad|demo) → beats → G0 art direction (3 text sketches → blind tone lock → reference board → look.md + 3 key frames) → real screenshots → deterministic scene → stills (G1) → draft + critic (G2) → verified master. Spawns motion-expert."
 ---
 
-# /prompts:motion — Product Film Pipeline
+# Product Film Pipeline
 
 Spawn `motion-expert` with `spawn_agent`, passing the brief below. It routes every step to its owning skill and stops at the owner's art-direction step (G0), stills gate (G1) and draft gate (G2).
 
@@ -11,10 +11,10 @@ Spawn `motion-expert` with `spawn_agent`, passing the brief below. It routes eve
 ## Usage
 
 ```
-/prompts:motion 20 s launch clip for the new statusline, Linear-launch style, 16:9 mp4 + README GIF
-/prompts:motion 9:16 social cut showing the review queue, one accent, under 8 MB
-/prompts:motion terminal demo of the install command, GIF for the README
-/prompts:motion 15 s Reels ad for the review queue, genre ad, one CTA
+Make a 20 s launch clip for the new statusline, Linear-launch style, 16:9 mp4 + README GIF
+Make a 9:16 social cut showing the review queue, one accent, under 8 MB
+$motion-expert:motion-method terminal demo of the install command, GIF for the README
+$motion-expert:motion-method 15 s Reels ad for the review queue, genre ad, one CTA
 ```
 
 Missing brief fields (genre ad|demo, audience, one-sentence message, named reference style, surfaces + byte budgets, duration, aspect, accent, sensitive-data list) → the agent asks one question first.

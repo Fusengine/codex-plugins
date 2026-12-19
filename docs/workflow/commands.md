@@ -15,7 +15,7 @@ Where a skill with the same name exists, name it directly: `$commit-pro:commit`,
 | Command file | Description |
 |---------|-------------|
 | `apex` | Full APEX workflow. |
-| `apex-quick` | Quick flow for bounded fixes — full APEX route minus Brainstorm; Analyze trio, delegated execution, eLicit, Verify, challenger and full sniper always run. |
+| `apex-quick` | Quick flow for a trivial 1-3 line change: one delegated agent, eLicit, an executed real check, then sniper. No Analyze trio; the real check replaces the challenger. |
 | `cleanup-context` | Clean and consolidate Codex context state. |
 | `create-pull-request` | Generate a PR description and creation flow. |
 | `deep-code-analysis` | Comprehensive codebase investigation. |
