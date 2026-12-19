@@ -40,6 +40,13 @@ test("skill frontmatter is reduced to name and description", () => {
 	expect(out).toBe("---\nname: s\ndescription: Use when X.\n---\n\nbody\n");
 });
 
+test("a quoted description stays valid YAML when it holds quotes, escaped or not", () => {
+	for (const value of ['"say \\"hi\\" now"', 'say "hi" now']) {
+		const out = convertText(`---\nname: s\ndescription: ${value}\n---\nbody\n`, "skills/s/SKILL.md", catalog, { quoteDescription: true });
+		expect(out).toBe('---\nname: s\ndescription: "say \\"hi\\" now"\n---\nbody\n');
+	}
+});
+
 test("Claude paths and terms become Codex ones", () => {
 	const out = convertText("see CLAUDE.md and ~/.claude/x and ${CLAUDE_PLUGIN_ROOT}/a, .claude-plugin", "a.md", catalog);
 	expect(out).toBe("see AGENTS.md and ~/.codex/x and ${PLUGIN_ROOT}/a, .codex-plugin");
@@ -51,10 +58,20 @@ test("qualified skill and agent references", () => {
 		"a.md",
 		catalog,
 	);
-	expect(out).toBe("run **sniper** then $ai-pilot:sniper-check and /prompts:commit, $commit-pro:git-flow");
+	expect(out).toBe("run **sniper** then $ai-pilot:sniper-check and `commit`, $commit-pro:git-flow");
+});
+
+test("a command reference becomes the skill form when a skill of that name exists, else the command name", () => {
+	expect(convertText("/fuse-ai-pilot:sniper-check", "a.md", catalog)).toBe("$ai-pilot:sniper-check");
+	expect(convertText("/fuse-commit-pro:commit", "a.md", catalog)).toBe("`commit`");
+	expect(convertText("/fuse-commit-pro:commit", "a.md", catalog)).not.toContain("/prompts:");
 });
 
 test("tool names", () => {
 	const out = convertText("one `Agent` call each with a `name`; SendMessage then TaskStop", "a.md", catalog);
 	expect(out).toBe("one `spawn_agent` call each; send_message then interrupt_agent");
+	expect(convertText("one `Agent` call each with a `name`, plus one MCP tool call:", "a.md", catalog)).toBe("one `spawn_agent` call each, plus one MCP tool call:");
+	expect(convertText("(one `Agent` call each, each with a `name`; item 3 is a direct MCP call)", "a.md", catalog)).toBe("(one `spawn_agent` call each, each with a `task_name`; item 3 is a direct MCP call)");
+	expect(convertText("(steps 1 and 2 are `Agent` calls, each with a `name`; step 3 is a direct tool call)", "a.md", catalog)).toBe("(steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call)");
+	expect(convertText("launch steps 1 and 2 in parallel (two `Agent` calls, each with a `name`):", "a.md", catalog)).toBe("launch steps 1 and 2 in parallel (two `spawn_agent` calls, each with a `task_name`):");
 });

@@ -9,9 +9,6 @@ const RENAMES: Readonly<Record<string, string>> = {
 	"fuse-lessons": "lessons",
 };
 
-/** Plugins being created by other agents: skipped unless `--skip` overrides. */
-export const DEFAULT_SKIP: readonly string[] = ["science-expert", "marketing-expert", "motion-expert"];
-
 /** Owner-accepted baseline: reported, never applied automatically. */
 export const REVIEW_ONLY: readonly string[] = ["ai-pilot", "design-expert"];
 

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { GitRepo } from "./git-source";
 import { run } from "./three-way";
 
 let root: string;
@@ -141,4 +142,30 @@ test("the merge keeps a URL; --verify reports a wrongly converted one with the c
 	expect(await run(args, codex, (l) => out.push(l))).toBe(1);
 	expect(out.join("\n")).toContain("docs/a.md:9: https://code.codex.com/docs -> https://code.claude.com/docs");
 	expect(out.join("\n")).toContain("scan: 1 altered conversion(s): demo=1");
+});
+
+test("addedLines reads any file name, whatever the user's git diff configuration", () => {
+	const repo = join(root, "added");
+	put(repo, "plugins/é a.md", "one\n");
+	git(repo, "init", "-q", "-b", "main");
+	git(repo, "add", "-A");
+	git(repo, "commit", "-q", "-m", "one");
+	put(repo, "plugins/é a.md", "one\n++ b/two\nthree\n");
+	put(repo, "plugins/ü.md", "new\n");
+	const source = new GitRepo(repo);
+	for (const key of ["diff.noprefix", "diff.mnemonicPrefix"]) {
+		git(repo, "config", key, "true");
+		expect([...source.addedLines("HEAD", "plugins")]).toEqual([
+			["plugins/é a.md", [{ line: 2, text: "++ b/two" }, { line: 3, text: "three" }]],
+		]);
+		git(repo, "config", "--unset", key);
+	}
+	expect(source.untracked("plugins")).toEqual(["plugins/ü.md"]);
+});
+
+test("a --plugin name that matches nothing, or is skipped, is an error, never an OK", async () => {
+	for (const mode of [["--verify", "--verify-ref", "HEAD"], ["--apply"], []]) {
+		await expect(run([...base(), "--plugin", "demo,typo", ...mode], codex, () => {})).rejects.toThrow("typo");
+		await expect(run([...base(), "--plugin", "demo", "--skip", "demo", ...mode], codex, () => {})).rejects.toThrow("demo");
+	}
 });

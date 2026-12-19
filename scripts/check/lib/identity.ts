@@ -54,6 +54,20 @@ function wordDetector(kind: string, word: string): Detector {
 	return { kind, regex: new RegExp(`(?<![\\p{L}\\p{N}])${source}(?![\\p{L}\\p{N}])`, "giu") };
 }
 
+/** True for a word long and specific enough to identify somebody. */
+function isPersonal(word: string): boolean {
+	return word.length >= MIN_LENGTH && !GENERIC.test(word);
+}
+
+/**
+ * Account and home folder names worth looking for in the bytes of a binary file.
+ *
+ * @param identity - Result of {@link readIdentity}
+ */
+export function folderNames({ account, home }: Identity): string[] {
+	return [account, basename(home)].filter(isPersonal);
+}
+
 /**
  * Detectors of the identity: full name and its parts, email and its local part,
  * account, home folder, extra words. Company words are left out.
@@ -71,7 +85,7 @@ export function identityDetectors({ name, email, account, home, extra, company }
 		["account name", account],
 		["home folder", basename(home)],
 	];
-	const usable = derived.filter(([, word]) => word.length >= MIN_LENGTH && !GENERIC.test(word));
+	const usable = derived.filter(([, word]) => isPersonal(word));
 	const given = extra.map((word): [string, string] => ["extra word", word.trim()]).filter(([, word]) => word);
 	const seen = new Set<string>();
 	return [...usable, ...given]

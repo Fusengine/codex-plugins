@@ -2,8 +2,7 @@
  * Claude -> Codex text conversion used before every 3-way merge, so that
  * conversion noise never becomes a conflict. Reuses the repo's own pieces:
  * the skill frontmatter reduction of `scripts/lib/skills.ts` (name +
- * description only), `parseFrontmatter`/`stringifyFrontmatter` of
- * `scripts/lib/yaml.ts` and the generic `applyRules` of `scripts/lib/scrub-rules.ts`.
+ * description only), `parseFrontmatter` of `scripts/lib/yaml.ts` and the generic `applyRules` of `scripts/lib/scrub-rules.ts`.
  */
 import { applyRules } from "../lib/scrub-rules";
 import { parseFrontmatter } from "../lib/yaml";
@@ -29,7 +28,8 @@ function reduceSkillFrontmatter(src: string, quote: boolean): string {
 	if (Object.keys(fm.data).length === 0) return src;
 	const join = (v: string | string[] | undefined): string => (Array.isArray(v) ? v.join(", ") : (v ?? ""));
 	const description = join(fm.data.description).replace(/\n+/g, " ").trim();
-	const shown = quote ? `"${description.replace(/"/g, '\\"')}"` : description;
+	// parseFrontmatter keeps the escapes of a quoted source: only bare quotes need one.
+	const shown = quote ? `"${description.replace(/(?<!\\)"/g, '\\"')}"` : description;
 	const head = `name: ${join(fm.data.name)}\ndescription: ${shown}`;
 	return `---\n${head}\n---\n${fm.body}`;
 }

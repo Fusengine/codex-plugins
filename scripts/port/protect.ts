@@ -6,14 +6,14 @@
  * the first-party Fusengine/claude-plugins repo) are NOT protected.
  */
 
-const VENDOR_WORDS = "models?|API|Opus|Sonnet|Haiku|Fable|Agent SDK|Messages|Developer|Console|Platform|Desktop|apps?|\\d[\\d.]*";
+const VENDOR_WORDS = "models?|API|Opus|Sonnet|Haiku|Fable|Mythos|Agent SDK|Messages|Developer|Console|Platform|Desktop|apps?|\\d[\\d.]*";
 const PORTED_ENV = "PLUGIN_ROOT|PLUGIN_DATA|PROJECT_DIR|HOME";
 
 const SPAN = new RegExp(
 	[
 		String.raw`https?:\/\/[^\s)>\]` + "`" + String.raw`"'<]+`,
 		String.raw`@anthropic-ai\/[\w.-]+|@[\w-]+\/claude[\w.-]*`,
-		String.raw`(?:[\w-]+\.)?anthropic\.claude-[\w.:-]+|\bclaude-(?:opus|sonnet|haiku|fable|instant|\d)[\w.-]*`,
+		String.raw`(?:[\w-]+\.)?anthropic\.claude-[\w.:-]+|\bclaude-(?:opus|sonnet|haiku|fable|mythos|instant|\d)[\w.-]*`,
 		String.raw`\banthropics?\/[\w.-]+`,
 		String.raw`\b(?:[\w-]+\.)*(?:claude|anthropic)\.(?:com|ai)\b`,
 		String.raw`\bCLAUDE_(?!(?:${PORTED_ENV})\b)[A-Z0-9_]+\b`,

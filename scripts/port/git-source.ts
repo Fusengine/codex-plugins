@@ -76,25 +76,36 @@ export class GitRepo {
 		return out;
 	}
 
-	/** Lines added in the working tree vs `ref` under `path`: file -> [{line, text}]. Read-only. */
+	/**
+	 * Lines added in the working tree vs `ref` under `path`: file -> [{line, text}]. Read-only.
+	 * The options pin the header format, which the user's git configuration can change.
+	 */
 	addedLines(ref: string, path: string): Map<string, { line: number; text: string }[]> {
 		const out = new Map<string, { line: number; text: string }[]>();
-		const diff = this.run(["diff", "-U0", "--no-color", "--no-renames", ref, "--", path]).toString();
-		let file = "";
+		const format = ["-U0", "--no-color", "--no-ext-diff", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/"];
+		const diff = this.run(["-c", "core.quotePath=false", "diff", ...format, ref, "--", path]).toString();
+		let added: { line: number; text: string }[] = [];
 		let next = 0;
+		let left = 0;
 		for (const raw of diff.split("\n")) {
-			const f = raw.match(/^\+\+\+ b\/(.*)$/);
-			const h = raw.match(/^@@ -\S+ \+(\d+)/);
-			if (f) out.set((file = f[1] ?? ""), []);
-			else if (h) next = Number(h[1]);
-			else if (raw.startsWith("+") && file) out.get(file)?.push({ line: next++, text: raw.slice(1) });
+			if (left > 0 && raw.startsWith("+")) {
+				added.push({ line: next++, text: raw.slice(1) });
+				left--;
+				continue;
+			}
+			// git ends the header with a tab when the name holds a space.
+			const f = raw.match(/^\+\+\+ b\/(.*?)\t?$/);
+			const h = raw.match(/^@@ -\S+ \+(\d+)(?:,(\d+))?/);
+			if (f) out.set(f[1] ?? "", (added = []));
+			else if (h) [next, left] = [Number(h[1]), Number(h[2] ?? 1)];
+			else if (raw.startsWith('+++ "')) throw new Error(`unsupported file name in git diff: ${raw.slice(4)}`);
 		}
 		return out;
 	}
 
 	/** Untracked, non-ignored files under `path`. */
 	untracked(path: string): string[] {
-		return this.run(["ls-files", "--others", "--exclude-standard", "--", path]).toString().split("\n").filter(Boolean);
+		return this.run(["ls-files", "-z", "--others", "--exclude-standard", "--", path]).toString().split("\0").filter(Boolean);
 	}
 
 	/** First first-parent commit of `head` that contains `base` (the merge that brought it in), or null. */

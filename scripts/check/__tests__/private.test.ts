@@ -179,4 +179,8 @@ describe("cli", () => {
 		expect(run.out).toMatch(/home folder +a\.bin \(binary\)\n/);
 		expect(cli().code).toBe(0);
 	});
+	test("a generic home folder name is not looked for in binary files", () => {
+		put("a.bin", Buffer.concat([Buffer.from([0]), Buffer.from("/root/f")]));
+		expect(cli([], { HOME: "/root" }).code).toBe(0);
+	});
 });

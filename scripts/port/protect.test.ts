@@ -12,7 +12,7 @@ test("URLs, domains, packages, model ids and repo paths are never converted", ()
 		"https://code.claude.com/docs/en/hooks",
 		"see claude.ai and docs.claude.com today",
 		"npm i @anthropic-ai/claude-agent-sdk",
-		"model claude-sonnet-4-5 or us.anthropic.claude-opus-4",
+		"model claude-sonnet-4-5 or us.anthropic.claude-opus-4 or claude-mythos-5-2",
 		"clone anthropics/claude-code and anthropics/skills",
 		"the ANTHROPIC_API_KEY and CLAUDE_CODE_OAUTH_TOKEN variables",
 	];
@@ -20,7 +20,7 @@ test("URLs, domains, packages, model ids and repo paths are never converted", ()
 });
 
 test("Claude as a model or vendor stays", () => {
-	for (const s of ["current Claude models", "the Claude API", "Claude Opus 5 and Claude Sonnet", "Claude 4.5 by Anthropic"]) {
+	for (const s of ["current Claude models", "the Claude API", "Claude Opus 5 and Claude Sonnet", "Claude 4.5 by Anthropic", "Claude Mythos 5.2"]) {
 		expect(conv(s)).toBe(s);
 	}
 });

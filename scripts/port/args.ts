@@ -1,7 +1,6 @@
 /** Command-line parsing of `three-way.ts`. */
 import { resolve } from "node:path";
 import type { Options } from "./interfaces/port.types";
-import { DEFAULT_SKIP } from "./plugin-map";
 
 export const DEFAULT_BASE = "8784799b";
 export const DEFAULT_HEAD = "cc4420c5";
@@ -14,7 +13,7 @@ Dry run by default. Options:
   --base <ref>          last ported Claude commit [${DEFAULT_BASE}]
   --head <ref>          Claude commit to port [${DEFAULT_HEAD}]
   --plugin <a,b>        limit to these plugins (claude or codex name); required with --apply
-  --skip <a,b>          plugins to skip [${DEFAULT_SKIP.join(",")}]
+  --skip <a,b>          plugins to skip [none]
   --apply               write clean + new files of the --plugin plugins
   --delete-safe         with --apply: delete files removed upstream and unmodified in Codex
   --allow-review-only   with --apply: allow ai-pilot and design-expert (never by default)
@@ -35,7 +34,7 @@ export function parseArgs(argv: string[], repoDefault: string, env: Record<strin
 		base: DEFAULT_BASE,
 		head: DEFAULT_HEAD,
 		plugins: [],
-		skip: [...DEFAULT_SKIP],
+		skip: [],
 		apply: false,
 		deleteSafe: false,
 		conflictsDir: null,

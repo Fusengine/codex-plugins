@@ -29,10 +29,15 @@ function write(path: string, text: string): void {
 	writeFileSync(path, text);
 }
 
+/** Claude plugin folders to handle. Throws when a `--plugin` name is unknown or skipped: nothing read must not look like a success. */
 function selected(all: string[], o: Options): string[] {
-	const wanted = new Set(o.plugins.flatMap((p) => [p, claudePluginName(p), codexPluginName(p)]));
-	const skip = new Set(o.skip.flatMap((p) => [p, claudePluginName(p), codexPluginName(p)]));
-	return all.filter((p) => (wanted.size === 0 || wanted.has(p)) && !skip.has(p));
+	const skip = new Set(o.skip.map(claudePluginName));
+	const kept = all.filter((p) => !skip.has(p));
+	if (o.plugins.length === 0) return kept;
+	const wanted = new Set(o.plugins.map(claudePluginName));
+	const absent = [...wanted].filter((p) => !kept.includes(p));
+	if (absent.length > 0) throw new Error(`--plugin: unknown or skipped: ${absent.join(", ")}`);
+	return kept.filter((p) => wanted.has(p));
 }
 
 function comparisons(ctx: ReturnType<typeof makeContext>, o: Options, plans: PluginPlan[], log: Log): Map<string, BaseComparison[]> {

@@ -39,13 +39,10 @@ export function scanAdded(ctx: PlanContext, ref: string, only: string[] = []): A
 		}
 	}
 	const hits: AlteredHit[] = [];
-	const cache = new Map<string, string | null>();
 	for (const [file, lines] of added) {
 		const [, plugin = "", ...rest] = file.split("/");
 		if (only.length > 0 && !only.includes(plugin)) continue;
-		const rel = rest.join("/");
-		if (!cache.has(file)) cache.set(file, claudeText(ctx, plugin, rel));
-		const source = cache.get(file);
+		const source = claudeText(ctx, plugin, rest.join("/"));
 		if (!source) continue;
 		for (const a of findAltered(source, lines)) {
 			const text = lines.find((l) => l.line === a.line)?.text ?? "";

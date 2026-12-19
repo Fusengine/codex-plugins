@@ -16,8 +16,8 @@ export async function promptMissingKeys(codexHome: string, selected: Set<string>
 	if (missing.length === 0) return;
 
 	p.note(
-		missing.map(({ meta }) => `  ${meta.apiKeyEnv}`).join("\n"),
-		`${missing.length} API key(s) required`,
+		missing.map(({ meta }) => `  ${meta.apiKeyEnv}${meta.optionalApiKey ? " (optional)" : ""}`).join("\n"),
+		`${missing.length} API key(s) not set`,
 	);
 
 	let changes = 0;

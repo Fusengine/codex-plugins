@@ -12,7 +12,6 @@ import { claudeOnlyLineCount, codexOnlyLineCount } from "./verify";
 
 export interface FileInput {
 	rel: string;
-	codexRoot: string;
 	base: TreeEntry | undefined;
 	head: TreeEntry | undefined;
 	baseBuf: Buffer | undefined;

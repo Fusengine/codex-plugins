@@ -18,10 +18,10 @@
  */
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { readArguments, stop } from "./lib/arguments";
 import { fileContent, repositoryFiles, repositoryRoot } from "./lib/git-files";
-import { identityDetectors, readIdentity } from "./lib/identity";
+import { folderNames, identityDetectors, readIdentity } from "./lib/identity";
 import { HOME_PATH, scanText } from "./lib/private-scan";
 import { readSecretPatterns } from "./lib/secret-patterns";
 
@@ -40,7 +40,7 @@ try {
 	const words = identityDetectors(identity);
 	const generic = [HOME_PATH, ...readSecretPatterns(readFileSync(PATTERNS, "utf8"))];
 	// Binary files cannot be read as text: only the account and home folder names are looked for in their bytes.
-	const binaryNames = [identity.account, basename(identity.home)].filter((name) => name.length >= 4);
+	const binaryNames = folderNames(identity);
 	for (const staged of onlyStaged ? [true] : [false, true]) {
 		for (const file of repositoryFiles(root, values, staged)) {
 			const content = fileContent(root, file, staged);

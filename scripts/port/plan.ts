@@ -68,7 +68,6 @@ export function buildPlugin(ctx: PlanContext, claudeName: string, base: string):
 		const h = headTree.get(rel);
 		const out = planFile({
 			rel,
-			codexRoot,
 			base: b,
 			head: h,
 			baseBuf: b ? blobs.get(b.sha) : undefined,
