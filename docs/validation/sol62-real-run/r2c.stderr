@@ -1,7 +1,7 @@
 warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
 Reading additional input from stdin...
 2026-11-18T00:58:35.527618Z ERROR codex_core::tools::router: error=Tool call blocked by PreToolUse hook: [BLOCKED] Design pipeline
-BLOCKED: Phase 0 not done. READ: /Users/brunoazoulay/.codex/plugins/cache/fusengine-codex/design-expert/2.1.54/skills/design-system/SKILL.md first.
+BLOCKED: Phase 0 not done. READ: ~/.codex/plugins/cache/fusengine-codex/design-expert/2.1.54/skills/design-system/SKILL.md first.
 Next:
   1. Follow the design pipeline phases (0→identity, 1→inspiration, 2→screenshots, 3→design-system, 4→generate) in order. Tool: mcp__fuse_browser__browser_navigate
 2026-11-18T01:00:37.141712Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: [BLOCKED] Bash write to code file
@@ -23,7 +23,7 @@ for hex in 'eef1f6 151923 465c7c f8faff e6eafd 0000b6 0d0e14 13141c f1f4f8 8ea0f
   print(hex,token(hex))
 PY
 2026-11-18T01:02:09.188397Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: [BLOCKED] Design pipeline
-BLOCKED: Cannot write design-system.md at phase 1. Missing: corpus reads: 0 credited under '/Users/brunoazoulay/.claude/plugins/marketplaces/fusengine-plugins/plugins/design-expert/skills/design-web/references/refs-design' (required: README.md + 3 tokens-*.md files). RECOVERY: 1) Read identity templates from skills/design-system/ 2) Read design-inspiration.md 3) Read the refs-design corpus (README.md + relevant tokens-*.md) with the Read tool 4) Capture real sector sites with any fuse-browser screenshot tool (browser_screenshot, browser_shots_batch, browser_site_shots — 1 credit per call) 5) Then write design-system.md
+BLOCKED: Cannot write design-system.md at phase 1. Missing: corpus reads: 0 credited under '~/.claude/plugins/marketplaces/fusengine-plugins/plugins/design-expert/skills/design-web/references/refs-design' (required: README.md + 3 tokens-*.md files). RECOVERY: 1) Read identity templates from skills/design-system/ 2) Read design-inspiration.md 3) Read the refs-design corpus (README.md + relevant tokens-*.md) with the Read tool 4) Capture real sector sites with any fuse-browser screenshot tool (browser_screenshot, browser_shots_batch, browser_site_shots — 1 credit per call) 5) Then write design-system.md
 Next:
   1. Follow the design pipeline phases (0→identity, 1→inspiration, 2→screenshots, 3→design-system, 4→generate) in order. Command: *** Begin Patch
 *** Add File: design-system.md

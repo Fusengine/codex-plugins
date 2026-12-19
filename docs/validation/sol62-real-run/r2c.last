@@ -1,4 +1,4 @@
-`design-expert` redid the Inbox and Overview in light and dark. The [design system](/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev/AI/Harness/codex-plugins/docs/validation/sol62-real-run/workdir/design-system.md) passed validation before the [standalone HTML mockup](/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev/AI/Harness/codex-plugins/docs/validation/sol62-real-run/workdir/support-workbench-sol62.html) was written.
+`design-expert` redid the Inbox and Overview in light and dark. The [design system](<repo>/docs/validation/sol62-real-run/workdir/design-system.md) passed validation before the [standalone HTML mockup](<repo>/docs/validation/sol62-real-run/workdir/support-workbench-sol62.html) was written.
 
 - **Depth:** Layered work surfaces and a raised detail pane use soft shadows in light mode and brighter surfaces with highlighted edges in dark mode.
 - **Signature:** The Ticket Lens visually links the selected request to its detail pane without hiding the queue.

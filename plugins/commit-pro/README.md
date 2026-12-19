@@ -15,7 +15,7 @@ Professional git commits following [Conventional Commits](https://www.convention
 
 ```bash
 # From marketplace
-/plugin marketplace add brunoazoulay/commit-pro
+/plugin marketplace add <owner>/commit-pro
 /plugin install commit-pro
 
 # Or local testing

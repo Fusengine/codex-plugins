@@ -7,11 +7,13 @@
 #   BENCH_ROOT=<dir> bench.sh guard   <before|after>                 # ls -lT of the real ~/.codex files
 #
 # Cases live in cases.tsv (id TAB turn1 TAB optional-turn2). Effort/model mirror the owner's real
-# config (gpt-6.2-sol, medium). Target project = a CLONE (cp -c) of fiduplex per run.
+# config (gpt-6.2-sol, medium). Target project = a CLONE (cp -c) of BENCH_TARGET per run.
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"
-REPO="${BENCH_REPO:-/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev/AI/Harness/codex-plugins}"
-FIDUPLEX="${BENCH_TARGET:-/Users/brunoazoulay/Labo/docker-lab/dev.local/Projets/Collaborateurs/BotXnext/Website/fiduplex}"
+: "${BENCH_REPO:?set BENCH_REPO to the repository root}"
+: "${BENCH_TARGET:?set BENCH_TARGET to the project folder cloned for each run}"
+REPO="$BENCH_REPO"
+TARGET="$BENCH_TARGET"
 : "${BENCH_ROOT:?set BENCH_ROOT to a scratch dir}"
 MODEL="${BENCH_MODEL:-gpt-6.2-sol}"
 EFFORT="${BENCH_EFFORT:-medium}"
@@ -77,7 +79,7 @@ run() {
 		w="$BENCH_CWD" # T10: the owner-named real folder, used as is (no clone, no seed, never deleted)
 		ln -sfn "$w" "$d/work/$case"
 	else
-		rm -rf "$w"; cp -cR "$FIDUPLEX" "$w"; rm -rf "$w/.harness"
+		rm -rf "$w"; cp -cR "$TARGET" "$w"; rm -rf "$w/.harness"
 	fi
 	# Seed: T1/T8 name a typo that does not exist in the real project; plant it in the CLONE only.
 	case "$base" in T1|T8)

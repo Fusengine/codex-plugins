@@ -3,15 +3,15 @@ Reading additional input from stdin...
 heredoc redirected into a file — Use Edit/Write tools instead
 Next:
   1. Use the Write/Edit tool instead. Command: node - <<'NODE'
-const {chromium}=require('/Users/brunoazoulay/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const base='file:///Users/brunoazoulay/.codex/plugins/cache/fusengine-codex/design-expert/2.1.54/skills/design-web/references/refs-design/';
+const {chromium}=require('~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const base='file://<home>/.codex/plugins/cache/fusengine-codex/design-expert/2.1.54/skills/design-web/references/refs-design/';
 (async()=>{const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true}); try { const ctx=await browser.newContext({viewport:{width:1040,height:680}}); await ctx.route(/^https?:/,r=>r.abort()); await Promise.all(['reve','linear'].map(async name=>{ const p=await ctx.newPage(); await p.goto(base+name+'-recode/index.html'); const sections=await p.evaluate(()=>[...document.querySelectorAll('section')].filter(x=>x.offsetHeight).map(x=>[Math.round(x.getBoundingClientRect().top),x.offsetHeight,x.querySelector('h2')?.textContent]).slice(0,14)); const y=name==='reve'?Math.round((sections.find(x=>x[2]?.includes('story'))||sections[3]||[800])[0]):Math.round((sections[1]||[800])[0]); await p.evaluate(y=>window.scrollTo(0,y+160),y); await p.waitForTimeout(200); const img=await p.screenshot({type:'jpeg',quality:58}); process.stdout.write(JSON.stringify({name,sections,img:img.toString('base64')})+'\n');})); } finally {await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
 NODE
 2026-11-18T00:50:18.394851Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: [BLOCKED] Design pipeline
-BLOCKED: cannot write '/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev/AI/Harness/codex-plugins/docs/validation/sol62-real-run/support-workbench-sol62.html' before the design-system pipeline is complete (phase 1/3, design-system.md not validated, design-system.md not found on disk). RECOVERY: 1) Read identity templates from skills/design-system/ 2) Read design-inspiration.md 3) Read the refs-design corpus with the Read tool 4) Capture real sector sites with any fuse-browser screenshot tool (browser_screenshot, browser_shots_batch, browser_site_shots) 5) Write a valid design-system.md 6) Then write .html/.css
+BLOCKED: cannot write '<repo>/docs/validation/sol62-real-run/support-workbench-sol62.html' before the design-system pipeline is complete (phase 1/3, design-system.md not validated, design-system.md not found on disk). RECOVERY: 1) Read identity templates from skills/design-system/ 2) Read design-inspiration.md 3) Read the refs-design corpus with the Read tool 4) Capture real sector sites with any fuse-browser screenshot tool (browser_screenshot, browser_shots_batch, browser_site_shots) 5) Write a valid design-system.md 6) Then write .html/.css
 Next:
   1. Follow the design pipeline phases (0→identity, 1→inspiration, 2→screenshots, 3→design-system, 4→generate) in order. Command: *** Begin Patch
-*** Add File: /Users/brunoazoulay/Labo/docker-lab/dev.local/Dev/AI/Harness/codex-plugins/docs/validation/sol62-real-run/support-workbench-sol62.html
+*** Add File: <repo>/docs/validation/sol62-real-run/support-workbench-sol62.html
 +<!doctype html>
 +<html lang="fr" data-theme="light">
 +<head>

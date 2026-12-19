@@ -1,6 +1,6 @@
 # Model fleet 6.2 — exhaustive inventory (read-only exploration)
 
-Date: 2026-11-18. Repo: `/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev/AI/Harness/codex-plugins` (branch `main`, only `docs/decisions.md` dirty). Thoroughness: very thorough. No matrix is recommended here (non-goal).
+Date: 2026-11-18. Repo: `<repo>` (branch `main`, only `docs/decisions.md` dirty). Thoroughness: very thorough. No matrix is recommended here (non-goal).
 
 Paths below are relative to the repo root. `docs/workflow/agents.md` is also reachable as `docs/workflow/AGENTS.md` (case-insensitive FS; same file).
 

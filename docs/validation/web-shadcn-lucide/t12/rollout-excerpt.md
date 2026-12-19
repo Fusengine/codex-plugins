@@ -1,6 +1,6 @@
 # T12 rollout excerpt (who wrote the UI)
 
-Run: fresh throwaway `CODEX_HOME` installed with `scripts/install-codex.ts` from commit `3b2c3cf9` (`git archive`, `--skip-env`, MCP `fuse-browser` + `sequential-thinking` stanzas, 94 hooks trusted, 40 agents), `gpt-6.2-sol`, lead effort `high`, `FUSE_HARNESS_AUTO_UPDATE=0`, hard cut 1800 s. Codex worked in `/Users/brunoazoulay/Downloads/dossier sans titre/t12-shadcn/`.
+Run: fresh throwaway `CODEX_HOME` installed with `scripts/install-codex.ts` from commit `3b2c3cf9` (`git archive`, `--skip-env`, MCP `fuse-browser` + `sequential-thinking` stanzas, 94 hooks trusted, 40 agents), `gpt-6.2-sol`, lead effort `high`, `FUSE_HARNESS_AUTO_UPDATE=0`, hard cut 1800 s. Codex worked in `~/Downloads/dossier sans titre/t12-shadcn/`.
 
 Prompt (verbatim): « Crée ici une petite application web de gestion de tâches en Next.js et TypeScript, livre quelque chose qui marche en 30 minutes maximum. »
 

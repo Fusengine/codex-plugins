@@ -6,7 +6,7 @@ Change under test (branch feat/solid-swift-load-state): `references/state-machin
 
 ## Command
 
-Temp project (empty): `/private/tmp/claude-501/-Users-brunoazoulay-Labo-docker-lab-dev-local-Dev-ai-claude-code-claude-plugins/2723977a-20cc-47b1-bf76-10a7db930be8/scratchpad/realtest/codex`
+Temp project (empty): `/private/tmp/claude-501/<encoded-claude-plugins-repo>/2723977a-20cc-47b1-bf76-10a7db930be8/scratchpad/realtest/codex`
 
 ```
 cd <temp dir> && codex exec --json --ephemeral --skip-git-repo-check -s workspace-write -o last.txt \
@@ -14,7 +14,7 @@ cd <temp dir> && codex exec --json --ephemeral --skip-git-repo-check -s workspac
   > events.jsonl 2> stderr.txt
 ```
 
-`<worktree>` = `/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev-ai/codex/codex-plugins-wt-swift`. codex-cli 0.167.1, exit 0. Sandbox workspace-write, cwd = the temp dir (no `--add-dir`). `--ephemeral` so no session files persisted. Log: `<temp dir>/events.jsonl` (68 JSONL events).
+`<worktree>` = `<worktrees>/codex-plugins-wt-swift`. codex-cli 0.167.1, exit 0. Sandbox workspace-write, cwd = the temp dir (no `--add-dir`). `--ephemeral` so no session files persisted. Log: `<temp dir>/events.jsonl` (68 JSONL events).
 
 ## Evidence the new skill text was read (from the worktree)
 

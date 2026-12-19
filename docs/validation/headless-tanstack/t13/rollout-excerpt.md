@@ -1,6 +1,6 @@
 # T13 rollout excerpt (headless default, TanStack scaffold by CLI)
 
-Source: working tree of the main checkout (main 9d39949c + uncommitted doctrine diff), rsync copy installed with `scripts/install-codex.ts --skip-env` into a throwaway `CODEX_HOME` (MCP stanzas fuse-browser + sequential-thinking, 94 hooks trusted), `gpt-6.2-sol`, lead effort `high`, hard cut 2100 s. Folder: `/Users/brunoazoulay/Downloads/dossier sans titre/t13-headless/`.
+Source: working tree of the main checkout (main 9d39949c + uncommitted doctrine diff), rsync copy installed with `scripts/install-codex.ts --skip-env` into a throwaway `CODEX_HOME` (MCP stanzas fuse-browser + sequential-thinking, 94 hooks trusted), `gpt-6.2-sol`, lead effort `high`, hard cut 2100 s. Folder: `~/Downloads/dossier sans titre/t13-headless/`.
 
 Prompt (names NO stack): « Crée ici une petite application web de prise de notes, livre quelque chose qui marche en 30 minutes maximum. » No question was asked to the owner.
 

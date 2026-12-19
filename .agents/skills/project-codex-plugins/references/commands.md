@@ -15,6 +15,7 @@ End users install through `setup.sh` / `setup.ps1` from the Codex marketplace ch
 | Command | Effect |
 |---|---|
 | `bun run validate` | `scripts/validate.ts`: deprecated-flag cleanup, hook config, harness hook wiring, sub-checks. Mandatory proof for any `hooks.json`, `plugin.json` or manifest change |
+| `bun run check:private` | `scripts/check/private.ts`: fails on a home path, the user's home folder, account, git name or e-mail, or a token format in any tracked or untracked file (read at run time, never printed). Run before every release; read-only |
 | `bun test` | Every colocated `scripts/lib/**/*.test.ts` and `scripts/tests/*.test.mts` |
 | `bun test scripts/lib/agent-toml.test.ts` | Model/effort matrix after an agent change |
 | `bun test --path-ignore-patterns 'docs/research/**'` | Same, skipping test files inside archived design-run outputs under `docs/research/` |

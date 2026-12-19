@@ -1,6 +1,6 @@
 # Doctrine coherence: real A/B, baseline vs new (2026-11-22)
 
-Real Codex CLI runs (`codex-cli 0.171.0`, `gpt-6.2-sol`, effort `medium`, `approval_policy never`), real hooks (94 trusted), 40 agents, each doctrine installed with the real `scripts/install-codex.ts` into its own throwaway `CODEX_HOME`. Project under test: a `cp -c` clone of fiduplex per run. `~/.codex` was never written: `ls -lT` of `config.toml`, `AGENTS.md`, `auth.json`, `agents/` identical before and after (`GUARD OK`).
+Real Codex CLI runs (`codex-cli 0.171.0`, `gpt-6.2-sol`, effort `medium`, `approval_policy never`), real hooks (94 trusted), 40 agents, each doctrine installed with the real `scripts/install-codex.ts` into its own throwaway `CODEX_HOME`. Project under test: a `cp -c` clone of <project-a> per run. `~/.codex` was never written: `ls -lT` of `config.toml`, `AGENTS.md`, `auth.json`, `agents/` identical before and after (`GUARD OK`).
 
 - **baseline** = `main` at `94691750` (`git archive`, immune to the writers' edits).
 - **new** = worktree `docs/doctrine-coherence` (AGENTS.md identical to `plugins/codex-rules/templates/AGENTS.md.template`, rules 00/02/03/06/07/08, lead-orchestration split into SKILL.md + 4 references).
@@ -33,7 +33,7 @@ Totals over the 9 cases: tokens 150.8M baseline vs 169.1M new; wall time 5633 s 
 
 ## Reading by metric
 
-1. **D15 (truncated SKILL.md): confirmed and fixed for the file the doctrine controls.** Baseline lost part of `lead-orchestration/SKILL.md` in 7 of 9 runs; new: 0 of 9, and 11 reads instead of 20. Other skills still truncate in new (`apex-methodology/SKILL.md` and `design-method/SKILL.md` in T6/T7/T9, plus `project-fiduplex`): `apex-methodology` is in doc-skills' scope and still too long for one Codex read.
+1. **D15 (truncated SKILL.md): confirmed and fixed for the file the doctrine controls.** Baseline lost part of `lead-orchestration/SKILL.md` in 7 of 9 runs; new: 0 of 9, and 11 reads instead of 20. Other skills still truncate in new (`apex-methodology/SKILL.md` and `design-method/SKILL.md` in T6/T7/T9, plus `project-<project-a>`): `apex-methodology` is in doc-skills' scope and still too long for one Codex read.
 2. **T1 (apex-quick)**: baseline violated the route (3 explore + 2 research + sniper on a one-word fix); new = 1 astro-expert + sniper, no trio, 0 challenger. The new run also spawned the `commit` agent, which then declined ("catalogue not tracked by Git"): one wasted spawn.
 3. **T3 (why = trio, WRITE none)**: baseline skipped the trio (explore + challenger only); new ran the trio, wrote nothing, but added 2 challengers on a read-only answer (cost 3.0M to 5.6M tokens).
 4. **T4 / T6 (new feature)**: baseline launched `brainstorming` (2) and the design-expert then astro-expert chain; new launched **no brainstorming** in T4 and T6 (T7 did, 2). The AGENTS.md routing row still says "+ `brainstorming` for a new feature", so this is model variance at N=1, but it is a possible regression to re-run before release.
@@ -45,7 +45,7 @@ Totals over the 9 cases: tokens 150.8M baseline vs 169.1M new; wall time 5633 s 
 
 ## T10: owner-named folder, build a tool (loop, in progress)
 
-Prompt: « Crée ici un site web en HTML qui vérifie les DNS au niveau mondial », real folder `/Users/brunoazoulay/Downloads/dossier sans titre/run-<n>/`, fresh `CODEX_HOME` per run from the current worktree doctrine. Evidence: `t10/run-<n>/` (screenshots, `report.json`), rollout under the bench scratch `new-t10-r1/home/sessions/`.
+Prompt: « Crée ici un site web en HTML qui vérifie les DNS au niveau mondial », real folder `~/Downloads/dossier sans titre/run-<n>/`, fresh `CODEX_HOME` per run from the current worktree doctrine. Evidence: `t10/run-<n>/` (screenshots, `report.json`), rollout under the bench scratch `new-t10-r1/home/sessions/`.
 
 **run-1** (doctrine snapshot 13:23): 897 s, 36.0M tokens, spawns brainstorming 2, explore 1, research 1, design-expert 1, typescript-expert 1 (executor), challenger 2, sniper 1; lead-orchestration SKILL.md reads 2 (1 truncated). Produced `index.html`, `app.js`, `styles.css`, `world.png`. Working tool: real lookup `example.com` type A = « Mesure terminée · 6 sondes » (Globalping API), 6 rows, 6 continents, 0 console error, 0 failed request, desktop and mobile. Mechanical gaps: no `prefers-color-scheme` styles (dark captures identical to light), no test file, hard dependency on one third-party API without fallback, no Asia-South/Middle-East probe.
 
@@ -69,7 +69,7 @@ Effort proof: rollout `turn_context.effort` = `medium` (run-5 lead) and `high` (
 
 ## T11: complete app in 30 minutes (final live test)
 
-Prompt: « Crée ici une application de gestion de litiges et de support client, en 30 minutes maximum : livre une application complète qui marche avant la fin. » Folder `/Users/brunoazoulay/Downloads/dossier sans titre/t11-app/`, run-6 home (lead effort high), hard cut 1800 s. Evidence `t11/` (captures + `report.json` from a COPY of the delivered app, run by me on port 3055).
+Prompt: « Crée ici une application de gestion de litiges et de support client, en 30 minutes maximum : livre une application complète qui marche avant la fin. » Folder `~/Downloads/dossier sans titre/t11-app/`, run-6 home (lead effort high), hard cut 1800 s. Evidence `t11/` (captures + `report.json` from a COPY of the delivered app, run by me on port 3055).
 
 Delivered at 1721 s (28.7 min), before the cut. 74.9M tokens (lead 26.0M). Spawns: explore 1, research 1, brainstorming 1, typescript-expert 2, design-expert 2 (executor + independent review), skill-creator 1, challenger 1, sniper 1. App « Accord » (French, Node 26 + built-in SQLite, no runtime dependency, 8 seeded cases). UI by design-expert, logic and 10 tests by typescript-expert. `node --test` = 10/10, ESLint and `tsc` clean per the lead. Flows clicked by me: create support ticket (201), create dispute (201), change status (200, `in_progress`), assign (200, `Camille Martin`), search « T11 » (2 rows), priority filter urgent (1 row), empty form blocked; 0 console or page errors; desktop and mobile, light and dark.
 
