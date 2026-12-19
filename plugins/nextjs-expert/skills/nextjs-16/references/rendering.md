@@ -33,8 +33,9 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function DashboardPage() {
-  const data = await fetch(url, { cache: 'no-store' })
-  return <div>{data}</div>
+  const res = await fetch(url, { cache: 'no-store' })
+  const data: { title: string } = await res.json()
+  return <div>{data.title}</div>
 }
 ```
 
@@ -52,8 +53,9 @@ export default async function AboutPage() {
 export const revalidate = 60  // Revalidate every 60s
 
 export default async function BlogPage() {
-  const posts = await fetch(url)
-  return <div>{posts}</div>
+  const res = await fetch(url)
+  const posts: { id: string; title: string }[] = await res.json()
+  return <ul>{posts.map((p) => <li key={p.id}>{p.title}</li>)}</ul>
 }
 ```
 

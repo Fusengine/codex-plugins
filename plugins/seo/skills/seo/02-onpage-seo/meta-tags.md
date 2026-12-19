@@ -122,7 +122,7 @@ console.log(desc.length); // Should be 120-155
 | **www vs non-www** | Choose one, canonical to it |
 | **Trailing slash** | Choose one convention |
 | **URL parameters** | Canonical to clean version |
-| **Pagination** | Use `rel="prev"` + `rel="next"` OR canonical to page 1 |
+| **Pagination** | Use `rel="prev"` + `rel="next"` or canonical to page 1 |
 | **Mobile version** | Canonical from m.example.com to www.example.com |
 
 ---

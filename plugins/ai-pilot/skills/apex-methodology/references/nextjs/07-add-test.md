@@ -130,10 +130,10 @@ describe('LoginForm', () => {
 // modules/users/src/services/user.service.test.ts
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { getUsers, createUser } from './user.service'
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 
 // Mock Prisma
-vi.mock('@/modules/cores/database/prisma', () => ({
+vi.mock('@/modules/cores/db/prisma', () => ({
   prisma: {
     user: {
       findMany: vi.fn(),

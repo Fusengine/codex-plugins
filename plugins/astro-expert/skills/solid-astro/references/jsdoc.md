@@ -5,9 +5,9 @@ applies-to: "**/*.astro"
 
 # JSDoc Standards for Astro
 
-## Rule: JSDoc on ALL Exported Functions
+## Rule: JSDoc on all exported functions
 
-Every exported function, type, and component interface MUST have JSDoc documentation.
+Every exported function, type, and component interface must have JSDoc documentation.
 
 ## Function JSDoc Template
 
@@ -104,7 +104,7 @@ export function formatDate(date: Date, locale = 'en-US'): string {
 }
 ```
 
-## When JSDoc is NOT Required
+## When JSDoc is not required
 
 - Internal helper functions (not exported)
 - Self-explanatory one-liners

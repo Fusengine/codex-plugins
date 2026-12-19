@@ -118,11 +118,11 @@ description: Article schema for blog posts and news
 
 | Property | Required | Description |
 |----------|----------|-------------|
-| `headline` | **YES** | Article title (110 chars max) |
-| `image` | **YES** | Featured image (1200x630px min) |
-| `author` | **YES** | Author Person or Organization |
-| `publisher` | **YES** | Publisher Organization with logo |
-| `datePublished` | **YES** | ISO 8601 format |
+| `headline` | **Yes** | Article title (110 chars max) |
+| `image` | **Yes** | Featured image (1200x630px min) |
+| `author` | **Yes** | Author Person or Organization |
+| `publisher` | **Yes** | Publisher Organization with logo |
+| `datePublished` | **Yes** | ISO 8601 format |
 
 ---
 

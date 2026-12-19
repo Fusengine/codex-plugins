@@ -20,27 +20,30 @@ A production-ready wiring of TanStack Query into TanStack Start: the `QueryClien
 
 ---
 
-## File: src/queries/posts.ts
+## File: src/modules/posts/src/queries/posts.queries.ts
 
 ```ts
 /**
  * Shared queryOptions factories — the single source of truth for query keys.
- * Imported by BOTH the route loader (ensureQueryData) and the component (useQuery)
+ * Imported by both the route loader (ensureQueryData) and the component (useQuery)
  * so the SSR-primed cache is reused on hydration instead of refetched.
  */
-import { queryOptions } from '@tanstack/react-query'
-import { getPost, listPosts } from '~/queries/posts.functions'
+import { queryOptions, useQuery } from '@tanstack/react-query'
+import { getPost, listPosts } from '../functions/posts.functions'
 
 export const postsQueryOptions = () =>
   queryOptions({ queryKey: ['posts'], queryFn: () => listPosts() })
 
 export const postQueryOptions = (postId: string) =>
   queryOptions({ queryKey: ['post', postId], queryFn: () => getPost({ data: { postId } }) })
+
+/** Read a post from the cache the loader filled. */
+export const usePost = (postId: string) => useQuery(postQueryOptions(postId))
 ```
 
 ---
 
-## File: src/queries/posts.functions.ts
+## File: src/modules/posts/src/functions/posts.functions.ts
 
 ```ts
 /**
@@ -49,7 +52,7 @@ export const postQueryOptions = (postId: string) =>
  */
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import { db } from '~/db'
+import { db } from '~/modules/cores/server/db'
 
 export const listPosts = createServerFn({ method: 'GET' }).handler(async () => {
   return db.posts.findMany()
@@ -98,9 +101,9 @@ export function createAppRouter() {
  * Component reads the already-cached data; no client-side waterfall.
  */
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { postQueryOptions } from '~/queries/posts'
-import { deletePost } from '~/queries/posts.functions'
+import { useQueryClient } from '@tanstack/react-query'
+import { deletePost } from '~/modules/posts/src/functions/posts.functions'
+import { postQueryOptions, usePost } from '~/modules/posts/src/queries/posts.queries'
 
 export const Route = createFileRoute('/posts/$postId')({
   // ensureQueryData fetches only if the key is not already cached, then
@@ -114,7 +117,7 @@ function PostPage() {
   const { postId } = Route.useParams()
   const router = useRouter()
   const queryClient = useQueryClient()
-  const { data: post } = useQuery(postQueryOptions(postId))
+  const { data: post } = usePost(postId)
 
   async function onDelete() {
     await deletePost({ data: { postId } })
@@ -136,6 +139,6 @@ function PostPage() {
 
 ## Notes
 
-- `context.queryClient` MUST be the same client passed to `createRouter` and the app provider — never `new QueryClient()` inside a loader.
+- `context.queryClient` must be the same client passed to `createRouter` and the app provider — never `new QueryClient()` inside a loader.
 - Identical `queryKey` in loader and component is what makes hydration reuse the data.
 - For SSR hydration of the Query cache, wire the standard Start + Query SSR integration (dehydrate/hydrate) in your root route.

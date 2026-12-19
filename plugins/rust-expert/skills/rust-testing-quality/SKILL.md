@@ -20,9 +20,9 @@ test suites are not covered.
 
 # Rust Testing & Quality
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY test work, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any test work, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Map existing `tests/`, `#[cfg(test)]`, `benches/`
 2. **research-expert** - Verify current nextest/proptest/criterion docs via Context7/Exa
@@ -46,7 +46,7 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **nextest does NOT run doc-tests** - `cargo nextest run` skips them by design. ALWAYS pair with `cargo test --doc`. Never treat a green nextest run as full coverage.
+1. **nextest does not run doc-tests** - `cargo nextest run` skips them by design (nexte.st/docs/running: "Doctests are currently not supported because of limitations in stable Rust"). Always pair with `cargo test --doc`. Never treat a green nextest run as full coverage. Keep cargo-nextest >= 0.9.150 (RUSTSEC-2026-0412).
 2. **Integration tests see only the public API** - if a test needs private items, it belongs in `#[cfg(test)]`, not `tests/`.
 3. **Commit `proptest-regressions/`** - persisted failing seeds must be under version control so failures are reproducible.
 4. **`harness = false` for criterion benches** - required in `Cargo.toml`, or the built-in bench harness collides.
@@ -95,7 +95,7 @@ my_crate/
 
 ```bash
 cargo nextest run --all-features   # unit + integration, fast, parallel
-cargo test --doc                   # doc-tests — NOT covered by nextest
+cargo test --doc                   # doc-tests — not covered by nextest
 ```
 
 ### Property test skeleton
@@ -117,13 +117,13 @@ proptest! {
 
 ## Best Practices
 
-### DO
+### Do
 - Run `cargo nextest run` + `cargo test --doc` together in every CI gate
 - Keep integration tests black-box against the public API
 - Start proptest with the cheapest property: "does not panic"
 - Name benches by the operation measured, not the function name
 
-### DON'T
+### Don't
 - Assume nextest covered doc-tests — it never does
 - Put timing benchmarks in `#[test]` (use criterion in `benches/`)
 - Gitignore `proptest-regressions/` — commit it

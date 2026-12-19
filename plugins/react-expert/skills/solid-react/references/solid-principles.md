@@ -28,8 +28,8 @@ related: single-responsibility.md, open-closed.md, liskov-substitution.md, inter
 
 **React Application:**
 - 1 component = 1 UI concern (rendering only)
-- 1 hook = 1 logic concern (data fetching OR state management)
-- 1 service = 1 domain (users OR auth OR payments)
+- 1 hook = 1 logic concern (data fetching or state management)
+- 1 service = 1 domain (users or auth or payments)
 
 **File Size:**
 - All source-file types use `FUSE_SOLID_MAX_LINES` as the only size ceiling.
@@ -128,10 +128,11 @@ Service depends on concrete class?
 |------|----------|
 | Interfaces | `modules/[feature]/src/interfaces/` |
 | Services | `modules/[feature]/src/services/` |
-| Hooks | `modules/[feature]/src/hooks/` |
+| TanStack Query definitions | `modules/[feature]/src/queries/` |
+| Other hooks | `modules/[feature]/src/hooks/` |
 | Stores | `modules/[feature]/src/stores/` |
 | Components | `modules/[feature]/components/` |
-| Factories | `modules/cores/factories/` |
+| Factories | `modules/[feature]/src/factories/`, shared: `modules/cores/factories/` |
 
 ---
 

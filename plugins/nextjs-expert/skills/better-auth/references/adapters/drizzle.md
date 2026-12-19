@@ -49,55 +49,70 @@ export const auth = betterAuth({
 
 ## Schema Definition
 
+Prefer generating the schema (`bunx auth@latest generate --adapter drizzle --dialect postgresql --output src/db/auth-schema.ts`), which also adds the tables of your plugins. The core tables look like this (model names are singular: `user`, `session`, `account`, `verification`):
+
 ```typescript
 // server/db/schema.ts
 import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core"
 
-export const users = pgTable("user", {
+export const user = pgTable("user", {
   id: text("id").primaryKey(),
+  name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  name: text("name"),
+  emailVerified: boolean("emailVerified").default(false).notNull(),
   image: text("image"),
-  emailVerified: boolean("emailVerified").default(false),
-  createdAt: timestamp("createdAt").defaultNow(),
-  updatedAt: timestamp("updatedAt").defaultNow()
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull()
 })
 
-export const sessions = pgTable("session", {
+export const session = pgTable("session", {
   id: text("id").primaryKey(),
-  userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
   token: text("token").notNull().unique(),
   expiresAt: timestamp("expiresAt").notNull(),
   ipAddress: text("ipAddress"),
   userAgent: text("userAgent"),
-  createdAt: timestamp("createdAt").defaultNow(),
-  updatedAt: timestamp("updatedAt").defaultNow()
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull()
 })
 
-export const accounts = pgTable("account", {
+export const account = pgTable("account", {
   id: text("id").primaryKey(),
-  userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
   providerId: text("providerId").notNull(),
   accountId: text("accountId").notNull(),
   accessToken: text("accessToken"),
   refreshToken: text("refreshToken"),
-  expiresAt: timestamp("expiresAt")
+  idToken: text("idToken"),
+  accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
+  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull()
+})
+
+export const verification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull()
 })
 ```
 
 ## With Schema Mapping
 
+The adapter looks tables up by model name. Pass `schema` when your exports are named differently (for example plural names, or with `usePlural: true`):
+
 ```typescript
-import { users, sessions, accounts } from "@/server/db/schema"
+import { user, session, account, verification } from "@/server/db/schema"
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
-    schema: {
-      users,
-      sessions,
-      accounts
-    }
+    schema: { user, session, account, verification }
   })
 })
 ```

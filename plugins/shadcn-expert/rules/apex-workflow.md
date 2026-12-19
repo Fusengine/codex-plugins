@@ -1,5 +1,5 @@
 ---
-description: "APEX workflow shadcn/ui expert - 8 phases mandatory: load skills, detect primitive (Base UI vs Radix vs React Aria), analyze components, plan tasks (files within FUSE_SOLID_MAX_LINES), consult MCP (shadcn + Context7), implement with correct API, self-review via elicitation, sniper validation. NEVER skip detection. NEVER mix bases."
+description: "APEX workflow shadcn/ui expert - 8 phases mandatory: load skills, detect primitive (Base UI vs Radix vs React Aria vs UI SDK), analyze components, plan tasks (files within FUSE_SOLID_MAX_LINES), consult MCP (shadcn + Context7), implement with correct API, self-review via elicitation, sniper validation. NEVER skip detection. NEVER mix bases."
 next_step: "shadcn-rules"
 ---
 
@@ -10,7 +10,7 @@ next_step: "shadcn-rules"
 | Phase | Step | Action |
 |-------|------|--------|
 | **A** | 00-load-skills | Read required shadcn skills FIRST |
-| **A** | 01-detect-primitive | Run detection (Base UI vs Radix vs React Aria) |
+| **A** | 01-detect-primitive | Run detection (Base UI vs Radix vs React Aria vs UI SDK) |
 | **A** | 02-analyze-components | `explore-codebase` → component inventory |
 | **P** | 03-plan-changes | `update_plan` (whole-plan REPLACE, one `in_progress` at a time) + file planning (files within `FUSE_SOLID_MAX_LINES`) |
 | **E** | 04-consult-mcp | ALWAYS query shadcn MCP + Context7 |
@@ -32,10 +32,10 @@ Read skills/shadcn-migration/SKILL.md     → migration guide
 ## Step 01: Detect Primitive (MANDATORY)
 
 ```
-1. `{runner} shadcn@latest info --json` -> config.base (base | radix | aria), then
+1. `{runner} shadcn@latest info --json` -> config.base (base | radix | aria | ui-sdk), then
    inspect package metadata, component imports, and data attributes as in
    skills/shadcn-detection/references/templates/detection-script.md
-2. Result: Base UI / Radix / React Aria / Mixed / None
+2. Result: Base UI / Radix / React Aria / UI SDK / Mixed / None
 3. If Mixed → consult shadcn-migration skill
 4. If None → recommend fresh setup
 ```

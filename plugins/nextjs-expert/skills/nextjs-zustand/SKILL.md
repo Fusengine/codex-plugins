@@ -13,15 +13,25 @@ Covers `skipHydration` with the persist middleware plus manual rehydration in `u
 
 Minimal, scalable state management with React 18+ useSyncExternalStore.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing stores and state patterns
 2. **research-expert** - Verify latest Zustand v5 docs via Context7/Exa
 3. **mcp__context7__query-docs** - Check middleware and TypeScript patterns
 
 After implementation, run **sniper** for validation.
+
+## Versions
+
+Pinned versions:
+
+```yaml
+zustand: 5.1
+react: 19
+nextjs: 16
+```
 
 ---
 
@@ -50,7 +60,7 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **Client Components ONLY** - Never use Zustand in Server Components
+1. **Client Components only** - Never use Zustand in Server Components
 2. **Context pattern for App Router** - Avoid global stores (request isolation)
 3. **useShallow for arrays/objects** - Prevent unnecessary re-renders
 4. **skipHydration with persist** - Required for SSR compatibility

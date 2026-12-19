@@ -1,7 +1,7 @@
 # Template: Idiomatic Core Rust (edition 2024)
 
 Copy-paste patterns for borrow-first signatures, iterator chains, and let chains.
-Compiles on stable 1.96.1 with `edition = "2024"`.
+Last compiled on stable 1.96.1 with `edition = "2024"` (not recompiled for 1.100).
 
 ```rust
 //! Idiomatic edition-2024 patterns: borrow-first APIs, iterator pipelines,
@@ -27,7 +27,7 @@ pub fn names_with_tag<'a>(records: &'a [Record], tag: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Iterator pipeline instead of an indexed loop; `?` for propagation.
+/// Iterator pipeline instead of an indexed loop.
 pub fn max_id(records: &[Record]) -> Option<u32> {
     records.iter().map(|r| r.id).max()
 }
@@ -96,5 +96,5 @@ mod tests {
 [package]
 name = "core-demo"
 version = "0.1.0"
-edition = "2024"   # required for let chains and async closures used above
+edition = "2024"   # required for the let chain used above
 ```

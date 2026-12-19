@@ -12,7 +12,7 @@ related: interface-segregation.md, open-closed.md, templates/test.md, templates/
 
 ## Core Concept
 
-**Any implementation of an interface must be substitutable for another** - clients should work with ANY implementation without behavior changes.
+**Any implementation of an interface must be substitutable for another** - clients should work with any implementation without behavior changes.
 
 In Go, interfaces are **implicit** (no `implements` keyword). Ensure all implementations honor the contract:
 
@@ -31,7 +31,7 @@ result, err := provider.Charge(ctx, 1000, token)  // Works the same way
 
 ## Contract Definition
 
-**The interface IS the contract.** Define what clients can expect:
+**The interface is the contract.** Define what clients can expect:
 
 ### ❌ Broken Contract Example
 ```go
@@ -58,16 +58,21 @@ func (r *MockRepository) GetUser(ctx context.Context, id string) (*User, error) 
 ```go
 type Repository interface {
     GetUser(ctx context.Context, id string) (*User, error)
+    Save(ctx context.Context, u *User) error // seeds data for the contract tests below
 }
 
 // PostgresRepository: respects contract
 func (r *PostgresRepository) GetUser(ctx context.Context, id string) (*User, error) {
     // Uses context for cancellation
-    result := r.db.WithContext(ctx).First(&User{}, "id = ?", id)
-    if result.Error == gorm.ErrRecordNotFound {
+    var user User
+    result := r.db.WithContext(ctx).First(&user, "id = ?", id)
+    if errors.Is(result.Error, gorm.ErrRecordNotFound) {
         return nil, ErrUserNotFound
     }
-    return &User{}, result.Error
+    if result.Error != nil {
+        return nil, result.Error
+    }
+    return &user, nil
 }
 
 // MemoryRepository: also respects contract
@@ -86,7 +91,7 @@ func (r *MemoryRepository) GetUser(ctx context.Context, id string) (*User, error
 
 ---
 
-## Contract Testing (CRITICAL)
+## Contract Testing (critical)
 
 Use **table-driven contract tests** to validate all implementations:
 
@@ -100,6 +105,7 @@ package repositories
 import (
     "context"
     "testing"
+    "time"
 )
 
 // RepositoryContract validates any Repository implementation

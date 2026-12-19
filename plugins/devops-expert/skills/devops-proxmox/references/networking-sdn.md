@@ -57,7 +57,7 @@ It rewrites `/etc/network/interfaces`, `host.fw`, SDN `controllers.cfg` and `fab
 
 Source: https://pve.proxmox.com/pve-docs/chapter-pvesdn.html
 
-Support status (9.2.13): core SDN (VNets, zones, integration) **fully supported**; IPAM/DHCP **tech preview**; FRRouting-based routing and controllers **tech preview**.
+Support status (9.2.13; the 9.3 notes graduate none of these): core SDN (VNets, zones, integration) **fully supported**; IPAM/DHCP **tech preview**; FRRouting-based routing and controllers **tech preview**. New in 9.3 (https://pve.proxmox.com/wiki/Roadmap): simple zones can use a dedicated VRF with static routes (OSPF and BGP fabrics can run inside it), host interfaces can be assigned to a VRF, WireGuard fabrics report interface and peer status, and SDN VNets can be added to resource pools. The VRF option names were not read; use the API viewer before scripting them.
 
 | Zone type (`type`) | Use | Notes |
 |--------------------|-----|-------|

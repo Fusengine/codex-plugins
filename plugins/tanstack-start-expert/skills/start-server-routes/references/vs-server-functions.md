@@ -64,12 +64,12 @@ Who calls this endpoint?
 
 ## Best Practices
 
-### DO
+### Do
 - Reach for server routes only when an external caller or fixed URL is required
 - Prefer server functions for internal calls to keep end-to-end type safety
 - Add CSRF/auth middleware on any route touching private data
 
-### DON'T
+### Don't
 - Build a server route just to call it from your own components
 - Expose internal RPC as a public URL without auth
 

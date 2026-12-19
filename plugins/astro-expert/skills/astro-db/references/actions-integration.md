@@ -85,7 +85,7 @@ updatePost: defineAction({
     return db
       .update(Post)
       .set({ published })
-      .where(eq(Post.columns.id, id))
+      .where(eq(Post.id, id))
       .returning();
   },
 }),

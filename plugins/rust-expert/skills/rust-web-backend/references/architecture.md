@@ -53,7 +53,7 @@ async fn show(
 
 async fn create(
     State(app): State<AppState>,
-    Json(body): Json<CreateUser>,  // JSON body — MUST come last
+    Json(body): Json<CreateUser>,  // JSON body — must come last
 ) -> impl IntoResponse { /* ... */ }
 ```
 
@@ -93,7 +93,7 @@ let app = router
     .layer(TraceLayer::new_for_http())          // request/response spans
     // `TimeoutLayer::new` is deprecated since tower-http 0.6.7
     .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)))
-    .layer(CorsLayer::permissive());
+    .layer(CorsLayer::permissive());            // development only: list the allowed origins in production
 ```
 
 Layers apply bottom-up (last added is outermost). Prefer `tower-http` for trace, cors, compression, timeout, and request-body limits over hand-rolled middleware.
@@ -102,12 +102,12 @@ Layers apply bottom-up (last added is outermost). Prefer `tower-http` for trace,
 
 ## Best Practices
 
-### DO
+### Do
 - Group routes with `.nest("/api/v1", api_router)`.
 - Keep handlers thin — delegate to a service layer, return `Result<T, AppError>`.
 - Put the DB pool + config in one `Clone` `AppState`.
 
-### DON'T
+### Don't
 - Place a body extractor before other args.
 - Use `/:id`-style paths.
 - Add `#[async_trait]` to custom extractors.

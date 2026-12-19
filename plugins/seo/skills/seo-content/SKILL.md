@@ -46,7 +46,7 @@ It returns density, n-grams, a 0-100 stuffing score, heading coverage, and per-l
 
 - The client's target localities (primary `[city]` + neighbouring municipalities/`[region]`) must appear naturally near service terms, never as a dumped city list.
 - Prefer sentence-level relevance such as `[service]` + `[city]` + proof or context.
-- On a LOCAL page, alternate `[city]` with `[region]` and district/neighbourhood names instead of repeating the same city token.
+- On a local page, alternate `[city]` with `[region]` and district/neighbourhood names instead of repeating the same city token.
 
 ## Keyword Distribution by Zone
 
@@ -64,7 +64,7 @@ Reference counts for a 1000-1500 word page:
 
 - **Primary `[service]`**: 5-8 occurrences (~1-1.5% — the sweet spot, never above ~3%).
 - **Semantic family (synonyms + named entities)**: 12-18 occurrences — this carries topical depth, not exact repetition.
-- **Local modifier `[city]/[region]`**: 4-6 occurrences on a LOCAL page; 1-2 mentions on a GLOBAL page (zone signal, not stuffing). On the local page, rotate `[city]` with `[region]`/district rather than repeating one city.
+- **Local modifier `[city]/[region]`**: 4-6 occurrences on a local page; 1-2 mentions on a global page (zone signal, not stuffing). On the local page, rotate `[city]` with `[region]`/district rather than repeating one city.
 
 ## Keyword Stuffing Detection
 

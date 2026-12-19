@@ -15,7 +15,7 @@ related: proxy.md, security.md
 - Upgrading from Next.js 15
 - middleware.ts deprecation
 - Moving to Node.js runtime
-- Route protection patterns
+- Redirect and header patterns (proxy is not an authorization boundary, see proxy.md)
 
 ## Why proxy.ts
 
@@ -80,7 +80,7 @@ export const config = {
 export const runtime = 'edge'  // Default and only option
 
 // proxy.ts (v16) - Node.js Runtime
-// Runs in Node.js, NOT Edge
+// Runs in Node.js, not Edge
 // More APIs available (fs, etc.)
 ```
 

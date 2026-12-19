@@ -250,7 +250,7 @@ npx prisma migrate deploy
 ## Best Practices
 
 1. **Use Transaction Pooler** - For serverless
-2. **Set directUrl** - For migrations via DIRECT_URL
+2. **Direct URL for the CLI** - Point `datasource.url` of the config file at `DIRECT_URL` for migrations
 3. **Enable vector** - If using embeddings
 4. **RLS policies** - Implement Row-Level Security
 5. **Monitor connections** - Dashboard shows pooling stats

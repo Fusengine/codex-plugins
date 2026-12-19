@@ -67,11 +67,12 @@ See `verification` skill for detailed checklist.
 ```text
 ALWAYS run sniper:
 
-6-phase validation:
+7-phase validation:
 1. explore-codebase
 2. research-expert
 3. grep usages
-4. run linters
-5. apply fixes
-6. ZERO errors
+4. jscpd DRY scan
+5. run linters
+6. apply fixes
+7. ZERO errors
 ```

@@ -11,7 +11,7 @@ related: configuration.md
 # shadcn/ui Installation (Vite)
 
 Sources: https://ui.shadcn.com/docs/installation/vite, https://ui.shadcn.com/docs/cli,
-https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default (CLI checked: `shadcn@4.23.0 init --help`).
+https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default (CLI checked: `shadcn@4.24.1 init --help`, 2026-12-12).
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default (CLI checked: `shad
 - **Tailwind CSS**: 4+ via `@tailwindcss/vite` (no `tailwind.config.*` file)
 - **CLI package**: `shadcn` (v4.x). `shadcn-ui` is the old, deprecated package — never use it.
 
-## Pick a Component Base FIRST
+## Pick a Component Base First
 
 `init` asks for a base (`-b, --base <base>`). Every component exists for each base, but the
 primitive API differs, so the choice drives all generated code.
@@ -29,9 +29,10 @@ primitive API differs, so the choice drives all generated code.
 | **Base UI** | `-b base` | `@base-ui/react` | `render={<Button />}` | **Default for new projects since July 2026** |
 | Radix UI | `-b radix` | unified `radix-ui` | `asChild` | Fully supported, not deprecated |
 | React Aria | `-b aria` | React Aria Components | per React Aria docs | Added July 2026 |
+| UI SDK | `-b ui-sdk` | `@ui-sdk/react` + `@ui-sdk/core` | `render={<Button />}`, no `nativeButton` | Beta, added in CLI 4.24.0 (2026-12-03) |
 
 Existing projects keep their base. Detect it from `components.json` `style`
-(`base-*`, `radix-*`, `aria-*`; legacy `new-york`/`default` = Radix).
+(`base-*`, `radix-*`, `aria-*`, `ui-sdk-*`; legacy `new-york`/`default` = Radix).
 
 ## Option A: New Project (CLI scaffolds Vite)
 
@@ -42,11 +43,13 @@ bunx --bun shadcn@latest init -t vite
 bunx --bun shadcn@latest init -t vite -b radix
 # React Aria
 bunx --bun shadcn@latest init -t vite -b aria
+# UI SDK (beta): writes a ui-sdk-* style and `@layer ui-sdk;` as the first line of src/index.css
+bunx --bun shadcn@latest init -t vite -b ui-sdk
 # Preset from https://ui.shadcn.com/create (packs style, colors, fonts, icons, radius)
 bunx --bun shadcn@latest init -t vite --preset <CODE>
 ```
 
-Useful init flags (4.23.0): `-t, --template` (`next`, `start`, `vite`, `react-router`,
+Useful init flags (4.24.1): `-t, --template` (`next`, `start`, `vite`, `react-router`,
 `laravel`, `astro`), `-b, --base`, `-p, --preset`, `-n, --name`, `--monorepo`, `--rtl`,
 `--pointer`, `--no-css-variables`, `-d, --defaults` (= `--template=next --preset=base-nova`).
 `create` is an alias of `init`. There is no `--base-color` flag in v4 — base colors come from
@@ -98,7 +101,7 @@ export default defineConfig({
 })
 ```
 
-Then initialize (add `-b radix` / `-b aria` if you do not want Base UI):
+Then initialize (add `-b radix` / `-b aria` / `-b ui-sdk` if you do not want Base UI):
 
 ```bash
 bunx --bun shadcn@latest init
@@ -125,11 +128,11 @@ bunx --bun shadcn@latest add button --diff      # compare local file with regist
 ```
 
 Toasts depend on the base: Base UI projects use `add toast` (Base UI Toast);
-Radix and React Aria projects use `add sonner`. See [toast.md](toast.md).
+Radix and React Aria projects use `add sonner`; UI SDK projects use their own `toast` component (`add sonner` fails there). See [toast.md](toast.md).
 The old `form` component (React Hook Form wrapper) is not used — forms use `field`
 with TanStack Form ([field-patterns.md](field-patterns.md)).
 
-`add` flags (4.23.0): `-y`, `-o, --overwrite`, `-c, --cwd`, `-a, --all`, `-p, --path`,
+`add` flags (4.24.1): `-y`, `-o, --overwrite`, `-c, --cwd`, `-a, --all`, `-p, --path`,
 `-s, --silent`, `--dry-run`, `--diff [path]`, `--view [path]`.
 
 ## Verify
@@ -199,7 +202,7 @@ Or write `.mcp.json` manually:
 Tools exposed: `mcp__shadcn__search_items_in_registries`, `mcp__shadcn__view_items_in_registries`,
 `mcp__shadcn__get_item_examples_from_registries`, `mcp__shadcn__get_add_command_for_items`.
 Also useful for agents: `shadcn info` (framework, base, installed components) and
-`shadcn docs <component> -b <base|radix|aria>`.
+`shadcn docs <component> -b <base|radix|aria|ui-sdk>`.
 
 ## Next Steps
 

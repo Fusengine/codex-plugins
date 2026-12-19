@@ -12,7 +12,7 @@ related: open-closed.md, liskov-substitution.md
 
 ## Definition
 
-Depend on **abstractions** (contracts), NOT **concrete implementations**.
+Depend on **abstractions** (contracts), not **concrete implementations**.
 
 ---
 

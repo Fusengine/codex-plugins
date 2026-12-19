@@ -107,6 +107,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 - Keep each route within `FUSE_SOLID_MAX_LINES`; orchestrator only.
 - Loader calls a `createServerFn` — never raw DB/secret access.
-- No type declarations here (→ `src/interfaces/`).
+- No type declarations here (→ `src/modules/[feature]/src/interfaces/`).
 - `<Scripts />` and `<HeadContent />` mandatory in `__root.tsx`.
 - Never touch `routeTree.gen.ts`.

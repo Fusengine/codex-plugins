@@ -172,6 +172,23 @@ export const DELETE: RequestHandler = async ({
 
 ## Hooks
 
+`event.locals.user` is only known to TypeScript once `App.Locals` is declared in `src/app.d.ts`:
+
+```typescript
+// src/app.d.ts
+import type { RequestUser } from '$lib/interfaces/auth'
+
+declare global {
+  namespace App {
+    interface Locals {
+      user: RequestUser | null
+    }
+  }
+}
+
+export {}
+```
+
 ```typescript
 // src/lib/interfaces/auth.ts
 /**
@@ -193,7 +210,7 @@ export interface AppLocals {
 }
 
 // src/hooks.server.ts
-import type { Handle } from '@sveltejs/kit'
+import type { Handle } from '@sveltejs/kit/hooks'
 import type { AppLocals } from '$lib/interfaces/auth'
 import { prisma } from '$lib/server/prisma'
 

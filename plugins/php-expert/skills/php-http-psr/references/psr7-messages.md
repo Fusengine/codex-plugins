@@ -21,7 +21,7 @@ PSR-7 (`psr/http-message`, interfaces in namespace `Psr\Http\Message`) models HT
 | `RequestInterface` | `MessageInterface` | Outgoing/client request (method, URI, target) |
 | `ResponseInterface` | `MessageInterface` | Response (status code, reason phrase) |
 | `ServerRequestInterface` | `RequestInterface` | Incoming server request (+ cookies, query, parsed body, uploaded files, attributes) |
-| `StreamInterface` | — | Message body as a stream (NOT immutable) |
+| `StreamInterface` | — | Message body as a stream (not immutable) |
 | `UriInterface` | — | URI value object (scheme, host, path, query…) |
 | `UploadedFileInterface` | — | A single normalized file upload |
 

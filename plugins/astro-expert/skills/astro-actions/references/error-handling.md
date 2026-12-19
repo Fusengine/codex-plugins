@@ -32,6 +32,14 @@ priority: high
 import { defineAction, ActionError } from 'astro:actions';
 
 handler: async (input, ctx) => {
+  // `locals.user` is set by middleware from a server-side session lookup.
+  if (!ctx.locals.user) {
+    throw new ActionError({
+      code: 'UNAUTHORIZED',
+      message: 'Please log in first.',
+    });
+  }
+
   const user = await db.users.findUnique({ where: { email: input.email } });
 
   if (!user) {
@@ -40,30 +48,36 @@ handler: async (input, ctx) => {
       message: 'No account found with this email.',
     });
   }
-
-  if (!ctx.cookies.has('session')) {
-    throw new ActionError({
-      code: 'UNAUTHORIZED',
-      message: 'Please log in first.',
-    });
-  }
 }
 ```
 
 ## Client-Side Error Handling
 
 ```typescript
+import { actions } from 'astro:actions';
+
+/** Returns the message to show for a failed login, or null on success. */
+async function loginMessage(email: string, password: string): Promise<string | null> {
+  const result = await actions.auth.login({ email, password });
+  if (!result.error) return null;
+
+  // `error.code` carries the ActionError code; compare it directly.
+  if (result.error.code === 'UNAUTHORIZED') return 'Invalid credentials';
+  if (result.error.code === 'TOO_MANY_REQUESTS') return 'Too many attempts, try later';
+  return 'Something went wrong';
+}
+```
+
+`isActionError(error)` takes a single argument and only answers "is this an `ActionError`?" (useful in a `try`/`catch` or on an `unknown` value). It does not take a code: `isActionError(err, 'UNAUTHORIZED')` ignores the second argument, so the check passes for any `ActionError` whatever its code and the first branch always runs. Read `error.code` to tell the codes apart. Input-validation errors have their own type and are not matched by `isActionError`: test them with `isInputError(error)`.
+
+```typescript
 import { actions, isActionError } from 'astro:actions';
 
-const result = await actions.auth.login({ email, password });
-
-if (result.error) {
-  if (isActionError(result.error, 'UNAUTHORIZED')) {
-    showMessage('Invalid credentials');
-  } else if (isActionError(result.error, 'TOO_MANY_REQUESTS')) {
-    showMessage('Too many attempts, try later');
-  } else {
-    showMessage('Something went wrong');
+try {
+  await actions.posts.remove.orThrow({ id: 'post-1' });
+} catch (err) {
+  if (isActionError(err) && err.code === 'NOT_FOUND') {
+    // the post is already gone
   }
 }
 ```

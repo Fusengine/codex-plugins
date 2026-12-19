@@ -69,7 +69,7 @@ Examples:
 feat(UserCard): add user profile display component
 fix(useAuth): resolve token refresh race condition
 refactor(forms): extract validation to custom hook
-ui(Button): add loading state variant
+feat(Button): add loading state variant
 test(UserProfile): add integration tests
 ```
 
@@ -87,7 +87,7 @@ test(UserProfile): add integration tests
 
 ### Added
 - `modules/users/components/UserCard.tsx` - User display component
-- `modules/users/src/hooks/useUser.ts` - User data hook
+- `modules/users/src/queries/useUser.ts` - User data query
 - `modules/users/src/interfaces/user.interface.ts` - Type definitions
 
 ### Modified
@@ -124,20 +124,9 @@ Closes #123
 
 ## PR Best Practices (React)
 
-### Size Guidelines
+### Scope
 
-```text
-Ideal React PR:
-- 1-3 components
-- 1-2 hooks
-- Associated tests
-- <400 lines total
-
-Split if:
-- Multiple unrelated features
-- >800 lines
-- Multiple module changes
-```
+One coherent, reviewable purpose per PR, with its tests (`references/09-create-pr.md`, "Size Guidelines").
 
 ### Review-Friendly
 

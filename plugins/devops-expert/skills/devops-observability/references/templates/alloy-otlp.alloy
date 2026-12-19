@@ -1,5 +1,5 @@
-// Alloy v1.21 as an OTLP gateway: apps send OTLP; metrics -> Prometheus remote write,
-// logs -> Loki, traces -> an OTLP/HTTP backend (Tempo). Components checked in the Alloy v1.21.3 reference.
+// Alloy v1.22 as an OTLP gateway: apps send OTLP; metrics -> Prometheus remote write,
+// logs -> Loki, traces -> an OTLP/HTTP backend (Tempo). Components checked in the Alloy v1.21.3 reference (the docs of these components are unchanged in v1.22.1).
 // Validate:  alloy validate config.alloy
 otelcol.receiver.otlp "default" {
   grpc {}   // :4317

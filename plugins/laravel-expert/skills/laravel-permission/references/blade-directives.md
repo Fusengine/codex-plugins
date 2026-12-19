@@ -19,17 +19,17 @@ Spatie extends Laravel's Blade with authorization directives. These control what
 |-----------|-------|----------|
 | `@role('admin')` | Has specific role | Admin-only sections |
 | `@hasrole('admin')` | Alias for @role | Same functionality |
-| `@hasanyrole('admin\|writer')` | Has ANY role (OR) | Multiple role access |
-| `@hasallroles('writer\|reviewer')` | Has ALL roles (AND) | Combined role requirement |
-| `@unlessrole('guest')` | Does NOT have role | Guest-excluded content |
+| `@hasanyrole('admin\|writer')` | Has any role (OR) | Multiple role access |
+| `@hasallroles('writer\|reviewer')` | Has all roles (AND) | Combined role requirement |
+| `@unlessrole('guest')` | Does not have role | Guest-excluded content |
 
 ## Permission Directives
 
 | Directive | Logic | Use Case |
 |-----------|-------|----------|
 | `@can('edit articles')` | Has permission | Action buttons |
-| `@canany(['edit', 'delete'])` | Has ANY permission | Conditional UI |
-| `@cannot('delete')` | Does NOT have permission | Hide dangerous actions |
+| `@canany(['edit', 'delete'])` | Has any permission | Conditional UI |
+| `@cannot('delete')` | Does not have permission | Hide dangerous actions |
 
 ## Directive Pairs
 

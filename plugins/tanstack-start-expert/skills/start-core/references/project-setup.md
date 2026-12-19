@@ -13,7 +13,7 @@ related: project-anatomy.md, common-mistakes.md, templates/minimal-project.md
 > Reference/explanation only — new projects are scaffolded with the official CLI (start-core 'Scaffolding Shortcut'); never hand-write the scaffold.
 
 Load when installing Start or configuring the build tool. Targets
-`@tanstack/react-start` v1.169.5 (peer deps: `vite >=8`, `react >=18 || >=19`;
+`@tanstack/react-start` v1.170.1 (peer deps: `vite >=8`, `react >=18 || >=19`;
 engines `node >=22.12.0`).
 
 ## 1. Install Dependencies
@@ -30,6 +30,11 @@ npm i -D typescript @types/react @types/react-dom @types/node
 ```
 
 (`@vitejs/plugin-react-swc` is an accepted alternative to `@vitejs/plugin-react`.)
+
+> Patched minimum: new projects take the current `@tanstack/react-start` (1.170.1).
+> An existing app must be on 1.168.60 or later (reflected XSS in server-function
+> responses, GHSA-qx66-fv34-fjm8). Every advisory and its fixed version:
+> `start-server-functions/references/security.md`.
 
 ## 2. package.json
 
@@ -55,7 +60,7 @@ export default defineConfig({
   server: { port: 3000 },
   resolve: { tsconfigPaths: true },
   plugins: [
-    tanstackStart(), // MUST come before react()
+    tanstackStart(), // Must come before react()
     viteReact(),
   ],
 })
@@ -104,8 +109,40 @@ Minimum recommended compiler options:
 }
 ```
 
-> Do NOT enable `verbatimModuleSyntax` — it causes server bundles to leak into
+> Do not enable `verbatimModuleSyntax` — it causes server bundles to leak into
 > the client bundle.
+
+## 5. Testing with Vitest (experimental)
+
+Since `@tanstack/react-start` 1.170.0 the Start Vite plugin also works inside a
+Vitest config, and it needs **Vitest 5.1.1 or later** (`npm i -D vitest`). Start's support for test
+runners is documented as experimental and subject to change.
+
+```ts
+// vitest.config.ts (or the app's vite.config.ts)
+import { defineConfig } from 'vitest/config'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [tanstackStart(), viteReact()],
+  test: { environment: 'node' }, // node = server code; jsdom, happy-dom or browser mode = client code
+})
+```
+
+- The plugin compiles `createServerFn`, `createIsomorphicFn`, `createServerOnlyFn`,
+  `createClientOnlyFn` and the server-only route options as the app does; it sets
+  up no dev server, preview server or build.
+- A project needs no router entry and no routes; a package that only uses Start's
+  compile-time APIs works too.
+- The route tree is generated once when Vitest starts (only with a router entry
+  and a routes directory), not while Vitest watches. A test run never writes
+  route files.
+- Only the default Vitest mode `test` counts as a test run; `--mode staging` sets
+  up the dev server as usual.
+
+Sources: https://tanstack.com/start/latest/docs/framework/react/guide/testing and
+https://github.com/TanStack/router/releases/tag/%40tanstack%2Freact-start%401.170.0
 
 ---
 

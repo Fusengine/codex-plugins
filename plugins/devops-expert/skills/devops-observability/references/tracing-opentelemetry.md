@@ -2,7 +2,7 @@
 
 **Load when:** instrumenting services, building an OpenTelemetry Collector or Alloy pipeline, choosing sampling, wiring Tempo/Jaeger.
 
-Versions read 2026-11-10: OpenTelemetry Collector releases **v0.165.0** (core v1.71.0; `otelcol`, `otelcol-contrib`, `otelcol-k8s`, `otelcol-otlp` distributions), **Grafana Tempo v3.1.1**, **Jaeger v2.23.0** (latest-tag redirects; dates not read). Templates: [otel-collector.yaml](templates/otel-collector.yaml), [alloy-otlp.alloy](templates/alloy-otlp.alloy).
+Versions read 2026-12-12 (GitHub releases): OpenTelemetry Collector releases **v0.167.0** (core v1.73.0, 2026-12-11; `otelcol`, `otelcol-contrib`, `otelcol-k8s`, `otelcol-otlp` distributions), **Grafana Tempo v3.1.2** (2026-12-10; patched minimum: brotli CVE-2026-111497 and go-jose CVE-2026-116585, CVE-2026-116586, CVE-2026-116587 fixes), **Jaeger v2.23.0** (2026-11-05). Templates: [otel-collector.yaml](templates/otel-collector.yaml), [alloy-otlp.alloy](templates/alloy-otlp.alloy).
 
 ## Model
 
@@ -31,7 +31,7 @@ The Collector binds endpoints to `localhost` by default; the OpenTelemetry examp
 ### Breaking changes you will meet in 0.x releases
 
 - `otlp` exporter was renamed **`otlp_grpc`** and `otlphttp` renamed **`otlp_http`** in v0.144.0 (old names remain deprecated aliases). Current OpenTelemetry docs use `otlp_grpc`. Loki's page still says `otlphttp`: both work today; prefer the new names in new files.
-- The **`queue_batch`** processor (introduced v0.158.0 to replace the legacy `batch` processor; promoted to beta for traces, metrics, logs in v0.165.0) uses the same options as exporter `sending_queue`. Exporters also have `sending_queue::batch`; v0.165.0 warns at startup when a pipeline combines the `batch` processor with exporter batching. Do not enable both.
+- The **`queue_batch`** processor (introduced v0.158.0 to replace the legacy `batch` processor; promoted to beta for traces, metrics, logs in v0.165.0; the `batch` processor is deprecated since v0.167.0: existing pipelines keep working and log a migration warning at startup, as the template here still does) uses the same options as exporter `sending_queue`. Exporters also have `sending_queue::batch`; v0.165.0 warns at startup when a pipeline combines the `batch` processor with exporter batching. Do not enable both.
 - `prometheusremotewrite` exporter is now **`prometheus_remote_write`** with the URL under `http.endpoint` (old type still an alias). Non-cumulative monotonic, histogram and summary OTLP metrics are dropped by that exporter.
 - Read the changelog of every 0.x you jump over: breaking changes land in minors. Pin the image tag; never `latest` in production.
 
@@ -61,11 +61,11 @@ Metrics from traces: the `spanmetrics` connector turns spans into RED metrics (s
 ## Sources (read 2026-11-10)
 
 - https://raw.githubusercontent.com/open-telemetry/opentelemetry.io/main/content/en/docs/collector/configuration.md
-- https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/CHANGELOG.md (v1.71.0/v0.165.0, v0.158.0, v0.144.0 entries)
+- https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/CHANGELOG.md (v1.73.0/v0.167.0, v1.71.0/v0.165.0, v0.158.0, v0.144.0 entries)
 - https://opentelemetry.io/docs/concepts/sampling/
 - https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor , .../probabilisticsamplerprocessor , .../exporter/prometheusremotewriteexporter READMEs
-- https://raw.githubusercontent.com/grafana/alloy/v1.21.3/docs/sources/reference/components/otelcol/ (receiver.otlp, processor.batch, processor.memory_limiter, exporter.otlphttp, exporter.prometheus, exporter.loki)
-- https://raw.githubusercontent.com/grafana/loki/v3.7.9/docs/sources/shared/otel.md
+- https://raw.githubusercontent.com/grafana/alloy/v1.22.1/docs/sources/reference/components/otelcol/ (receiver.otlp, processor.batch, processor.memory_limiter, exporter.otlphttp, exporter.prometheus, exporter.loki)
+- https://raw.githubusercontent.com/grafana/loki/v3.7.11/docs/sources/shared/otel.md
 - https://raw.githubusercontent.com/prometheus/prometheus/v3.16.0/docs/feature_flags.md and querying/api.md (OTLP receiver)
 - https://grafana.com/docs/tempo/latest/configuration/ ; GitHub latest-release redirects for tempo and jaeger
 
@@ -73,7 +73,7 @@ Metrics from traces: the `spanmetrics` connector turns spans into RED metrics (s
 
 - `otelcol-contrib validate` was not run (not installed). `otel-collector.yaml` was only parsed as YAML; the exact YAML key for the `otlp_http` exporter `metrics_endpoint` and `tls.insecure` follows the Alloy equivalents and the collector's HTTP client settings, not a page read for the Collector.
 - Jaeger v2 architecture statement is from memory; the Jaeger docs were not fetched.
-- Whether `batch` is formally deprecated in favor of `queue_batch` (only "new processor to replace the legacy batchprocessor" and the startup warning were read).
+- Whether `queue_batch` is a drop-in for every `batch` setting (the v0.167.0 changelog only says `batch` is deprecated for traces, metrics and logs); the template keeps `batch` and was not run against v0.167.0.
 - Tempo 3.x server/Helm install steps and TraceQL syntax were not read.
 - `spanmetrics` connector stability was read as `alpha` from a README header that may vary per signal.
 - Exact Prometheus flag semantics for delta OTLP ingestion beyond the two flag names.

@@ -30,7 +30,7 @@ Execute the task.
 
 ### ✅ Explicit error handling
 ```
-IF the task fails:
+If the task fails:
   1. Identify the cause
   2. Propose an alternative
   3. Ask for confirmation before retrying

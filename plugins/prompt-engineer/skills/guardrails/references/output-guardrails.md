@@ -1,6 +1,6 @@
 # Output Guardrails
 
-Validation AFTER LLM generation.
+Validation after LLM generation.
 
 ```
 Main LLM Output
@@ -99,10 +99,10 @@ Verifies tool calls match intent and are safe.
 ```markdown
 # Validation Rule
 
-IF user requests: {user_goal}
-AND agent wants to call: {tool_call}
+If user requests: {user_goal}
+and agent wants to call: {tool_call}
 
-THEN verify:
+then verify:
 - Is tool_call relevant to user_goal?
 - Is there a security risk?
 - Is the action proportionate?

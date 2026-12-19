@@ -30,7 +30,7 @@ related-skills: <related-skill-a>, <related-skill-b>
 
 ## Agent Workflow (MANDATORY)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before ANY implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing <domain> patterns
 2. **research-expert** - Verify latest <library> docs via Context7/Exa

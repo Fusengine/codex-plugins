@@ -118,4 +118,4 @@ The real file adds 21 more `[[skills.config]]` entries (fusecore, architecture, 
 
 ## Model/effort note
 
-Both examples use `gpt-6.2-sol` / `medium` — the `DEFAULT` tier of the Model Tier Matrix in `SKILL.md` (code executors and every agent outside the `JUDGE`, `NON_CORE` and `SECURITY` tiers). Superseded tiers for these two agents are recorded only in the Model Policy history of `docs/workflow/agents.md`.
+Both examples use `gpt-6.2-sol` / `medium` — the `DEFAULT` tier of the Model Tier Matrix in `SKILL.md` (code executors and every agent outside the `JUDGE`, `DESIGN`, `NON_CORE` and `SECURITY` tiers). Superseded tiers for these two agents are recorded only in the Model Policy history of `docs/workflow/agents.md`.

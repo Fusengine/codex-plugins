@@ -1,13 +1,13 @@
 ---
 name: generics-and-inference
-description: const type parameters, satisfies, TS 6.0 inference improvements, and TS 7.0 template-literal inference
+description: const type parameters, satisfies, TS 6.0 inference improvements, TS 7.0 template-literal inference, and TS 7.1 stricter distributive conditional types
 keywords: const type parameter, satisfies, inference, contextual sensitivity, generics
 ---
 
 # Generics, `satisfies` & Inference
 
 Load when writing generic APIs, using `satisfies`, or diagnosing why a type inferred
-wider than expected. Source: typescriptlang.org handbook + TS 6.0 / 7.0 release notes.
+wider than expected. Source: typescriptlang.org handbook + TS 6.0 / 7.x release notes.
 
 ## `const` type parameters
 
@@ -90,3 +90,28 @@ Also from 7.0: types and symbols are ordered deterministically (the 6.0
 `--stableTypeOrdering` behavior, now always on), so union order in `.d.ts` output and hovers
 may differ from 6.0. If an inference error appears or disappears, add an explicit type
 argument or annotation.
+
+## TS 7.1: distributive type parameters are checked more strictly
+
+A conditional type over a bare type parameter (`A extends ... ? X : Y`) distributes over
+unions. Inside each branch, 7.1 treats `A` as a new subtype of the original parameter, so
+it no longer satisfies a constraint written against another parameter that was not
+distributed. Code that relied on the old gap now fails:
+
+```typescript
+type Show<A extends number, B extends A> = `${B} extends ${A}`;
+
+type Broken<A extends number, B extends A> = A extends B ? never : Show<A, B>;
+//                                                                      ~
+// 7.1 error TS2344: Type 'B' does not satisfy the constraint 'A'.
+//   'B' is only assignable to the non-distributed 'A', but 'A' has been distributed here.
+
+type Fixed<A extends number, B extends A> =
+  A extends B ? never : B extends A ? Show<A, B> : never;
+
+type Result = Fixed<number, 0>; // `0 extends ${number}` (compiles on 7.1.2)
+```
+
+Fix it by dropping the constraint when it was never needed, or by adding the conditional
+check (`B extends A`) that proves it, as `Fixed` does. Source: TypeScript 7.1 announcement
+and github.com/microsoft/TypeScript/issues/63708.

@@ -154,7 +154,9 @@ export interface CreateUserFormPayload {
 export interface ApiErrorResponse {
   error: string
 }
+```
 
+```typescript
 // app/routes/users.create.tsx
 import type { ActionFunctionArgs } from '@remix-run/node'
 import { redirect, json } from '@remix-run/node'

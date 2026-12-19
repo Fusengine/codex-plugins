@@ -14,7 +14,7 @@ Base: https://developer.apple.com/documentation/foundationmodels (symbol pages b
 
 ## Overview
 
-`SystemLanguageModel` is the on-device model behind Apple Intelligence; `LanguageModelSession` is the stateful context you prompt it with. Platform pages (read 2026-11-13): `LanguageModelSession` is iOS, iPadOS, macOS, visionOS 26.0+, watchOS 27.0+, tvOS 27.0+ (tvOS page for `SystemLanguageModel` shows 27.3 beta). `SystemLanguageModel` is not listed for watchOS: Watch apps use the server model.
+`SystemLanguageModel` is the on-device model behind Apple Intelligence; `LanguageModelSession` is the stateful context you prompt it with. Platform pages (read 2026-11-13, re-read 2026-12-12): `LanguageModelSession` is iOS, iPadOS, macOS, visionOS 26.0+, watchOS 27.0+, tvOS 27.0+. `SystemLanguageModel` is listed for iOS, iPadOS, Mac Catalyst, macOS and visionOS 26.0 only; the tvOS 27.3 (beta) entry seen on 2026-11-13 is gone from the page on 2026-12-12, so do not plan on-device model code for tvOS. It is not listed for watchOS either: Watch apps use the server model.
 
 ## Check availability
 

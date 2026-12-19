@@ -2,7 +2,7 @@
 
 - [ ] Release page of the target series read (removed features, plugin changes)
 - [ ] Config backup downloaded and stored off-box
-- [ ] ZFS snapshot named (e.g. known-good) OR VM snapshot taken
+- [ ] ZFS snapshot named (e.g. known-good) or VM snapshot taken
 - [ ] Console/serial/IPMI access tested; maintenance window agreed
 - [ ] Release type is Production
 - [ ] HA: version plan for both nodes written; never leave the nodes on different versions

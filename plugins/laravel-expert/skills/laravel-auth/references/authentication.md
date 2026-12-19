@@ -13,7 +13,7 @@ related: authorization.md, sanctum.md, fortify.md
 
 Laravel authentication is built around two core concepts that work together:
 
-**Guards** determine HOW users are authenticated for each request:
+**Guards** determine how users are authenticated for each request:
 - `session` guard: Uses cookies and session storage (web apps)
 - `token` guard: Uses API tokens in headers (APIs)
 

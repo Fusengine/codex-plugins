@@ -161,7 +161,7 @@ php artisan route:list --path=api/blog
 ### Step 1: Create React Structure
 
 ```bash
-mkdir -p FuseCore/${MODULE_NAME}/Resources/React/{pages,components,hooks,stores,interfaces,schemas,i18n/locales/{fr,en}}
+mkdir -p FuseCore/${MODULE_NAME}/Resources/React/{pages,components,hooks,stores,interfaces,schemas,i18n}
 ```
 
 ### Step 2: Add Pages
@@ -170,7 +170,8 @@ Create page components in `/pages/`.
 
 ### Step 3: Add i18n
 
-Create translation files in `/i18n/locales/`.
+Create one JSON file per language in `/i18n/` (`fr.json`, `en.json`, same keys). Backend text goes in
+`FuseCore/${MODULE_NAME}/Resources/lang/<lang>.json` ([i18n.md](i18n.md)).
 
 See [ReactStructure.md template](templates/ReactStructure.md)
 

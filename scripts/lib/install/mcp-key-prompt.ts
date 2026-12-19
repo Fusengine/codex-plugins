@@ -10,22 +10,25 @@ export async function promptMissingKeys(codexHome: string, selected: Set<string>
 	const env = loadEnvFile(codexHome);
 	const missing = [...selected]
 		.map((name) => ({ name, meta: MCP_CATALOG[name] }))
-		.filter(({ meta }) => meta?.requiresApiKey && meta.apiKeyEnv)
+		.filter(({ meta }) => (meta?.requiresApiKey || meta?.optionalApiKey) && meta.apiKeyEnv)
 		.filter(({ meta }) => !env[meta.apiKeyEnv!]);
 
 	if (missing.length === 0) return;
 
 	p.note(
-		missing.map(({ meta }) => `  ${meta.apiKeyEnv}`).join("\n"),
-		`${missing.length} API key(s) required`,
+		missing.map(({ meta }) => `  ${meta.apiKeyEnv}${meta.optionalApiKey ? " (optional)" : ""}`).join("\n"),
+		`${missing.length} API key(s) not set`,
 	);
 
 	let changes = 0;
 	for (const { name, meta } of missing) {
-		const value = await p.text({
-			message: meta.apiKeyEnv!,
-			placeholder: meta.apiKeyUrl ?? `${name} — ${meta.description}`,
-		});
+		// An optional key is masked and may stay empty (the user then signs in from the client).
+		const value = meta.optionalApiKey
+			? await p.password({ message: `${meta.apiKeyEnv} (optional, Enter to skip — ${meta.apiKeyUrl ?? name})` })
+			: await p.text({
+					message: meta.apiKeyEnv!,
+					placeholder: meta.apiKeyUrl ?? `${name} — ${meta.description}`,
+				});
 		if (p.isCancel(value)) break;
 		const v = (value ?? "").trim();
 		if (v) {

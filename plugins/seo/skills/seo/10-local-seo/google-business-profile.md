@@ -28,7 +28,7 @@ description: Google Business Profile optimization guide
 ✅ Regular AND special hours (holidays)
 ```
 
-### 2. Categories (CRITICAL)
+### 2. Categories (critical)
 
 ```text
 ✅ Primary category = CORE business activity
@@ -167,7 +167,7 @@ https://example.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp
 
 ---
 
-## AI Signals 2026 (NEW)
+## AI Signals 2026 (new)
 
 ### Preparation for AI Overviews
 

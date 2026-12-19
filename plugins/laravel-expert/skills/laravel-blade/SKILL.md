@@ -15,9 +15,9 @@ HTMX-style partial updates.
 
 # Laravel Blade
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing views, components structure
 2. **research-expert** - Verify latest Blade docs via Context7
@@ -91,7 +91,7 @@ Simple page structure?
 
 ## Reference Guide
 
-### Concepts (WHY & Architecture)
+### Concepts (Why & Architecture)
 
 | Topic | Reference | When to Consult |
 |-------|-----------|-----------------|
@@ -209,7 +209,7 @@ class Alert extends Component
 ## Laravel 13 Notes
 
 ### Controller attributes `#[Middleware]` and `#[Authorize]`
-Laravel 13 supports PHP attributes on controller classes AND methods to declare middleware and authorization (replaces `__construct` middleware boilerplate).
+Laravel 13 supports PHP attributes on controller classes and methods to declare middleware and authorization (replaces `__construct` middleware boilerplate).
 
 ```php
 use Illuminate\Routing\Attributes\Controllers\Middleware;

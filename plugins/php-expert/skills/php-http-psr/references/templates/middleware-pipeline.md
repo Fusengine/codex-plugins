@@ -78,7 +78,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Throwable;
 
 /**
- * Wraps the whole pipeline so a response is ALWAYS produced.
+ * Wraps the whole pipeline so a response is always produced.
  * Composes a ResponseFactoryInterface to stay implementation-agnostic (PSR-15 §1.3).
  */
 final class ErrorHandlerMiddleware implements MiddlewareInterface
@@ -124,7 +124,7 @@ final class AuthMiddleware implements MiddlewareInterface
         $token = $request->getHeaderLine('Authorization');
 
         if ($token === '') {
-            // Short-circuit: return a response WITHOUT calling $handler.
+            // Short-circuit: return a response without calling $handler.
             return $this->responseFactory->createResponse(401);
         }
 
@@ -184,7 +184,7 @@ $request = $creator->fromGlobals();              // PSR-7 ServerRequest from sup
 
 $pipeline = new Dispatcher(
     queue: [
-        new ErrorHandlerMiddleware($psr17),      // MUST be first
+        new ErrorHandlerMiddleware($psr17),      // must be first
         new AuthMiddleware($psr17),
     ],
     final: new HelloHandler($psr17),

@@ -6,7 +6,7 @@ Service / SLO: <link>  Default severity: <SEV-n>      Alert: <alert name> (annot
 ## When to use
 
 - Trigger: <alert or situation, what the user or monitor sees>
-- This is NOT: <similar situations with other runbooks>
+- This is not: <similar situations with other runbooks>
 
 ## Impact
 

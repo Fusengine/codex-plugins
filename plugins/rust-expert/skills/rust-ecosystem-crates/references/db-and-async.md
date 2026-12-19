@@ -51,10 +51,10 @@ Selection criteria in order of usual weight:
 use axum::{routing::get, Router};
 
 #[tokio::main]
-async fn main() {
+async fn main() -> std::io::Result<()> {
     let app = Router::new().route("/health", get(|| async { "ok" }));
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+    axum::serve(listener, app).await
 }
 ```
 
@@ -64,13 +64,13 @@ async fn main() {
 
 ## Best Practices
 
-### DO
+### Do
 - Pick sqlx when you want async + SQL you can see and check
 - Enable only the sqlx driver feature you use (`postgres`, `mysql`, `sqlite`)
 - Share one `tokio` runtime between axum (server) and reqwest (client)
 - Run `sqlx` in offline mode (`SQLX_OFFLINE=true` + `.sqlx/`) so CI needs no live DB
 
-### DON'T
+### Don't
 - Reach for diesel expecting async-native without `diesel-async`
 - Assume sea-orm checks queries at compile time (it does not)
 - Spin up a second async runtime for the HTTP client

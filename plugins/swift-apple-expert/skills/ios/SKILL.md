@@ -15,9 +15,9 @@ Best practices: build before every commit, iterate on the simulator first, alway
 
 iOS-specific development with XcodeBuildMCP automation tools.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Analyze existing iOS patterns
 2. **research-expert** - Verify latest iOS 27.2 docs via Context7/Exa

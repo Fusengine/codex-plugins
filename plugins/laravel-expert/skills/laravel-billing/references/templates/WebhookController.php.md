@@ -260,7 +260,7 @@ class HandleSubscriptionCanceled
 {
     public function handle(SubscriptionCanceled $event): void
     {
-        $billable = $event->billable;
+        $billable = $event->subscription->billable;
 
         Mail::to($billable->email)->queue(new CancellationEmail());
 

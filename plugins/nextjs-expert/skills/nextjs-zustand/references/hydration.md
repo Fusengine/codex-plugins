@@ -32,14 +32,18 @@ export function ThemeToggle() {
 ## Solution 1: skipHydration + Manual Rehydrate
 
 ```typescript
-// modules/cores/stores/settings.store.ts
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-
-interface SettingsState {
+// modules/cores/interfaces/settings-state.interface.ts
+export interface SettingsState {
   theme: 'light' | 'dark'
   setTheme: (theme: 'light' | 'dark') => void
 }
+```
+
+```typescript
+// modules/cores/stores/settings.store.ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { SettingsState } from '../interfaces/settings-state.interface'
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
@@ -64,8 +68,10 @@ import { useSettingsStore } from '../stores/settings.store'
 
 export function StoreInitializer() {
   useEffect(() => {
-    // Manually rehydrate after mount
-    useSettingsStore.persist.rehydrate()
+    // Manually rehydrate after mount. Since zustand 5.1.0 rehydrate() returns
+    // a Promise<void>: await it (or chain .then) when later code needs the
+    // hydrated state, and use onFinishHydration / hasHydrated() for UI gating.
+    void useSettingsStore.persist.rehydrate()
   }, [])
 
   return null
@@ -97,15 +103,21 @@ export default function RootLayout({
 ## Solution 2: Hydration Guard Component
 
 ```typescript
-// modules/cores/components/HydrationGuard.tsx
-'use client'
+// modules/cores/interfaces/hydration-guard.interface.ts
+import type { ReactNode } from 'react'
 
-import { useState, useEffect, type ReactNode } from 'react'
-
-interface HydrationGuardProps {
+export interface HydrationGuardProps {
   children: ReactNode
   fallback?: ReactNode
 }
+```
+
+```typescript
+// modules/cores/components/HydrationGuard.tsx
+'use client'
+
+import { useState, useEffect } from 'react'
+import type { HydrationGuardProps } from '../interfaces/hydration-guard.interface'
 
 export function HydrationGuard({
   children,
@@ -194,16 +206,20 @@ export function ThemeToggle() {
 ## Solution 4: onRehydrateStorage Callback
 
 ```typescript
-// modules/cores/stores/auth.store.ts
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-
-interface AuthState {
+// modules/cores/interfaces/auth-state.interface.ts
+export interface AuthState {
   token: string | null
   isHydrated: boolean
   setToken: (token: string | null) => void
   setHydrated: (hydrated: boolean) => void
 }
+```
+
+```typescript
+// modules/cores/stores/auth.store.ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { AuthState } from '../interfaces/auth-state.interface'
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -225,10 +241,10 @@ export const useAuthStore = create<AuthState>()(
 ```
 
 ```typescript
-// modules/auth/src/components/AuthGuard.tsx
+// modules/auth/components/AuthGuard.tsx
 'use client'
 
-import { useAuthStore } from '../stores/auth.store'
+import { useAuthStore } from '../src/stores/auth.store'
 import { Skeleton } from '@/modules/cores/shadcn/components/ui/skeleton'
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {

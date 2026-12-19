@@ -8,12 +8,11 @@ description: Branch naming convention and 2025 branching best practices for APEX
 ## Branch Naming
 
 ```text
-feature/ISSUE-123-short-description
-fix/ISSUE-456-bug-name
-hotfix/ISSUE-789-urgent-fix
-refactor/ISSUE-321-cleanup
-docs/ISSUE-654-readme
-test/ISSUE-987-coverage
+feat/short-description
+fix/bug-name
+refactor/cleanup
+docs/readme
+test/coverage
 ```
 
 ## Best Practices (2025)

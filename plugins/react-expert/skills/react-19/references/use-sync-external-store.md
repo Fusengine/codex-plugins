@@ -40,7 +40,7 @@ Subscribe to external data sources while supporting:
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 | Bad | Why | Use Instead |
 |-----|-----|-------------|

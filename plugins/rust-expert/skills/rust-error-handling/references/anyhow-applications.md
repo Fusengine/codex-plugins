@@ -15,6 +15,8 @@ type, denying callers the ability to match).
 anyhow = "1"
 ```
 
+Resolve to anyhow >= 1.0.103: earlier versions have an unsound `downcast_mut` (RUSTSEC-2026-0190).
+
 ## Result and propagation
 
 Use `anyhow::Result<T>` (alias for `Result<T, anyhow::Error>`) as the return type of

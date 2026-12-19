@@ -1,5 +1,5 @@
 name = "seo-images"
-description = "Use when: auditing alt text, filenames, formats (WebP/AVIF), lazy loading, responsive sizing, or ImageObject schema. Do NOT use for: general schema (use seo-schema)."
+description = "Use when: auditing alt text, filenames, formats (WebP/AVIF), lazy loading, responsive sizing, or ImageObject schema. Do not use for: general schema (use seo-schema)."
 model = "gpt-6.1-terra"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -56,10 +56,11 @@ Parallelizable expert for image SEO.
 ### Score: N/10
 ```
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
 - **Batch, don't loop** — `screenshot {viewports, colorScheme}` in one call for responsive + dark mode checks.
 - **Deterministic extraction** — `browser_extract` over manual parsing.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: visual-design).
 '''
 

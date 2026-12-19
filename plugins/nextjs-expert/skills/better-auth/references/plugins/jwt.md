@@ -17,14 +17,7 @@ related: plugins/bearer.md
 - Stateless token validation
 - Cross-domain authentication
 
-## Why JWT
-
-| Session lookup | JWT |
-|----------------|-----|
-| DB query each request | No DB needed |
-| Centralized validation | Distributed |
-| Single point of failure | Decentralized |
-| Stateful | Stateless |
+A JWT checked offline stays valid until it expires (`expirationTime`, 15 minutes below), even after the session is revoked or the user is banned: keep the lifetime short.
 
 ## Installation
 
@@ -49,10 +42,12 @@ export const authClient = createAuthClient({ plugins: [jwtClient()] })
 ## Get JWT Token
 
 ```typescript
-const { jwt } = authClient
-const token = await jwt.getToken()
+const { data } = await authClient.token()
+const token = data?.token
 // eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
+
+On the server: `await auth.api.getToken({ headers: await headers() })`. The token is also returned in the `set-auth-jwt` response header of `getSession` calls.
 
 ## JWKS Endpoint
 
@@ -65,18 +60,15 @@ Returns public keys for token verification.
 ## Verify Token (External)
 
 ```typescript
-import jwt from "jsonwebtoken"
-import jwksClient from "jwks-rsa"
+import { createRemoteJWKSet, jwtVerify } from "jose"
 
-const client = jwksClient({ jwksUri: "https://yourapp.com/api/auth/jwks" })
+const JWKS = createRemoteJWKSet(new URL("https://yourapp.com/api/auth/jwks"))
 
-function getKey(header, callback) {
-  client.getSigningKey(header.kid, (err, key) => callback(null, key.getPublicKey()))
-}
-
-jwt.verify(token, getKey, { algorithms: ["RS256"] }, (err, decoded) => {
-  console.log(decoded)
+const { payload } = await jwtVerify(token, JWKS, {
+  issuer: "yourapp.com",
+  audience: "yourapp"
 })
+console.log(payload)
 ```
 
 ## Configuration
@@ -84,7 +76,7 @@ jwt.verify(token, getKey, { algorithms: ["RS256"] }, (err, decoded) => {
 ```typescript
 jwt({
   jwks: { keyPairConfig: { alg: "RS256" } },  // or ES256, EdDSA
-  jwt: { expiresIn: "15m", issuer: "yourapp.com", audience: "yourapp" }
+  jwt: { expirationTime: "15m", issuer: "yourapp.com", audience: "yourapp" }
 })
 ```
 
@@ -93,10 +85,13 @@ jwt({
 ```typescript
 jwt({
   jwt: {
-    customClaims: async (user, session) => ({
-      role: user.role,
-      permissions: user.permissions
+    definePayload: ({ user }) => ({
+      id: user.id,
+      email: user.email,
+      role: user.role
     })
   }
 })
 ```
+
+`definePayload` receives `{ user, session }` and returns the payload; use `getSubject` to change the `sub` claim (default `user.id`).

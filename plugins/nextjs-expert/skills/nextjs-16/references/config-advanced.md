@@ -86,7 +86,16 @@ const nextConfig = {
 }
 ```
 
+## Request Insights (16.5, experimental)
+Shows where a slow App Router request spends its time in development: `next dev` keeps the 500 most recent requests in memory, and Next.js DevTools shows the compilation, module loading, data fetching and rendering times of the selected one. Source: https://nextjs.org/blog/next-16-5
+```typescript
+const nextConfig = {
+  experimental: { requestInsights: true },
+}
+```
+
 ## Output Configuration
+Never set `distDir` inside `public/` or any other statically served directory: private build artifacts and the Server Action encryption key become downloadable (GHSA-rq6j-fh97-5944). The default `.next` is safe.
 ```typescript
 const nextConfig = {
   output: 'standalone',           // or 'export' for static

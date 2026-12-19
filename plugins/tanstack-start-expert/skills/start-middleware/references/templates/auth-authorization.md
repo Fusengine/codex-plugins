@@ -81,11 +81,16 @@ When a client middleware sends an id, verify membership before trusting it:
 import { createMiddleware } from '@tanstack/react-start'
 import { z } from 'zod'
 import { authMiddleware } from './auth'
+import { getActiveWorkspaceId } from '~/lib/workspace' // your client-side source (store, URL, localStorage)
 
 export const workspaceMiddleware = createMiddleware({ type: 'function' })
   .middleware([authMiddleware]) // session is server-trusted
-  .client(async ({ next, context }) =>
-    next({ sendContext: { workspaceId: context.workspaceId } }),
+  .client(async ({ next }) =>
+    // The client has no `context.workspaceId`: read the id from where the UI keeps it.
+    // .client() also runs during SSR, where localStorage does not exist. A `typeof window` guard
+    // only avoids the ReferenceError: it sends null, which the server's uuid check rejects (500 in a loader).
+    // For SSR loaders, keep the id in a cookie read on both sides (createIsomorphicFn), or set `ssr: false` on the route.
+    next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {
     const workspaceId = z.string().uuid().parse(context.workspaceId) // 1. shape

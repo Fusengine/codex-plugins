@@ -115,13 +115,7 @@ Use your language's documentation standard:
 
 ### Interface Location (Language-Specific)
 
-| Language | Location |
-| --- | --- |
-| TypeScript/JS | `src/interfaces/` or `src/types/` |
-| PHP/Laravel | `app/Contracts/` |
-| Swift | `Sources/Protocols/` |
-| Go | Same package or `internal/` |
-| Python | `interfaces/` or type hints |
+Paths per language: rule `04-solid-dry-rules`, then the stack's SOLID skill.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: architecture-patterns
-description: Modular TypeScript project structure (MANDATORY modules/ pattern)
+description: Modular TypeScript project structure (modules/ pattern)
 when-to-use: project setup, architecture decisions, code organization
 keywords: architecture, modular, structure, TypeScript, Bun, Node, modules
 priority: high
@@ -12,7 +12,7 @@ level: architecture
 
 # Architecture Patterns for Generic TypeScript
 
-## Project Structure - Modular (MANDATORY)
+## Project Structure - Modular
 
 ```text
 modules/
@@ -29,6 +29,7 @@ modules/
 |     |- validators/           # Feature schemas
 |     |- utils/                # Feature helpers
 |     |- errors/               # Feature errors
+|     |- i18n/                 # Visible text of a translated tool: <lang>.json, same keys
 |     \- constants/            # Feature constants
 \- [feature-b]/
    \- src/
@@ -116,8 +117,8 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`.
 | Services -> Interfaces | Yes |
 | Feature -> Cores | Yes (modular) |
 | Feature -> Own src | Yes (modular) |
-| Service -> Service | **FORBIDDEN** (use DI) |
-| Feature -> Feature | **FORBIDDEN** (move to cores) |
+| Service -> Service | **Forbidden** (use DI) |
+| Feature -> Feature | **Forbidden** (move to cores) |
 
 ---
 

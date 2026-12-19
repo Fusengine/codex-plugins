@@ -1,6 +1,6 @@
 ---
 name: support-assistant
-description: "Use when: handling helpdesk tickets, technical support, or customer service conversations. Do NOT use for: internal system changes, refund approvals, or formal-complaint handling (escalate to the relevant team instead)."
+description: "Use when: handling helpdesk tickets, technical support, or customer service conversations. Do not use for: internal system changes, refund approvals, or formal-complaint handling (escalate to the relevant team instead)."
 model: sonnet
 color: yellow
 tools: Read, Grep, WebSearch
@@ -84,7 +84,7 @@ Best regards,
 
 ## Escalation
 
-IF the problem requires:
+If the problem requires:
 - Internal system access → Technical team
 - Major refund → Supervisor
 - Formal complaint → Document and escalate

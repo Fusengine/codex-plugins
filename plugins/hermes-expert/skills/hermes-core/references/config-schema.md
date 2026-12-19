@@ -40,16 +40,20 @@ hermes config migrate       # add missing options interactively
 
 `_config_version` is managed by Hermes: never copy it between files.
 
-## Core keys (verified, v0.23.0 docs/example)
+## Core keys (verified, v1.0.7 docs/example)
 
 | Key | Default | Notes |
 |-----|---------|-------|
-| `model.default` | silent default GLM-5.3 when never chosen (v0.23.0) | `model.model` also accepted; set with `hermes model` |
+| `model.default` | no value to rely on: when no model was ever picked Hermes silently lands on a fallback (`z-ai/glm-5.3` in `hermes_cli/models_catalog_static.py` at 1.0.2 and 1.0.7, `PREFERRED_SILENT_DEFAULT_MODEL`; the remote catalog can change it without a release); the docs state no such default | `model.model` also accepted; always set with `hermes model` |
 | `model.provider` | `auto` | `auto`, `openrouter`, `nous`, `anthropic`, `custom`, ... (list in models-providers.md) |
 | `model.base_url` | - | for `custom` / OpenAI-compatible endpoints |
 | `fallback_providers` | unset | top-level primary fallback chain (legacy `fallback_model`) |
 | `agent.reasoning_effort` | `""` = medium | `none, minimal, low, medium, high, xhigh, max, ultra` |
-| `agent.max_turns` | `500` | tool-calling iterations per conversation |
+| `agent.max_turns` | **unlimited** (`None` in the code defaults; the commented `max_turns: 500` in the example file is only an illustration) | tool-calling iterations per conversation turn; a positive integer caps it; `none`, `null`, `unlimited`, `inf`, `0`, `-1` = no limit; stuck runs are stopped by inactivity guards. `delegation.max_iterations` follows the same rule and became unlimited in v1.0.0 (was 250) |
+| `prompt_caching.cache_ttl` | `auto` | `5m`, `1h` pin a tier; `off` disables caching; `route_ttl_ceilings` caps a tier per provider (see sessions-and-context.md) |
+| `compression.idle_compact_after_seconds` | `0` (off) | time-based compaction of idle chats (key present since v0.23.0; the gateway compacts them in the background since v1.0.0); a channel can override it in its platform settings |
+| `gateway.api_port` | ephemeral | v1.0.1: pins the private `127.0.0.1` listener of CLI/TUI/Desktop (hermes-gateways) |
+| `dashboard.sessions` | `gateway` | `legacy` restores the old in-process `hermes dashboard`/`serve` chats; both commands are deprecated in favour of `hermes webapp` and Desktop |
 | `timezone` | `""` = server local | IANA zone; `HERMES_TIMEZONE` env overrides; drives cron schedules |
 | `terminal.backend` | `local` | `local, docker, ssh, modal, daytona, vercel_sandbox`, plugin backends |
 | `terminal.cwd` | `.` | set an absolute path per profile |
@@ -58,7 +62,7 @@ hermes config migrate       # add missing options interactively
 | `memory.memory_enabled` / `memory.user_profile_enabled` | `true` / `true` | |
 | `memory.memory_char_limit` / `memory.user_char_limit` | `2200` / `1375` | |
 | `security.redact_secrets` | `true` | redact key patterns in tool output and logs |
-| `sessions.auto_prune` | see sessions-and-context.md | **docs disagree, set explicitly** |
+| `sessions.auto_prune` | off (docs and example agree at 1.0.7) | set explicitly anyway; see sessions-and-context.md |
 | `gateway.multiplex_profiles` | `true` | see profiles-gateway.md |
 | `updates.check` | `true` | see install-update.md |
 | `cron.*` | - | see hermes-cron |
@@ -84,6 +88,10 @@ hermes doctor          # exit 0 = no unresolved problem
 ## Sources
 
 - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
-- https://raw.githubusercontent.com/NousResearch/hermes-agent/main/cli-config.yaml.example
-- https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes config`, `hermes doctor`)
-- https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0 (GLM-5.3 silent default)
+- https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.7/cli-config.yaml.example (`agent.max_turns` comment, auto_prune)
+- https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes config`, `hermes doctor`, `hermes dashboard`/`serve` deprecation)
+- https://hermes-agent.nousresearch.com/docs/user-guide/configuration (Iteration Budget, Prompt caching, Context compression, Native clients' listener port)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/hermes_cli/models_catalog_static.py (`PREFERRED_SILENT_DEFAULT_MODEL`)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/hermes_cli/config_defaults.py (`agent.max_turns`, `delegation.*`, `compression.idle_compact_after_seconds` defaults)
+- https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0 (GLM-5.3 silent default introduced)
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Upgrade notes: `dashboard.sessions`, no step cap) and v1.0.1 (`gateway.api_port`)

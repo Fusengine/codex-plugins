@@ -54,7 +54,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 ```typescript
 // app/routes.tsx
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type LoaderFunctionArgs } from 'react-router-dom'
 import { prisma } from './db.server'
 
 // Loader for fetching data
@@ -70,13 +70,10 @@ export async function getUsersLoader() {
 }
 
 // Dynamic route loader
-export async function getUserLoader({
-  params,
-}: {
-  params: { id: string }
-}) {
+export async function getUserLoader({ params }: LoaderFunctionArgs) {
+  // route params are `string | undefined` in the loader types
   const user = await prisma.user.findUnique({
-    where: { id: params.id },
+    where: { id: params.id! },
     include: { posts: true },
   })
 
@@ -217,9 +214,9 @@ export function UserForm() {
   const navigation = useNavigation()
   const isSubmitting = navigation.state === 'submitting'
 
-  async function handleSubmit(
-    formData: FormData
-  ) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
     const data = {
       name: formData.get('name'),
       email: formData.get('email'),

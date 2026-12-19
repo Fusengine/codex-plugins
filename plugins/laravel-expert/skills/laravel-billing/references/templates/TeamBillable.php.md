@@ -90,11 +90,12 @@ class TeamSeatService
             $user->team_id = $team->id;
             $user->save();
 
-            // Update subscription quantity
+            // Update subscription quantity. Pass the price: Stripe has no subscription-level
+            // quantity, so Cashier then updates the subscription item.
             $subscription = $team->subscription('team-plan');
             $newSeats = $team->users()->count();
 
-            $subscription->updateQuantity($newSeats);
+            $subscription->updateQuantity($newSeats, config('billing.prices.team_seat'));
         });
     }
 
@@ -112,7 +113,7 @@ class TeamSeatService
             $newSeats = max(1, $team->users()->count());
 
             // No proration on removal (keep until end of period)
-            $subscription->noProrate()->updateQuantity($newSeats);
+            $subscription->noProrate()->updateQuantity($newSeats, config('billing.prices.team_seat'));
         });
     }
 
@@ -135,21 +136,23 @@ class TeamSeatService
             return ['change' => 0, 'amount' => 0];
         }
 
-        $invoice = \Stripe\Invoice::upcoming([
+        $invoice = $team->stripe()->invoices->createPreview([
             'customer' => $team->stripe_id,
             'subscription' => $subscription->stripe_id,
-            'subscription_items' => [[
-                'id' => $subscription->items->first()->stripe_id,
-                'quantity' => $newQuantity,
-            ]],
+            'subscription_details' => [
+                'items' => [[
+                    'id' => $subscription->items->first()->stripe_id,
+                    'quantity' => $newQuantity,
+                ]],
+            ],
         ]);
 
         return [
             'change' => $newQuantity - $current,
             'amount' => $invoice->total / 100,
             'description' => $newQuantity > $current
-                ? "Adding {$newQuantity - $current} seat(s)"
-                : "Removing {$current - $newQuantity} seat(s)",
+                ? 'Adding ' . ($newQuantity - $current) . ' seat(s)'
+                : 'Removing ' . ($current - $newQuantity) . ' seat(s)',
         ];
     }
 }
@@ -165,6 +168,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Team;
+use App\Models\User;
 use App\Services\TeamSeatService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -201,8 +205,11 @@ class TeamController extends Controller
             'email' => ['required', 'email', 'exists:users,email'],
         ]);
 
-        $team = $request->user()->team;
-        $user = User::where('email', $validated['email'])->first();
+        $team = $this->ownedTeam($request);
+        $user = User::where('email', $validated['email'])->firstOrFail();
+
+        // Never take a user away from another team
+        abort_if($user->team_id !== null, 422, 'User already belongs to a team');
 
         if (!$team->canAddMember()) {
             return response()->json([
@@ -222,7 +229,10 @@ class TeamController extends Controller
 
     public function removeMember(Request $request, User $user): JsonResponse
     {
-        $team = $request->user()->team;
+        $team = $this->ownedTeam($request);
+
+        // Only a member of this same team can be removed
+        abort_unless($user->team_id === $team->id, 404);
 
         $this->seatService->removeMember($team, $user);
 
@@ -242,6 +252,18 @@ class TeamController extends Controller
         $preview = $this->seatService->previewSeatChange($team, $validated['seats']);
 
         return response()->json($preview);
+    }
+
+    /**
+     * The caller's team, only when the caller is its owner.
+     */
+    private function ownedTeam(Request $request): Team
+    {
+        $team = $request->user()->team;
+
+        abort_unless($team?->owner_id === $request->user()->id, 403);
+
+        return $team;
     }
 }
 ```
@@ -306,3 +328,16 @@ return new class extends Migration
     }
 };
 ```
+
+## Cashier setup for a Team
+
+Cashier assumes the billable model is `User`. With `Team` as the billable model:
+
+```php
+// app/Providers/AppServiceProvider.php, boot()
+Cashier::useCustomerModel(Team::class);
+```
+
+- In the published `subscriptions` migration, change `user_id` to `team_id` (the key follows the billable model).
+- Add the seat price to `config/billing.php`: `'prices' => ['team_seat' => env('STRIPE_PRICE_TEAM_SEAT')]`.
+- The `users` table needs no Cashier customer columns, the `teams` table above has them.

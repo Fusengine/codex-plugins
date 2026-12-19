@@ -13,15 +13,24 @@ Covers `[locale]`-prefixed routing, localized navigation components (Link, redir
 
 Complete i18n solution with next-intl or DIY dictionary approach.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing i18n setup and message files
 2. **research-expert** - Verify latest next-intl docs via Context7/Exa
 3. **mcp__context7__query-docs** - Check locale config and patterns
 
 After implementation, run **sniper** for validation.
+
+## Versions
+
+Pinned versions:
+
+```yaml
+next-intl: 4.17
+nextjs: 16
+```
 
 ---
 
@@ -65,19 +74,18 @@ Lightweight approach using dynamic imports for simple translation needs. Good fo
 
 ### Module Structure
 
-All i18n code organized in `modules/cores/i18n/`:
+Visible text never sits in the code: one JSON file per language in each module, same keys in every
+language. The languages are the project's (`en`, `fr` below are an example).
 
-- **config/** - Routing configuration, locale definitions
-- **interfaces/** - TypeScript types for messages and locales
-- **services/** - Request handlers, message loaders
-- **messages/** - JSON translation files per locale
+- `modules/[feature]/src/i18n/<lang>.json` - text of one module (next-intl namespace = module name)
+- `modules/cores/i18n/<lang>.json` - shared text (namespace `common`)
+- `modules/cores/i18n/src/config/routing.ts` - locales and default locale
+- `modules/cores/i18n/src/services/load-messages.ts` - merges the files of the current language (`import.meta.glob`, Next.js 16.3+ with Turbopack; a list of loaders below that)
+- `global.d.ts` - typed keys (`AppConfig`), one line per module
+- `proxy.ts` - locale detection and redirect logic
+- `scripts/check/i18n-keys.ts` - same keys in every language ([messages-validation.md](references/messages-validation.md))
 
-### File Locations
-
-- `src/modules/cores/i18n/src/config/routing.ts` - Locale routing config
-- `src/modules/cores/i18n/messages/en.json` - English translations
-- `src/modules/cores/i18n/messages/es.json` - Spanish translations
-- `proxy.ts` - Locale detection and redirect logic
+Full setup: [installation.md](references/installation.md).
 
 ---
 
@@ -88,7 +96,7 @@ All i18n code organized in `modules/cores/i18n/`:
 All routes prefixed with `[locale]` dynamic segment:
 
 - `/en/about` → English about page
-- `/es/about` → Spanish about page
+- `/fr/about` → French about page
 - `/` → Redirects to default locale
 
 ### Navigation Components
@@ -139,7 +147,7 @@ Use localized navigation from next-intl for automatic locale handling:
 ## Best Practices
 
 1. **Type-safe keys** - Use TypeScript for message key autocompletion
-2. **Namespace messages** - Organize by feature/page for maintainability
+2. **One namespace per module** - the module's own JSON file; no hardcoded visible text in components
 3. **Server-first** - Load translations on server, avoid client bundles
 4. **SEO hreflang** - Add alternate links for all locales
 5. **RTL support** - Use `dir` attribute for right-to-left languages

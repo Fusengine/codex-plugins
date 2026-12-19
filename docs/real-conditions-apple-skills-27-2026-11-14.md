@@ -13,7 +13,7 @@ Scope: the uncommitted working tree of branch `docs/apple-skills-27` (change und
 | Installed | 27 plugins scanned, `plugin installation verified`, 40 agents, 35 commands, **94 plugin hooks trusted** (`[hooks.state]` entries in config.toml = 94), swift-apple-expert cache version `1.1.40`, ai-pilot `1.2.63` |
 | Date | 2026-11-14, 22:21 to 22:27 CET |
 
-`$A` = `/private/tmp/claude-501/-Users-brunoazoulay-Labo-docker-lab-dev-local-Dev-ai-codex-codex-plugins/1806af80-4ee7-4c63-961a-217c6489fa4a/scratchpad/apple27`
+`$A` = `/private/tmp/claude-501/<encoded-codex-repo>/1806af80-4ee7-4c63-961a-217c6489fa4a/scratchpad/apple27`
 
 ## Method and deviations
 

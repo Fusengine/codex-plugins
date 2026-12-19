@@ -22,13 +22,13 @@ src/
 │   │           ├── guards.ts        # Reusable guards
 │   │           └── context.ts       # Auth context
 │   └── auth/
+│       ├── components/
+│       │   └── LoginForm.tsx
 │       ├── src/
 │       │   ├── interfaces/
 │       │   │   └── credentials.interface.ts
-│       │   ├── queries/
-│       │   │   └── auth.mutations.ts
-│       │   └── components/
-│       │       └── LoginForm.tsx
+│       │   └── queries/
+│       │       └── auth.mutations.ts
 │       └── index.ts
 └── routes/
     ├── __root.tsx
@@ -348,12 +348,20 @@ function UsersPage() {
 ## Login Form Component
 
 ```typescript
-// src/modules/auth/src/components/LoginForm.tsx
-import { useState } from 'react'
+// src/modules/auth/src/interfaces/login-form.interface.ts
 
-interface LoginFormProps {
+/**
+ * Login form props.
+ */
+export interface LoginFormProps {
   onSubmit: (email: string, password: string) => Promise<void>
 }
+```
+
+```typescript
+// src/modules/auth/components/LoginForm.tsx
+import { useState } from 'react'
+import type { LoginFormProps } from '../src/interfaces/login-form.interface'
 
 /**
  * Login form component.
@@ -422,6 +430,6 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
 ```typescript
 // src/modules/auth/index.ts
-export { LoginForm } from './src/components/LoginForm'
+export { LoginForm } from './components/LoginForm'
 export type { Credentials } from './src/interfaces/credentials.interface'
 ```

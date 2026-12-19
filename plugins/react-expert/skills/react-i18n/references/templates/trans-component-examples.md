@@ -6,7 +6,7 @@ Rich text translations with embedded React components.
 
 ## Translation File
 
-### public/locales/en/common.json
+### src/modules/cores/i18n/en.json
 
 ```json
 {

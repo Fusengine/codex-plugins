@@ -1,4 +1,4 @@
-# Hermes Agent 0.23.0 - profile_routes backend (official advanced-delegation plugin required).
+# Hermes Agent 1.0.7 - profile_routes backend (official advanced-delegation plugin required).
 # Each child runs AS a listed profile: that profile's model, credentials, skills,
 # SOUL.md and terminal policy. Only list profiles whose keys you accept to lend.
 # Profiles must exist first: hermes profile create <name> --description "..."

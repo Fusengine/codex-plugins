@@ -50,7 +50,7 @@ import '@testing-library/jest-dom'
 
 ## Component Test
 ```typescript
-// modules/ui/components/__tests__/Button.test.tsx
+// modules/cores/components/__tests__/Button.test.tsx
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Button } from '../Button'
 

@@ -107,10 +107,7 @@ import {
 import { Button } from '@/modules/cores/shadcn/components/ui/button'
 import { cn } from '@/modules/cores/lib/utils'
 
-interface DateRange {
-  from?: Date
-  to?: Date
-}
+import type { DateRange } from 'react-day-picker' // `from` is required (may be undefined), `to` optional
 
 /** Two-month range picker in a popover. */
 export function DateRangePicker() {
@@ -482,6 +479,11 @@ export function CalendarForm() {
 React Aria (`aria-*`) ships a different Calendar (React Aria `Calendar`, `@internationalized/date`):
 `value`/`onChange` with `CalendarDate` instead of `mode`/`selected`/`onSelect` — see
 `shadcn docs calendar --base aria` and its `date-picker` page.
+
+UI SDK (`ui-sdk-*`, beta) also ships its own Calendar, not react-day-picker: no `selected` / `onSelect`;
+`mode` is `single` (default), `multiple` or `range`, and `value` / `onValueChange` take ISO date strings
+(`"2026-12-03"`), with `todayDate()` from `@ui-sdk/react/date` (source:
+https://raw.githubusercontent.com/shadcn-ui/ui/main/skills/shadcn/rules/ui-sdk.md).
 
 ## Dependencies
 

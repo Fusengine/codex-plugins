@@ -74,7 +74,7 @@ import viteReact from '@vitejs/plugin-react'
 // pnpm add -D @cloudflare/vite-plugin wrangler
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: 'ssr' } }), // BEFORE tanstackStart
+    cloudflare({ viteEnvironment: { name: 'ssr' } }), // Before tanstackStart
     tanstackStart(),
     viteReact(),
   ],
@@ -145,7 +145,7 @@ tanstackStart({
 
 ## Notes
 
-- Cloudflare plugin MUST precede `tanstackStart()`; other adapters are order-tolerant.
+- Cloudflare plugin must precede `tanstackStart()`; other adapters are order-tolerant.
 - The Nitro `nitro/vite` plugin is under active development — pin versions and report repros.
 - For Vercel, follow the Nitro setup; Vercel auto-detects the framework (`vercel.json` with `"framework": "tanstack-start"` makes it explicit). Render uses the same Nitro setup plus a `render.yaml` Blueprint with `NITRO_PRESET=render-com`.
 - Prerendering also works with the Rsbuild plugin (`@tanstack/react-start/plugin/rsbuild`) using the same `prerender` shape.

@@ -34,7 +34,7 @@ import { defineRouting } from 'next-intl/routing'
 import { createNavigation } from 'next-intl/navigation'
 
 export const routing = defineRouting({
-  locales: ['en', 'es', 'de'],
+  locales: ['en', 'fr'], // the project's languages: one <lang>.json per module for each
   defaultLocale: 'en'
 })
 
@@ -70,7 +70,7 @@ import { routing } from '@/modules/cores/i18n/src/config/routing'
 export default createMiddleware(routing)
 
 export const config = {
-  matcher: ['/', '/(es|en|de)/:path*']
+  matcher: ['/', '/(en|fr)/:path*']
 }
 ```
 
@@ -82,6 +82,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import { routing } from '@/modules/cores/i18n/src/config/routing'
 import type { LocaleLayoutProps } from '@/modules/cores/i18n/src/interfaces/i18n.interface'
+import { hasLocale } from 'next-intl'
 import { notFound } from 'next/navigation'
 
 export function generateStaticParams() {
@@ -90,7 +91,7 @@ export function generateStaticParams() {
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params
-  if (!routing.locales.includes(locale as any)) notFound()
+  if (!hasLocale(routing.locales, locale)) notFound()
   const messages = await getMessages()
 
   return (

@@ -137,14 +137,14 @@ Complete Prisma error codes.
 
 ```typescript
 // modules/cores/db/error-handler.ts
-import type { Prisma } from '../generated/prisma/client'
+import { Prisma } from '../generated/prisma/client'
 
 /**
  * Creates a user with comprehensive error handling
  * @param data - User creation payload
  * @returns Created user or throws specific error
  */
-async function createUserWithErrorHandling(data: unknown) {
+async function createUserWithErrorHandling(data: Prisma.UserCreateInput) {
   try {
     return await prisma.user.create({ data })
   } catch (error) {

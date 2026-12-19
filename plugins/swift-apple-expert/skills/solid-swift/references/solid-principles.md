@@ -22,18 +22,19 @@ related: single-responsibility.md, open-closed.md, liskov-substitution.md, inter
 
 ---
 
-## Architecture Rules (Features Modular MANDATORY)
+## Architecture Rules
 
 ```
 Sources/
 ├── App/
 │   └── MyApp.swift
-├── Features/                    # Feature modules (MANDATORY)
+├── Features/                    # Feature modules
 │   ├── Auth/
 │   │   ├── Views/
 │   │   ├── ViewModels/
 │   │   ├── Services/
-│   │   └── Protocols/
+│   │   ├── Protocols/
+│   │   └── Models/
 │   └── Profile/
 ├── Core/                        # Shared (cross-feature)
 │   ├── Services/
@@ -44,7 +45,7 @@ Sources/
 └── Resources/
 ```
 
-**NEVER use flat `Sources/` structure - always `Features/[Feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
@@ -54,7 +55,7 @@ The only line limit is the hook ceiling (`FUSE_SOLID_MAX_LINES`). Split on respo
 
 | Type | Split signal |
 |------|--------------|
-| View | Body ~30+ lines: extract subviews |
+| View | Body mixes concerns: extract subviews |
 | ViewModel | Several roles: split by responsibility |
 | Service | Several domains: split by domain |
 | Model | Nested types pile up: separate them |
@@ -63,13 +64,13 @@ The only line limit is the hook ceiling (`FUSE_SOLID_MAX_LINES`). Split on respo
 
 ---
 
-## Protocol Location (CRITICAL)
+## Protocol Location (critical)
 
 | Scope | Location |
 |-------|----------|
 | Feature protocols | `Features/[Feature]/Protocols/` |
 | Shared protocols | `Core/Protocols/` |
-| **FORBIDDEN** | Protocols in implementation files |
+| **Forbidden** | Protocols in implementation files |
 
 ---
 

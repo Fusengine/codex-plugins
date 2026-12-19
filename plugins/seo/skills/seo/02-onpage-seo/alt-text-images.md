@@ -24,7 +24,7 @@ description: Image alt text optimization guide
 ```
 
 **Components**:
-1. **Visual description** (what's IN the image)
+1. **Visual description** (what's in the image)
 2. **Contextual keyword** (relevant to page topic)
 3. **Keep under 125 characters** (screen readers)
 

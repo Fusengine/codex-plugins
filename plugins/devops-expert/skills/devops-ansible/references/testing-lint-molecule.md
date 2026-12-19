@@ -9,7 +9,7 @@ related: idempotency-handlers-errors.md, execution-environments.md, versions-sup
 
 # Testing: ansible-lint, Molecule, ansible-test
 
-**Load when:** setting up or reviewing tests for roles, playbooks or collections. Templates: [ansible-lint.yml](templates/ansible-lint.yml), [molecule/](templates/molecule/molecule.yml). Versions: ansible-lint 26.11.0, molecule 26.11.0 ([versions-support.md](versions-support.md)).
+**Load when:** setting up or reviewing tests for roles, playbooks or collections. Templates: [ansible-lint.yml](templates/ansible-lint.yml), [molecule/](templates/molecule/molecule.yml). Versions: ansible-lint 26.11.1, molecule 26.12.0 ([versions-support.md](versions-support.md)).
 
 ## Test ladder (cheapest first)
 

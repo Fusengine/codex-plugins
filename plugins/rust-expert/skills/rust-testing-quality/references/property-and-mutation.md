@@ -74,13 +74,13 @@ What blind spot am I closing?
 
 ## Best Practices
 
-### DO
+### Do
 - Start with the "never panics" property before correctness properties
 - Use `prop_assert_eq!` inside `proptest!`
 - `black_box()` benchmark inputs and outputs
 - Run cargo-mutants nightly and triage survivors
 
-### DON'T
+### Don't
 - Reimplement the function inside the property (generate output → check parse-back instead)
 - Forget `harness = false` for criterion
 - Run mutation testing on every push

@@ -7,8 +7,13 @@ Complete setup for react-i18next with React 19, TypeScript, and Suspense.
 ## Installation
 
 ```bash
-npm install i18next react-i18next i18next-http-backend i18next-browser-languagedetector
+npm install i18next react-i18next i18next-resources-to-backend i18next-browser-languagedetector
 ```
+
+Visible text never sits in the code: one JSON file per language in each module, same keys in every
+language, shared text in the shared module. The languages are the project's (`en`, `es` below).
+Vite bundles the files (`import.meta.glob`), so there is no `public/locales/` and no HTTP backend:
+each file is its own chunk and only the current language is downloaded.
 
 ---
 
@@ -16,43 +21,65 @@ npm install i18next react-i18next i18next-http-backend i18next-browser-languaged
 
 ```text
 src/
-├── i18n/
-│   ├── config.ts           # i18n configuration
-│   ├── types.ts            # TypeScript types
-│   └── index.ts            # Export
-├── locales/
-│   ├── en/
-│   │   └── common.json
-│   └── es/
-│       └── common.json
-└── main.tsx
+├── i18next.d.ts                      # typed keys (typed-translations.md)
+├── main.tsx
+└── modules/
+    ├── cores/i18n/
+    │   ├── en.json, es.json          # shared text -> namespace "common"
+    │   └── src/config/i18n.ts        # configuration, below
+    └── shop/src/i18n/                # one <lang>.json per module
+        ├── en.json
+        └── es.json
 ```
+
+The namespace is the module folder (`shop`), so two modules can use the same key without collision.
 
 ---
 
 ## Configuration
 
-### src/i18n/config.ts
+### src/modules/cores/i18n/src/config/i18n.ts
 
 ```typescript
+// fragment: needs the vite/client types (import.meta.glob, import.meta.env); run in a Vite app
 import i18n from 'i18next'
-import { initReactI18next } from 'react-i18next'
-import Backend from 'i18next-http-backend'
 import LanguageDetector from 'i18next-browser-languagedetector'
+import resourcesToBackend from 'i18next-resources-to-backend'
+import { initReactI18next } from 'react-i18next'
 
 const isDev = import.meta.env.DEV
+
+/** The project's languages. Add one here and one `<lang>.json` per module. The first is the default. */
+export const LANGUAGES = ['en', 'es'] as const
+const DEFAULT_LANGUAGE = LANGUAGES[0]
+
+/** Every module file, found at build time. Each one becomes its own lazy chunk. */
+const files = import.meta.glob<object>(
+  ['/src/modules/*/src/i18n/*.json', '/src/modules/cores/i18n/*.json'],
+  { import: 'default' },
+)
+
+/** `<namespace>/<lang>` -> loader. Namespace = module folder; the shared module is `common`. */
+const loaders = new Map<string, () => Promise<object>>()
+for (const [path, load] of Object.entries(files)) {
+  const match = /modules\/([^/]+)\/(?:src\/)?i18n\/([^/]+)\.json$/.exec(path)
+  if (match) loaders.set(`${match[1] === 'cores' ? 'common' : match[1]}/${match[2]}`, load)
+}
 
 /**
  * Initialize i18next with React 19 support.
  */
 i18n
-  .use(Backend)
+  .use(resourcesToBackend((lng: string, ns: string) => loaders.get(`${ns}/${lng}`)?.() ?? Promise.reject(new Error(`No ${ns}/${lng}.json`))))
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    // Supported languages
-    supportedLngs: ['en', 'es', 'de', 'it'],
-    fallbackLng: 'en',
+    supportedLngs: LANGUAGES,
+    // A planned language (es, or es-MX): no fallback, so only its files are downloaded.
+    // Any other language: the default one. The detector calls this with no code (`code = ''`).
+    // scripts/check/i18n-keys.ts keeps every file complete. A fixed 'en' would also download
+    // the English files of each module for every Spanish visitor.
+    fallbackLng: (code = '') => ((LANGUAGES as readonly string[]).includes(code.split('-')[0]) ? [] : [DEFAULT_LANGUAGE]),
 
     // Namespaces
     defaultNS: 'common',
@@ -64,11 +91,6 @@ i18n
     // Interpolation
     interpolation: {
       escapeValue: false, // React escapes by default
-    },
-
-    // Backend - load from public folder
-    backend: {
-      loadPath: '/locales/{{lng}}/{{ns}}.json',
     },
 
     // Language detection
@@ -89,17 +111,20 @@ i18n
 export default i18n
 ```
 
-### src/i18n/index.ts
+A module's namespace loads when a component calls `useTranslation('shop')` (Suspense shows the
+fallback until its file arrives). The glob needs Vite; with another bundler, list the files by hand.
 
-```typescript
-export { default } from './config'
-```
+The language detector is the library's own `i18next-browser-languagedetector`, run in a Vite app
+(en and fr planned): a first visit in French (`fr-FR`) shows French and downloads only the `fr`
+files, a browser in German (`de-DE`) shows the default language and downloads only the `en` files.
+Without the `code = ''` default the detector calls `fallbackLng` with no argument and the app stays on
+the Suspense fallback.
 
 ---
 
 ## Translation Files
 
-### public/locales/en/common.json
+### src/modules/cores/i18n/en.json
 
 ```json
 {
@@ -134,7 +159,7 @@ export { default } from './config'
 }
 ```
 
-### public/locales/es/common.json
+### src/modules/cores/i18n/es.json (same keys)
 
 ```json
 {
@@ -178,7 +203,7 @@ export { default } from './config'
 ```typescript
 import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import './i18n' // Initialize i18n before app
+import './modules/cores/i18n/src/config/i18n' // Initialize i18n before app
 import App from './App'
 import './index.css'
 
@@ -267,6 +292,31 @@ export default function App() {
     </div>
   )
 }
+```
+
+---
+
+## A Module Component
+
+```typescript
+// src/modules/shop/components/ShopList.tsx
+import { useTranslation } from 'react-i18next'
+
+/** Shop block: its text comes from `src/modules/shop/src/i18n/<lang>.json`. */
+export function ShopList({ count }: { count: number }) {
+  const { t } = useTranslation('shop') // namespace = module name
+  return (
+    <section>
+      <h2>{t('title')}</h2>
+      <p>{t('items', { count })}</p>
+    </section>
+  )
+}
+```
+
+```json
+// src/modules/shop/src/i18n/en.json
+{ "title": "Our shop", "items_one": "{{count}} item", "items_other": "{{count}} items" }
 ```
 
 ---

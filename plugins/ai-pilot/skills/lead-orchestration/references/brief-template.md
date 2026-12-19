@@ -27,6 +27,7 @@ A brief summarised from memory drifts from the owner's request: parts get droppe
 - Task: <the single task this agent owns>
 - Exclusive files: <absolute paths this task owns -- no concurrent task touches them>
 - Read only: <paths you may read>
+- New reusable scripts: allowed under <`scripts/<category>/`, or the project's own layout> (rule 08 "Reusable Scripts"; drop this line when WRITE: none).
 - Re-read each file on disk right before editing; start from the on-disk state, preserve unrelated edits, never revert another contributor.
 
 ## OUTPUT
@@ -39,6 +40,8 @@ N. Negative: <"do not touch X">
 
 ## TOOLS
 - Skills to load before editing: `$solid:solid-detection` + the `solid-*` skill it selects, <domain skills>, `$ai-pilot:verification`
+- Existing scripts to use: <`scripts/...`, `package.json` script or Makefile target, with its usage; or "none">
+- Service to reach: <existing route (`scripts/connect/<service>`, MCP server, CLI, Treg), or "build the tool" (rule 08 "Connection tools"); drop this line when no service is needed>
 - Capture tool (visual task): <fuse-browser browser_screenshot / simulator screenshot / frame extraction>
 - Helpers you may launch for this task only, when the depth limit allows: research-expert, explore-codebase, challenger, sniper. Never an executor or a teammate.
 - Hook block -> do exactly what it says; read the gate source before calling it a bug.
@@ -47,12 +50,13 @@ N. Negative: <"do not touch X">
 1. <part 1> -- <command + expected exit code | artifact path (capture, test log, diff hunk)>
 2. <part 2> -- <...>
 N. Negative -- `git diff --stat` shows no change under X
+After your last edit: re-read the full diff and re-run all of the above (rule 08 "Verifying Your Work").
 Your deliverable is validated by sniper and challenged by the challenger before acceptance (order and verdict reuse on an unchanged diff: rule `02-apex-workflow` "Mandatory skill routes" "Gate order"); a self-declared "done" is never accepted.
 
 ## NON-GOALS
 - <what this task must not do, files it must not touch>
 - No commit, push, tag or publish yourself: the lead has the commit agent make a WIP commit once your task is verified.
-- No deletion outside your files; a needed deletion is reported to the lead, never executed.
+- No deletion outside your files; a needed deletion is reported to the lead, never executed. Your residue stays until the owner validates or the commit-cycle merge; list its exact paths (rule 08 "Residue").
 - No cap, timeout or limit not stated here or by the hook (`FUSE_SOLID_MAX_LINES`). HTML page markup is exempt from it, and page content is never cut to meet a line count (`AGENTS.md` RECURRING TRAPS "HTML is exempt").
 
 ## TEAM
@@ -72,7 +76,9 @@ Code comments, docs, commit messages: English. Replies to the user: the user's l
   exit: Stop | Retry | Rollback | Ask | Escalate
   files: <changed path:line list> | unchanged: <reviewed, left unchanged>
   proof: <per part: artifact path or command + exit code>
+  verification: <re-checked after the last edit: command and result, or source URL>
   not verified: <parts + why>
+  residue: <exact paths> | none
   skills_consulted: <skill files actually read>
   risks: <residual risks>
   suggestions: <`Suggestion:` lines per rule 08 "Executing the Brief", grounded in what you measured; proposed, never built> | none

@@ -4,7 +4,7 @@ description: "Use when creating or migrating a tsconfig.json, choosing module/mo
 ---
 
 <objective>
-This skill covers the two supported TypeScript 7.0 config tracks for 2026 — bundler (Bun,
+This skill covers the two supported TypeScript 7.x config tracks for 2026 — bundler (Bun,
 Vite, esbuild, webpack: module Preserve + moduleResolution bundler) and Node (pure Node.js
 native type stripping: module nodenext + moduleResolution nodenext) — and how to pick
 between them by runtime.
@@ -12,18 +12,18 @@ between them by runtime.
 It also covers the TS 6.0 deprecation cleanup that TS 7.0 (native Go compiler) enforces as
 hard errors: dropping moduleResolution node/node10, setting verbatimModuleSyntax, strict +
 noUncheckedIndexedAccess, explicit types, and explicit rootDir now that it is no longer
-inferred.
+inferred. What 7.1 adds (compiler API, es2026, content mappers) is in one reference.
 
 Out of scope: TypeScript language syntax and idioms belong to ts-language-patterns;
 framework configs that ship their own tsconfig base (Next.js/Astro/Vite plugin skills) and
 non-TS build tooling are not covered.
 </objective>
 
-# TypeScript Config (TS 7.0)
+# TypeScript Config (TS 7.1)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before writing any tsconfig, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before writing any tsconfig, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Detect runtime (Bun/Node/bundler), existing tsconfig, `package.json` `type`
 2. **research-expert** - Confirm current flags on typescriptlang.org release notes + runtime docs
@@ -77,7 +77,8 @@ Migrating an existing 5.x config / seeing deprecation errors?
 |-------|-----------|-----------------|
 | **Bundler track** | [bundler-track.md](references/bundler-track.md) | Load when configuring a Bun or bundler (Vite/esbuild/webpack) project |
 | **Node track** | [node-track.md](references/node-track.md) | Load when configuring a pure Node.js project with native type stripping |
-| **6.0 deprecations / 7.0 errors** | [deprecations-6.md](references/deprecations-6.md) | Load when migrating from TS 5.x/6.0, fixing deprecation errors, or adopting the TS 7.0 `tsc` |
+| **6.0 deprecations / 7.0 errors** | [deprecations-6.md](references/deprecations-6.md) | Load when migrating from TS 5.x/6.0, fixing deprecation errors, or adopting the TS 7 `tsc` |
+| **TypeScript 7.1** | [typescript-7-1.md](references/typescript-7-1.md) | Load for the 7.1 compiler API, `es2026`, content mappers, or the typescript-eslint / tsup alias |
 
 ### Templates
 
@@ -127,7 +128,7 @@ Migrating an existing 5.x config / seeing deprecation errors?
 
 ### DO
 - Add `"ignoreDeprecations": "6.0"` **temporarily** on TS 6.0 while migrating, then remove it — TS 7.0 does not honour it (deprecated options are hard errors)
-- Keep tools that need the compiler API (e.g. typescript-eslint) on TS 6 via the `@typescript/typescript6` alias while `tsc` runs TS 7.0 — see [deprecations-6.md](references/deprecations-6.md)
+- Keep tools that have not adopted the 7.1 API (typescript-eslint 8.x, `tsup --dts`) on TS 6 via the `@typescript/typescript6` alias while `tsc` runs 7.1; pin `target` to `es2025` behind the alias — see [typescript-7-1.md](references/typescript-7-1.md)
 - Use subpath imports `"#/*": "./src/*"` in `package.json` `imports` (supported under `nodenext` and `bundler`)
 - Fold any `baseUrl` prefix into each `paths` entry (`baseUrl` is deprecated)
 

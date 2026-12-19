@@ -17,7 +17,7 @@ $documents = Document::query()
 | Argument | Description |
 |----------|-------------|
 | Column | Vector column name |
-| Vector or string | Pre-computed `array<float>` OR raw text (auto-embeds via AI SDK) |
+| Vector or string | Pre-computed `array<float>` or raw text (auto-embeds via AI SDK) |
 | `minSimilarity` | Threshold (0.0 - 1.0); higher = stricter |
 
 By default, results are ORDERED by similarity descending. Disable with `order: false`:

@@ -42,14 +42,12 @@ Only once both proofs are present does this phase proceed.
 included: [Sources, Tests]
 excluded: [Pods, .build, DerivedData]
 
-disabled_rules: [trailing_whitespace, todo]
+# File size is checked by the hook (FUSE_SOLID_MAX_LINES)
+disabled_rules: [trailing_whitespace, todo, file_length]
 opt_in_rules: [empty_count, closure_spacing, modifier_order]
 
 line_length:
   warning: 120
-  error: 150
-file_length:
-  warning: 100
   error: 150
 identifier_name:
   min_length: 2

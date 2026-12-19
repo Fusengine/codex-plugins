@@ -1,0 +1,30 @@
+{
+  "name": "motion-expert",
+  "version": "1.0.5",
+  "description": "Short product films from real UI: brief lock, beat map, real screenshots, deterministic HTML scene rendered frame by frame with headless Chrome + ffmpeg, owner-approved stills and draft, blind critic review, verified master file.",
+  "author": {
+    "name": "Fusengine",
+    "email": "hello@fusengine.ch",
+    "url": "https://github.com/fusengine"
+  },
+  "repository": "https://github.com/fusengine/agents",
+  "homepage": "https://github.com/fusengine/agents",
+  "license": "MIT",
+  "keywords": [
+    "motion",
+    "video",
+    "animation",
+    "product-film",
+    "ffmpeg",
+    "headless-chrome",
+    "gif",
+    "vhs"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Motion Expert",
+    "shortDescription": "Short product films from real UI, with owner gates and a blind critic",
+    "developerName": "Fusengine"
+  }
+}

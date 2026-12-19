@@ -19,7 +19,10 @@ go tool cover -html=cover.out             # annotated source in the browser
 
 - Coverage is a **gap-finder, not a target.** 100% is not a goal; it flags
   untested branches. Ask "is this path worth a test?", not "how do I hit the line?".
-- `-covermode=atomic` is required when combining coverage with `-race`.
+- The default `-covermode` is `set`, except that `-race` switches the default to
+  `atomic` (counts stay correct in multithreaded tests, at a cost). Passing
+  `-covermode=atomic` explicitly keeps CI output the same with or without `-race`.
+  Source: https://pkg.go.dev/cmd/go (testing flags).
 - For cross-package coverage attribution, add `-coverpkg=./...`.
 
 ---

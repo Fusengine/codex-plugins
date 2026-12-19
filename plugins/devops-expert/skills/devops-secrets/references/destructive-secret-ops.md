@@ -1,7 +1,7 @@
 ---
 name: destructive-secret-ops
 description: Catalogue of destructive, exposing or irreversible secret commands in ACTION / EFFECT / PROOF / WAIT-FOR-GO format - Vault/OpenBao rekey, seal, secrets disable, kv destroy, lease revocation, raft restore; age/SOPS re-encryption; Sealed Secrets key deletion; Kubernetes Secret deletion and encryption changes; git history rewrite
-when-to-use: Before proposing or running ANY command that destroys, exposes or irreversibly changes secret material or the keys protecting it
+when-to-use: Before proposing or running any command that destroys, exposes or irreversibly changes secret material or the keys protecting it
 keywords: operator rekey, operator seal, secrets disable, kv destroy, kv metadata delete, lease revoke -prefix, raft snapshot restore, remove-peer, sops updatekeys, sealed-secrets-key, kubectl delete secret, EncryptionConfiguration, filter-repo, force push
 priority: critical
 related: vault-openbao-core.md, kubernetes-secrets-at-rest.md, sealed-secrets.md, sops-age.md, leak-prevention-response.md

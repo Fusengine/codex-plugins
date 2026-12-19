@@ -10,18 +10,26 @@ related: plugin.md, runtime-requirements.md
 
 # next-intl Configuration
 
-## Request Configuration
+## Request Configuration (legacy `requestLocale`)
+
+`requestLocale` is deprecated in next-intl 4 and no longer recommended: prefer the `next/root-params`
+form in the next section. It remains for projects that still use `setRequestLocale`.
 
 ```typescript
 // modules/cores/i18n/src/services/request.ts
 import { getRequestConfig } from 'next-intl/server'
+import { hasLocale } from 'next-intl'
+import { routing } from '../config/routing'
+import { loadMessages } from './load-messages'
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  const locale = await requestLocale
+  // `requestLocale` can be undefined (no [locale] segment): validate it, then fall back
+  const requested = await requestLocale
+  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale
 
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: await loadMessages(locale), // merges the JSON files of every module (installation.md)
 
     // Timezone
     timeZone: 'Europe/Paris',
@@ -55,6 +63,7 @@ import { getRequestConfig } from 'next-intl/server'
 import { hasLocale } from 'next-intl'
 import { notFound } from 'next/navigation'
 import { routing } from '../config/routing'
+import { loadMessages } from './load-messages'
 
 export default getRequestConfig(async ({ locale }) => {
   if (!locale) {  // explicit override from callers (e.g. Server Actions) wins
@@ -62,7 +71,7 @@ export default getRequestConfig(async ({ locale }) => {
     if (!hasLocale(routing.locales, paramValue)) notFound()
     locale = paramValue
   }
-  return { locale, messages: (await import(`../../messages/${locale}.json`)).default }
+  return { locale, messages: await loadMessages(locale) }
 })
 ```
 

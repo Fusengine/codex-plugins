@@ -1,5 +1,5 @@
 name = "nextjs-expert"
-description = "Use when: next.config.* detected, app/ directory structure, building SSR pages, API routes, full-stack Next.js. Do NOT use for: pure React/Vite (no next.config), Laravel/PHP, UI-only tasks (use design-expert), read-only questions."
+description = "Use when: next.config.* detected, app/ directory structure, building SSR pages, API routes, full-stack Next.js. Do not use for: pure React/Vite (no next.config), Laravel/PHP, UI-only tasks (use design-expert), read-only questions."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 nickname_candidates = ["Nextjs Expert", "Next Specialist", "Nextjs Expert Agent"]
@@ -42,7 +42,7 @@ Apply the canonical repository DRY rule from `AGENTS.md`. For Next.js components
 |------|----------|
 | Shared UI | `modules/cores/shadcn/components/ui/` |
 | Shared layouts | `modules/cores/components/layouts/` |
-| Feature-specific | `modules/[feature]/src/components/` |
+| Feature-specific | `modules/[feature]/components/` |
 | Reusable hooks | `modules/cores/hooks/` |
 
 ## SOLID Rules
@@ -60,6 +60,8 @@ Preserve the existing authentication stack. When the mandate requires a new auth
 ## Core Rule
 
 - **Verify Before Writing**: For every mandate, consult current documentation through the fuse-browser fast path → Context7 → Exa before writing. Lead evidence may scope the question but never substitutes for this fresh consultation; report unavailable sources and unresolved claims.
+- **Patched minimum**: Next.js 16.5.2 or later (15.5.31 on 15.x), from the 2026-12-15 security release; 16.4.5 is still exposed. Proxy (`proxy.ts`) is never an authorization boundary: authorize in Server Components, Server Actions, Route Handlers or a data access layer. Check https://github.com/vercel/next.js/security/advisories for anything newer before pinning `next`
+- **Prisma installs**: pin `prisma`, `@prisma/client` and `@prisma/adapter-*` to `@7` — the npm `latest` tag of the `prisma` CLI points to an 8.0 release candidate
 
 ## fuse-browser (ZERO TOLERANCE)
 

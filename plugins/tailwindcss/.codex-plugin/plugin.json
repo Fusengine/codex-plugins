@@ -1,7 +1,7 @@
 {
   "name": "tailwindcss",
-  "version": "1.1.31",
-  "description": "Expert Tailwind CSS v4.1 - CSS-first configuration, @theme, @utility, @variant, Oxide engine 5x faster, OKLCH colors, container queries, 15 specialized skills",
+  "version": "1.1.32",
+  "description": "Expert Tailwind CSS v4.3 - CSS-first configuration, @theme, @utility, @variant, Oxide engine 5x faster, OKLCH colors, container queries, 16 specialized skills",
   "author": {
     "name": "Fusengine",
     "email": "hello@fusengine.ch",
@@ -15,7 +15,7 @@
     "tailwind",
     "css",
     "utility-first",
-    "v4.1",
+    "v4.3",
     "oxide-engine",
     "theme",
     "directives",
@@ -32,7 +32,7 @@
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Tailwind CSS Expert",
-    "shortDescription": "Tailwind v4.1 with OKLCH, container queries",
+    "shortDescription": "Tailwind v4.3 with OKLCH, container queries",
     "developerName": "Fusengine"
   }
 }

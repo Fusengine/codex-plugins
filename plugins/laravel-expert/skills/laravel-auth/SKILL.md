@@ -15,9 +15,9 @@ authorization via policies).
 
 # Laravel Authentication & Authorization
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing auth setup, guards, policies
 2. **research-expert** - Verify latest Laravel 13 auth docs via Context7
@@ -173,7 +173,7 @@ Third-party apps need access? → Passport (OAuth2)
 
 | Concept | Description | Reference |
 |---------|-------------|-----------|
-| **Guards** | Define HOW users authenticate (session, token) | [authentication.md](references/authentication.md) |
+| **Guards** | Define how users authenticate (session, token) | [authentication.md](references/authentication.md) |
 | **Providers** | Define WHERE users are retrieved from (database) | [authentication.md](references/authentication.md) |
 | **Gates** | Closure-based authorization for simple checks | [authorization.md](references/authorization.md) |
 | **Policies** | Class-based authorization tied to models | [authorization.md](references/authorization.md) |
@@ -183,7 +183,7 @@ Third-party apps need access? → Passport (OAuth2)
 
 ## Reference Guide
 
-### Concepts (WHY & Architecture)
+### Concepts (Why & Architecture)
 
 | Topic | Reference | When to Consult |
 |-------|-----------|-----------------|
@@ -253,3 +253,9 @@ Laravel 13 renames `VerifyCsrfToken` to `PreventRequestForgery`. The middleware 
 - Migrate every `VerifyCsrfToken::class` reference → `PreventRequestForgery::class` (`VerifyCsrfToken` / `ValidateCsrfToken` remain as deprecated aliases)
 - Exclusions: `preventRequestForgery(except: [...])`
 - Stateless APIs (Sanctum tokens) are not affected
+
+### Patched minimums for auth packages and trusted proxies
+- `laravel/fortify:^1.45`: earlier releases let a login throttle be bypassed with characters the database collation ignores ([GHSA-j2hx-42rj-gx4f](https://github.com/laravel/fortify/security/advisories/GHSA-j2hx-42rj-gx4f)) and leak whether an email is registered through login timing ([GHSA-72pr-vgpx-x986](https://github.com/laravel/fortify/security/advisories/GHSA-72pr-vgpx-x986))
+- `laravel/passport:^13.7.1`: earlier 13.x `TokenGuard` authenticates an unrelated user for client-credentials tokens ([GHSA-349c-2h2f-mxf6](https://github.com/laravel/passport/security/advisories/GHSA-349c-2h2f-mxf6))
+- `laravel/framework:^13.46`: untrusted `X-Forwarded-Prefix` from trusted proxies could inject URLs into password-reset mail ([GHSA-584h-q53v-xhgf](https://github.com/laravel/framework/security/advisories/GHSA-584h-q53v-xhgf)) and the client IP could be spoofed before 13.45 ([GHSA-hr84-34m6-4g4j](https://github.com/laravel/framework/security/advisories/GHSA-hr84-34m6-4g4j)); list your real proxy IPs in `trustProxies(at: [...])` rather than `'*'`
+- Full list: [[laravel-upgrade-v13]] `security-minimums.md`

@@ -13,7 +13,7 @@ template: templates/feature-module.md
 
 > **Full code**: See [templates/feature-module.md](templates/feature-module.md)
 
-## Route API Hooks (RECOMMENDED)
+## Route API Hooks (recommended)
 
 Access via `Route.useX()` with **automatic type inference**.
 

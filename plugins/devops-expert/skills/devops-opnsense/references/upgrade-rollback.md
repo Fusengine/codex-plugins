@@ -14,11 +14,12 @@ related: safe-opnsense-changes.md, backup-restore-api.md
 | Fact | Value | Source |
 |------|-------|--------|
 | Cadence | Two majors a year, minor updates about every two weeks; version = year.month, minors add a third number | updates.html |
-| Community Edition latest series | 26.7 "Xenial Xenops"; latest patch listed 26.7.8 (2026-10-30); previous series 26.1 | releases.html, CE_26.7.html |
+| Community Edition latest series | 26.7 "Xenial Xenops"; latest patch listed 26.7.11 (2026-12-08); previous series 26.1 | releases.html, CE_26.7.html |
 | FreeBSD base of 26.7 | FreeBSD 15.1 (also OpenSSL 3.5, OpenVPN 2.7, PHP 8.5, Python 3.13) | CE_26.7.html |
 | Business Edition | Separate series list: latest 26.10, then 26.4, 25.10 | releases.html |
 | Release type setting | System > Firmware > Settings: Production (default, keep) or Development | updates.html |
 | 26.7 changes that affect operations | firewall rules default to MVC/API; interface assignments and gateway groups via MVC/API; outbound NAT to source NAT migration assistant; Kea DDNS, custom options, dynamic prefix delegation | CE_26.7.html |
+| 26.7.11 notes | fixes FreeBSD kernel issues and two core security issues (patched minimum); build-related dependencies formerly in the packages set may have moved to the auxiliary packages set, which is enabled in the firmware settings | CE_26.7.html |
 | 26.7.8 notes | IKEv1 deprecation in strongSwan is more visible; certificate storage limited to a single certificate per entry; ML-DSA OpenSSH host keys regenerate once | CE_26.7.html |
 
 Edition differences beyond the series numbering (support, features, price) were not read: see "Not verified".

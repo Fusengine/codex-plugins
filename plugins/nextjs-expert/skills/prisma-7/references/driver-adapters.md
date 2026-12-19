@@ -15,7 +15,7 @@ Required driver configuration in Prisma 7.
 ## PostgreSQL (pg)
 
 ```bash
-bun add @prisma/adapter-pg pg
+bun add @prisma/adapter-pg@7 pg
 ```
 
 ```typescript
@@ -105,7 +105,7 @@ export const prisma = new PrismaClient({ adapter })
 ## Neon (Serverless PostgreSQL)
 
 ```bash
-bun add @prisma/adapter-neon @neondatabase/serverless
+bun add @prisma/adapter-neon@7 @neondatabase/serverless
 ```
 
 ```typescript
@@ -143,8 +143,10 @@ export const prisma = new PrismaClient({ adapter })
 ## PlanetScale (MySQL)
 
 ```bash
-bun add @prisma/adapter-planetscale @planetscale/database
+bun add @prisma/adapter-planetscale@7 @planetscale/database@1
 ```
+
+`@prisma/adapter-planetscale@7` depends on `@planetscale/database` `^1.19`. Keep the same major: a `Client` from `@planetscale/database@2` is not assignable to the adapter's parameter (TypeScript error on `new PrismaPlanetScale(client)`). Without a `Client` of your own, pass `{ url }` to `PrismaPlanetScale` instead.
 
 ```typescript
 // modules/cores/db/src/adapters/planetscaleAdapter.ts
@@ -184,7 +186,7 @@ export const prisma = new PrismaClient({ adapter })
 ## SQLite (better-sqlite3)
 
 ```bash
-bun add @prisma/adapter-better-sqlite3 better-sqlite3
+bun add @prisma/adapter-better-sqlite3@7 better-sqlite3
 ```
 
 ```typescript
@@ -223,7 +225,7 @@ export const prisma = new PrismaClient({ adapter })
 ## Turso (LibSQL)
 
 ```bash
-bun add @prisma/adapter-libsql @libsql/client
+bun add @prisma/adapter-libsql@7 @libsql/client
 ```
 
 ```typescript

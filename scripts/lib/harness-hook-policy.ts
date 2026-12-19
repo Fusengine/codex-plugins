@@ -4,7 +4,7 @@ import type { HarnessHookRoute, HarnessScope } from "./harness-hook.types";
 export const HARNESS_VERSION = "0.1.126";
 export const HARNESS_SCOPES: readonly HarnessScope[] = [
 	"core", "solid", "rules", "carto", "security", "changelog",
-	"aipilot", "lessons", "seo", "memory", "tailwindcss",
+	"aipilot", "lessons", "seo", "memory", "tailwindcss", "motion",
 ];
 
 export const HARNESS_ROUTES = routesJson as HarnessHookRoute[];

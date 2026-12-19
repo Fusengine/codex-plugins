@@ -9,10 +9,20 @@ applies-to: "**/*.astro"
 
 ```text
 src/
-├── components/              # Reusable UI components (focused, one UI concern each)
-│   ├── common/              # Shared across features (Button, Card, etc.)
+├── modules/                 # One folder per feature, when the site has features
+│   └── shop/
+│       ├── components/      # ProductCard.astro, Cart.tsx
+│       └── src/
+│           ├── interfaces/  # product.interface.ts
+│           ├── services/    # product.service.ts (data fetching)
+│           └── i18n/        # visible text: en.json, fr.json (one per language, same keys)
+│
+├── i18n/                    # Shared visible text: en.json, fr.json (namespace "common")
+│
+├── components/              # Shared UI and page sections (one UI concern each)
+│   ├── common/              # Button, Card, etc.
 │   ├── home/                # Home page sections
-│   ├── blog/                # Blog-specific components
+│   ├── blog/                # Content pages (blog, docs)
 │   └── nav/                 # Navigation components
 │
 ├── layouts/                 # Page layout wrappers
@@ -31,9 +41,9 @@ src/
 ├── lib/                     # Shared utilities and data services
 │   ├── blog.ts              # Blog data fetching
 │   ├── utils.ts             # Shared helpers
-│   └── i18n/                # i18n utilities (if applicable)
+│   └── i18n/                # i18n code: translate.ts merges the JSON files (astro-i18n skill)
 │
-├── interfaces/              # TypeScript types (ALL types here)
+├── interfaces/              # Types shared by several modules
 │   ├── content.interface.ts
 │   ├── component.interface.ts
 │   └── api.interface.ts
@@ -54,7 +64,7 @@ src/
 Pages (composition)
   └── Components (UI)
         └── Layouts (structure)
-              └── lib/ (data services)
+              └── the module's services/, or shared lib/ (data services)
                     └── content/ or API
 ```
 
@@ -67,9 +77,12 @@ Pages (composition)
 | Components → Components | OK (only for composition) |
 | Pages → lib/ | OK |
 | lib/ → lib/ | OK |
-| Components → Pages | FORBIDDEN |
-| lib/ → Components | FORBIDDEN |
-| Pages → Content directly | FORBIDDEN (use lib/) |
+| Module → shared `components/`, `lib/`, `interfaces/` | OK |
+| Module → another module | Forbidden |
+| lib/ → a module | Forbidden |
+| Components → Pages | Forbidden |
+| lib/ → Components | Forbidden |
+| Pages → Content directly | Forbidden (use the module's services/, or lib/) |
 
 ## Naming Conventions
 

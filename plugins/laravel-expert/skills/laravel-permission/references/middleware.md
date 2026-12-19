@@ -17,8 +17,8 @@ Spatie provides three middleware for protecting routes. They integrate with Lara
 
 | Middleware | Purpose | Logic |
 |------------|---------|-------|
-| `role` | Check user role | User MUST have the role |
-| `permission` | Check permission | User MUST have the permission |
+| `role` | Check user role | User must have the role |
+| `permission` | Check permission | User must have the permission |
 | `role_or_permission` | Either role OR permission | Flexible access control |
 
 ## Middleware Syntax

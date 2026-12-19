@@ -15,39 +15,39 @@ managed cloud databases.
 
 # DevOps Databases
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY change on a database host or cluster, spawn in parallel, one `spawn_agent` call each:
+Before any change on a database host or cluster, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find existing configs, migrations, operator manifests, backup jobs
 2. **research-expert** - verify the parameter or command for the server's major version at postgresql.org/docs, pgbackrest.org, patroni.readthedocs.io, cloudnative-pg.io
 3. **mcp__context7__query-docs** - `/websites/postgresql`, `/pgbackrest/pgbackrest`, `/patroni/patroni`, `/pgbouncer/pgbouncer`, `/cloudnative-pg/cloudnative-pg`
 
-Then read the target read-only (`SELECT version()`, `SHOW ALL`, backup `info`, replication state) BEFORE proposing anything. After writing files, run **sniper**.
+Then read the target read-only (`SELECT version()`, `SHOW ALL`, backup `info`, replication state) before proposing anything. After writing files, run **sniper**.
 
-## Versions (checked 2026-11-10)
+## Versions (checked 2026-12-12)
 
-PostgreSQL supports a major version for 5 years; 18.6, 17.11, 16.15, 15.19 are supported and **14.24 gets its final release on 2026-11-12** - treat 14 as end of life this week; 13 and older are unsupported; 19 is at RC1 (https://www.postgresql.org/support/versioning/). pgBackRest 2.60.0 (2026-10-18), Patroni 4.1.5 (2026-08-12), PgBouncer 1.26.1 (2026-10-14, fixes three CVEs: run 1.26.1 or later), CloudNativePG 1.30.1 (1.30.x supports Kubernetes 1.34-1.36 and PostgreSQL 14-18). Details and sources inside each reference.
+PostgreSQL supports a major version for 5 years. **PostgreSQL 19 is GA (19.0, 2026-11-19)**; supported: 19.0, 18.7, 17.12, 16.16, 15.20 (current minors); **14 is end of life** (final release 14.25 on 2026-11-12) and 13 and older are unsupported (https://www.postgresql.org/support/versioning/). pgBackRest 2.60.1 (2026-11-16; PostgreSQL 19 support was added up to 19rc2 in 2.59.2, GA support is not stated), Patroni 4.1.5 (2026-08-12; its compatibility list ends at PostgreSQL 18.6, 19 not verified), PgBouncer 1.26.1 (2026-10-14, fixes three CVEs: run 1.26.1 or later), CloudNativePG **1.30.3 or later** (2026-12-10; 1.30.3 adds PostgreSQL 19 support and fixes GHSA-725c-v6f3-3fwv, password verifiers written to the logs by a `bootstrap.initdb.import` of type `monolith`; 1.31.0 supports Kubernetes 1.35 to 1.37 and PostgreSQL 15 to 19). The skill's own default: new builds go on 18.7 until pgBackRest, Patroni or the operator and your extensions confirm 19, then on 19 ([postgres-versions-config.md](references/postgres-versions-config.md), [major-upgrades.md](references/major-upgrades.md)). Details and sources inside each reference.
 
 Pinned versions:
 
 ```yaml
-postgresql: "18.6 / 17.11 / 16.15 / 15.19 supported; 14.24 final release 2026-11-12; 19 RC1"
-pgbackrest: "2.60.0"
-patroni: "4.1.5"
+postgresql: "19.0 (GA 2026-11-19) / 18.7 / 17.12 / 16.16 / 15.20 supported; 14 reached end of life with 14.25 (2026-11-12)"
+pgbackrest: "2.60.1 (bug-fix release; commands and options were read at 2.60.0)"
+patroni: "4.1.5 (compatibility list ends at PostgreSQL 18.6)"
 pgbouncer: "1.26.1"
-cloudnativepg: "1.30.1"
-mysql: "8.4 LTS, 9.7 LTS, 26.7 / 26.10 innovation"
-mariadb: "12.3 LTS, 13.0 rolling"
-redis: "8.10 (8.12 RC2)"
-valkey: "9.1.3 / 9.0.7 / 8.1.11 / 8.0.12 / 7.2.15"
+cloudnativepg: "1.30.3 (patched minimum; 1.31.0 also released 2026-12-10)"
+mysql: "8.4 LTS, 9.7 LTS (9.7.4), 26.10 innovation (26.7 superseded on 2026-10-20)"
+mariadb: "12.3 LTS (12.3.4), 13.1 rolling (13.1.2, 2026-11-21; 13.0 reaches end of life 2026-12-31)"
+redis: "8.12.2 / 8.10.5 (2026-12-08; patched minimum on both lines, security release)"
+valkey: "9.2.2 / 9.1.5 / 9.0.9 / 8.1.13 / 8.0.14 / 7.2.17 (2026-12-09; patched minimum on every line, security release)"
 ```
 
 ## Overview
 
 | Area | Decision in one line |
 |------|----------------------|
-| **Version** | New builds on the newest supported major with the current minor; plan a move off any major within 12 months of its final release |
+| **Version** | New builds on the newest major that the whole toolchain (backup, HA, pooler, extensions) lists as supported, with the current minor (18.7 today, 19.0 once confirmed); plan a move off any major within 12 months of its final release |
 | **Pooling** | PgBouncer in `transaction` mode with `max_prepared_statements` > 0; session features break in that mode |
 | **Backup** | Physical (pgBackRest or CNPG Barman Cloud plugin) + WAL archive for PITR; `pg_dump` is a complement, never the only copy; a backup counts only after a restore test |
 | **HA** | Patroni + a 3-node DCS (etcd) on VMs; CloudNativePG on Kubernetes; failover automatic, switchover planned |

@@ -52,7 +52,7 @@ bunx prisma migrate dev --name fix_critical_issue_v2
 ```sql
 -- Module: prisma/migrations/[timestamp]_fix_data_integrity/migration.sql
 -- Purpose: Emergency production fix for orphaned records (SOLID: SRP - single fix)
--- CRITICAL: Production hotfix - maintain referential integrity
+-- Critical: Production hotfix - maintain referential integrity
 
 -- Data cleanup: Remove orphaned records violating constraints
 DELETE FROM "comments" WHERE "post_id" NOT IN (

@@ -18,7 +18,7 @@ colors/lighting/mood, visible text/labels, foreground and background details.
 
 ### Extract
 ```markdown
-Extract ALL text visible in this image as structured data:
+Extract all text visible in this image as structured data:
 headers/titles, body text (preserve hierarchy), labels/captions/annotations.
 Mark partially visible text as [partial].
 ```
@@ -74,7 +74,7 @@ Summarize progression and recommend improvements.
 |--------|---------------|
 | Resolution | Min 768px, max 2048px (larger adds cost, not quality) |
 | Format | PNG for screenshots/diagrams, JPEG for photos |
-| Prompt order | Text instructions BEFORE image reference |
+| Prompt order | Text instructions before image reference |
 | Specificity | Tell the model exactly what to look for |
 | Multiple images | Label clearly (Image 1, Image 2) |
 | Cropping | Crop to relevant area to reduce noise |

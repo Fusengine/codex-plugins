@@ -19,17 +19,17 @@ The security-expert agent reports; it never fixes the audited project. Severity 
 |---------------|------------|------------|
 | DETECT | Analyze | explore-codebase (run by the caller) |
 | RESEARCH | Analyze | research-expert (run by the caller) + Context7/Exa |
-| SCAN | Analyze | harness CLI `bun ${PLUGIN_ROOT}/../node_modules/@fusengine/harness/dist/cli/bin.mjs scan <dir>` + skill patterns + Grep |
+| SCAN | Analyze | harness CLI `bun "${CODEX_HOME:-$HOME/.codex}/node_modules/@fusengine/harness/dist/cli/bin.mjs" scan <dir>` + skill patterns + Grep |
 | VERIFY | eLicit | read-only refutation pass; the caller may run challenger per candidate |
 | REPORT | eLicit | report returned to the caller, who writes it to `docs/security/YYYY-MM-DD-<scope>.md` |
 | HANDOFF | — (ends the audit) | findings returned; the caller then dispatches the domain expert, then sniper |
 
 ### Mandatory Rules
 
-1. **NEVER skip DETECT** - Wrong stack = wrong patterns
-2. **ALWAYS research CVEs** before scanning
+1. **Never skip DETECT** - Wrong stack = wrong patterns
+2. **Always research CVEs** before scanning
 3. **SCAN all categories** - XSS, SQLi, RCE, SSRF, secrets, agent configuration when present
-4. **NEVER skip VERIFY** - Only confidence ≥ 8 with an exploit scenario is reported
+4. **Never skip VERIFY** - Only confidence ≥ 8 with an exploit scenario is reported
 5. **HANDOFF, never fix** - The agent writes nothing (read-only sandbox): it returns its report and the caller writes it; remediation goes through the caller (domain expert, then sniper)
 
 ### Integration with Main APEX

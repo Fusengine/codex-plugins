@@ -16,7 +16,7 @@ Transaction patterns in Prisma 7.
 
 ```typescript
 // modules/posts/src/services/post-transaction.service.ts
-import type { Prisma } from '../../../generated/prisma/client'
+import { Prisma } from '../../../generated/prisma/client'
 import { prisma } from '../../../cores/db/prisma'
 
 /**
@@ -132,7 +132,7 @@ export const DEFAULT_TRANSACTION_CONFIG: TransactionConfig = {
 
 ```typescript
 // modules/cores/db/services/transaction.service.ts
-import type { Prisma } from '../../../generated/prisma/client'
+import { Prisma } from '../../../generated/prisma/client'
 import type { TransactionConfig } from '../interfaces/transaction-options.interface'
 import {
   DEFAULT_TRANSACTION_CONFIG,
@@ -252,7 +252,7 @@ export const RETRYABLE_ERROR_CODES = ['P2034']
 
 ```typescript
 // modules/cores/db/services/transaction-retry.service.ts
-import type { Prisma } from '../../../generated/prisma/client'
+import { Prisma } from '../../../generated/prisma/client'
 import { prisma } from '../prisma'
 
 /**

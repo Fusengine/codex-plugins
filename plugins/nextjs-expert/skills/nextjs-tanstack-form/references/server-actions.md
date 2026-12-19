@@ -10,106 +10,114 @@ related: basic-usage.md
 
 # Server Actions with TanStack Form
 
-## createServerValidate
+Two supported flows. Official guide: https://tanstack.com/form/latest/docs/framework/react/guides/ssr
 
-Define server-side validators for database checks and async validation:
+| Flow | Use when | Where |
+|------|----------|-------|
+| Form `action` + `createServerValidate` | The form must work before hydration; the server owns validation | [client-form.md](client-form.md), [server-validation.md](server-validation.md) |
+| `onSubmitAsync` calling the action | A client-driven submit (no progressive enhancement), server answers with field errors | below |
 
-```typescript
-// modules/auth/src/actions/validateUser.ts
-import { createServerValidate } from '@tanstack/react-form'
-import { z } from 'zod'
+## The three exports of `@tanstack/react-form-nextjs`
 
-export const validateUniqueEmail = createServerValidate({
-  validator: z.string().email(),
-  onValidate: async (value) => {
-    const exists = await db.user.findUnique({ where: { email: value } })
-    if (exists) throw new Error('Email already exists')
-  },
-})
-```
+| Export | Where | Role |
+|--------|-------|------|
+| `createServerValidate({ ...formOpts, onServerValidate })` | action file | Returns `serverValidate(formData, info?)`: decodes the `FormData`, runs `onServerValidate`, throws on error |
+| `ServerValidateError` | action file | Thrown by `serverValidate`; `e.formState` is what the action returns |
+| `initialFormState`, `mergeForm`, `useTransform` | client form | Feed the action state back into the form with `useActionState` |
 
-## onServerValidate Callback
+`onServerValidate` returns a string (form-level error), `{ fields: { name: 'message' } }`, or nothing. It is not a `useForm` option and there is no `ServerValidateError(field, message)` constructor: return the error from `onServerValidate`.
 
-Handle server-side validation during form submission:
+## Client-driven flow
 
-```typescript
-// modules/auth/src/actions/signUp.ts
+The action is a plain async function; the form calls it from the form-level `onSubmitAsync` validator, which runs only after the sync validators passed. Returning `{ form, fields }` refuses the submit and puts the messages on the form and on the named fields.
+
+```ts
+// modules/auth/src/actions/sign-up.ts
 'use server'
 
-export async function signUp(formData: FormData) {
-  const email = formData.get('email')
+import { z } from 'zod'
 
-  // Database check
-  const existing = await db.user.findUnique({ where: { email } })
-  if (existing) {
-    throw new ServerValidateError('email', 'Email already registered')
-  }
+const signUpSchema = z.object({ email: z.email() })
 
-  return await db.user.create({ data: { email } })
+/**
+ * Creates an account.
+ *
+ * @param input - Values from the client form
+ * @returns The field errors when the email is already registered
+ */
+export async function signUp(input: { email: string }): Promise<{ errors?: { email: string } }> {
+  const parsed = signUpSchema.safeParse(input) // never trust the client
+  if (!parsed.success) return { errors: { email: 'Invalid email' } }
+  if (parsed.data.email === 'taken@example.com') return { errors: { email: 'Email already registered' } }
+  return {}
 }
 ```
 
-## ServerValidateError Handling
-
-Catch and display validation errors from server actions:
-
-```typescript
-// modules/auth/src/components/SignUpForm.tsx
+```tsx
+// modules/auth/components/SignUpForm.tsx
 'use client'
 
-import { useActionState } from 'react'
 import { useForm } from '@tanstack/react-form'
-import { signUp } from '../actions/signUp'
+import { z } from 'zod'
+import { signUp } from '../src/actions/sign-up'
 
-export function SignUpForm() {
-  const [state, action] = useActionState(signUp, null)
+export function SignUpForm({ onDone }: { onDone: () => void }) {
   const form = useForm({
     defaultValues: { email: '' },
-    onServerValidate: ({ fieldValue }) => {
-      if (state?.errors?.email) return state.errors.email
+    validators: {
+      onChange: z.object({ email: z.email('Invalid email') }),
+      onSubmitAsync: async ({ value }) => {
+        const { errors } = await signUp(value)
+        return errors ? { form: 'Sign-up refused', fields: errors } : null
+      },
     },
+    onSubmit: () => onDone(), // only when the action accepted the values
   })
 
   return (
-    <form action={action}>
-      <input
-        name="email"
-        onChange={(e) => form.setFieldValue('email', e.target.value)}
-      />
-      {state?.errors?.email && <span>{state.errors.email}</span>}
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        void form.handleSubmit()
+      }}
+    >
+      <form.Field name="email">
+        {(field) => (
+          <div>
+            <input
+              aria-label="Email"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+            />
+            {field.state.meta.errors.map((error) => (
+              <p key={String(typeof error === 'string' ? error : error?.message)}>
+                {typeof error === 'string' ? error : error?.message}
+              </p>
+            ))}
+          </div>
+        )}
+      </form.Field>
+      <button type="submit">Sign up</button>
     </form>
   )
 }
-```
-
-## useActionState with mergeForm
-
-Combine server action state with form validation:
-
-```typescript
-const [state, action] = useActionState(signUp, null)
-
-form.use(mergeForm({
-  onServerValidate: ({ fieldValue }) => {
-    const fieldErrors = state?.fieldErrors?.[fieldValue]
-    return fieldErrors?.[0]
-  },
-}))
 ```
 
 ## SOLID Action Paths
 
 Store server actions in `modules/[feature]/src/actions/`:
 
-```
+```text
 modules/
 ├── auth/
+│   ├── components/
 │   └── src/
 │       ├── actions/
-│       │   ├── signUp.ts
-│       │   ├── signIn.ts
-│       │   └── resetPassword.ts
-│       ├── components/
+│       │   ├── sign-up.ts
+│       │   ├── sign-in.ts
+│       │   └── reset-password.ts
 │       └── interfaces/
 ```
 

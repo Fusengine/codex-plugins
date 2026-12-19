@@ -57,22 +57,28 @@ main()
 
 ---
 
-## package.json Configuration
+## Config File (`migrations.seed`)
 
-```json
-{
-  "prisma": {
-    "seed": "bun run prisma/seed.ts"
-  }
-}
+```typescript
+// prisma.config.ts (prisma7.config.ts on 7.10+)
+import { defineConfig } from 'prisma/config'
+
+export default defineConfig({
+  migrations: {
+    seed: 'bun run prisma/seed.ts',
+  },
+})
 ```
+
+The `"prisma": { "seed": ... }` key of `package.json` is a v6 setting and is no longer read.
 
 ```bash
 # Run seed
 bunx prisma db seed
 
-# Auto-runs after migrate reset
+# v7: `migrate reset` and `migrate dev` do not seed anymore, run the seed yourself
 bunx prisma migrate reset
+bunx prisma db seed
 ```
 
 ---

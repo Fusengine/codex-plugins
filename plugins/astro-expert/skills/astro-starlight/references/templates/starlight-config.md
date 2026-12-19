@@ -53,7 +53,7 @@ export default defineConfig({
         {
           label: 'API Reference',
           collapsed: true,
-          autogenerate: { directory: 'reference' },
+          items: [{ autogenerate: { directory: 'reference' } }],
         },
       ],
       plugins: [

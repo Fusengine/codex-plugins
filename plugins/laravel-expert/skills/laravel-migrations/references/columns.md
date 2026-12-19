@@ -139,7 +139,7 @@ Column type?
 ### DO
 - Use `decimal()` for money (not float)
 - Use `foreignId()` for foreign keys
-- Add `nullable()` BEFORE `default()`
+- Add `nullable()` before `default()`
 - Use `json()` for flexible structures
 
 ### DON'T

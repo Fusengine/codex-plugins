@@ -1,8 +1,8 @@
 ---
 name: safeql
-description: SafeQL for type-safe SQL with Prisma and raw queries
+description: SafeQL ESLint plugin for type-safe raw SQL with Prisma 7 ($queryRaw, $executeRaw)
 when-to-use: Raw SQL validation, type safety for custom queries, SQL linting
-keywords: safeql, sql-validation, type-safety, raw-queries, typescript
+keywords: safeql, ts-safeql, eslint, sql-validation, type-safety, raw-queries, typescript
 priority: high
 requires: /plugins/nextjs-expert/skills/prisma-7/references/installation.md
 related: /plugins/nextjs-expert/skills/prisma-7/references/typescript.md
@@ -10,115 +10,77 @@ related: /plugins/nextjs-expert/skills/prisma-7/references/typescript.md
 
 # SafeQL - SQL Type Validation
 
-VS Code extension providing real-time SQL validation with TypeScript type safety.
+SafeQL is an ESLint plugin (`@ts-safeql/eslint-plugin`). It checks every raw SQL template literal against your real PostgreSQL schema and fixes the missing type annotation for you. PostgreSQL only. It works in the editor through the ESLint extension and in CI through `eslint`. There is no `safeql` npm package, VS Code extension or CLI to install.
+
+Sources: https://safeql.dev/guide/getting-started.html, https://safeql.dev/compatibility/prisma.html (read 2026-12-12).
 
 ## Installation
 
 ```bash
-# VS Code
-code --install-extension RemiRousselet.safeql
-
-# npm
-npm install -D safeql
+bun add -D @ts-safeql/eslint-plugin libpg-query
 ```
 
-## Setup
+Peer dependencies: ESLint 9 or 10, `libpg-query` 13.2.5+, `@typescript-eslint/utils` 8+. Set up ESLint with typescript-eslint first (type information is required, so enable `projectService`).
 
-Create `.safeqlrc.json`:
+## Setup (ESLint flat config)
 
-```json
-{
-  "connections": [
-    {
-      "name": "default",
-      "connectionString": "postgresql://user:password@localhost:5432/mydb",
-      "schema": "./prisma/schema.prisma"
-    }
-  ],
-  "generate": {
-    "onSave": true,
-    "outputDir": "./src/generated/sql-types.ts"
-  }
-}
+```js
+// eslint.config.js
+import safeql from "@ts-safeql/eslint-plugin/config"
+import { defineConfig } from "eslint/config"
+
+export default defineConfig(
+  // ... your typescript-eslint config
+  {
+    languageOptions: {
+      parserOptions: { projectService: true },
+    },
+  },
+  safeql.configs.connections({
+    // Either a live database...
+    databaseUrl: process.env.DATABASE_URL,
+    // ...or a migrations folder (SafeQL builds a shadow database from the .sql files)
+    // migrationsDir: "prisma/migrations",
+    targets: [
+      // lint prisma.$queryRaw`...` and prisma.$executeRaw`...`
+      { tag: "prisma.+($queryRaw|$executeRaw)", transform: "{type}[]" },
+    ],
+  }),
+)
 ```
 
-## Features
+`defineConfig` ships with ESLint 9.22+. On an older ESLint 9, export a plain array of the same config objects. Options (`connections`, `targets`, `migrationsDir`, `useConfigFile`) are documented at https://safeql.dev/api/. Do not commit credentials: read the URL from the environment.
 
-- **Real-time validation** - Check SQL syntax instantly
-- **Type generation** - Generate TypeScript types from queries
-- **Column detection** - Verify column names and types
-- **Schema validation** - Check against Prisma schema
-- **Auto-formatting** - Format SQL consistently
-- **Error reporting** - Detailed SQL error messages
+## Raw Query Validation (Prisma 7)
 
-## Raw Query Validation
-
-### Example: Type-Safe Raw Query
+The client is generated into the project and connects through a driver adapter. The SafeQL configuration is the same as on Prisma 6.
 
 ```typescript
-import { $query } from 'safeql'
+import { PrismaPg } from "@prisma/adapter-pg"
+import { PrismaClient } from "./generated/prisma/client"
 
-// ✅ SafeQL validates this query
-const users = await prisma.$queryRaw<User[]>`
-  SELECT id, email, name
-  FROM "User"
-  WHERE status = ${status}
-`
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+const prisma = new PrismaClient({ adapter })
 
-// ❌ SafeQL catches errors:
-// - Non-existent column: "invalid_column"
-// - Type mismatch in WHERE clause
-// - Missing required fields
+// Error: column "idd" does not exist
+prisma.$queryRaw`SELECT idd FROM users`
+
+// Error: Query is missing type annotation (auto-fixable by eslint --fix)
+prisma.$queryRaw`SELECT id FROM users`
+
+// OK
+prisma.$queryRaw<{ id: number }[]>`SELECT id FROM users`
 ```
 
-## SQL Snippet Integration
-
-```typescript
-// Use SafeQL snippets for common patterns
-// Command Palette → "SafeQL: Insert Query Template"
-
-// Template provided:
-const users = await prisma.$queryRaw`
-  SELECT * FROM "User"
-  WHERE id = ${id}
-`
-```
-
-## Type Generation
-
-Configure auto-generation:
-
-```json
-{
-  "generate": {
-    "onSave": true,
-    "outputDir": "./src/types/generated",
-    "language": "typescript",
-    "strict": true
-  }
-}
-```
-
-## VS Code Commands
-
-| Command | Purpose |
-|---------|---------|
-| SafeQL: Validate Current Query | Check active SQL |
-| SafeQL: Format Query | Format SQL statement |
-| SafeQL: Insert Query Template | Quick snippet |
-| SafeQL: Generate Types | Create type definitions |
+With `transform: "{type}[]"` the annotation SafeQL writes is the row type, and the transform wraps it in an array, which matches what `$queryRaw` returns.
 
 ## Complex Query Example
 
 ```typescript
-interface UserWithPosts {
-  id: number
-  email: string
-  postCount: number
-}
-
-const users = await prisma.$queryRaw<UserWithPosts[]>`
-  SELECT u.id, u.email, COUNT(p.id)::int as "postCount"
+const users = await prisma.$queryRaw<
+  { id: number; email: string; postCount: number }[]
+>`
+  SELECT u.id, u.email, COUNT(p.id)::int AS "postCount"
   FROM "User" u
   LEFT JOIN "Post" p ON p."authorId" = u.id
   WHERE u.status = ${status}
@@ -128,114 +90,28 @@ const users = await prisma.$queryRaw<UserWithPosts[]>`
 `
 ```
 
-## Error Prevention
+Prisma model names are case sensitive in PostgreSQL: quote them (`"User"`), or map them with `@@map` in the schema.
 
-SafeQL detects at edit-time:
+## What SafeQL Catches
 
-```typescript
-// ❌ Column doesn't exist
-const results = await prisma.$queryRaw`
-  SELECT nonexistent_column FROM "User"
-` // Error: Column "nonexistent_column" not found
-
-// ❌ Type mismatch
-const results = await prisma.$queryRaw`
-  SELECT * FROM "User" WHERE id = ${'string-value'}
-` // Error: Expected number, got string
-
-// ✅ Correct
-const results = await prisma.$queryRaw`
-  SELECT * FROM "User" WHERE id = ${123}
-`
-```
-
-## Configuration Options
-
-```json
-{
-  "connections": [
-    {
-      "name": "default",
-      "connectionString": "postgresql://...",
-      "schema": "./prisma/schema.prisma",
-      "disable": false
-    }
-  ],
-  "generate": {
-    "onSave": true,
-    "outputDir": "./src/generated",
-    "language": "typescript",
-    "strict": true,
-    "overwrite": true
-  },
-  "logging": {
-    "level": "info"
-  }
-}
-```
+- Unknown tables, columns or functions
+- Invalid SQL syntax
+- A missing or wrong result type annotation (fixed by `eslint --fix`)
 
 ## Best Practices
 
-1. **Validate before deploy** - Run SafeQL in CI/CD
-2. **Keep schema updated** - Sync with Prisma schema
-3. **Use typed results** - Define return type interfaces
-4. **Test queries** - Write tests for raw queries
-5. **Document complex SQL** - Add comments to queries
-
-```typescript
-/**
- * Get users with recent activity
- * @param days - Look back N days
- * @returns Users and post count
- */
-const recentUsers = await prisma.$queryRaw<RecentUser[]>`
-  SELECT u.id, u.email, COUNT(p.id)::int as posts
-  FROM "User" u
-  LEFT JOIN "Post" p ON p."authorId" = u.id
-    AND p."createdAt" > NOW() - INTERVAL '${days} days'
-  WHERE u.status = 'ACTIVE'
-  GROUP BY u.id
-`
-```
+1. **Run it in CI** - `bunx eslint .` fails on any invalid query
+2. **Keep the schema reachable** - the database or the migrations folder must match the Prisma schema
+3. **Use typed results** - let `--fix` write the annotation, then name the type
+4. **Prefer Prisma Client or TypedSQL first** - keep raw SQL for what they cannot express
+5. **Never interpolate identifiers** - only values go in `${}`; Prisma binds them as parameters
 
 ## Troubleshooting
 
-### Connection Issues
+| Symptom | Fix |
+|---------|-----|
+| Rule reports nothing | Check the `tag` pattern matches your call (`prisma.$queryRaw`) and `projectService` is on |
+| Connection error | Verify `DATABASE_URL`, or switch to `migrationsDir` |
+| Schema drift | Re-run migrations on the database SafeQL points at |
 
-```bash
-# Test database connection
-safeql --test-connection
-
-# Check credentials in .safeqlrc.json
-```
-
-### Schema Out of Sync
-
-```bash
-# Regenerate types
-safeql --generate-types
-
-# Re-validate all queries
-safeql --validate-all
-```
-
-### CI/CD Integration
-
-```bash
-# Add to package.json
-{
-  "scripts": {
-    "validate-sql": "safeql --validate-all",
-    "generate-sql-types": "safeql --generate-types"
-  }
-}
-```
-
-Then in CI:
-
-```yaml
-- run: npm run validate-sql
-- run: npm run generate-sql-types
-```
-
----
+Prisma's own walkthrough (PostGIS example): https://www.prisma.io/docs/orm/v7/prisma-client/using-raw-sql/safeql

@@ -74,15 +74,15 @@ Order: **find which hop of the pipeline breaks**, then fix that hop. Pipeline: a
 
 - https://prometheus.io/docs/prometheus/latest/storage/ and alerting_rules/recording_rules pages
 - https://raw.githubusercontent.com/prometheus/prometheus/v3.16.0/docs/configuration/configuration.md (limits, `query_*` globals)
-- https://raw.githubusercontent.com/prometheus/blackbox_exporter/v0.29.1/README.md , CONFIGURATION.md
-- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.0/docs/configuration.md and notify/metrics.go (`notifications_failed_total` with `integration` label)
-- https://raw.githubusercontent.com/grafana/loki/v3.7.9/docs/sources/send-data/otel/_index.md (discard reasons), operations/storage/retention.md
+- https://raw.githubusercontent.com/prometheus/blackbox_exporter/v0.30.0/README.md , CONFIGURATION.md
+- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.1/docs/configuration.md and notify/metrics.go (`notifications_failed_total` with `integration` label)
+- https://raw.githubusercontent.com/grafana/loki/v3.7.11/docs/sources/send-data/otel/_index.md (discard reasons), operations/storage/retention.md
 - https://raw.githubusercontent.com/prometheus/prometheus/v3.16.0/rules/group.go (`rule_group_iterations_missed_total`)
 
 ## Not verified
 
 - Metric names `scrape_duration_seconds`, `scrape_samples_post_metric_relabeling`, `prometheus_tsdb_head_series`, `prometheus_config_last_reload_successful` are standard Prometheus self-metrics not individually confirmed in the sources above (`scrape_samples_post_metric_relabeling` appears in the feature-flags page text).
-- `amtool alert query` subcommand was not confirmed against v0.35.0.
+- `amtool alert query` subcommand was not confirmed against v0.35.1.
 - Alloy debugging via the `:12345` UI is the default-port convention from the Docker install page; component-level debug pages were not read.
 - Collector self-metrics (`otelcol_*`) names for dropped/refused spans were not checked for span signals.
 - Grafana 13.3 UI wording ("Test", "Save") for provisioned datasources is quoted from the Tempo page, not tested.

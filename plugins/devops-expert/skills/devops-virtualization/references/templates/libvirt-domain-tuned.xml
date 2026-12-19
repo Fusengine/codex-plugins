@@ -1,7 +1,7 @@
 <!--
   Tuned libvirt domain, fragments to merge into `virsh edit <dom>` (not a full
   definition). Elements and attributes verified against
-  https://libvirt.org/formatdomain.html on 2026-11-10 (libvirt 12.9.0).
+  https://libvirt.org/formatdomain.html on 2026-11-10 (libvirt 12.9.0; 12.10.0 is current).
 
   PRECONDITIONS
   - Guest is shut off (virsh shutdown, wait for "shut off").

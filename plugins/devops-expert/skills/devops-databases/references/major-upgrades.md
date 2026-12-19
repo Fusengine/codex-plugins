@@ -9,7 +9,17 @@ related: replication-streaming-logical.md, backup-pitr-pgbackrest.md, ha-patroni
 
 # Major Version Upgrades
 
-**Load when:** the PostgreSQL major version changes. Minor releases need only a binary swap and restart. Version context: 14 gets its last release 2026-11-12; 18.6 is the target for new work ([postgres-versions-config.md](postgres-versions-config.md)).
+**Load when:** the PostgreSQL major version changes. Minor releases need only a binary swap and restart. Version context: 14 is end of life (final release 14.25, 2026-11-12); 19.0 is GA (2026-11-19) and 18.7 stays the target for new work until the toolchain confirms 19 ([postgres-versions-config.md](postgres-versions-config.md)).
+
+## Going to PostgreSQL 19 (release notes read 2026-12-12)
+
+Source: https://www.postgresql.org/docs/19/release-19.html (E.1.2 Migration to Version 19). Dump/restore, `pg_upgrade` or logical replication is required from any earlier release. Check before the `pg_upgrade --check`:
+- `pg_upgrade` refuses clusters with `btree_gist` `inet`/`cidr` indexes (the opclasses are broken; default opclasses for these types moved to GiST) and clusters with carriage returns or line feeds in database, role or tablespace names.
+- After `pg_upgrade`, reindex indexes using `dmetaphone()`, `dmetaphone_alt()`, `soundex()`, `metaphone()` or `difference()`, and, for databases whose locale provider is not libc (ICU, builtin) with a differing `LC_CTYPE`, all full-text-search and `pg_trgm` indexes, and recompute stored `tsvector` values.
+- `MULE_INTERNAL` encoding is removed (dump and restore such databases with another encoding); RADIUS authentication is removed; `standard_conforming_strings` is always on (dumps taken from older servers with it off do not load: dump with the 19 `pg_dump`); MD5 password authentication now logs a warning (`md5_password_warnings`); `json_array()` over no rows returns an empty array instead of NULL.
+- Settings: `io_workers` (replaced by four new variables, see E.1.3.1.2 of the 19 notes) and `escape_string_warning` are removed, so delete them from the carried-over `postgresql.conf` (step 7 below); the default of `max_locks_per_transaction` goes from 64 to 128 because lock size allocation changed, so an explicit old value must be doubled to keep its capacity; JIT is now off by default (turn it on only for sites with many large analytical queries).
+- Logical-replication route: 19 can synchronize sequence values to subscribers (`ALL SEQUENCES`, `REFRESH SEQUENCES`), which may replace the manual sequence-copy step when the target is 19 (test it; the 19 logical-replication chapter was not read); `REPACK` (with `CONCURRENTLY`) replaces `VACUUM FULL`/`CLUSTER` as the rewrite tool ([vacuum-bloat-wraparound.md](vacuum-bloat-wraparound.md)).
+- Tooling: pgBackRest added support up to 19rc2 in 2.59.2 and its release notes do not state GA support; Patroni 4.1.5 lists compatibility up to 18.6; CloudNativePG 1.30.3 and 1.31.0 support 19. Test a restore and a failover on 19 in a lab before production.
 
 ## Choose the method
 

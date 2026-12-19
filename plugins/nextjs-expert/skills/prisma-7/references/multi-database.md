@@ -19,7 +19,7 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-// v7: ONE datasource per schema, no `url` here — the CLI URL lives in
+// v7: one datasource per schema, no `url` here — the CLI URL lives in
 // prisma.config.ts, runtime URLs are passed to one driver adapter per database
 datasource db {
   provider = "postgresql"

@@ -152,6 +152,6 @@ public array $bindings = [
 - [ ] Interfaces have < 5 methods each
 - [ ] No implementations with no-op methods
 - [ ] Consumers only depend on methods they use
-- [ ] Interfaces in `FuseCore/[Module]/App/Contracts/` only
+- [ ] Interfaces in `Contracts/` only, shared ones in `FuseCore/Core/App/Contracts/`
 - [ ] Each interface has a clear, single role
 - [ ] ModuleServiceProvider binds specific interfaces

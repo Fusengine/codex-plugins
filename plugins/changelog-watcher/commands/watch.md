@@ -25,8 +25,8 @@ Monitor Codex releases and verify plugin ecosystem compatibility.
 ### Pulse Mode (--pulse)
 
 Everything in default mode, plus:
-1. **Search** community feedback via Exa web_search
-2. **Analyze** sentiment via Exa deep_researcher
+1. **Search** community feedback via Exa `web_search_exa`
+2. **Analyze** sentiment from the pages read
 3. **Gather** real-world usage patterns
 4. **Compare** with competitor tools
 
@@ -37,9 +37,8 @@ Everything in default mode, plus:
 | Changelog | web fetch official Codex changelog and GitHub releases | Default |
 | Docs index | web fetch llms.txt | Default |
 | Hook/Plugin API | Grep local files | Default |
-| Community blogs | Exa web_search | --pulse |
-| Deep analysis | Exa deep_researcher | --pulse |
-| Code patterns | Exa get_code_context | --pulse |
+| Community blogs, code patterns | Exa `web_search_exa` | --pulse |
+| Deep analysis | Full-page reads: `browser_fetch_batch` | --pulse |
 
 ## Report Format
 

@@ -7,9 +7,9 @@ priority: high
 related: backup-strategy.md, backup-destructive-ops.md, restore-testing-dr.md, templates/restic-backup.sh
 ---
 
-# restic (0.19.1)
+# restic (0.20.0)
 
-**Load when:** configuring or operating restic. Current release 0.19.1 (2026-07-05). Templates: [restic-backup.sh](templates/restic-backup.sh), [restic-backup.service](templates/restic-backup.service), [restic-backup.timer](templates/restic-backup.timer), [restic-maintenance.sh](templates/restic-maintenance.sh).
+**Load when:** configuring or operating restic. Current release 0.20.0 (2026-11-19), the **patched minimum**: it fixes `restore` writing through a symlink that shares its name with a directory in the tree (#22180) and `restore --ownership-by-name` falling back to owner 0 (#22178). Its changelog lists one breaking change, a Go 1.26.10 build requirement; no flag used here is removed. Templates: [restic-backup.sh](templates/restic-backup.sh), [restic-backup.service](templates/restic-backup.service), [restic-backup.timer](templates/restic-backup.timer), [restic-maintenance.sh](templates/restic-maintenance.sh).
 
 ## Configuration without leaking secrets
 
@@ -55,14 +55,14 @@ Restore to an empty directory, compare checksums of a sample against the source,
 
 ## Sources
 
-- https://github.com/restic/restic/releases/tag/v0.19.1 (read 2026-11-10)
+- https://github.com/restic/restic/releases/tag/v0.20.0 (changelog read 2026-12-12) and .../v0.19.1 (read 2026-11-10)
 - https://restic.readthedocs.io/en/stable/060_forget.html , .../045_working_with_repos.html (read 2026-11-10)
 - Context7 `/restic/restic` (2026-11-10): 040_backup.rst (`--one-file-system`), cmd_check.go (exit codes), 075_scripting.rst (environment variables), design.rst (locks), global.go (`--password-file`)
 
 ## Not verified
 
 - `--read-data-subset` argument forms and `restic unlock` semantics: flag existence seen in source, forms not read.
-- `--exclude-file`, `--tag` on `backup`: standard options, not re-read on the 0.19.1 reference today.
+- `--exclude-file`, `--tag` on `backup`: standard options, not re-read on the 0.19.1 or 0.20.0 reference.
 - `rest-server` configuration (htpasswd, `--append-only`) was not read.
 - The `s3:` repository URL scheme: see [object-storage-s3.md](object-storage-s3.md).
-- Default compression mode and new 0.19 features: release notes read only up to the 0.19.1 fix list.
+- Default compression mode and new 0.19 features: release notes read only up to the 0.19.1 fix list; the 0.20.0 notes were read for security fixes and breaking changes only.

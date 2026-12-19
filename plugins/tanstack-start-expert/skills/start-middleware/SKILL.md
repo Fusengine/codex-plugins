@@ -4,13 +4,13 @@ description: Use when composing cross-cutting server logic in TanStack Start wit
 ---
 
 <objective>
-Covers composing cross-cutting server logic in TanStack Start with createMiddleware: request middleware vs server-function middleware, chaining via .middleware([...]), sharing context with next({ context }), passing client-to-server context with sendContext, client-side middleware (.client()), global middleware declared via createStart in src/start.ts, parameterized authorization factories, and staticFunctionMiddleware ordering. Targets @tanstack/react-start v1.169.5.
+Covers composing cross-cutting server logic in TanStack Start with createMiddleware: request middleware vs server-function middleware, chaining via .middleware([...]), sharing context with next({ context }), passing client-to-server context with sendContext, client-side middleware (.client()), global middleware declared via createStart in src/start.ts, parameterized authorization factories, and staticFunctionMiddleware ordering. Targets @tanstack/react-start v1.170.1.
 
-Critical rules enforced: the method chain order is fixed (.middleware() → .validator() → .client() → .server()); shape-validated sendContext data is NOT authorization — always re-check access against the server-trusted session before using a client-sent value as a query key, filter, or path param; client context is never sent to the server unless explicitly opted in, and the client can lie about anything it sends; .client() runs on the server during SSR, so browser-only APIs need a typeof window guard; and staticFunctionMiddleware must always be last in the chain.
+Critical rules enforced: the method chain order is fixed (.middleware() → .validator() → .client() → .server()); shape-validated sendContext data is not authorization — always re-check access against the server-trusted session before using a client-sent value as a query key, filter, or path param; client context is never sent to the server unless explicitly opted in, and the client can lie about anything it sends; .client() runs on the server during SSR, so browser-only APIs need a typeof window guard; and staticFunctionMiddleware must always be last in the chain.
 
 Includes templates for an auth + permission-based authorization factory and for client-side middleware (headers, custom fetch, telemetry).
 
-Do NOT use this skill for defining the RPC itself (use start-server-functions), raw HTTP endpoints (use start-server-routes), or route-level UX guards (use router beforeLoad).
+Do not use this skill for defining the RPC itself (use start-server-functions), raw HTTP endpoints (use start-server-routes), or route-level UX guards (use router beforeLoad).
 </objective>
 
 # TanStack Start Middleware
@@ -18,9 +18,9 @@ Do NOT use this skill for defining the RPC itself (use start-server-functions), 
 Middleware customizes the behavior of server functions and server routes. It is
 composable — one middleware can depend on others to form an ordered chain.
 Import `createMiddleware` from `@tanstack/react-start`. This skill targets
-`@tanstack/react-start` **v1.169.5**.
+`@tanstack/react-start` **v1.170.1**.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before implementing, verify current APIs against Context7
 (`/websites/tanstack_start_framework_react`) + Exa, then explore the target
@@ -30,7 +30,7 @@ codebase. After changes, run `sniper`.
 
 1. **TypeScript enforces method order:** `.middleware()` → `.validator()` →
    `.client()` → `.server()`. Any other order is a type error.
-2. **Shape validation is NOT authorization.** A parsed UUID from `sendContext`
+2. **Shape validation is not authorization.** A parsed UUID from `sendContext`
    is a well-formed identifier, not an authorized one. Always re-check access
    against the session principal before using a client-sent value as a query
    key, filter, or path param.
@@ -40,7 +40,7 @@ codebase. After changes, run `sniper`.
    `sendContext`.
 4. **`.client()` runs on the server during SSR.** Guard browser-only APIs
    (`localStorage`, `window`) with `typeof window !== 'undefined'`.
-5. **`staticFunctionMiddleware` must be LAST** in the chain (from
+5. **`staticFunctionMiddleware` must be last** in the chain (from
    `@tanstack/start-static-server-functions`, experimental).
 
 ## Overview
@@ -116,13 +116,13 @@ const fn = createServerFn().middleware([auth]).handler(async ({ context }) =>
 
 ## Best Practices
 
-### DO
+### Do
 - Load the session in a request middleware from a server-trusted cookie
 - Re-check access (membership/role) before trusting any client-sent id
 - Use a factory for parameterized authorization (permissions per function)
 - Keep method chains in the enforced order
 
-### DON'T
+### Don't
 - Trust `sendContext` shape as authorization
 - Call `localStorage`/`window` in `.client()` without an SSR guard
 - Place `staticFunctionMiddleware` anywhere but last

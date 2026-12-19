@@ -3,7 +3,8 @@
 **Load when:** adding assertions or mocks to Go tests.
 
 Source: https://pkg.go.dev/github.com/stretchr/testify (maintained at v1; no
-breaking v2 — see the repo discussion). Install: `go get github.com/stretchr/testify`.
+v2 module exists, checked 2026-12-12 — latest is v1.12.1, 2026-08-17; no entry in the
+Go vulnerability database). Install: `go get github.com/stretchr/testify`.
 
 Packages: `assert`, `require`, `mock`, `suite`.
 
@@ -101,10 +102,12 @@ table-driven tests.
 
 For interfaces with many methods, autogenerate instead of hand-writing:
 
-- **mockery** (https://vektra.github.io/mockery) — generates `testify/mock`-style
-  mocks from your interfaces; the natural companion to testify.
-- **gomock** (`go.uber.org/mock`, the maintained fork of golang/mock) — its own
-  `mockgen` + `EXPECT()` API. A solid alternative if your team prefers it.
+- **mockery** (https://vektra.github.io/mockery; `github.com/vektra/mockery/v3`,
+  v3.9.2, 2026-11-23) — generates `testify/mock`-style mocks from your interfaces;
+  the natural companion to testify.
+- **gomock** (`go.uber.org/mock` v0.6.0, 2025-08-18, the maintained fork of
+  golang/mock) — its own `mockgen` + `EXPECT()` API. A solid alternative if your
+  team prefers it.
 
 Mention both as *complements*; testify's own `mock` package remains the standard
 baseline.

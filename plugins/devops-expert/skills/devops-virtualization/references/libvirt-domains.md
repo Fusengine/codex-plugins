@@ -11,7 +11,7 @@ related: libvirt-storage-networks.md, kvm-performance.md, safe-change-protocol.m
 
 **Load when:** any guest lifecycle task on a KVM host managed by libvirt. Proxmox VE hosts use `qm`/`pct` (skill `devops-proxmox`), not this file.
 
-Versions verified 2026-11-10: libvirt 12.9.0 (released 2026-11-02, https://libvirt.org/news.html), QEMU 11.1.3 (2026-10-28, https://www.qemu.org/download/).
+Versions verified 2026-12-12: libvirt 12.10.0 (released 2026-12-01, https://libvirt.org/news.html; **patched minimum**: it fixes a pre-auth crash through an out-of-order SASL RPC, an RPC array-length check and a crash on crafted guest NUMA XML), QEMU 11.1.4 (2026-11-28, https://www.qemu.org/download/). The libvirt pages cited in this skill were read at 12.9.0; the 12.10.0 news adds, besides the fixes, PCIe switch port, PCIe link speed and width, and Intel IOMMU options.
 
 ## Connection and daemons
 

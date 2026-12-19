@@ -17,9 +17,9 @@ Best practices: start with familiar 2D windows before adding depth, introduce vo
 
 visionOS-specific development for Apple Vision Pro spatial computing.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Analyze existing visionOS patterns
 2. **research-expert** - Verify latest visionOS 27.2 docs via Context7/Exa

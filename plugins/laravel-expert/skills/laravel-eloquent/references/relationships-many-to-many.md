@@ -92,7 +92,7 @@ belongsToMany(
 
 | Method | Purpose |
 |--------|---------|
-| `wherePivot('active', true)` | Filter by pivot column |
+| `wherePivot('active', true)` | Filter by pivot column (short form compares with `=`; before 13.46 / 12.77 request input such as `<>` was read as the operator, GHSA-4829-mfp9-g3rr) |
 | `wherePivotIn('priority', [1, 2])` | Filter by IN |
 | `wherePivotNotIn('priority', [3])` | Filter by NOT IN |
 | `wherePivotBetween('created_at', [...])` | Filter by BETWEEN |

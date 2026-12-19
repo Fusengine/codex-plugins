@@ -47,16 +47,26 @@ export const POST = withAuth(async (request: NextRequest) => {
 ## Dynamic Route
 
 ```typescript
+// modules/users/src/interfaces/route.interface.ts
+
+/**
+ * Route context of /api/users/[id]
+ */
+export interface UserRouteContext {
+  params: Promise<{ id: string }>
+}
+```
+
+```typescript
 // modules/users/api/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
+import type { UserRouteContext } from '../../src/interfaces/route.interface'
 import { UserService } from '../../src/services/user.service'
-
-type Params = { params: Promise<{ id: string }> }
 
 /**
  * GET /api/users/:id - Get user by ID
  */
-export async function GET(request: NextRequest, { params }: Params) {
+export async function GET(request: NextRequest, { params }: UserRouteContext) {
   const { id } = await params
   const user = await UserService.findById(id)
 
@@ -73,7 +83,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 /**
  * PATCH /api/users/:id - Update user
  */
-export async function PATCH(request: NextRequest, { params }: Params) {
+export async function PATCH(request: NextRequest, { params }: UserRouteContext) {
   const { id } = await params
   const body = await request.json()
 
@@ -84,7 +94,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 /**
  * DELETE /api/users/:id - Delete user
  */
-export async function DELETE(request: NextRequest, { params }: Params) {
+export async function DELETE(request: NextRequest, { params }: UserRouteContext) {
   const { id } = await params
   await UserService.delete(id)
   return new NextResponse(null, { status: 204 })

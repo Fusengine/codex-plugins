@@ -28,23 +28,26 @@ https://eslint.org/blog/2026/02/eslint-v10.0.0-released/
 npm install --save-dev eslint @eslint/js typescript typescript-eslint
 ```
 
-### TypeScript 7.0 projects
+### TypeScript 7.x projects
 
-typescript-eslint 8.x declares `typescript: ">=4.8.4 <6.1.0"` and needs the compiler API,
-which TS 7.0 does not ship (typescript-eslint#12518). Keep the linter on the 6.0 API via the
-official compatibility package while `tsc` runs 7.0:
+typescript-eslint 8.x (stable 8.76.0) declares `typescript: ">=4.8.4 <6.1.0"` and has not
+adopted the compiler API that 7.1 ships (`typescript/sync`). Alias `typescript` to the
+official compatibility package `@typescript/typescript6` for the linter and add
+`@typescript/native` as `npm:typescript@^7.1.2` so `tsc` runs 7.1. `@typescript/native` is an
+alias name, not a registry package:
 
 ```json
 {
   "devDependencies": {
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
 ```
 
-`npx tsc` then runs TS 7.0; typescript-eslint resolves `typescript` to 6.0
-(devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
+`npx tsc` then runs TS 7.1; typescript-eslint resolves `typescript` to 6.0. Both read the same
+`tsconfig.json`, so pin `"target": "es2025"` (6.0 rejects `es2026`, TS6046). Details and the
+experimental native backend: ts-config skill, `typescript-7-1.md`.
 
 ## Base flat config (syntactic rules)
 

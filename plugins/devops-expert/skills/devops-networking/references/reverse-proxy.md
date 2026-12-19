@@ -90,9 +90,9 @@ Rate limiting by IP behind another proxy limits the proxy's IP unless the real c
 
 - nginx.org via Context7 `/websites/nginx_en`: ngx_http_proxy_module, ngx_http_v2_module, ngx_http_v3_module / quic.html, ngx_http_limit_req_module, websocket.html
 - https://caddyserver.com/docs/caddyfile/directives/reverse_proxy , `/caddyfile/options`, `/caddyfile/directives/encode` via Context7 `/websites/caddyserver_caddyfile`
-- Traefik v3.7.15 docs via Context7 `/traefik/traefik` (entryPoints, file provider, healthCheck, rateLimit, tls options)
+- Traefik v3.7.15 docs via Context7 `/traefik/traefik` (entryPoints, file provider, healthCheck, rateLimit, tls options); the v3 migration guide was checked for 3.8 on 2026-12-12: no key used in the templates is removed, 3.8.2 adds `core.strictHTTPServersTransport` and logs a warning for every TLS option that does not allow only TLS 1.3 with post-quantum key exchanges (the `minVersion: VersionTLS12` of the dynamic template triggers it)
 - HAProxy docs via Context7 `/haproxy/docs` (bind ssl/alpn, redirect, stick-table actions, httpchk)
-- Versions (endoflife.date API, 2026-11-10): Nginx mainline 1.31.8, 1.30.6 (1.29 EOL 2026-05-13); HAProxy 3.4.7 (LTS, EOL 2031-04-01), 3.3.17, 3.2.26 (LTS); Traefik 3.7.18 (GitHub releases feed; endoflife lists 3.7.17), 3.6 EOL 2026-08-16; Caddy 2.11.9
+- Versions (endoflife.date API and GitHub releases, 2026-12-12): Nginx mainline 1.31.11, 1.30.9 (patched minimum; 1.29 EOL 2026-05-13); HAProxy 3.4.9 (LTS, EOL 2031-04-01), 3.5.0 (2026-12-02, EOL 2028-01-01), 3.3.19, 3.2.28 (LTS); Traefik 3.8.2 and 3.7.22 (patched minimum 3.8.1 or 3.7.21; 3.6 EOL 2026-08-16); Caddy 2.11.9
 
 ## Not verified
 

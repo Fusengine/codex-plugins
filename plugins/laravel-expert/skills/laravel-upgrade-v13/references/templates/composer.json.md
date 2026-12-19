@@ -14,12 +14,12 @@ keywords: composer, dependencies, template
   "license": "proprietary",
   "require": {
     "php": "^8.3",
-    "laravel/framework": "^13.0",
+    "laravel/framework": "^13.46",
     "laravel/tinker": "^3.0",
     "laravel/sanctum": "^4.0",
-    "laravel/cashier": "^16.0",
+    "laravel/cashier": "^16.12",
     "laravel/serializable-closure": "^2.0",
-    "laravel/ai": "^1.0",
+    "laravel/ai": "^1.3",
     "spatie/laravel-permission": "^8.0",
     "guzzlehttp/guzzle": "^7.10"
   },

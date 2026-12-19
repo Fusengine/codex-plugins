@@ -13,9 +13,9 @@ Covers focus-state patterns, minimum touch target sizing (44×44px via `min-h-11
 
 Accessible-by-default patterns using Tailwind CSS v4.3 utility classes.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing a11y patterns
 2. **research-expert** - Verify latest WCAG 2.2 guidelines

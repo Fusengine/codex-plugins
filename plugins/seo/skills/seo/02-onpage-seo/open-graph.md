@@ -273,7 +273,7 @@ https://metatags.io/
 
 **Cause**: Multiple OG image tags (intentional for galleries)
 
-**Fix**: If ONE image intended, remove duplicates
+**Fix**: If one image intended, remove duplicates
 
 ---
 

@@ -55,11 +55,21 @@ export async function GET() {
     },
   })
 }
+
+// A streaming GET also exports a bodyless HEAD: without it Next.js derives HEAD from GET and a
+// producer that keeps generating can grow memory unbounded (GHSA-88fg-wmqf-r2vf, fixed in 16.5.2).
+export function HEAD() {
+  return new Response(null, {
+    headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
+  })
+}
 ```
+
+Every streaming `GET` Route Handler needs its own `HEAD` that returns no body. Source: https://github.com/vercel/next.js/security/advisories/GHSA-88fg-wmqf-r2vf
 
 ## Client EventSource
 ```typescript
-// modules/ui/components/StreamClient.tsx
+// modules/cores/components/StreamClient.tsx
 'use client'
 import { useEffect, useState } from 'react'
 
@@ -80,17 +90,19 @@ export default function StreamClient() {
 ## Streaming with AI
 ```typescript
 // app/api/chat/route.ts
-import { streamText } from 'ai'
+import { convertToModelMessages, streamText, type UIMessage } from 'ai'
+import { openai } from '@ai-sdk/openai'
 
 export async function POST(req: Request) {
-  const { messages } = await req.json()
+  const { messages }: { messages: UIMessage[] } = await req.json()
 
   const result = streamText({
-    model: openai('gpt-4'),
-    messages,
+    model: openai('gpt-4o'),
+    messages: await convertToModelMessages(messages),
   })
 
-  return result.toDataStreamResponse()
+  // `toDataStreamResponse()` no longer exists: the UI message stream is what `useChat` reads
+  return result.toUIMessageStreamResponse()
 }
 ```
 
@@ -109,5 +121,10 @@ export async function GET() {
     },
   })
   return new Response(stream, { headers: { 'Content-Type': 'text/plain' } })
+}
+
+// Bodyless HEAD, as for every streaming GET above (GHSA-88fg-wmqf-r2vf)
+export function HEAD() {
+  return new Response(null, { headers: { 'Content-Type': 'text/plain' } })
 }
 ```

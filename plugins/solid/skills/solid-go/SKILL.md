@@ -1,19 +1,19 @@
 ---
 name: solid-go
-description: "Use when writing or refactoring Go code, structuring internal/modules/[feature]/ layers, or defining ports/ interfaces (SOLID, files within FUSE_SOLID_MAX_LINES)."
+description: "Use when writing or refactoring Go code, structuring internal/modules/[feature]/ layers, or defining interfaces (SOLID, files within FUSE_SOLID_MAX_LINES)."
 ---
 
 <objective>
-SOLID Go enforces a modular architecture for Go 1.27+: every feature lives under `internal/modules/[feature]/` (handlers, services, repositories, ports, models) with shared code in `internal/core/`, interfaces (ports) live only in `ports/` directories and stay small (1-3 methods, the Go idiom), functions accept interfaces but return structs, and every exported function carries a godoc comment.
+SOLID Go enforces a modular architecture for Go 1.27+: every feature lives under `internal/modules/[feature]/` (handlers, services, repositories, interfaces, models) with shared code in `internal/core/`, interfaces live only in `interfaces/` directories and stay small (1-3 methods, the Go idiom), functions accept interfaces but return structs, and every exported function carries a godoc comment.
 
-Before writing any new code it requires a DRY check against `internal/core/services` and `internal/core/ports`. See `solid-principles.md` for the overview, the per-principle references for SRP/OCP/LSP/ISP/DIP detail, `architecture-patterns.md` for hexagonal/modular layout, and the templates for module/service/interface/handler/error/test scaffolding.
+Before writing any new code it requires a DRY check against `internal/core/services` and `internal/core/interfaces`. See `solid-principles.md` for the overview, the per-principle references for SRP/OCP/LSP/ISP/DIP detail, `architecture-patterns.md` for hexagonal/modular layout, and the templates for module/service/interface/handler/error/test scaffolding.
 </objective>
 
 # SOLID Go - Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify Go docs via Context7
@@ -21,38 +21,40 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar interfaces, services, or logic
-2. Check shared locations: `internal/core/services/`, `internal/core/ports/`
+2. Check shared locations: `internal/core/services/`, `internal/core/interfaces/`
 3. If similar code exists -> extend/reuse instead of duplicate
 4. If code will be used by 2+ features -> create it in `internal/core/`
 
 ---
 
-## Architecture (Modules MANDATORY)
+## Architecture
 
-| Layer | Location |
-|-------|----------|
-| Handlers | `internal/modules/[feature]/handlers/` |
-| Services | `internal/modules/[feature]/services/` |
-| Repositories | `internal/modules/[feature]/repositories/` |
-| Ports (interfaces) | `internal/modules/[feature]/ports/` |
-| Models | `internal/modules/[feature]/models/` |
-| Shared | `internal/core/{services,ports,models}/` |
+```text
+internal/
+├── core/                  # Shared by several modules: services/, interfaces/, models/
+└── modules/[feature]/
+    ├── handlers/          # HTTP, thin
+    ├── services/          # Business logic
+    ├── repositories/      # Data access
+    ├── interfaces/        # Interfaces only (the ports of a hexagonal design)
+    └── models/            # Domain models
+```
 
-**NEVER use flat `internal/` structure - always `internal/modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`). A small service with a single domain may stay sorted by kind (`go-architecture`, project layout), with its interfaces in `internal/interfaces/`.
 
 ---
 
-## Critical Rules (MANDATORY)
+## Critical Rules (mandatory)
 
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Handlers | Thin, delegate to services |
-| Interfaces | `ports/` directory ONLY |
+| Interfaces | `interfaces/` directory only |
 | Godoc | Every exported function documented |
 | Accept interfaces | Return structs |
 | Small interfaces | 1-3 methods max (Go idiom) |
@@ -79,7 +81,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 |----------|-------------|
 | [module.md](references/templates/module.md) | Feature module structure |
 | [service.md](references/templates/service.md) | Business logic service |
-| [interface.md](references/templates/interface.md) | Port definition |
+| [interface.md](references/templates/interface.md) | Interface definition |
 | [handler.md](references/templates/handler.md) | HTTP handler |
 | [error.md](references/templates/error.md) | Custom errors |
 | [test.md](references/templates/test.md) | Table-driven tests |
@@ -91,7 +93,7 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 | Anti-Pattern | Fix |
 |--------------|-----|
 | Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
-| Interfaces in impl files | Move to `ports/` directory |
+| Interfaces in impl files | Move to `interfaces/` directory |
 | Fat interfaces (4+ methods) | Split into small interfaces |
-| Flat `internal/` structure | Use `internal/modules/[feature]/` |
+| Flat `internal/` with several features, in a new project | Use `internal/modules/[feature]/` |
 | `init()` for dependency wiring | Use constructor injection |

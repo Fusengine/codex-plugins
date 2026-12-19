@@ -8,59 +8,30 @@ Load translation namespaces on-demand when navigating to routes.
 
 ```text
 src/
-├── i18n/
-│   └── config.ts
 ├── routes/
 │   ├── index.tsx          # Route definitions
-│   ├── HomePage.tsx
-│   ├── DashboardPage.tsx
-│   └── SettingsPage.tsx
-└── locales/
-    ├── en/
-    │   ├── common.json    # Always loaded
-    │   ├── dashboard.json # Lazy loaded
-    │   └── settings.json  # Lazy loaded
-    └── es/
-        ├── common.json
-        ├── dashboard.json
-        └── settings.json
+│   └── HomePage.tsx
+└── modules/
+    ├── cores/i18n/
+    │   ├── en.json, es.json         # shared text -> "common", always loaded
+    │   └── src/config/i18n.ts
+    ├── dashboard/
+    │   ├── components/DashboardPage.tsx
+    │   └── src/i18n/{en,es}.json    # lazy loaded
+    └── settings/
+        ├── components/SettingsPage.tsx
+        └── src/i18n/{en,es}.json    # lazy loaded
 ```
+
+Each module owns its JSON file per language; the namespace is the module name.
 
 ---
 
 ## i18n Configuration
 
-### src/i18n/config.ts
-
-```typescript
-import i18n from 'i18next'
-import { initReactI18next } from 'react-i18next'
-import Backend from 'i18next-http-backend'
-import LanguageDetector from 'i18next-browser-languagedetector'
-
-i18n
-  .use(Backend)
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    supportedLngs: ['en', 'es'],
-    fallbackLng: 'en',
-
-    // Only load 'common' initially
-    defaultNS: 'common',
-    ns: ['common'],
-
-    backend: {
-      loadPath: '/locales/{{lng}}/{{ns}}.json',
-    },
-
-    react: {
-      useSuspense: true,
-    },
-  })
-
-export default i18n
-```
+Use `src/modules/cores/i18n/src/config/i18n.ts` of [basic-setup.md](basic-setup.md)
+(`i18next-resources-to-backend` over `import.meta.glob`, `ns: ['common']` so only `common` loads at
+start). Every other namespace loads when a route asks for it, below.
 
 ---
 
@@ -75,9 +46,9 @@ import {
   RouterProvider,
   Outlet,
 } from 'react-router-dom'
-import i18n from '@/i18n'
-import { Layout } from '@/components/Layout'
-import { PageSkeleton } from '@/components/PageSkeleton'
+import i18n from '@/modules/cores/i18n/src/config/i18n'
+import { Layout } from '@/modules/cores/components/Layout'
+import { PageSkeleton } from '@/modules/cores/components/PageSkeleton'
 
 // Home - uses pre-loaded 'common' namespace
 import { HomePage } from './HomePage'
@@ -85,19 +56,19 @@ import { HomePage } from './HomePage'
 // Dashboard - lazy load component + translations
 const DashboardPage = lazy(async () => {
   await i18n.loadNamespaces(['dashboard'])
-  return import('./DashboardPage')
+  return import('@/modules/dashboard/components/DashboardPage')
 })
 
 // Settings - lazy load component + translations
 const SettingsPage = lazy(async () => {
   await i18n.loadNamespaces(['settings'])
-  return import('./SettingsPage')
+  return import('@/modules/settings/components/SettingsPage')
 })
 
 // Profile - lazy load multiple namespaces
 const ProfilePage = lazy(async () => {
   await i18n.loadNamespaces(['profile', 'settings'])
-  return import('./ProfilePage')
+  return import('@/modules/profile/components/ProfilePage')
 })
 
 const router = createBrowserRouter([
@@ -158,8 +129,8 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import i18n from '@/i18n'
-import { Layout } from '@/components/Layout'
+import i18n from '@/modules/cores/i18n/src/config/i18n'
+import { Layout } from '@/modules/cores/components/Layout'
 
 const rootRoute = createRootRoute({
   component: Layout,
@@ -178,7 +149,7 @@ const dashboardRoute = createRoute({
   beforeLoad: async () => {
     await i18n.loadNamespaces(['dashboard'])
   },
-  component: () => import('./DashboardPage').then(m => m.DashboardPage),
+  component: () => import('@/modules/dashboard/components/DashboardPage').then(m => m.DashboardPage),
 })
 
 const settingsRoute = createRoute({
@@ -187,7 +158,7 @@ const settingsRoute = createRoute({
   beforeLoad: async () => {
     await i18n.loadNamespaces(['settings'])
   },
-  component: () => import('./SettingsPage').then(m => m.SettingsPage),
+  component: () => import('@/modules/settings/components/SettingsPage').then(m => m.SettingsPage),
 })
 
 const routeTree = rootRoute.addChildren([
@@ -256,12 +227,12 @@ export function DashboardPage() {
 
 ## Preload on Hover
 
-### src/components/NavLink.tsx
+### src/modules/cores/components/NavLink.tsx
 
 ```typescript
 import { Link } from 'react-router-dom'
 import { useCallback } from 'react'
-import i18n from '@/i18n'
+import i18n from '@/modules/cores/i18n/src/config/i18n'
 
 interface NavLinkProps {
   to: string
@@ -328,7 +299,7 @@ function Navigation() {
 
 ## Loading Component
 
-### src/components/PageSkeleton.tsx
+### src/modules/cores/components/PageSkeleton.tsx
 
 ```typescript
 /**
@@ -393,7 +364,7 @@ export function useNamespaceReady(namespace: string) {
 
 ## Translation Files
 
-### public/locales/en/dashboard.json
+### src/modules/dashboard/src/i18n/en.json
 
 ```json
 {
@@ -412,7 +383,7 @@ export function useNamespaceReady(namespace: string) {
 }
 ```
 
-### public/locales/en/settings.json
+### src/modules/settings/src/i18n/en.json
 
 ```json
 {

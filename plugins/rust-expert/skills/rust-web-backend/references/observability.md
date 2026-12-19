@@ -30,7 +30,7 @@ related: architecture.md, error-handling.md
 ## Setup
 
 ```rust
-use tracing_subscriber::{fmt, EnvFilter};
+use tracing_subscriber::EnvFilter;
 
 fn init_tracing() {
     tracing_subscriber::fmt()
@@ -86,12 +86,12 @@ let app = router.layer(TraceLayer::new_for_http());
 
 ## Best Practices
 
-### DO
+### Do
 - Emit structured fields; keep the message a short constant.
 - Use `#[instrument]` on service functions, `skip` secrets/large values.
 - Drive levels with `EnvFilter` / `RUST_LOG`, defaulting noisy crates down (`sqlx=warn`).
 
-### DON'T
+### Don't
 - Reach for `println!`/`log` in an async service — use `tracing`.
 - Interpolate dynamic data into the message string instead of fields.
 - Log secrets or full request bodies.

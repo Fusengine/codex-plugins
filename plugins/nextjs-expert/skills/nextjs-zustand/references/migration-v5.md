@@ -141,12 +141,13 @@ bun remove use-sync-external-store
 
 ## Deprecated APIs
 
-### getServerSnapshot
+### getServerState
 
 ```typescript
-// v4 - deprecated
+// v4 - deprecated, no longer in the v5 store API
 create((set, get, api) => {
-  api.getServerState // deprecated
+  // @ts-expect-error getServerState does not exist in v5
+  api.getServerState
 })
 
 // v5 - use getInitialState
@@ -197,6 +198,7 @@ useStore(useShallow(selector))
 ### Type errors with middleware
 
 ```typescript
+// fragment: placeholder arguments show the call shape only
 // Wrong - explicit middleware types
 const useStore = create<State, [['zustand/devtools', never]]>(...)
 

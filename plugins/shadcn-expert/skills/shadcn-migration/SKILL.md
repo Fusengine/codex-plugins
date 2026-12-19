@@ -4,12 +4,12 @@ description: "Use when migrating a shadcn/ui project between Radix UI and Base U
 ---
 
 <objective>
-A step-by-step migration guide between Radix UI and Base UI primitives for shadcn/ui (React Aria, the third base, has no documented migration path), plus the CLI migrations (`migrate radix|cn|rtl|icons|base-color`): pre-migration checklist (detection, backup branch, component inventory), migration order (leaf components first — Tooltip/Switch/Checkbox, then Accordion/Tabs, then Dialog/Select/Popover/Menu), the API transformation table (`asChild`→`render`, `DialogContent`→`Dialog.Popup`, `data-state`→`data-[open]`, etc.), and a post-migration validation checklist.
+A step-by-step migration guide between Radix UI and Base UI primitives for shadcn/ui (React Aria, the third base, and UI SDK, the fourth base in beta, have no documented migration path), plus the CLI migrations (`migrate radix|cn|rtl|icons|base-color`): pre-migration checklist (detection, backup branch, component inventory), migration order (leaf components first — Tooltip/Switch/Checkbox, then Accordion/Tabs, then Dialog/Select/Popover/Menu), the API transformation table (`asChild`→`render`, `DialogContent`→`Dialog.Popup`, `data-state`→`data-[open]`, etc.), and a post-migration validation checklist.
 </objective>
 
 # shadcn Migration
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before migration, spawn agents in parallel, one `spawn_agent` call each:
 
@@ -24,9 +24,10 @@ After: Run **sniper** for validation.
 
 | Feature | Description |
 |---------|-------------|
-| **Radix -> Base UI** | Optional: Base UI is the default for new projects since July 2026; Radix is NOT deprecated |
+| **Radix -> Base UI** | Optional: Base UI is the default for new projects since July 2026; Radix is not deprecated |
 | **Base UI -> Radix** | Migrate to the Radix base (still fully supported) |
 | **React Aria** | Third base (`aria-*`, July 2026); no documented migration path to or from it; "existing projects stay on their current base" |
+| **UI SDK** | Fourth base (`ui-sdk-*`, beta, CLI 4.24.0, 2026-12-03); no migration path documented in the 4.24.0 release or PR 12942; `migrate --list` has no base migration to or from it |
 | **API mapping** | Complete transformation table |
 | **Validation** | Post-migration checklist |
 
@@ -42,15 +43,15 @@ After: Run **sniper** for validation.
 | Base color swap | `{runner} shadcn@latest migrate base-color --to zinc` | /docs/cli#migrate-base-color |
 | Keep Radix in non-interactive CI init | `{runner} shadcn@latest init -b radix` (default base is now `base`) | changelog 2026-07-base-ui-default |
 
-`{runner} shadcn@latest migrate --list` prints the available migrations (CLI 4.23.0: cn, icons, base-color, radix, rtl).
+`{runner} shadcn@latest migrate --list` prints the available migrations (CLI 4.24.1, checked 2026-12-12: cn, icons, base-color, radix, rtl).
 
 ## Critical Rules
 
-1. **ALWAYS run detection** before starting migration
-2. **ALWAYS create backup** branch before migration
-3. **MIGRATE one component** type at a time
-4. **UPDATE CSS selectors** along with JSX changes
-5. **RUN tests** after each component migration
+1. **Always run detection** before starting migration
+2. **Always create backup** branch before migration
+3. **Migrate one component** type at a time
+4. **Update CSS selectors** along with JSX changes
+5. **Run tests** after each component migration
 
 ## Architecture
 

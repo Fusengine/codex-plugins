@@ -1,6 +1,6 @@
 ---
 name: swift-6-4
-description: Swift 6.4.x language, library and tooling additions (6.4.2 ships with Xcode 27.2) - SwiftPM on Swift Build, Subprocess 1.0, source-break notes
+description: Swift 6.4.x language, library and tooling additions (6.4.2 ships with Xcode 27.2; swift.org has 6.4.3) - SwiftPM on Swift Build, Subprocess 1.0, source-break notes
 when-to-use: using Swift 6.4 syntax or libraries, running swift build/test/package, spawning processes, migrating a project to Xcode 27
 keywords: Swift 6.4, Swift Build, SwiftPM, Subprocess, SBOM, SE-0521, SE-0522, SE-0491, SE-0508, Iterable, UniqueArray, Span, std::span
 priority: medium
@@ -9,9 +9,9 @@ related: concurrency.md, testing.md, performance.md
 
 # Swift 6.4.x
 
-Swift 6.4.0 shipped 2026-09-14/15; 6.4.1 on 2026-10-12; 6.4.2 on 2026-10-30. Xcode 27.2 bundles Swift 6.4.2 (`swift --version` shows "Apple Swift version 6.4.2"). Patch releases are bug fixes: write against the 6.4 language mode.
+Swift 6.4.0 shipped 2026-09-14 (blog post 2026-09-15); 6.4.1 on 2026-10-12; 6.4.2 on 2026-10-29; 6.4.3 on 2026-11-19 (swift.org release feed, https://www.swift.org/api/v1/install/releases.json, read 2026-12-12; 6.4.3 is the current swift.org toolchain, listed there with `xcode_release: false`, so it does not ship inside an Xcode release). Xcode 27.2 bundles Swift 6.4.2 (`swift --version` shows "Apple Swift version 6.4.2"); the Xcode 27.3 RC notes say only "Swift 6.4" without a patch number, so read `swift --version` on the installed Xcode. 6.4.3 is a monthly non-Darwin release (https://www.swift.org/documentation/monthly-non-darwin-release/: dot-release changes focus on non-Darwin platforms; a macOS `.pkg` is still published). Its release notes (https://forums.swift.org/t/announcing-swift-6-4-3/90941, 2026-11-20, read 2026-12-12) list only bug fixes: a race in concurrent first instantiation of metadata by mangled name in IRGen, a Linux backtracer crash on DWARF compressed with dwz, two Windows Foundation fixes (symlink integer underflow, `Process.run()` leaking pipe handles) and a Swift Testing fix for environment-variable names that are a prefix of the requested name. No language or API change: write against the 6.4 language mode.
 
-Sources: https://www.swift.org/blog/swift-6.4-released/ , https://www.swift.org/install/macos/ , https://github.com/swiftlang/swift/releases , Xcode 27 release notes (https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes).
+Sources: https://www.swift.org/blog/swift-6.4-released/ , https://www.swift.org/install/macos/ , https://www.swift.org/api/v1/install/releases.json , https://github.com/swiftlang/swift/releases , Xcode 27 release notes (https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes).
 
 ## Tooling
 

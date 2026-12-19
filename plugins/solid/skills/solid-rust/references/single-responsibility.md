@@ -66,8 +66,8 @@ pub async fn get_user(
 }
 ```
 
-**DO**: Validate request, call service, format response
-**DON'T**: Business logic, database queries, transformation
+**Do**: Validate request, call service, format response
+**Don't**: Business logic, database queries, transformation
 
 ---
 
@@ -98,8 +98,8 @@ impl UserService {
 }
 ```
 
-**DO**: Validation, calculation, orchestration, calling repo
-**DON'T**: HTTP handling, database queries, formatting
+**Do**: Validation, calculation, orchestration, calling repo
+**Don't**: HTTP handling, database queries, formatting
 
 ---
 
@@ -134,8 +134,8 @@ impl UserRepository for PgUserRepository {
 }
 ```
 
-**DO**: SQL queries, connection pooling, result mapping
-**DON'T**: Business logic, HTTP, formatting
+**Do**: SQL queries, connection pooling, result mapping
+**Don't**: Business logic, HTTP, formatting
 
 ---
 

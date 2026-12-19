@@ -4,7 +4,7 @@ Ready-to-adapt commands for the chief's profile. Fill `<...>` from
 `profile.yaml`. Flag meanings, defaults and edge cases are owned by
 **hermes-cron** - check it (and `hermes cron create --help` on the installed
 version) before running anything. Every flag below appears in the official
-cron docs or CLI reference for 0.23.0.
+cron docs or CLI reference for 1.0.7.
 
 Run as the chief's profile (`hermes -p <chief-profile> ...` or the profile's
 alias). Dry run first: generate the list, show it to the owner, run only
@@ -63,7 +63,11 @@ hermes -p <chief-profile> cron create "0 8 1 * *" \
   owner's private conversation.
 - After creation: `hermes cron list`, then `hermes cron doctor` (read-only
   health check, non-zero exit on issues), then `hermes cron run <name>` once
-  to see a real output before the first scheduled fire.
+  to see a real output before the first scheduled fire. That run delivers to
+  the job's real target: the owner receives it. To keep the test private,
+  create the job with `--deliver local --paused` first, then switch with
+  `hermes cron edit <name> --deliver <target>` and `hermes cron resume <name>`
+  (hermes-cron, canary rule).
 - `cron.preflight` (default on) blocks a job with missing credentials,
   skills or delivery before any LLM call (`last_status: blocked_config`).
 

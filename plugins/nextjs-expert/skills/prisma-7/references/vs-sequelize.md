@@ -117,7 +117,7 @@ interface UserWithPosts extends Model {
 
 /**
  * Find user by email with posts
- * Type safety NOT guaranteed by ORM - manual annotation needed
+ * Type safety not guaranteed by ORM - manual annotation needed
  */
 async function findUserWithPosts(
   email: string

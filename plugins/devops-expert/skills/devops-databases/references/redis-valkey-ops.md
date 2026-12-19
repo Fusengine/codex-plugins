@@ -11,11 +11,11 @@ related: destructive-actions.md, mysql-mariadb-ops.md, mongodb-pointers.md, post
 
 **Load when:** an in-memory key-value store is in the picture. First decide whether it must be durable at all: most Redis/Valkey uses are caches where loss is acceptable; stores that hold the only copy of data need a persistence and backup plan like any database.
 
-## Status (checked 2026-11-10)
+## Status (checked 2026-12-12)
 
 | | Redis Open Source | Valkey |
 |---|-------------------|--------|
-| Current | **8.10** on redis.io downloads; 8.12 is at RC2 (not for production) | Supported lines: **9.1** (9.1.3), **9.0** (9.0.7), **8.1** (8.1.11), **8.0** (8.0.12), **7.2** (7.2.15); 9.2.0-rc1 is a release candidate |
+| Current | **8.12** (8.12.2) and **8.10** (8.10.5), both 2026-12-08 security releases and the **patched minimum** (Lua debugger access across ACL users, Sentinel config injection that may lead to remote code execution, ACL user revoked but commands still run as `default`, Vector Sets crash; GitHub release notes); redis.io downloads still lists 8.10 | Supported lines: **9.2** (9.2.2), **9.1** (9.1.5), **9.0** (9.0.9), **8.1** (8.1.13), **8.0** (8.0.14), **7.2** (7.2.17), all 2026-12-09 security releases and the **patched minimum** on each line (script debugger use-after-free, Sentinel hello message password disclosure and config injection, heap overflows reachable through `FUNCTION RESTORE`); 9.2.0 was released 2026-11-19 |
 | Licence | Moved to SSPL/RSAL in March 2024; from **Redis 8** the OSI-approved **AGPLv3** is offered as an additional licence option (Redis blog, 2025-05-01) | Community-governed fork (ValkeyConf 2026 post title: "Nobody Owns Valkey"); foundation hosting and licence text were not re-read today |
 | Notes | Redis 8 integrates former Redis Stack modules (JSON, time series, probabilistic types, query engine) and vector sets; AGPL has network-copyleft obligations: have the licence reviewed for your use | Valkey 9.x ships release notes per line on valkey.io; Kubernetes operator is young (blog: "road to 1.0") |
 
@@ -59,7 +59,7 @@ They remove all keys (all databases / the current one) and replicate to replicas
 
 ## Sources
 
-- https://redis.io/downloads/ (8.10), https://github.com/redis/redis/releases (8.12 RC2), https://redis.io/blog/agplv3/ (licence history, AGPLv3 from Redis 8), https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/ (read 2026-11-10)
+- https://redis.io/downloads/ (8.10), https://github.com/redis/redis/releases (8.12.2, 8.10.5; read 2026-12-12), https://github.com/valkey-io/valkey/releases (9.2.2, 9.1.5, 9.0.9, 8.1.13, 8.0.14, 7.2.17; read 2026-12-12), https://redis.io/blog/agplv3/ (licence history, AGPLv3 from Redis 8), https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/ (read 2026-11-10)
 - https://valkey.io/download/ (supported lines), https://valkey.io/topics/persistence/ , replication/ , sentinel/ , cluster-tutorial/ , lru-cache/ , security/ , https://valkey.io/blog/ (read 2026-11-10)
 
 ## Not verified

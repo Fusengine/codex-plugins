@@ -15,9 +15,9 @@ security audit (security-expert).
 
 # DevOps Kubernetes
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY manifest or cluster change, spawn in parallel, one `spawn_agent` call each:
+Before any manifest or cluster change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find existing manifests, overlays, charts, the target namespace layout
 2. **research-expert** - verify the API fields for the cluster's minor at kubernetes.io / gateway-api.sigs.k8s.io
@@ -28,12 +28,12 @@ After changes, run **sniper**.
 
 ## Versions (checked 2026-11-10)
 
-Kubernetes v1.37.2 / v1.36.6 / v1.35.10 are the latest patches (GitHub release tags, 2026-10-28; https://kubernetes.io/releases/ still listed 1.37.1); 1.34 reached end of life 2026-10-27. Gateway API v1.7.0 (2026-10-29). Each minor deprecates or graduates fields: read the release blog of the target minor (https://kubernetes.io/blog/) before writing manifests for it.
+Kubernetes v1.37.4 / v1.36.8 / v1.35.12 are the latest patches (GitHub release tags, 2026-12-09); 1.34 reached end of life 2026-10-27. **Patched minimum:** v1.37.4 and v1.36.8 update `golang.org/x/net` to v0.62.0 (CVE-2026-78661, CVE-2026-97045, CVE-2026-78663 and related; https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.37.md); v1.35.12 still builds with `golang.org/x/net v0.56.0` (its `go.mod`), so **1.35 has no patched release**: move to 1.36 or 1.37. Gateway API v1.7.0 (2026-10-29). Each minor deprecates or graduates fields: read the release blog of the target minor (https://kubernetes.io/blog/) before writing manifests for it.
 
 Pinned versions:
 
 ```yaml
-kubernetes: "1.37.2 (supported minors 1.37, 1.36, 1.35)"
+kubernetes: "1.37.4 (patched minimum 1.37.4 / 1.36.8, none on 1.35; supported minors 1.37, 1.36, 1.35)"
 gateway-api: "1.7.0"
 ```
 

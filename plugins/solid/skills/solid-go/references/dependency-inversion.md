@@ -1,7 +1,7 @@
 ---
 name: dependency-inversion
 applies-to: "**/*.go"
-description: Dependency Inversion Principle for Go - Constructor injection, wire at main, interfaces in ports directories
+description: Dependency Inversion Principle for Go - Constructor injection, wire at main, interfaces in interfaces/ directories
 when-to-use: circular dependencies, testing with mocks, managing service dependencies, composition root
 keywords: DIP, dependency inversion, constructor injection, wire, main, interfaces, composition root, decoupling
 priority: high
@@ -45,16 +45,20 @@ func (s *UserService) CreateUser() {
 
 ### Step 1: Define Interface (Abstraction)
 
-Location: `internal/modules/[feature]/ports/`
+Location: `internal/modules/[feature]/interfaces/`
 
 ```go
-package ports
+package interfaces
 
-import "context"
+import (
+    "context"
+
+    "myapp/internal/modules/users/models"
+)
 
 type UserRepository interface {
-    Save(ctx context.Context, u *User) error
-    Get(ctx context.Context, id string) (*User, error)
+    Save(ctx context.Context, u *models.User) error
+    Get(ctx context.Context, id string) (*models.User, error)
 }
 ```
 
@@ -65,7 +69,12 @@ Location: `internal/modules/users/repositories/postgres.go`
 ```go
 package repositories
 
-import "context"
+import (
+    "context"
+    "database/sql"
+
+    "myapp/internal/modules/users/models"
+)
 
 type PostgresRepository struct {
     db *sql.DB
@@ -75,16 +84,18 @@ func NewPostgresRepository(db *sql.DB) *PostgresRepository {
     return &PostgresRepository{db: db}
 }
 
-func (r *PostgresRepository) Save(ctx context.Context, u *User) error {
-    _, err := r.db.ExecContext(ctx, "INSERT INTO users ...", u.ID, u.Email)
+func (r *PostgresRepository) Save(ctx context.Context, u *models.User) error {
+    _, err := r.db.ExecContext(ctx, "INSERT INTO users (id, email) VALUES ($1, $2)", u.ID, u.Email)
     return err
 }
 
-func (r *PostgresRepository) Get(ctx context.Context, id string) (*User, error) {
-    row := r.db.QueryRowContext(ctx, "SELECT * FROM users WHERE id = ?", id)
-    u := &User{}
-    err := row.Scan(&u.ID, &u.Email)
-    return u, err
+func (r *PostgresRepository) Get(ctx context.Context, id string) (*models.User, error) {
+    row := r.db.QueryRowContext(ctx, "SELECT id, email FROM users WHERE id = $1", id)
+    u := &models.User{}
+    if err := row.Scan(&u.ID, &u.Email); err != nil {
+        return nil, err
+    }
+    return u, nil
 }
 ```
 
@@ -97,20 +108,26 @@ package services
 
 import (
     "context"
-    "myapp/internal/modules/users/ports"
+
+    "myapp/internal/modules/users/interfaces"
+    "myapp/internal/modules/users/models"
 )
 
 type UserService struct {
-    repo ports.UserRepository  // Interface, not concrete type
+    repo interfaces.UserRepository  // Interface, not concrete type
 }
 
-func NewUserService(repo ports.UserRepository) *UserService {
+func NewUserService(repo interfaces.UserRepository) *UserService {
     return &UserService{repo: repo}
 }
 
-func (s *UserService) CreateUser(ctx context.Context, email string) (*User, error) {
-    user := &User{ID: generateID(), Email: email}
+func (s *UserService) CreateUser(ctx context.Context, email string) (*models.User, error) {
+    user := &models.User{ID: generateID(), Email: email}
     return user, s.repo.Save(ctx, user)
+}
+
+func (s *UserService) GetUser(ctx context.Context, id string) (*models.User, error) {
+    return s.repo.Get(ctx, id)
 }
 ```
 
@@ -146,15 +163,15 @@ func main() {
 
 ```go
 type UserService struct {
-    repo   ports.UserRepository
-    email  ports.EmailSender
-    logger ports.Logger
+    repo   interfaces.UserRepository
+    email  interfaces.EmailSender
+    logger interfaces.Logger
 }
 
 func NewUserService(
-    repo ports.UserRepository,
-    email ports.EmailSender,
-    logger ports.Logger,
+    repo interfaces.UserRepository,
+    email interfaces.EmailSender,
+    logger interfaces.Logger,
 ) *UserService {
     return &UserService{
         repo:   repo,
@@ -172,6 +189,7 @@ func main() {
 
     // Compose
     userService := services.NewUserService(userRepo, emailSender, logger)
+    handleUserRequests(userService)
 }
 ```
 
@@ -181,16 +199,16 @@ func main() {
 
 ```
 internal/modules/users/
-├── ports/                       # Abstractions (interfaces)
+├── interfaces/                 # Abstractions
 │   └── repository.go           # UserRepository interface
 ├── repositories/
-│   ├── postgres.go             # Depends on ports.UserRepository
-│   └── memory.go               # Depends on ports.UserRepository
+│   ├── postgres.go             # Depends on interfaces.UserRepository
+│   └── memory.go               # Depends on interfaces.UserRepository
 └── services/
-    └── user_service.go         # Depends on ports.UserRepository
+    └── user_service.go         # Depends on interfaces.UserRepository
 
-// Both repositories implement ports.UserRepository
-// Service only knows ports.UserRepository (abstraction)
+// Both repositories implement interfaces.UserRepository
+// Service only knows interfaces.UserRepository (abstraction)
 // No circular dependencies
 ```
 
@@ -278,17 +296,21 @@ DIP enables easy mocking:
 ```go
 // Test with mock repository
 type MockUserRepository struct {
-    GetFunc func(ctx context.Context, id string) (*User, error)
+    GetFunc func(ctx context.Context, id string) (*models.User, error)
 }
 
-func (m *MockUserRepository) Get(ctx context.Context, id string) (*User, error) {
+func (m *MockUserRepository) Save(ctx context.Context, u *models.User) error {
+    return nil
+}
+
+func (m *MockUserRepository) Get(ctx context.Context, id string) (*models.User, error) {
     return m.GetFunc(ctx, id)
 }
 
 func TestUserService(t *testing.T) {
     mock := &MockUserRepository{
-        GetFunc: func(ctx context.Context, id string) (*User, error) {
-            return &User{ID: id, Email: "test@example.com"}, nil
+        GetFunc: func(ctx context.Context, id string) (*models.User, error) {
+            return &models.User{ID: id, Email: "test@example.com"}, nil
         },
     }
 
@@ -351,7 +373,7 @@ func main() {
         db, _ := sql.Open("postgres", os.Getenv("DATABASE_URL"))
         userRepo := repositories.NewPostgresRepository(db)
         userService := services.NewUserService(userRepo)
-        // ...
+        handleUserRequests(userService)
     }
 
     // Development: In-memory
@@ -359,7 +381,7 @@ func main() {
         userRepo := repositories.NewMemoryRepository()
         userService := services.NewUserService(userRepo)
         // Same interface - service doesn't know or care
-        // ...
+        handleUserRequests(userService)
     }
 }
 ```
@@ -372,10 +394,10 @@ For many dependencies, use a parameter struct:
 
 ```go
 type Config struct {
-    UserRepo  ports.UserRepository
-    EmailSvc  ports.EmailSender
-    Logger    ports.Logger
-    Cache     ports.Cache
+    UserRepo  interfaces.UserRepository
+    EmailSvc  interfaces.EmailSender
+    Logger    interfaces.Logger
+    Cache     interfaces.Cache
 }
 
 type UserService struct {
@@ -387,7 +409,7 @@ func NewUserService(cfg *Config) *UserService {
 }
 
 // In main()
-cfg := &Config{
+cfg := &services.Config{
     UserRepo: userRepo,
     EmailSvc: emailService,
     Logger:   logger,
@@ -406,5 +428,5 @@ service := services.NewUserService(cfg)
 - [ ] Composition root in `main()`
 - [ ] Easy to swap implementations for testing
 - [ ] No circular dependencies
-- [ ] Interfaces in `ports/` directory
+- [ ] Interfaces in `interfaces/` directory
 - [ ] Clear dependency flow: Handler → Service → Repository → DB

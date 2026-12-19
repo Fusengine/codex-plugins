@@ -14,9 +14,9 @@ design (devops-networking), secret stores (devops-secrets), CVE audits
 
 # Docker, Compose, BuildKit and Podman
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY container change, spawn in parallel, one `spawn_agent` call each:
+Before any container change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find `Dockerfile*`, `compose*.yaml`, `docker-bake.hcl`, `daemon.json`, Quadlet units
 2. **research-expert** - re-check the versions in the Versions section at docs.docker.com and the GitHub releases
@@ -30,10 +30,10 @@ On a live host, inspect read-only first (`docker version`, `docker info`, `docke
 
 | Area | What matters in 2026 |
 |------|----------------------|
-| **Engine 29** | containerd image store is the default on fresh installs only; cgroup v1 deprecated; Docker Content Trust removed from the CLI |
+| **Engine 29** | containerd image store is the default on fresh installs only; cgroup v1 deprecated; Docker Content Trust removed from the CLI; run **29.10.2 or later** (29.10.1 fixed CVE-2026-135124, `docker cp` over a read-only bind mount; 29.10.2 adds the BuildKit 0.35.2 and Go `x/net` fixes); since 29.10.0 an explicit `insecure-registries` no longer auto-trusts loopback registries ([engine-daemon-config.md](references/engine-daemon-config.md)) |
 | **Compose v5** | internal builder removed, builds go through Bake; top-level `version:` is obsolete |
 | **BuildKit / Buildx** | min-mode provenance added by default; SBOM is opt-in; Bake files drive multi-target builds |
-| **Firewall** | iptables is the default backend; nftables backend (`firewall-backend`) is experimental, no `DOCKER-USER` chain, not usable in Swarm |
+| **Firewall** | iptables is the default backend; nftables backend (`firewall-backend`) is experimental, no `DOCKER-USER` chain, Swarm support is unsettled (29.10.0 notes say it can join a Swarm, the nftables page still says it cannot be enabled in Swarm mode: treat as not usable) |
 | **Supply chain** | cosign v3 stores signatures as OCI 1.1 referrers and uses the bundle format by default |
 | **Podman 6 / Quadlet** | `.container`/`.network`/`.volume` units generated into systemd services |
 
@@ -66,13 +66,13 @@ project/{Dockerfile,.dockerignore,docker-bake.hcl,compose.yaml,secrets/}   # sec
 Pinned versions:
 
 ```yaml
-docker-engine: "29.9.3"
-docker-compose: "5.7.0"
-buildkit: "0.34.2"
-buildx: "0.38.2"
-podman: "6.1.4"
-cosign: "3.1.4"
-distribution-registry: "3.1.2"
+docker-engine: "29.10.2 (2026-12-10; patched minimum 29.10.2)"
+docker-compose: "5.8.1"
+buildkit: "0.35.2 (shipped in Engine 29.10.2)"
+buildx: "0.39.1"
+podman: "6.2.1 (patched minimum 6.2.0: CVE-2026-121885, CVE-2026-111361, CVE-2026-123876; 6.1 reached end of life 2026-11-10)"
+cosign: "3.1.6 (2026-11-25; patched minimum 3.1.6, four advisories, or 2.6.6 on the 2.x line)"
+distribution-registry: "3.1.4 (2026-12-08; patched minimum 3.1.4, security fixes in 3.1.3 and 3.1.4)"
 ```
 
 ---

@@ -23,8 +23,8 @@ React 19 adds APIs to optimize resource loading.
 | `preconnect(href)` | Establish connection to server |
 | `preload(href, options)` | Download resource (font, image, CSS) |
 | `preloadModule(href)` | Download ESM module |
-| `preinit(href, options)` | Download AND execute script/CSS |
-| `preinitModule(href)` | Download AND execute ESM module |
+| `preinit(href, options)` | Download and execute script/CSS |
+| `preinitModule(href)` | Download and execute ESM module |
 
 ---
 

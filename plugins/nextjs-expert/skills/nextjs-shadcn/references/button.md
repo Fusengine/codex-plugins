@@ -122,6 +122,7 @@ Square button for icons only
 ## Common Combinations
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Primary action
 <Button>Save changes</Button>
 
@@ -342,6 +343,7 @@ Test with Tab key: Button should show focus outline.
 Combine Button variants with Tailwind:
 
 ```typescript
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Larger button with padding
 <Button className="px-6 py-3 text-lg">Large custom</Button>
 

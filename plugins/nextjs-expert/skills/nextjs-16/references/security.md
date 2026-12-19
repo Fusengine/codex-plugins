@@ -68,7 +68,7 @@ export default async function RootLayout({ children }) {
     <html>
       <body>
         {children}
-        <Script src="https://analytics.com/script.js" nonce={nonce} />
+        <Script src="https://analytics.com/script.js" nonce={nonce ?? undefined} />
       </body>
     </html>
   )
@@ -95,7 +95,8 @@ const nextConfig = {
 
 ## Strict Transport Security
 ```typescript
-{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }
+// Add this entry to the `headers` array above
+const hsts = { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }
 ```
 
 ## Development vs Production

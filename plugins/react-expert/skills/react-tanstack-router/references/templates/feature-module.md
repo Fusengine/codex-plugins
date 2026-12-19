@@ -12,17 +12,18 @@ Complete feature module following SOLID principles.
 
 ```text
 src/modules/posts/
+├── components/
+│   ├── PostCard.tsx               # Single post card
+│   ├── PostList.tsx               # Posts list
+│   └── PostSkeleton.tsx           # Loading skeleton
 ├── src/
 │   ├── interfaces/
 │   │   ├── post.interface.ts      # Post types
-│   │   └── api.interface.ts       # API response types
+│   │   ├── api.interface.ts       # API response types
+│   │   └── props.interface.ts     # Component props
 │   ├── queries/
 │   │   ├── posts.queries.ts       # Query options
 │   │   └── posts.mutations.ts     # Mutation hooks
-│   ├── components/
-│   │   ├── PostCard.tsx           # Single post card
-│   │   ├── PostList.tsx           # Posts list
-│   │   └── PostSkeleton.tsx       # Loading skeleton
 │   ├── hooks/
 │   │   └── usePosts.ts            # Custom hooks
 │   └── utils/
@@ -239,13 +240,28 @@ export function useDeletePost() {
 ## Components
 
 ```typescript
-// src/modules/posts/src/components/PostCard.tsx
-import { Link } from '@tanstack/react-router'
-import type { Post } from '../interfaces/post.interface'
+// src/modules/posts/src/interfaces/props.interface.ts
+import type { Post } from './post.interface'
 
-interface PostCardProps {
+/**
+ * Post card props.
+ */
+export interface PostCardProps {
   post: Post
 }
+
+/**
+ * Post list props.
+ */
+export interface PostListProps {
+  posts: Post[]
+}
+```
+
+```typescript
+// src/modules/posts/components/PostCard.tsx
+import { Link } from '@tanstack/react-router'
+import type { PostCardProps } from '../src/interfaces/props.interface'
 
 /**
  * Single post card component.
@@ -276,13 +292,9 @@ export function PostCard({ post }: PostCardProps) {
 ```
 
 ```typescript
-// src/modules/posts/src/components/PostList.tsx
-import type { Post } from '../interfaces/post.interface'
+// src/modules/posts/components/PostList.tsx
+import type { PostListProps } from '../src/interfaces/props.interface'
 import { PostCard } from './PostCard'
-
-interface PostListProps {
-  posts: Post[]
-}
 
 /**
  * List of post cards.
@@ -303,7 +315,7 @@ export function PostList({ posts }: PostListProps) {
 ```
 
 ```typescript
-// src/modules/posts/src/components/PostSkeleton.tsx
+// src/modules/posts/components/PostSkeleton.tsx
 
 /**
  * Loading skeleton for posts.
@@ -345,9 +357,9 @@ export { postsQueryOptions, postQueryOptions } from './src/queries/posts.queries
 export { useCreatePost, useUpdatePost, useDeletePost } from './src/queries/posts.mutations'
 
 // Components
-export { PostCard } from './src/components/PostCard'
-export { PostList } from './src/components/PostList'
-export { PostSkeleton, PostListSkeleton } from './src/components/PostSkeleton'
+export { PostCard } from './components/PostCard'
+export { PostList } from './components/PostList'
+export { PostSkeleton, PostListSkeleton } from './components/PostSkeleton'
 ```
 
 ---

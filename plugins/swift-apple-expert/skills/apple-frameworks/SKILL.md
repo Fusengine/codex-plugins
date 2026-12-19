@@ -15,9 +15,9 @@ Every fact carries its Apple URL and the date it was read; a symbol that could n
 
 System frameworks an app adopts next to its UI layer.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Find existing framework usage, entitlements, Info.plist keys
 2. **research-expert** - Verify the symbol and its availability on `developer.apple.com/tutorials/data/documentation/<framework>/<symbol>.json`
@@ -73,9 +73,9 @@ Related: SwiftData and `@Query` in [data-swiftdata.md](../swiftui-core/reference
 
 ## Best Practices
 
-1. **Verify before writing** - Check the symbol on Apple's JSON page; read `introducedAt`, `deprecatedAt` and the `beta` flag
+1. **Verify before writing** - Check the symbol on Apple's JSON page; read `introducedAt`, `deprecatedAt` and the `beta` flag (Apple dropped the beta flag from the 27.3 symbol pages once 27.3 reached RC on 2026-12-07, so a 27.3 `introducedAt` alone tells you the OS is not final)
 2. **Prefer async variants** - HealthKit, UserNotifications, App Attest, MapKit and CloudKit expose `async throws` forms of the callback methods
 3. **Declare capabilities first** - Entitlement, Info.plist key or Associated Domains before the first call
-4. **Gate by deployment target** - A 27.x symbol needs `#available`; the 27.3 items in these references are beta
+4. **Gate by deployment target** - A 27.x symbol needs `#available`; the 27.3 items in these references belong to a release candidate (not final)
 5. **Never trust the client alone** - App Attest and passkey results are verified on your server
 6. **Privacy by design** - Ask for the least data (HealthKit limited history, notification provisional authorization)

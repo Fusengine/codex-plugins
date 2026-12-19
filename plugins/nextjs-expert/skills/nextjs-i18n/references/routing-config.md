@@ -39,27 +39,27 @@ export const routing = defineRouting({
 
 ```typescript
 // always (default) - Recommended for SEO
-defineRouting({ localePrefix: 'always' })  // /en/about, /es/about
+defineRouting({ locales: ['en', 'es'], defaultLocale: 'en', localePrefix: 'always' })  // /en/about, /es/about
 
 // as-needed - Hides prefix for defaultLocale
-defineRouting({ localePrefix: 'as-needed' })  // /about (en), /es/about
+defineRouting({ locales: ['en', 'es'], defaultLocale: 'en', localePrefix: 'as-needed' })  // /about (en), /es/about
 
 // never - Locale via cookie/header only
-defineRouting({ localePrefix: 'never' })  // /about (auto-detection)
+defineRouting({ locales: ['en', 'es'], defaultLocale: 'en', localePrefix: 'never' })  // /about (auto-detection)
 ```
 
 ## Domain-Based Routing
 
-For sites with dedicated domains per language.
+For sites with dedicated domains per language. Each domain lists the `locales` it serves (required).
 
 ```typescript
 defineRouting({
   locales: ['en', 'es', 'de'],
   defaultLocale: 'en',
   domains: [
-    { domain: 'example.com', defaultLocale: 'en' },
-    { domain: 'example.es', defaultLocale: 'es' },
-    { domain: 'example.de', defaultLocale: 'de' }
+    { domain: 'example.com', defaultLocale: 'en', locales: ['en'] },
+    { domain: 'example.es', defaultLocale: 'es', locales: ['es'] },
+    { domain: 'example.de', defaultLocale: 'de', locales: ['de'] }
   ]
 })
 ```

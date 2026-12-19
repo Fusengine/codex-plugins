@@ -276,6 +276,6 @@ if (process.env.NODE_ENV !== 'production')
 
 1. **Handle cold starts** - Add retry logic
 2. **Use pooling** - Essential for serverless
-3. **Set directUrl** - For schema migrations
+3. **Direct URL for the CLI** - Point `datasource.url` of the config file at the direct (non-pooled) URL for schema migrations
 4. **Monitor autoscaling** - Dashboard shows metrics
 5. **Use branches** - Safe testing before production

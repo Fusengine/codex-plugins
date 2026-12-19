@@ -12,10 +12,13 @@ related: deployment.md, optimization.md
 
 Global database cache and connection pooling with SOLID principles.
 
-> **Retirement notice (Prisma docs):** standalone Prisma Accelerate and hosted Prisma Postgres
-> `prisma+postgres://accelerate.prisma-data.net` connections are retired on **December 1, 2026**.
-> For Prisma Postgres, switch to pooled TCP or the Prisma Postgres serverless driver; for other
-> databases, keep the database and remove Accelerate. Do not start new projects on Accelerate.
+> **Retirement notice (Prisma docs, read 2026-12-12):** Prisma Accelerate in front of your own
+> database is retired on **December 1, 2026**. Hosted Accelerate connections to Prisma Postgres
+> (`prisma+postgres://accelerate.prisma-data.net`) keep working after that date, with at least 30
+> days' notice before a new cutoff. Nothing replaces Accelerate's query caching (`cacheStrategy`):
+> Prisma Postgres has no query cache. Do not start new projects on Accelerate; see
+> `prisma-postgres.md` for the pooled TCP and serverless-driver alternatives, and
+> https://www.prisma.io/docs/accelerate#retirement-options.
 
 ## Setup
 

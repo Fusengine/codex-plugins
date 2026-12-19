@@ -40,13 +40,13 @@ app/
 
 modules/
 ├── public/                 # Public pages (no auth)
-│   ├── home/src/
+│   ├── home/
 │   │   ├── components/
-│   │   └── services/
-│   └── about/src/
+│   │   └── src/services/
+│   └── about/
 └── auth/                   # Authenticated pages
-    ├── dashboard/src/
-    └── settings/src/
+    ├── dashboard/
+    └── settings/
 ```
 
 ## Root Layout (Required)
@@ -64,18 +64,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ## Page as Module Import
 ```typescript
 // app/page.tsx
-import { HomePage } from '@/modules/public/home/src/components/HomePage'
+import { HomePage } from '@/modules/public/home/components/HomePage'
 export default HomePage
 
 // app/dashboard/page.tsx
-import { DashboardPage } from '@/modules/auth/dashboard/src/components/DashboardPage'
+import { DashboardPage } from '@/modules/auth/dashboard/components/DashboardPage'
 export default DashboardPage
 ```
 
 ## Dynamic Routes (v16: async params)
 ```typescript
 // app/blog/[slug]/page.tsx
-import { BlogPost } from '@/modules/public/blog/src/components/BlogPost'
+import { BlogPost } from '@/modules/public/blog/components/BlogPost'
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params  // Async in v16!

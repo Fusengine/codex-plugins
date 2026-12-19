@@ -16,7 +16,7 @@ related: safe-network-changes.md, nftables-firewall.md, routing-policy.md, troub
 | Need | Choice |
 |------|--------|
 | Few hosts/sites, full control, no third party | WireGuard + `wg-quick` + `systemd` (`wg-quick@wg0`) |
-| Many devices, SSO/ACLs, NAT traversal handled for you | Tailscale (SaaS control plane) or Headscale (self-hosted control plane) - pointer only; both use WireGuard underneath; Headscale 0.29.7 requires Tailscale client >= 1.80.0 (release note 2026-10-30); Tailscale 1.104.5 |
+| Many devices, SSO/ACLs, NAT traversal handled for you | Tailscale (SaaS control plane) or Headscale (self-hosted control plane) - pointer only; both use WireGuard underneath; Headscale 0.29.8 requires Tailscale client >= 1.80.0 (release note 2026-11-26); Tailscale 1.106.5 |
 | Site-to-site | One `[Peer]` per site with `AllowedIPs` = that site's LAN prefix(es) on both ends; routes follow from AllowedIPs |
 | Road-warrior hub | Server with `/24` for clients, one `/32` per client in server `AllowedIPs` ([wg0-server.conf](templates/wg0-server.conf), [wg0-client.conf](templates/wg0-client.conf)) |
 | Peer behind NAT that must be reachable | `PersistentKeepalive = 25` on that peer (WireGuard quickstart: sensible value 25 s; default off; do not enable without need) |
@@ -70,7 +70,7 @@ tcpdump -ni eth0 udp port 51820                  # does the handshake reach the 
 - https://www.wireguard.com/quickstart/ (commands, key generation, PersistentKeepalive)
 - https://git.zx2c4.com/wireguard-tools/about/src/man/wg-quick.8 (config keys, Table, PostUp, SaveConfig, route inference)
 - wireguard-tools latest tag v1.0.20260223 (https://github.com/WireGuard/wireguard-tools/tags.atom)
-- Headscale v0.29.7 and Tailscale v1.104.5 (GitHub releases feeds)
+- Headscale v0.29.8 and Tailscale v1.106.5 (GitHub releases, read 2026-12-12)
 
 ## Not verified
 

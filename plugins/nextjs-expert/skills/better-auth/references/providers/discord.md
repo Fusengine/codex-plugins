@@ -78,11 +78,16 @@ discord: {
 ## Get User Guilds
 
 ```typescript
-// After sign-in, access token is stored
-const account = await getAccount(userId, "discord")
-const guilds = await fetch("https://discord.com/api/users/@me/guilds", {
-  headers: { Authorization: `Bearer ${account.accessToken}` }
-})
+// After sign-in, the access token is stored with the account; find the account, then ask for its token
+const { data: accounts } = await authClient.listAccounts()
+const discordAccount = accounts?.find((a) => a.providerId === "discord")
+
+if (discordAccount) {
+  const { data: token } = await authClient.getAccessToken({ accountId: discordAccount.id })
+  const guilds = await fetch("https://discord.com/api/users/@me/guilds", {
+    headers: { Authorization: `Bearer ${token?.accessToken}` }
+  })
+}
 ```
 
 ## Environment Variables

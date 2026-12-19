@@ -37,6 +37,14 @@ or daily timers; `session_reset.mode: idle|daily|both` is ignored by core and
    - reads the same `session_reset` block and restores time-based resets.
 2. **Manual**: the owner (or a habit in the evening review) sends `/new` or
    `/reset` - both ask for confirmation.
+3. **Not a reset, but cheaper**: since v1.0.0 a chat you type into is also
+   compacted at the prompt-cache edge by default (about 17 minutes into a pause on
+   a 5-minute cache, once keep-alives stop paying; nothing to configure), and
+   `compression.idle_compact_after_seconds` (key present since v0.23.0, default
+   `0` = off; the gateway runs it in the background since v1.0.0) additionally
+   compacts a chat idle that long before its next reply, so a long-lived
+   conversation does not re-read its whole stale history. Both keep the thread and
+   summarise it; use them with, not instead of, the files-as-memory rule below.
 
 A cron job that issues `/new` on the owner's conversation is UNVERIFIED -
 do not promise it.

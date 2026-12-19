@@ -28,8 +28,8 @@ Default recommendation for this plugin's audience: **OpenTofu**, pinned to the 1
 
 | Tool | Version | Source |
 |------|---------|--------|
-| OpenTofu | 1.13.9 (tag, 2026-11); 1.12.12 also tagged 2026-11-05 | https://github.com/opentofu/opentofu/tags |
-| Terraform | 1.17.1 (2026-10-28); 1.16.7 (2026-10-22); 1.15 EOL 2026-10-21 (research doc, not re-read) | https://github.com/hashicorp/terraform/releases |
+| OpenTofu | 1.13.11 (2026-11-30); 1.12.13 (2026-11-30). **Patched minimum 1.13.11 / 1.12.13**: GHSA-fcgm-g35j-h6rw (HIGH, published 2026-12-04, https://github.com/opentofu/opentofu/security/advisories/GHSA-fcgm-g35j-h6rw) - provisioner `ssh` connections ignored `bastion_host_key` (they used `host_key`), so an explicitly pinned SSH bastion could be impersonated; the fix is also a behaviour change: configs that relied on `host_key` with a bastion must now set `bastion_host_key`. 1.13.10 and 1.12.13 additionally upgrade the Go toolchain for GO-2026-6859 (HTTP/1 server crash) | https://github.com/opentofu/opentofu/releases/tag/v1.13.11 , .../v1.13.10 , .../v1.12.13 (read 2026-12-12) |
+| Terraform | 1.17.3 (2026-12-02: dependency bumps, Go 1.26.11 build; no advisory named in the notes); 1.17.2 (2026-11-11); 1.16.7 (2026-10-22); 1.15 EOL 2026-10-21 (research doc, not re-read) | https://github.com/hashicorp/terraform/releases (read 2026-12-12) |
 | Terraform license | BSL 1.1, licensor IBM, Terraform 1.6.0 or later, change license MPL 2.0 four years after publication | https://raw.githubusercontent.com/hashicorp/terraform/main/LICENSE |
 
 ## Feature divergence (verified at the source)

@@ -1,4 +1,4 @@
-# Prometheus Operator ServiceMonitor + PodMonitor (apiVersion monitoring.coreos.com/v1, operator v0.95.1).
+# Prometheus Operator ServiceMonitor + PodMonitor (apiVersion monitoring.coreos.com/v1, operator v0.95.2).
 # Check before applying:  kubectl --context CTX apply --dry-run=server -f servicemonitor.yaml
 # With kube-prometheus-stack the Prometheus only selects objects carrying the Helm release label
 # unless prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues is false (see kube-prometheus-stack-values.yaml).

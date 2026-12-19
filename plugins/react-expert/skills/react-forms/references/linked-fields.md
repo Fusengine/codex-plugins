@@ -29,8 +29,8 @@ related: templates/linked-fields-form.md
 ### Key Points
 - Access other field values using `fieldApi.form.getFieldValue()`
 - Validate at the field level or form level
-- Re-validate when dependencies change
-- Field dependencies must be explicit
+- Re-validate when dependencies change: `onChangeListenTo` / `onBlurListenTo`
+- Dependencies must be listed explicitly there
 
 ---
 
@@ -42,21 +42,34 @@ Uses `fieldApi.form.getFieldValue()` to access the password field value and vali
 
 ### Country/Province Dependencies
 
-When a user selects a country, the province dropdown becomes dependent. The province field validates that the selected province belongs to the chosen country. Uses `getFieldValue()` to fetch the country field's current value during validation.
+When a user selects a country, the province dropdown becomes dependent: its options come from the current country (`form.Subscribe` on `values.country`), and a `listeners.onChange` on the country field clears the province with `form.setFieldValue('province', '')`.
 
 ### Start Date/End Date Validation
 
-The end date field must be after the start date. During validation, the end date field reads the start date value using `fieldApi.form.getFieldValue('startDate')` and compares them. Similarly, the start date validates it's before the end date by reading the end date field.
+The end date must be after the start date. Put the rule in one form-level schema (`.refine(..., { path: ['endDate'] })`): the issue lands on the end date field and every change re-validates both.
 
 ### Dynamic Field Dependencies
 
-When one field changes, dependent fields may need re-validation. Use form-level validation or subscribe to field changes to trigger updates on related fields. Access field values on demand with `getFieldValue()` to determine which fields should appear or be required.
+When one field changes, dependent fields may need re-validation. Use `onChangeListenTo` to re-validate a related field, `form.Subscribe` to render fields that depend on others, and `form.getFieldValue()` inside validators to decide which fields are required.
 
 ---
 
 ## Implementation Approach
 
-Field validation functions receive the field value as their argument. To validate against another field, call `fieldApi.form.getFieldValue('fieldName')` inside the validator function to read other field values. This creates a dependency without explicitly listing it, allowing flexible multi-field validation logic.
+Field validation functions receive the field value as their argument. To validate against another field, call `fieldApi.form.getFieldValue('fieldName')` inside the validator function to read the other value. Reading it does not create a link: list the other field in `onChangeListenTo` (or `onBlurListenTo`) so the validator re-runs when that field changes:
+
+```tsx
+<form.Field
+  name="confirmPassword"
+  validators={{
+    onChangeListenTo: ['password'],
+    onChange: ({ value, fieldApi }) =>
+      value !== fieldApi.form.getFieldValue('password') ? 'Passwords do not match' : undefined,
+  }}
+/>
+```
+
+To change another field (reset the province when the country changes), use a `listeners.onChange` on the source field. To validate a relation in one place, use a form-level schema with `.refine` and a `path`.
 
 ---
 

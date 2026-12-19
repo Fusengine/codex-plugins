@@ -6,7 +6,7 @@ Copy into the change ticket. Every box must be ticked or marked N/A with a reaso
 
 - [ ] Target identified: host/cluster, database, schema, tables, row counts and sizes (`pg_total_relation_size`)
 - [ ] Server major and minor recorded (`SELECT version();`); the DDL was checked against that major's manual
-- [ ] Newest backup listed (`pgbackrest --stanza=main info`) AND the last restore test date recorded: ____
+- [ ] Newest backup listed (`pgbackrest --stanza=main info`) and the last restore test date recorded: ____
 - [ ] For data-destroying steps (drop column/table, delete, truncate): ACTION/EFFECT/PROOF/WAIT-FOR-GO written and the user's go received
 - [ ] Migration ran on a restored copy of production size; duration: ____; locks observed (`pg_locks`): ____
 - [ ] No long transaction now: queries 4 and 5 of `monitoring-queries.sql` are clean (oldest `xact_age` < ____)

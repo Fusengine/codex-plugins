@@ -24,7 +24,7 @@ template: templates/feature-module.md
 ## Query Options Pattern
 
 ```typescript
-// modules/posts/queries/posts.queries.ts
+// modules/posts/src/queries/posts.queries.ts
 export const postQueryOptions = (postId: string) =>
   queryOptions({
     queryKey: ['posts', postId],

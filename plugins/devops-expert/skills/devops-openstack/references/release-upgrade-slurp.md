@@ -6,7 +6,7 @@ OpenStack ships two coordinated releases a year (spring `YYYY.1`, autumn
 `YYYY.2`). Upgrades are only tested along specific paths; leaving them means
 running untested schema migrations on production data.
 
-## Series status on 2026-11-10
+## Series status (table read 2026-11-10; deployment tool versions below rechecked 2026-12-12)
 
 Source: https://releases.openstack.org/ and
 https://raw.githubusercontent.com/openstack/releases/master/data/series_status.yaml
@@ -26,13 +26,12 @@ https://opendev.org/openstack/releases/src/branch/master/deliverables, read 2026
 | Tool | 2026.2 Hibiscus | 2026.1 Gazpacho |
 |------|-----------------|-----------------|
 | Kolla-Ansible | 23.0.0 (branch `stable/2026.2`) | 22.2.0 |
-| OpenStack-Ansible | **not released yet** (trailing deliverable, no version in the file) | 33.1.0 |
+| OpenStack-Ansible | 34.0.0 (tagged 2026-12-08) | 33.1.0 |
 | OpenStack-Helm | tag 2026.2.0 (versions follow the series) | tag 2026.1.0 |
 | python-openstackclient | 10.3.1 | 9.0.1 |
 
 Kolla-Ansible and OpenStack-Ansible are "trailing" deliverables: they ship
-weeks after the coordinated release. On 2026-11-10 an OpenStack-Ansible shop
-cannot be on 2026.2 yet.
+weeks after the coordinated release: Kolla-Ansible 23.0.0 on 2026-10-21 and OpenStack-Ansible 34.0.0 on 2026-12-08 (opendev tags, read 2026-12-12).
 
 ## SLURP: what is actually guaranteed
 
@@ -55,7 +54,7 @@ https://governance.openstack.org/tc/resolutions/20220210-release-cadence-adjustm
 | 2026.1 Gazpacho | stay, → 2027.1 Indri when released (skip-level) | → 2026.2 Hibiscus |
 | 2026.2 Hibiscus | only → 2027.1 Indri (adjacent) | → 2027.1 |
 
-- New cloud today: 2026.2 if Kolla-Ansible or OpenStack-Helm, 2026.1 if OpenStack-Ansible (2026.2 not released). Prefer a SLURP (2026.1) if the team can only absorb one upgrade a year.
+- New cloud today: 2026.2 with Kolla-Ansible or OpenStack-Helm; with OpenStack-Ansible, 2026.2 (34.0.0, 2026-12-08) is released but this skill documents the 2026.1 procedures (33.1.0). Prefer a SLURP (2026.1) if the team can only absorb one upgrade a year.
 - Never stay on an `unmaintained` series without saying so: no more coordinated fixes.
 
 ## Upgrade discipline (any tool)

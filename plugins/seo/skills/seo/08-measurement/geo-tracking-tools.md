@@ -18,6 +18,10 @@ description: GEO tracking tools for AI visibility
 
 ---
 
+## First-party data for Google
+
+Search Console reports Google's own generative AI numbers (no third-party tool needed): impressions, clicks and average CTR in the generative AI performance reports (impressions since 2026-06-03, https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports; clicks, CTR, AI query groups and impression share added 2026-12-01, https://developers.google.com/search/blog/2026/12/search-generative-ai-insights). The third-party tools below cover the other platforms.
+
 ## Key Metrics
 
 ### 1. Share of Model (SoM)

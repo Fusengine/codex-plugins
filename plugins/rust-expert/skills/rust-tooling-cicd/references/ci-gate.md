@@ -47,16 +47,26 @@ Steps 1–2 catch the majority of PR problems in seconds. Steps 3–4 protect th
 
 ## cargo-deny vs cargo-audit
 
-They overlap on advisories but are NOT redundant:
+They overlap on advisories but are not redundant:
 
 | Tool | Covers |
 |------|--------|
-| `cargo deny check` | Licenses, banned/duplicate crates, unknown sources, AND advisories |
+| `cargo deny check` | Licenses, banned/duplicate crates, unknown sources, and advisories |
 | `cargo audit` | RustSec advisory DB only, focused and fast |
 
 `cargo deny check` runs **all** its checks by default (`licenses`, `bans`, `advisories`, `sources`), each falling back to a default config if unspecified. Keep both: `deny` enforces policy, `audit` is a focused second opinion many teams already trust.
 
-Source: embarkstudios.github.io/cargo-deny — Checks index.
+cargo-deny 0.22 defaults: `advisories.unmaintained` and `unsound` scope to `workspace` (direct
+dependencies only), `yanked = "warn"` (set `"deny"` to fail on a yanked version, for example the
+yanked tokio 1.54.0). `advisories.patched` (0.22.1) warns when an ignored advisory now has a
+compatible patch, so stale `ignore` entries surface.
+
+Dependency cooldown (Cargo 1.100, `registry.global-min-publish-age`) delays every new version,
+security patches included; the trade-off and the override are in
+`rust-core-language/references/rust-1-100.md`.
+
+Sources: embarkstudios.github.io/cargo-deny — Checks index; the cargo-deny CHANGELOG (0.22.0, 0.22.1)
+read 2026-12-12.
 
 ---
 
@@ -79,13 +89,13 @@ Where does a new check belong?
 
 ## Best Practices
 
-### DO
+### Do
 - Order the gate cheapest-first
 - Use `-D warnings` so clippy findings fail CI
 - Cache `~/.cargo` and `target/` between runs
-- Run `cargo deny check` AND `cargo audit`
+- Run both `cargo deny check` and `cargo audit`
 
-### DON'T
+### Don't
 - Put coverage before lint/format
 - Drop `cargo deny` because `audit` ran (different scope)
 - Allow warnings to pass silently

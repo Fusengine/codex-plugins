@@ -17,9 +17,9 @@ usage (devops-ansible) or ACME and TLS termination (devops-networking).
 
 # DevOps Secrets
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY change to a secret store, a secret manifest or a rotation, spawn in parallel, one `spawn_agent` call each:
+Before any change to a secret store, a secret manifest or a rotation, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find `.sops.yaml`, SealedSecret/ExternalSecret manifests, Vault/OpenBao config and policies, CI secret references, `.gitleaks.toml`, existing rotation runbooks
 2. **research-expert** - verify flags, API versions and licence/support status at the official source (developer.hashicorp.com/vault, openbao.org, getsops.io, external-secrets.io, github.com/bitnami/sealed-secrets)
@@ -29,19 +29,19 @@ Then inspect the target read-only (`vault status`, `kubectl get externalsecret -
 
 ## Versions (checked 2026-11-10)
 
-Vault v2.2.1, OpenBao v2.7.2, SOPS v3.13.3, age v1.3.2, Sealed Secrets v0.41.2, External Secrets Operator v2.15.0, gitleaks v8.30.1, trufflehog v3.99.8 (GitHub `releases/latest` redirects). Vault source licence: Business Source License 1.1 (licensor IBM, change licence MPL 2.0 after four years, internal use not a competitive offering); OpenBao is hosted by the Linux Foundation as "a Series of LF Projects" (its licence file was not read). ESO supports only the current minor release. gitleaks states it is feature complete with security patches only. Details and URLs: each reference's Sources.
+Vault v2.2.2 (its `SECURITY` entry hardens ACL explicit-deny evaluation: a deny rule now also matches case variants of the denied path, so `secret/data/example` also denies `secret/data/EXAMPLE`; review policies that relied on case differences, https://github.com/hashicorp/vault/releases/tag/v2.2.2), OpenBao v2.7.3 (fixes GHSA-fgmw-h9wp-wc7g, case-sensitive entity and group aliases on new auth mounts, and GHSA-h8fh-pmch-cjww, forwarded-request listener checks: client-certificate headers, disabled unauthenticated rekey and generate-root endpoints, request size limits; https://github.com/openbao/openbao/releases/tag/v2.7.3; run 2.7.3 or later, 2.6.x users 2.6.6), SOPS v3.13.3, age v1.4.0, Sealed Secrets v0.41.2, External Secrets Operator v2.15.0, gitleaks v8.30.1, trufflehog v3.100.1 (GitHub releases, read 2026-12-12; the other tools of this list were compared with their latest release on the same day). Vault source licence: Business Source License 1.1 (licensor IBM, change licence MPL 2.0 after four years, internal use not a competitive offering); OpenBao is hosted by the Linux Foundation as "a Series of LF Projects" (its licence file was not read). ESO supports only the current minor release. gitleaks states it is feature complete with security patches only. Details and URLs: each reference's Sources.
 
 Pinned versions:
 
 ```yaml
-vault: "2.2.1 (BUSL 1.1 licence, IBM licensor)"
-openbao: "2.7.2 (docs 2.7.x, a Series of LF Projects)"
+vault: "2.2.2 (2026-11-12; patched minimum 2.2.2; BUSL 1.1 licence, IBM licensor)"
+openbao: "2.7.3 (2026-11-19; patched minimum 2.7.3; docs 2.7.x, a Series of LF Projects)"
 sops: "3.13.3"
-age: "1.3.2"
+age: "1.4.0 (2026-12-01; age-keygen now defaults to post-quantum keys, which SOPS 3.13.3 parses)"
 sealed-secrets: "0.41.2 (repo bitnami/sealed-secrets)"
 external-secrets: "2.15.0 (only the newest minor is supported)"
 gitleaks: "8.30.1 (feature complete, security patches only)"
-trufflehog: "3.99.8"
+trufflehog: "3.100.1"
 ```
 
 ## Critical Rules

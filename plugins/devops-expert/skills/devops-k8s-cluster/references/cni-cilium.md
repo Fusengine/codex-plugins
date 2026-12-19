@@ -32,13 +32,13 @@ One component gives pod networking, eBPF Service load balancing (kube-proxy repl
 
 ```bash
 helm repo add cilium https://helm.cilium.io/
-helm install cilium cilium/cilium --version 1.20.4 --namespace kube-system -f cilium-values.yaml
+helm install cilium cilium/cilium --version 1.20.5 --namespace kube-system -f cilium-values.yaml
 kubectl -n kube-system get pods -l k8s-app=cilium
 ```
 
 With `kubeProxyReplacement: true` and no kube-proxy, the agent cannot use the in-cluster `kubernetes` Service, so `k8sServiceHost`/`k8sServicePort` must name the API server: a control-plane node IP and `6443` in Cilium's example. For an HA control plane use the `controlPlaneEndpoint` (VIP/DNS) so the agent survives the loss of one node. On Talos use `localhost:7445` (KubePrism) and the Talos-specific values (IPAM `kubernetes`, cgroup auto-mount off, drop `SYS_MODULE`) in the template.
 
-## Switching a LIVE cluster off kube-proxy (destructive)
+## Switching a live cluster off kube-proxy (destructive)
 
 ```
 ACTION   kubectl -n kube-system delete ds kube-proxy ; kubectl -n kube-system delete cm kube-proxy ; (each node, root) iptables-save | grep -v KUBE | iptables-restore
@@ -63,10 +63,10 @@ kubectl get nodes -o wide ; kubectl -n kube-system get pods -o wide             
 
 ## Gateway API controller (cluster-level)
 
-Prerequisites per the Cilium page: kube-proxy replacement on; `l7Proxy=true` (default); nodes provide iptables and the netfilter modules for the default TPROXY implementation (`bpf.tproxy=true` is beta); an environment that provides `LoadBalancer` Services (see [baremetal-loadbalancing.md](baremetal-loadbalancing.md)) or host-network mode (since Cilium 1.16). Install the Gateway API CRDs **at the version Cilium documents (v1.6.3 for 1.20.4)**, not the newest upstream release (v1.7.0 exists), with `kubectl apply --server-side` and the standard channel unless you need experimental fields. Then:
+Prerequisites per the Cilium page: kube-proxy replacement on; `l7Proxy=true` (default); nodes provide iptables and the netfilter modules for the default TPROXY implementation (`bpf.tproxy=true` is beta); an environment that provides `LoadBalancer` Services (see [baremetal-loadbalancing.md](baremetal-loadbalancing.md)) or host-network mode (since Cilium 1.16). Install the Gateway API CRDs **at the version Cilium documents (v1.6.3 for 1.20.5)**, not the newest upstream release (v1.7.0 exists), with `kubectl apply --server-side` and the standard channel unless you need experimental fields. Then:
 
 ```bash
-helm upgrade cilium cilium/cilium --version 1.20.4 -n kube-system --reuse-values --set kubeProxyReplacement=true --set gatewayAPI.enabled=true
+helm upgrade cilium cilium/cilium --version 1.20.5 -n kube-system --reuse-values --set kubeProxyReplacement=true --set gatewayAPI.enabled=true
 kubectl -n kube-system rollout restart deployment/cilium-operator ; kubectl -n kube-system rollout restart ds/cilium
 kubectl get gatewayclass
 ```
@@ -99,4 +99,4 @@ Pin the chart version, read the upgrade guide (https://docs.cilium.io/en/stable/
 
 - The Cilium upgrade guide contents, Hubble setup, encryption (WireGuard/IPsec) and BGP Control Plane.
 - Using the VIP/DNS endpoint as `k8sServiceHost` on kubeadm is inferred from the requirement (the page's example uses a control-plane IP).
-- Context7 snippets show Gateway API CRD v1.6.1 and Helm 1.20.2 (older indexed copies); the fetched stable page says v1.6.3 and 1.20.4.
+- Context7 snippets show Gateway API CRD v1.6.1 and Helm 1.20.2 (older indexed copies); the stable page re-read on 2026-12-12 still says Gateway API v1.6.3 (the chart pin was moved to 1.20.5, whose release notes carry dependency security bumps and a DNS egress policy fix; the other statements of this file were read at 1.20.4).

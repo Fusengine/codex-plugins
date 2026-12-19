@@ -50,7 +50,7 @@ Only once both proofs are present does this phase proceed.
 
 ## Launch sniper Agent
 
-### 6-Phase Validation
+### 7-Phase Validation
 
 ```text
 Phase 1: explore-codebase
@@ -65,16 +65,19 @@ Phase 3: grep usages
 -> Find all component references
 -> Check for unused exports
 
-Phase 4: run linters
+Phase 4: jscpd DRY scan
+-> Detect duplicated code
+
+Phase 5: run linters
 -> ESLint/Biome
 -> TypeScript strict mode
 -> Prettier formatting
 
-Phase 5: apply fixes
+Phase 6: apply fixes
 -> Auto-fix linter issues
 -> Manual fixes for complex issues
 
-Phase 6: ZERO errors
+Phase 7: zero errors
 -> Must pass completely
 -> No warnings ignored
 ```
@@ -153,13 +156,14 @@ bun run build
 ```typescript
 // ESLint: react-hooks/exhaustive-deps
 useEffect(() => {
-  fetchUser(userId) // userId missing from deps
+  document.title = `User ${userId}` // userId missing from deps
 }, []) // Add userId
 
 // Fix:
 useEffect(() => {
-  fetchUser(userId)
+  document.title = `User ${userId}`
 }, [userId])
+// Loading server data is not an effect: use TanStack Query with the id in the queryKey
 ```
 
 ### Type Errors
@@ -222,9 +226,9 @@ if (!user) return null
 
 ```text
 [ ] sniper agent launched
-[ ] All 6 phases completed
-[ ] ZERO linter errors
-[ ] ZERO type errors
+[ ] All 7 phases completed
+[ ] Zero linter errors
+[ ] Zero type errors
 [ ] All files within `FUSE_SOLID_MAX_LINES` lines verified
 [ ] Build successful
 [ ] No React antipatterns

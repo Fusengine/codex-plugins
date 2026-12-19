@@ -86,6 +86,14 @@ Numbered steps...
 - [Docs](https://example.com/docs/): description
 ```
 
+## Google controls, measurement and favorites (read 2026-12-12)
+
+- **Controls**: Google's Search generative AI control (Search Console settings) opts a site out of AI Overviews, AI Mode and generative AI features in Discover without affecting training; `Google-Extended` in robots.txt limits training and grounding on other Google AI products and is not a ranking signal; `nosnippet`, `max-snippet`, `data-nosnippet` limit what AI Overviews and AI Mode can use; `noindex` removes the page from Search entirely. Source: https://developers.google.com/search/docs/fundamentals/gen-ai-controls
+- **Measurement**: Search Console generative AI performance reports show impressions (since 2026-06-03), clicks and average CTR (since 2026-12-01) for AI Overviews, AI Mode and Discover; the Insights report groups AI queries and shows impression share (since 2026-12-01, gradual rollout). Sources: https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports, https://developers.google.com/search/blog/2026/12/search-generative-ai-insights
+- **UK traffic**: clicks from Search generative AI features by users in the United Kingdom add `googsrc=ai-uk` to the landing URL; it is absent elsewhere and from Google Ads links, so it covers only part of the AI traffic. Source: https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic
+- **Favorites** (formerly "preferred sources", renamed 2026-12-01): a site that readers add as a favorite is more likely to show with a "Favorite" badge in Top Stories and as a supporting link in AI Mode and AI Overviews. For AI Mode and AI Overviews only, the site must be included in Search generative AI features (Search Console control); Top Stories has no such condition. In all cases only domain-level or subdomain-level sites are eligible (not a subdirectory). Button, copyable: `<div google-favorites-btn data-label="source"></div>` (`data-label` takes `default`, `source` or `creator`); old `google-add-preferred-source-btn` buttons keep working. Source: https://developers.google.com/search/docs/appearance/favorites
+- **Generative AI features** now also carry the ecosystem carousel (AI Mode, 2026-12-03) and the aggregator and supplier units (AI Mode and AI Overviews, 2026-12-04); Google's guide still frames "GEO/AEO" as SEO (https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+
 ## References
 
 - `seo-entity` — entity signals + schema that drive AI citations

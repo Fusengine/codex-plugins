@@ -104,8 +104,7 @@ Disable Super Admin in production or require additional verification.
 
 | Template | Purpose |
 |----------|---------|
-| [SuperAdminSetup.php.md](templates/SuperAdminSetup.php.md) | Complete Gate::before setup |
-| [SuperAdminSeeder.php.md](templates/SuperAdminSeeder.php.md) | Seeding Super Admin role and user |
+| [SuperAdminSetup.php.md](templates/SuperAdminSetup.php.md) | Complete Gate::before setup and the seeder for the Super Admin role and user |
 
 ## Related References
 

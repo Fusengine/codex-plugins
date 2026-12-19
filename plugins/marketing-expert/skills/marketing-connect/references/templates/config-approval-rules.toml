@@ -1,0 +1,29 @@
+# Supervised mode: Codex asks before each of these calls.
+#
+# Copy into the config.toml that already declares the server, and only the
+# tables of servers declared there: a table for an absent server is an invalid
+# entry. If a [mcp_servers.<name>] table exists, add the key to it instead of
+# repeating the header, since TOML refuses a duplicate table.
+
+# Treg: reads and writes share these two tools, so reads prompt too.
+[mcp_servers.treg.tools.call]
+approval_mode = "prompt"
+
+[mcp_servers.treg.tools.call_media]
+approval_mode = "prompt"
+
+[mcp_servers.treg-publish.tools.call]
+approval_mode = "prompt"
+
+[mcp_servers.treg-publish.tools.call_media]
+approval_mode = "prompt"
+
+# Ad servers: every tool prompts, reads included.
+[mcp_servers.meta-ads]
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.tiktok-ads]
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.google-ads]
+default_tools_approval_mode = "prompt"

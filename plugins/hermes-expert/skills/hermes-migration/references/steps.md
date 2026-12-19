@@ -2,7 +2,7 @@
 
 Run on the server only after the owner's go for that step. Replace
 `<profile>` for each profile (`hermes profile list`). Commands are from the
-0.23.0 CLI reference; confirm with `--help` on the installed version.
+1.0.7 CLI reference; confirm with `--help` on the installed version.
 
 ## 1. Backup
 
@@ -49,7 +49,9 @@ owner once to confirm.
 
 Create or edit jobs from hermes-rhythm `templates/cron-jobs.md`. Merge
 duplicates of the old jobs (`hermes cron edit` or `remove`). Check:
-`hermes cron list`, `hermes cron doctor`, one `hermes cron run <name>`.
+`hermes cron list`, `hermes cron doctor`, one `hermes cron run <name>` (it runs
+now and delivers to the job's real target: tell the owner which message to
+expect, or test with `--deliver local` first).
 
 ## 6. Seal check
 

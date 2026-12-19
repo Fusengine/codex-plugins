@@ -15,10 +15,12 @@ Laravel uses the `|` character to separate singular and plural forms.
 
 ### Basic Pluralization
 
-```php
-// lang/en/messages.php
-'apples' => '{0} No apples|{1} One apple|[2,*] :count apples',
+```json
+// FuseCore/Shop/Resources/lang/en.json
+{ "shop.apples": "{0} No apples|{1} One apple|[2,*] :count apples" }
 ```
+
+`trans_choice` reads JSON keys too (checked with `trans_choice('orders.items', 0|1|5)` on Laravel 13).
 
 ### Range Syntax
 
@@ -33,19 +35,19 @@ Laravel uses the `|` character to separate singular and plural forms.
 ## Usage
 
 ```php
-trans_choice('messages.apples', 0);  // "No apples"
-trans_choice('messages.apples', 1);  // "One apple"
-trans_choice('messages.apples', 5);  // "5 apples"
+trans_choice('shop.apples', 0);  // "No apples"
+trans_choice('shop.apples', 1);  // "One apple"
+trans_choice('shop.apples', 5);  // "5 apples"
 ```
 
 ## With Replacements
 
-```php
-// lang/en/messages.php
-'items' => '{1} :name has one item|[2,*] :name has :count items',
+```json
+{ "shop.items": "{1} :name has one item|[2,*] :name has :count items" }
+```
 
-// Usage
-trans_choice('messages.items', 3, ['name' => 'John']);
+```php
+trans_choice('shop.items', 3, ['name' => 'John']);
 // "John has 3 items"
 ```
 

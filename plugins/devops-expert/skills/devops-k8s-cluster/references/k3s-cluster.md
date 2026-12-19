@@ -9,7 +9,7 @@ related: etcd-backup-restore.md, version-skew-upgrades.md, node-lifecycle.md, cn
 
 # k3s Cluster
 
-**Load when:** the cluster runs k3s (v1.37.2+k3s1 today). Template: [k3s-server-config.yaml](templates/k3s-server-config.yaml).
+**Load when:** the cluster runs k3s (v1.37.3+k3s1 today, 2026-12-02; it bundles Kubernetes 1.37.3, so the upstream 1.37.4 `x/net` fix is not in it yet). Template: [k3s-server-config.yaml](templates/k3s-server-config.yaml).
 
 ## HA with embedded etcd
 
@@ -41,7 +41,7 @@ Servers first, one at a time, then agents. The Kubernetes skew policy applies an
 
 ```bash
 kubectl drain <node> --ignore-daemonsets        # optional but advised: the script does not drain
-curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.2+k3s1 <EXISTING_K3S_ENV> sh -s - <EXISTING_K3S_ARGS>
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.3+k3s1 <EXISTING_K3S_ENV> sh -s - <EXISTING_K3S_ARGS>
 kubectl uncordon <node>
 ```
 

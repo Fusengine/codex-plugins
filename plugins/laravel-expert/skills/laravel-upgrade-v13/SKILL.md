@@ -17,11 +17,13 @@ validation).
 
 # Laravel 12 → 13 Upgrade Guide
 
-Centralized upgrade path from Laravel 12.x (latest 12.71) to Laravel 13 (13.0 released March 17, 2026; current stable 13.40).
+Centralized upgrade path from Laravel 12.x (latest 12.77) to Laravel 13 (13.0 released March 17, 2026; current stable 13.46, supports PHP 8.3 to 8.6).
 
-## Agent Workflow (MANDATORY)
+**Land on the patched minimum, not on 13.0**: `laravel/framework:^13.46` (Laravel 12: `^12.77`) and `livewire/livewire:^4.4.12`. Security advisories, per-package minimums and sources: [security-minimums.md](references/security-minimums.md).
 
-Before ANY upgrade, spawn 3 agents in parallel, one `spawn_agent` call each:
+## Agent Workflow (mandatory)
+
+Before any upgrade, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** — Audit current Laravel 12 patterns (`$fillable`, `$tries`, `VerifyCsrfToken` references)
 2. **research-expert** — Verify latest Laravel 13 docs via Context7 (`/laravel/docs/13.x/upgrade`)
@@ -78,6 +80,7 @@ upgrade-path/
 | **Attributes migration** | [attributes-migration.md](references/attributes-migration.md) | Modernize Eloquent/Queue classes |
 | **Laravel Boost MCP** | [laravel-boost-mcp.md](references/laravel-boost-mcp.md) | Automated `/upgrade-laravel-v13` |
 | **Checklist** | [checklist.md](references/checklist.md) | Step-by-step validation |
+| **Security minimums** | [security-minimums.md](references/security-minimums.md) | Patched versions, advisories, behavior changes |
 
 ---
 
@@ -86,9 +89,10 @@ upgrade-path/
 ### Composer bump (5 min)
 
 ```bash
-composer require laravel/framework:^13.0 laravel/tinker:^3.0
+composer require laravel/framework:^13.46 laravel/tinker:^3.0
 composer require --dev phpunit/phpunit:^12.0 pestphp/pest:^4.0
 composer update
+composer audit
 ```
 
 → See [composer-upgrade.md](references/composer-upgrade.md) for full sequence.
@@ -123,11 +127,11 @@ SESSION_COOKIE=laravel_session
 ## Best Practices
 
 ### DO
-- Bump PHPUnit + Pest FIRST so failing tests appear before refactor
+- Bump PHPUnit + Pest first so failing tests appear before refactor
 - Run upgrade on a feature branch (`feat/laravel-13-upgrade`)
 - Use `Laravel Boost MCP` `/upgrade-laravel-v13` for guided automation
 - Test in staging with real cache + queue workers before prod
-- Keep properties + Attributes migration as a SEPARATE PR (not bundled with breaking fixes)
+- Keep properties + Attributes migration as a separate PR (not bundled with breaking fixes)
 
 ### DON'T
 - ❌ Skip the cache prefix env vars if you have warm caches in prod

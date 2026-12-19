@@ -9,7 +9,7 @@ related: etcd-backup-restore.md, cni-cilium.md, version-skew-upgrades.md, node-l
 
 # Talos Cluster
 
-**Load when:** nodes run Talos (v1.14.5 docs: https://docs.siderolabs.com/talos/v1.14/). There is no SSH: `talosctl` is the only interface, so every command carries `--nodes <ip>` (and `--endpoints` from your `talosconfig`). Patch template: [talos-patches.yaml](templates/talos-patches.yaml).
+**Load when:** nodes run Talos (v1.14.8 is current, 2026-12-09; docs: https://docs.siderolabs.com/talos/v1.14/). There is no SSH: `talosctl` is the only interface, so every command carries `--nodes <ip>` (and `--endpoints` from your `talosconfig`). Patch template: [talos-patches.yaml](templates/talos-patches.yaml).
 
 ## Production bootstrap (order matters)
 
@@ -40,14 +40,14 @@ Talos 1.14 splits the monolithic `v1alpha1` config into small documents (`KubeAP
 ## Upgrades
 
 ```bash
-talosctl -n <ip> upgrade --image factory.talos.dev/metal-installer/<schematic-id>:v1.14.5   # one node at a time
+talosctl -n <ip> upgrade --image factory.talos.dev/metal-installer/<schematic-id>:v1.14.8   # one node at a time
 talosctl -n <cp> upgrade-k8s --to <k8s-version> --dry-run                                  # then without --dry-run
 ```
 
 - Since Talos 1.14 `ghcr.io/siderolabs/installer` is no longer published: use the Image Factory installer with the **schematic ID of the image the node was installed from** (it carries the system extensions); the empty-schematic ID is for nodes without customizations. A wrong schematic drops extensions.
 - A-B images: a failed boot rolls back; manual rollback is `talosctl rollback`. Migration is tested between adjacent minors: go through the latest patch of each intermediate minor.
 - OS upgrade does not upgrade Kubernetes; `upgrade-k8s` pre-pulls images, patches control-plane component images, updates kube-proxy and kubelets, re-applies bootstrap manifests with server-side apply and (1.13+) prunes unneeded resources (`--manifests-no-prune` to keep them). It can be restarted after a failure.
-- Read the "Before upgrade to v1.14.5" section (a multipath extension config must be migrated first).
+- Read the "Before upgrade to v1.14.7" section of https://docs.siderolabs.com/talos/v1.14/configure-your-talos-cluster/lifecycle-management/upgrading-talos (re-read 2026-12-12): a machine config that still holds an `ExtensionServiceConfig` named `multipathd` must be migrated to an `EtcFileConfig` for `/etc/multipath.conf` before upgrading, or the service waits forever after the upgrade. The v1.14.8 release notes (https://github.com/siderolabs/talos/releases/tag/v1.14.8) add fixes (Kubernetes log path confinement, panics) and Linux 6.18.67.
 
 ## etcd operations
 

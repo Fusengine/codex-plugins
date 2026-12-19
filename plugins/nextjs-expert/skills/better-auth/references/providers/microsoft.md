@@ -66,7 +66,7 @@ await signIn.social({ provider: "microsoft" })
 
 ## Scopes
 
-Default: `openid`, `profile`, `email`, `User.Read`
+Default: `openid`, `profile`, `email`, `User.Read`, `offline_access`
 
 ```typescript
 microsoft: {
@@ -79,10 +79,15 @@ microsoft: {
 ## Graph API Access
 
 ```typescript
-const account = await getAccount(userId, "microsoft")
-const profile = await fetch("https://graph.microsoft.com/v1.0/me", {
-  headers: { Authorization: `Bearer ${account.accessToken}` }
-})
+const { data: accounts } = await authClient.listAccounts()
+const microsoftAccount = accounts?.find((a) => a.providerId === "microsoft")
+
+if (microsoftAccount) {
+  const { data: token } = await authClient.getAccessToken({ accountId: microsoftAccount.id })
+  const profile = await fetch("https://graph.microsoft.com/v1.0/me", {
+    headers: { Authorization: `Bearer ${token?.accessToken}` }
+  })
+}
 ```
 
 ## Environment Variables

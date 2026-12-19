@@ -16,28 +16,22 @@ Type definitions in `/references/interfaces/model-attributes.types.md`.
 ## Composite Primary Keys
 
 ```prisma
-/**
- * Junction table with composite primary key.
- * Multiple fields form the unique identifier.
- * See CompositeKey in /interfaces/model-attributes.types.md
- * One student-course enrollment identified by both IDs.
- */
+/// Junction table with composite primary key.
+/// Multiple fields form the unique identifier.
+/// See CompositeKey in /interfaces/model-attributes.types.md
+/// One student-course enrollment identified by both IDs.
 model StudentCourse {
   studentId Int
   courseId  Int
   grade     String
 
-  /**
-   * Composite key: studentId + courseId
-   * Prevents duplicate enrollments.
-   */
+  /// Composite key: studentId + courseId
+  /// Prevents duplicate enrollments.
   @@id([studentId, courseId])
 }
 
-/**
- * User-tag association with composite key.
- * Prevents duplicate tag assignments.
- */
+/// User-tag association with composite key.
+/// Prevents duplicate tag assignments.
 model UserTag {
   userId Int
   tagId  Int
@@ -45,11 +39,9 @@ model UserTag {
   @@id([userId, tagId])
 }
 
-/**
- * Query by composite key.
- * Requires all key fields in where clause.
- * See CompositeKeyQuery in /interfaces/model-attributes.types.md
- */
+/// Query by composite key.
+/// Requires all key fields in where clause.
+/// See CompositeKeyQuery in /interfaces/model-attributes.types.md
 const enroll = await prisma.studentCourse.findUnique({
   where: {
     studentId_courseId: {
@@ -63,28 +55,22 @@ const enroll = await prisma.studentCourse.findUnique({
 ## Composite Unique Constraints
 
 ```prisma
-/**
- * User model with composite unique constraint.
- * Same email allowed in different domains.
- * See CompositeUniqueConstraint in /interfaces/model-attributes.types.md
- */
+/// User model with composite unique constraint.
+/// Same email allowed in different domains.
+/// See CompositeUniqueConstraint in /interfaces/model-attributes.types.md
 model User {
   id    Int    @id @default(autoincrement())
   email String
   domain String
 
-  /**
-   * Composite unique: email + domain
-   * Allows multi-tenant email addresses.
-   */
+  /// Composite unique: email + domain
+  /// Allows multi-tenant email addresses.
   @@unique([email, domain])
 }
 
-/**
- * Query by composite unique constraint.
- * See CompositeUniqueQuery in /interfaces/model-attributes.types.md
- * Finds user by email+domain pair.
- */
+/// Query by composite unique constraint.
+/// See CompositeUniqueQuery in /interfaces/model-attributes.types.md
+/// Finds user by email+domain pair.
 const user = await prisma.user.findUnique({
   where: {
     email_domain: {
@@ -98,11 +84,9 @@ const user = await prisma.user.findUnique({
 ## Indexes
 
 ```prisma
-/**
- * Post model with index configurations.
- * Indexes optimize query performance.
- * See IndexConfig in /interfaces/model-attributes.types.md
- */
+/// Post model with index configurations.
+/// Indexes optimize query performance.
+/// See IndexConfig in /interfaces/model-attributes.types.md
 model Post {
   id        Int     @id @default(autoincrement())
   title     String
@@ -110,23 +94,17 @@ model Post {
   status    String
   createdAt DateTime @default(now())
 
-  /**
-   * Simple index on foreign key.
-   * Optimizes joins and filtering by authorId.
-   */
+  /// Simple index on foreign key.
+  /// Optimizes joins and filtering by authorId.
   @@index([authorId])
 
-  /**
-   * Composite index for common filters.
-   * Optimizes: WHERE status = ? AND createdAt > ?
-   * Order matters for B-tree performance.
-   */
+  /// Composite index for common filters.
+  /// Optimizes: WHERE status = ? AND createdAt > ?
+  /// Order matters for B-tree performance.
   @@index([status, createdAt])
 
-  /**
-   * Named index (PostgreSQL).
-   * Custom name for database-level identification.
-   */
+  /// Named index (PostgreSQL).
+  /// Custom name for database-level identification.
   @@index([title], map: "posts_title_idx")
 }
 ```
@@ -134,29 +112,23 @@ model Post {
 ## Full-Text Indexes (PostgreSQL)
 
 ```prisma
-/**
- * Article model with full-text search index.
- * PostgreSQL only feature.
- * See FullTextIndex in /interfaces/model-attributes.types.md
- */
+/// Article model with full-text search index.
+/// PostgreSQL only feature.
+/// See FullTextIndex in /interfaces/model-attributes.types.md
 model Article {
   id    Int     @id @default(autoincrement())
   title String
   body  String
 
-  /**
-   * Full-text search index.
-   * Optimizes text search queries.
-   * Only available on PostgreSQL.
-   */
+  /// Full-text search index.
+  /// Optimizes text search queries.
+  /// Only available on PostgreSQL.
   @@fulltext([title, body])
 }
 
-/**
- * Full-text search query using raw SQL.
- * Text vector operators (@@ plainto_tsquery).
- * @returns {Promise<Article[]>} Matching articles
- */
+/// Full-text search query using raw SQL.
+/// Text vector operators (@@ plainto_tsquery).
+/// @returns {Promise<Article[]>} Matching articles
 const results = await prisma.$queryRaw`
   SELECT * FROM "Article"
   WHERE to_tsvector(title || ' ' || body)
@@ -207,37 +179,29 @@ model Account {
 ## Soft Deletes Pattern
 
 ```prisma
-/**
- * Post model with soft delete support.
- * Data preserved but marked as deleted.
- * See SoftDeleteConfig in /interfaces/model-attributes.types.md
- */
+/// Post model with soft delete support.
+/// Data preserved but marked as deleted.
+/// See SoftDeleteConfig in /interfaces/model-attributes.types.md
 model Post {
   id        Int       @id @default(autoincrement())
   title     String
   deletedAt DateTime? // null = active, date = deleted
 
-  /**
-   * Index on deletedAt for performance.
-   * Common in WHERE deletedAt IS NULL queries.
-   */
+  /// Index on deletedAt for performance.
+  /// Common in WHERE deletedAt IS NULL queries.
   @@index([deletedAt])
 }
 
-/**
- * Query active posts.
- * See SoftDeletePatterns in /interfaces/model-attributes.types.md
- * @returns {Promise<Post[]>} Non-deleted posts
- */
+/// Query active posts.
+/// See SoftDeletePatterns in /interfaces/model-attributes.types.md
+/// @returns {Promise<Post[]>} Non-deleted posts
 const posts = await prisma.post.findMany({
   where: { deletedAt: null }
 })
 
-/**
- * Soft delete operation.
- * Marks post as deleted without data loss.
- * @returns {Promise<Post>} Updated post with deletedAt timestamp
- */
+/// Soft delete operation.
+/// Marks post as deleted without data loss.
+/// @returns {Promise<Post>} Updated post with deletedAt timestamp
 await prisma.post.update({
   where: { id: 1 },
   data: { deletedAt: new Date() }

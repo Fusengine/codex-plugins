@@ -102,7 +102,7 @@ When using `syncRoles()` or `syncPermissions()`:
 | Template | Purpose |
 |----------|---------|
 | [PermissionEventListener.php.md](templates/PermissionEventListener.php.md) | Event listener examples |
-| [AuditLogger.php.md](templates/AuditLogger.php.md) | Audit logging service |
+| [PermissionAudit.php.md](templates/PermissionAudit.php.md) | Audit logging service |
 
 ## Related References
 

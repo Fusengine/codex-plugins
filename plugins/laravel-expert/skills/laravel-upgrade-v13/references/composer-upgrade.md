@@ -19,7 +19,7 @@ If on PHP 8.2: upgrade PHP first via brew/apt/Docker.
 
 ```bash
 composer require \
-  laravel/framework:^13.0 \
+  laravel/framework:^13.46 \
   laravel/tinker:^3.0 \
   --no-update
 
@@ -29,26 +29,32 @@ composer require --dev \
   --no-update
 
 # Using Laravel Boost? The official guide also bumps it:
-# composer require --dev laravel/boost:^2.0 --no-update
+# composer require --dev laravel/boost:^2.6 --no-update
 
 composer update --with-all-dependencies
 ```
 
-> These are the minimums from the official upgrade guide. Once on PHP 8.4+, you may go further to `phpunit/phpunit:^13.0` + `pestphp/pest:^5.0` (+ `pestphp/pest-plugin-laravel:^5.0`, which requires Laravel `^13.23`).
+> `^13.46` is the patched minimum (see [security-minimums.md](security-minimums.md)); the official upgrade guide only requires `^13.0`. The dev minimums below come from the official upgrade guide. Once on PHP 8.4+, you may go further to `phpunit/phpunit:^13.0` + `pestphp/pest:^5.0` (+ `pestphp/pest-plugin-laravel:^5.0`, which requires Laravel `^13.23`).
 
 ## Step 3: Bump optional packages
 
-Update these if used (latest majors, all L13-compatible):
+Update these if used (latest majors, all L13-compatible; floors are the patched minimums):
 
 ```bash
 composer require \
-  laravel/cashier:^16.0 \
+  laravel/cashier:^16.12 \
   laravel/sanctum:^4.0 \
   laravel/scout:^11.0 \
   laravel/socialite:^5.0 \
   laravel/horizon:^5.0 \
-  laravel/telescope:^5.0
+  laravel/telescope:^5.27 \
+  laravel/reverb:^1.14 \
+  laravel/fortify:^1.45 \
+  laravel/octane:^2.27 \
+  livewire/livewire:^4.4.12
 ```
+
+Only require the packages your app already uses.
 
 ## Step 4: Beanstalkd users
 
@@ -69,14 +75,17 @@ v1 is no longer supported.
 ## Step 6: Install Laravel AI SDK (optional)
 
 ```bash
-composer require laravel/ai:^1.0
+composer require laravel/ai:^1.3
 ```
+
+`1.3.0` is the first release fixed for the remote-attachment and SSRF advisories.
 
 ## Step 7: Verify
 
 ```bash
 php artisan about        # confirms Laravel 13.x, PHP 8.3+
 composer outdated        # check for stale deps
+composer audit           # known advisories (must be clean)
 vendor/bin/phpunit       # or vendor/bin/pest
 ```
 

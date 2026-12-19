@@ -18,8 +18,8 @@ includes:
     # Generated debt file; keep only while burning it down
     - phpstan-baseline.neon
     # Bleeding Edge: preview next-major analysis in the current stable release.
-    # Include the official file — setting featureToggles.bleedingEdge alone does NOT
-    # enable the individual bleeding-edge toggles (verified on PHPStan 2.2.16).
+    # Include the official file — setting featureToggles.bleedingEdge alone does not
+    # enable the individual bleeding-edge toggles (re-verified on PHPStan 2.4.0, 2026-12-04).
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon
 
 parameters:
@@ -58,6 +58,10 @@ vendor/bin/phpstan analyse
 
 - `level: 9` is our greenfield default; `10` (PHPStan 2.0) also flags implicit `mixed`.
 - Set `phpVersion` to the minimum PHP you support so analysis matches runtime.
+  PHPStan 2.3.6+ fully supports PHP 8.6 (incl. partial function application); with
+  Bleeding Edge it also checks language features against the whole declared range,
+  e.g. `#[\Override]` on a class constant is reported when you declare `^8.5`
+  (https://github.com/phpstan/phpstan/releases/tag/2.3.6).
 - Remove the `phpstan-baseline.neon` include once the baseline reaches zero.
 - Install framework extensions (e.g. `phpstan/phpstan-doctrine`) and add their
   `.neon` files to `includes` for accurate third-party types.

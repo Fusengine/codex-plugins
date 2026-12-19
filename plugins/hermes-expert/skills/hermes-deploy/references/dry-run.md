@@ -79,11 +79,11 @@ behaviours and how each is built (three paths, eight rules, go gate and send-mec
 fallback, daily reset, partition); the diff summary per profile; exact
 commands in apply order (apply-verify-rollback.md); the test day; rollback.
 
-## 5. STOP
+## 5. Stop
 
 Show the owner, in plain words: what will change on the server (from the
 diffs), what was decided for him, what stays pending (secret values, model
-checks). Ask for ONE go. Nothing is applied before it.
+checks). Ask for one go. Nothing is applied before it.
 
 ## Sources
 

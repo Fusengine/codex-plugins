@@ -1,6 +1,6 @@
 ---
 name: start-routing-data
-description: Use when loading data in Start routes — isomorphic loaders, TanStack Query in a loader, mutations, or per-route SSR. Do NOT use for generic Router/Query API.
+description: Use when loading data in Start routes — isomorphic loaders, TanStack Query in a loader, mutations, or per-route SSR. Do not use for generic Router/Query API.
 ---
 
 <objective>
@@ -10,14 +10,14 @@ Critical rules: never touch window/localStorage at loader top level (loaders run
 
 Includes templates for a Query-prefetching route and a selective-SSR route.
 
-Do NOT use this skill for generic TanStack Router/Query API questions — route trees, search params, useQuery/useMutation basics belong to react-expert's react-tanstack-router skill.
+Do not use this skill for generic TanStack Router/Query API questions — route trees, search params, useQuery/useMutation basics belong to react-expert's react-tanstack-router skill.
 </objective>
 
 # TanStack Start — Routing Data
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn in parallel:
+Before any implementation, spawn in parallel (one `spawn_agent` call each, each with a `task_name`; item 3 is a direct MCP call):
 
 1. **explore-codebase** — map `src/routes/`, existing loaders, `router.tsx`, queryClient wiring
 2. **research-expert** — verify Start API via Context7 `/websites/tanstack_start_framework_react`
@@ -27,9 +27,9 @@ After implementation, run **sniper**.
 
 ---
 
-## Scope Boundary (READ FIRST)
+## Scope Boundary (read first)
 
-Generic TanStack Router and TanStack Query — route trees, file-based routing, search-param validation, `useQuery`/`useMutation` mechanics, cache config — are covered by **react-expert's `react-tanstack-router`**. This skill covers ONLY what is **specific to Start**:
+Generic TanStack Router and TanStack Query — route trees, file-based routing, search-param validation, `useQuery`/`useMutation` mechanics, cache config — are covered by **react-expert's `react-tanstack-router`**. This skill covers only what is **specific to Start**:
 
 - Loaders are **isomorphic** (server on first request, client on navigation)
 - `context.queryClient.ensureQueryData()` inside a loader (SSR prefetch + hydration)
@@ -42,7 +42,7 @@ Generic TanStack Router and TanStack Query — route trees, file-based routing, 
 
 | Start-specific feature | Description |
 |------------------------|-------------|
-| **Isomorphic loader** | `Route.loader` runs on server (initial) AND client (navigation) — no `window` at top level |
+| **Isomorphic loader** | `Route.loader` runs on server (initial) and client (navigation) — no `window` at top level |
 | **Query in loader** | `ensureQueryData(queryOptions)` prefetches on server, `useQuery` reads cache in component |
 | **Selective SSR** | `ssr` flag per route: full SSR, data-only, or client-only |
 | **Server-fn mutation** | Call `createServerFn` handler, then `router.invalidate()` to refetch loaders |
@@ -52,7 +52,7 @@ Generic TanStack Router and TanStack Query — route trees, file-based routing, 
 ## Critical Rules
 
 1. **Loaders are isomorphic** — never touch `window`/`localStorage` at loader top level; gate with `ssr: false`/`'data-only'` or `useEffect`.
-2. **Share `queryOptions`** — define once, pass to BOTH `ensureQueryData` (loader) and `useQuery` (component) so the cache key matches.
+2. **Share `queryOptions`** — define once, pass to both `ensureQueryData` (loader) and `useQuery` (component) so the cache key matches.
 3. **Prefetch via `context.queryClient`** — the loader receives `queryClient` from router context; do not create a new client.
 4. **Mutations invalidate** — after a server-fn write, call `router.invalidate()` (loader data) or `queryClient.invalidateQueries` (Query cache).
 5. **`ssr` inherits down and only tightens** — a child cannot loosen a parent's `ssr: false` back to `true`.
@@ -65,9 +65,10 @@ Generic TanStack Router and TanStack Query — route trees, file-based routing, 
 src/
 ├── router.tsx              # createRouter({ context: { queryClient } })
 ├── routes/
-│   └── posts.$postId.tsx   # loader: ensureQueryData + component: useQuery
-└── queries/
-    └── posts.ts            # queryOptions factory (shared loader + component)
+│   └── posts.$postId.tsx   # loader: ensureQueryData + component: usePost()
+└── modules/posts/src/      # Full tree: solid-tanstack-start
+    ├── functions/posts.functions.ts   # createServerFn
+    └── queries/posts.queries.ts       # queryOptions (loader) and usePost() (component), same key
 ```
 
 → See [query-loader-route.md](references/templates/query-loader-route.md) for the complete route
@@ -96,12 +97,12 @@ src/
 
 ## Best Practices
 
-### DO
-- Keep `queryOptions` factories in `src/queries/` and reuse them loader + component
+### Do
+- Keep `queryOptions` factories in `src/modules/[feature]/src/queries/` and reuse them loader + component
 - Return the `ensureQueryData` promise directly from the loader (Start awaits it)
 - Use `ssr: 'data-only'` when the component needs `window` but the data should still SSR
 
-### DON'T
+### Don't
 - Duplicate query keys between loader and component (breaks hydration dedupe)
 - Read `localStorage`/`window` at loader top level (loader also runs on the server)
 - Re-fetch in `useEffect` when the loader already primed the cache

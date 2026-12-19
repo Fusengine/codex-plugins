@@ -1,6 +1,6 @@
 ---
 name: "Basic Form Template"
-description: "Complete login/signup form with TanStack Form (React Hook Form) + Zod validation"
+description: "Complete login/signup form with TanStack Form + Zod validation"
 tags: ["forms", "tanstack-form", "zod", "validation", "typescript"]
 difficulty: "beginner"
 ---
@@ -88,17 +88,19 @@ export function BasicForm({ isSignup = false, onSubmit }: BasicFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const form = useForm<FormData>({
-    defaultValues: {
-      email: '',
-      password: '',
-      confirmPassword: isSignup ? '' : undefined,
-    },
-    onSubmit: async (values) => {
+  const defaultValues: FormData = {
+    email: '',
+    password: '',
+    confirmPassword: isSignup ? '' : undefined,
+  };
+
+  const form = useForm({
+    defaultValues,
+    onSubmit: async ({ value }) => {
       try {
         setIsLoading(true);
         setServerError(null);
-        await onSubmit(values.value as FormData);
+        await onSubmit(value);
       } catch (error) {
         setServerError(
           error instanceof Error ? error.message : 'An error occurred'
@@ -163,7 +165,7 @@ export function BasicForm({ isSignup = false, onSubmit }: BasicFormProps) {
             {/* Error Message */}
             {field.state.meta.errors.length > 0 && (
               <p className="mt-1 text-sm text-red-600">
-                {field.state.meta.errors[0]?.toString()}
+                {field.state.meta.errors[0]?.message}
               </p>
             )}
           </div>
@@ -203,7 +205,7 @@ export function BasicForm({ isSignup = false, onSubmit }: BasicFormProps) {
             {/* Error Message */}
             {field.state.meta.errors.length > 0 && (
               <p className="mt-1 text-sm text-red-600">
-                {field.state.meta.errors[0]?.toString()}
+                {field.state.meta.errors[0]?.message}
               </p>
             )}
           </div>
@@ -214,10 +216,6 @@ export function BasicForm({ isSignup = false, onSubmit }: BasicFormProps) {
       {isSignup && (
         <form.Field
           name="confirmPassword"
-          validators={{
-            onChange: formSchema,
-            onBlur: formSchema,
-          }}
           children={(field) => (
             <div>
               <label
@@ -244,7 +242,7 @@ export function BasicForm({ isSignup = false, onSubmit }: BasicFormProps) {
               {/* Error Message */}
               {field.state.meta.errors.length > 0 && (
                 <p className="mt-1 text-sm text-red-600">
-                  {field.state.meta.errors[0]?.toString()}
+                  {field.state.meta.errors[0]?.message}
                 </p>
               )}
             </div>
@@ -333,7 +331,7 @@ export function BasicForm({ isSignup = false, onSubmit }: BasicFormProps) {
 - **Accessible**: Proper labels, ARIA attributes, keyboard navigation
 
 ### Form State
-- **Controlled Inputs**: React Hook Form manages all state
+- **Controlled Inputs**: TanStack Form manages all state
 - **Default Values**: Pre-populate form fields
 - **Dirty Tracking**: Know which fields have been changed
 

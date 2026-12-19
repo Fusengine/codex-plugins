@@ -26,7 +26,7 @@ const legacyBaselineProvenance = {
 } as const;
 
 const routeRoots: Record<string, string> = { "ai-pilot": "plugins/ai-pilot/skills", "commit-pro": "plugins/commit-pro/skills", solid: "plugins/solid/skills" };
-const requiredRoutes = ["$ai-pilot:lead-orchestration", "$ai-pilot:apex-methodology", "$ai-pilot:research", "$ai-pilot:fuse-browser-usage", "$ai-pilot:elicitation", "$ai-pilot:challenge", "$ai-pilot:verification", "$ai-pilot:code-quality", "$commit-pro:commit", "$commit-pro:git-flow", "$solid:solid-detection"];
+const requiredRoutes = ["$ai-pilot:lead-orchestration", "$ai-pilot:apex-methodology", "$ai-pilot:research", "$ai-pilot:fuse-browser-usage", "$ai-pilot:elicitation", "$ai-pilot:challenge", "$ai-pilot:verification", "$ai-pilot:code-quality", "$ai-pilot:connect-tool", "$commit-pro:commit", "$commit-pro:git-flow", "$solid:solid-detection"];
 
 type Disposition = "preserved" | "superseded";
 type MaterialLegacyContractEntry = { id: string; legacyEvidence: string; disposition: Disposition; destination: string; required: RegExp[]; rationale: string };

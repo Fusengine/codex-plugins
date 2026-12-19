@@ -53,7 +53,7 @@ Monitors Codex releases, detects breaking changes that could affect the plugin e
 ## Pulse Mode (--pulse)
 
 Additional steps when `--pulse` is active:
-- Exa deep_researcher for comprehensive analysis
+- Exa `web_search_exa` on every category, then the best pages read in full with `browser_fetch_batch`
 - Community sentiment from blogs, Reddit, HN, Twitter
 - Real-world plugin/hook usage patterns
 - Competitor feature comparisons

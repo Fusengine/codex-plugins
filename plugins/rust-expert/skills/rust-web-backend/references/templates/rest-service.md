@@ -19,14 +19,15 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.103"          # floor: RUSTSEC-2026-0190
 axum = "0.8.9"
-tokio = { version = "1.54", features = ["full"] }
+tokio = { version = "1.54.2", features = ["full"] }
 sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "macros"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = "1.0.157"      # floor: RUSTSEC-2026-0649/0650/0659
 thiserror = "2"
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tracing-subscriber = { version = "0.3.20", features = ["env-filter", "json"] }   # floor: RUSTSEC-2025-0055
 tower-http = { version = "0.7", features = ["trace"] }
 ```
 
@@ -44,7 +45,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::postgres::PgPoolOptions;
 use tower_http::trace::TraceLayer;
-use tracing_subscriber::{fmt, EnvFilter};
+use tracing_subscriber::EnvFilter;
 
 #[derive(Clone)]
 struct AppState {

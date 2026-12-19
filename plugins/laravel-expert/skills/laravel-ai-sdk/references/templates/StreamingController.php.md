@@ -43,11 +43,22 @@ Route::post('/api/coach', CoachController::class)
 ## Frontend (Next.js / `useChat`)
 
 ```ts
-import { useChat } from 'ai/react';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport } from 'ai';
 
-const { messages, input, handleInputChange, handleSubmit } = useChat({
-  api: '/api/coach',
+const { messages, sendMessage, status } = useChat({
+  transport: new DefaultChatTransport({
+    api: '/api/coach',
+    // The controller validates `transcript`: send the text of the last message.
+    prepareSendMessagesRequest: ({ messages }) => ({
+      body: {
+        transcript: messages.at(-1)?.parts.map((part) => (part.type === 'text' ? part.text : '')).join('') ?? '',
+      },
+    }),
+  }),
 });
+
+// On submit: sendMessage({ text: input });
 ```
 
 ## Notes

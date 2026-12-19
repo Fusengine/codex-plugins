@@ -1,4 +1,4 @@
-# Prometheus Operator PrometheusRule (apiVersion monitoring.coreos.com/v1, operator v0.95.1).
+# Prometheus Operator PrometheusRule (apiVersion monitoring.coreos.com/v1, operator v0.95.2).
 # spec.groups[] has the same shape as a Prometheus rule file: name, interval, limit, query_offset, rules.
 # promtool does not read this wrapper: copy spec.groups into a plain rule file to lint it.
 # Server check:  kubectl --context CTX apply --dry-run=server -f prometheusrule.yaml

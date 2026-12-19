@@ -2,12 +2,14 @@
 
 | State Type | Solution | Location |
 |------------|----------|----------|
-| Server (API) | TanStack Query | `modules/[feature]/src/hooks/` |
+| Server (API) | TanStack Query | `modules/[feature]/src/queries/` |
 | Global UI | Zustand store | `modules/cores/stores/` |
 | Feature shared | Zustand store | `modules/[feature]/src/stores/` |
 | URL state | TanStack Router | Route validators |
 | Form state | TanStack Form | `modules/[feature]/src/hooks/` |
 | Local only | `useState` | Inside component |
+
+`queries/` holds the `queryOptions`, `useQuery` and `useMutation` definitions; a custom hook that only combines them goes in `hooks/`.
 
 ## Zustand Rules
 - Feature store: `modules/[feature]/src/stores/` | Global: `modules/cores/stores/`

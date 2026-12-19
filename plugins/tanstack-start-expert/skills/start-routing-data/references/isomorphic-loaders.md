@@ -32,7 +32,7 @@ In TanStack Start, `Route.loader` (and `beforeLoad`) are **isomorphic**: they ex
 ```
 Loader needs to touch...?
 ├── Database / secrets / fs → wrap in createServerFn (runs server-side only)
-├── window / localStorage    → do NOT do it in the loader
+├── window / localStorage    → do not do it in the loader
 │   ├── data must still SSR   → ssr: 'data-only' + read browser API in component
 │   └── whole route is client → ssr: false
 └── plain fetch / pure logic  → fine as-is (runs in both runtimes)
@@ -43,7 +43,7 @@ Loader needs to touch...?
 ## Core Pattern
 
 ```tsx
-// ✅ Isomorphic: runs on server (initial) AND client (navigation)
+// ✅ Isomorphic: runs on server (initial) and client (navigation)
 export const Route = createFileRoute('/products')({
   loader: async () => {
     const res = await fetch('/api/products')
@@ -58,12 +58,12 @@ export const Route = createFileRoute('/products')({
 
 ## Best Practices
 
-### DO
+### Do
 - Treat every loader as if it runs on a server (because it does, on first paint)
 - Push privileged work (DB, env, secrets) into `createServerFn` handlers
 - Keep loaders pure and serializable-returning
 
-### DON'T
+### Don't
 - Reference `window`, `document`, or `localStorage` at loader top level
 - Assume the loader is client-only — that assumption breaks SSR
 - Import server-only modules directly in a route file (leaks to the client bundle)

@@ -83,7 +83,7 @@ pnpm build
 
 ---
 
-## sniper 6-Phase Validation
+## sniper 7-Phase Validation
 
 ### Phase 1: Explore Structure
 
@@ -113,14 +113,20 @@ Check:
 [ ] Exports used correctly
 ```
 
-### Phase 4: Run Linters
+### Phase 4: DRY Scan
+
+```bash
+npx jscpd src/
+```
+
+### Phase 5: Run Linters
 
 ```bash
 # Full validation suite
 pnpm tsc --noEmit && pnpm eslint . && pnpm build
 ```
 
-### Phase 5: Apply Fixes
+### Phase 6: Apply Fixes
 
 ```text
 Fix order:
@@ -134,7 +140,7 @@ Fix order:
 
 **Fix discipline (hypothesis-driven).** One candidate cause documented before any edit → one atomic change → retest immediately. If it still fails, the hypothesis was wrong: the same fix is FORBIDDEN — run a fresh research round (Context7 → Exa) for a new hypothesis. Cap: 3 cycles per error; at the 3rd failure STOP and escalate (`status: fail` + root-cause: what was tried, sources, why each failed). Never stack two unverified corrections. Canonical implementation: sniper's Fix Retry Loop.
 
-### Phase 6: Zero Errors
+### Phase 7: Zero Errors
 
 ```text
 Required:
@@ -182,13 +188,16 @@ export default async function Page() {} // ERROR
 // Correct - use Server Component
 export default async function Page() {} // No 'use client'
 
-// OR use useEffect in Client Component
+// OR use TanStack Query in a Client Component (never useEffect for fetching)
 'use client'
+import { useQuery } from '@tanstack/react-query'
+
 export function DataComponent() {
-  const [data, setData] = useState(null)
-  useEffect(() => {
-    fetch('/api/data').then(r => r.json()).then(setData)
-  }, [])
+  const { data } = useQuery({
+    queryKey: ['data'],
+    queryFn: () => fetch('/api/data').then((r) => r.json()),
+  })
+  return <pre>{JSON.stringify(data)}</pre>
 }
 ```
 
@@ -289,7 +298,7 @@ Red flags:
 
 ```text
 [ ] sniper agent launched
-[ ] All 6 phases completed
+[ ] All 7 phases completed
 [ ] tsc --noEmit passes
 [ ] eslint passes
 [ ] build succeeds

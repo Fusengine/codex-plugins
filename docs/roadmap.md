@@ -18,6 +18,11 @@ Design-expert tuning toward krazmail.app / fiduplex.ch (design-expert 2.1.91 →
 
 Earlier:
 
+- v1.0.86 — released (PR #72, tag `v1.0.86`): port of claude-plugins up to 1.40.22 as a three-way merge, Codex tuning kept (`docs/reports/2026-12-19-port-claude-1-40-21.md`). New plugins `science-expert`, `marketing-expert`, `motion-expert`; new agent `cleaner` and skill `connect-tool` in ai-pilot; 30 plugins, 46 agents, 274 skills. `design-expert` on `gpt-6.3-astra`/medium and `security-expert` on `gpt-6.2-sol`/high (owner, `docs/decisions.md` 2026-12-19). Merge tool `scripts/port/` and private-data check `bun run check:private`. Rule 08: a reminder after a successful call is not a block.
+- v1.0.85 — released (PR #71, tag `v1.0.85`): design-expert reference-bar study, review procedure and mobile nav from runs 44-51 (detail above); `trusted_content_hash` keeps cached plugin hooks trusted after a content change.
+- v1.0.84 — released (PR #70, tag `v1.0.84`): a headless run in an empty folder with no stack named defaults to TanStack Start through its official CLI.
+- v1.0.83 — released (PR #69, tag `v1.0.83`): shadcn/ui and Lucide required on React web stacks.
+- v1.0.82 — released (PR #68, tag `v1.0.82`): AGENTS.md, rules and orchestration skills made coherent, one owning rule per detail.
 - v1.0.81 — released (PR #67, tag `v1.0.81`): `design-expert` on Sol 6.2 `max`, a named exception (owner « Oui, en max », `docs/decisions.md` 2026-11-19): new tier `DESIGN` `gpt-6.2-sol`/`max` (1 agent), `JUDGE` now 6; `max` stays retired for the other 39 agents. Code of record `TIER_PROFILES` + `AGENT_TIERS` in `scripts/lib/agent-toml.ts`; policy `docs/workflow/agents.md` § Model Policy.
 - v1.0.80 — released (PR #66, tag `v1.0.80`): launchd job removed; the audited harness auto-update runs best-effort at the end of `bun run sync:agents` and the installer `./setup.sh` (skip with `FUSE_HARNESS_AUTO_UPDATE=0`; registry lookup bounded by `FUSE_HARNESS_REGISTRY_TIMEOUT_SEC`, default 15 s; setup keeps a `~/.codex` runtime newer than the repo pin instead of downgrading it).
 - v1.0.79 — released (PR #65, tag `v1.0.79`): harness auto-update with exact pin (owner « oui met le but estq ue ca ce mette a jours tous seul », « lance la tache », `docs/decisions.md` 2026-11-18). `update-harness` always writes an exact pin `X.Y.Z` and rewrites a `^X` spec. `bun run harness:auto-update` audits, validates and tests `<latest>` in a temporary `git worktree` of HEAD, and only then swaps the harness atomically into `~/.codex`; 3 backups kept, rollback on failure, 24 h stale-lock limit, log `~/Library/Logs/fusengine-harness-auto-update.log`. The scheduled background trigger shipped in this release was removed afterwards (see v1.0.80).
@@ -38,7 +43,7 @@ Earlier:
 
 ## In progress
 
-- Commit cycle of the design-expert 2.1.97 / ai-pilot 1.2.91 tuning (owner « Oui, commit »).
+None.
 
 ## Next
 
@@ -52,3 +57,10 @@ Earlier:
 - Harness auto-update: clean orphan `harness-audit-*` temp dirs.
 - Commit agent post-commit step: support the Codex layout (`.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json`) instead of `.claude-plugin/` only.
 - Skill paths: `sync:agents` rewrites `~/.codex` agent skill paths cache→repo; align with the install mode.
+- Command files: 24 of the 36 still show `/prompts:`, which Codex removed; correct the text or turn them into skills — waiting for the owner (port report, § 7 Known limits).
+- `.cartographer` maps tracked in Git: the harness writes absolute local paths each time it regenerates one; stop tracking them or change the harness — waiting for the owner (port report, § 7 Known limits).
+- Installer: `scripts/lib/install/features.ts` writes `[features] multi_agent = true`, which Codex 0.179.0 reports as deprecated on every run; no other effect seen (Codex run of 2026-12-19).
+- `plugins/motion-expert/agents/motion-expert.toml:32` still tells the agent to end its turn when it asks for `sniper`; rule 08 now says to finish the task and report the reminder.
+- `scripts/port/args.ts`: after the release, move `DEFAULT_BASE` (`8784799b`) and `DEFAULT_HEAD` (`cc4420c5`, 1.40.21) to `v1.40.22`, the last ported version.
+- Harness: proposals from the read-only audit of 2026-12-19 (not filed in this repository), not started — owner rule « touche pas au harness » (`docs/decisions.md` 2026-12-06).
+- Open decisions of the port review: `docs/reports/2026-12-19-port-review-only.md` § What to decide first.

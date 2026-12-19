@@ -10,180 +10,114 @@ related: field-api.md, validation-zod.md
 
 # Basic TanStack Form Usage
 
-Essential TanStack Form patterns for Next.js forms.
+Essential TanStack Form patterns for Next.js forms (`@tanstack/react-form` 1.33). Official guide: https://tanstack.com/form/latest/docs/framework/react/quick-start
 
 ## Form Options Pattern (Shared)
 
-```typescript
-// lib/forms/contact-form.ts
-import { formOptions } from '@tanstack/react-form'
+The schema lives in its own file: the Server Action imports it, and a file that imports `@tanstack/react-form` must not reach server code.
+
+```ts
+// lib/forms/contact-schema.ts
 import { z } from 'zod'
 
 export const contactSchema = z.object({
   name: z.string().min(1, 'Name required'),
-  email: z.string().email('Invalid email'),
+  email: z.email('Invalid email'),
   message: z.string().min(10, 'Min 10 characters'),
 })
 
 export type ContactFormData = z.infer<typeof contactSchema>
+```
+
+```ts
+// lib/forms/contact-form.ts
+import { formOptions } from '@tanstack/react-form'
+import type { ContactFormData } from './contact-schema'
 
 export const contactFormOpts = formOptions({
   defaultValues: {
     name: '',
     email: '',
     message: '',
-  },
+  } satisfies ContactFormData,
 })
 ```
 
+A form that also feeds a Server Action imports `formOptions` from `@tanstack/react-form-nextjs` instead (see [server-validation.md](server-validation.md)).
+
 ---
 
-## useForm Hook Setup
+## The Server Action
 
-```typescript
-// components/ContactForm.tsx
-'use client'
+```ts
+// app/actions/contact.ts
+'use server'
 
-import { useForm } from '@tanstack/react-form'
-import { contactFormOpts, contactSchema } from '@/lib/forms/contact-form'
-import { submitContact } from '@/app/actions/contact'
+import { contactSchema, type ContactFormData } from '@/lib/forms/contact-schema'
 
-export function ContactForm() {
-  const form = useForm({
-    ...contactFormOpts,
-    onSubmit: async ({ value }) => {
-      const result = await submitContact(value)
-      if (result.error) {
-        form.setErrorMap({
-          onServer: {
-            message: result.error,
-          },
-        })
-      }
-    },
-  })
-
-  return (
-    <form onSubmit={(e) => {
-      e.preventDefault()
-      e.stopPropagation()
-      form.handleSubmit()
-    }}>
-      {/* form content */}
-    </form>
-  )
+/**
+ * Stores a contact message.
+ *
+ * @param value - Values coming from the client form
+ * @returns An error message when the message was refused
+ */
+export async function submitContact(value: ContactFormData): Promise<{ error?: string }> {
+  const parsed = contactSchema.safeParse(value) // never trust the client
+  if (!parsed.success) return { error: 'Invalid message' }
+  return {}
 }
 ```
 
 ---
 
-## Form.Field with Render Props
+## Form Component
 
-```typescript
-<form.Field
-  name="email"
-  validators={{
-    onChange: contactSchema.pick({ email: true }),
-  }}
->
-  {(field) => (
-    <div className="mb-4">
-      <label
-        htmlFor={field.name}
-        className="block text-sm font-medium"
-      >
-        Email
-      </label>
-      <input
-        id={field.name}
-        name={field.name}
-        type="email"
-        value={field.state.value}
-        onChange={(e) => field.handleChange(e.target.value)}
-        onBlur={field.handleBlur}
-        className="w-full px-3 py-2 border rounded"
-      />
-      {field.state.meta.errors[0] && (
-        <p className="mt-1 text-sm text-red-500">
-          {field.state.meta.errors[0]}
-        </p>
-      )}
-    </div>
-  )}
-</form.Field>
-```
-
----
-
-## Subscribe for Submit State
-
-```typescript
-<form.Subscribe
-  selector={(state) => [
-    state.canSubmit,
-    state.isSubmitting,
-    state.errors,
-  ]}
->
-  {([canSubmit, isSubmitting, errors]) => (
-    <div>
-      {errors.length > 0 && (
-        <div className="mb-4 p-3 bg-red-100 text-red-700 rounded">
-          {errors.map((error) => (
-            <p key={error as string}>{error}</p>
-          ))}
-        </div>
-      )}
-      <button
-        type="submit"
-        disabled={!canSubmit || isSubmitting}
-        className="px-4 py-2 bg-blue-600 text-white rounded"
-      >
-        {isSubmitting ? 'Submitting...' : 'Submit'}
-      </button>
-    </div>
-  )}
-</form.Subscribe>
-```
-
----
-
-## Complete Form Example
-
-```typescript
-// app/contact/page.tsx
+```tsx
+// components/ContactForm.tsx
 'use client'
 
 import { useForm } from '@tanstack/react-form'
 import { contactFormOpts } from '@/lib/forms/contact-form'
+import { contactSchema } from '@/lib/forms/contact-schema'
 import { submitContact } from '@/app/actions/contact'
 
-export default function ContactPage() {
+export function ContactForm() {
   const form = useForm({
     ...contactFormOpts,
-    onSubmit: async ({ value }) => {
-      await submitContact(value)
+    validators: {
+      onChange: contactSchema, // Standard Schema: pass the schema, errors reach the fields
+      onSubmitAsync: async ({ value }) => {
+        const result = await submitContact(value)
+        // `{ form, fields }` is the shape of a server-side refusal
+        return result.error ? { form: result.error, fields: {} } : null
+      },
     },
+    onSubmit: ({ formApi }) => formApi.reset(), // runs only when every validator passed
   })
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        form.handleSubmit()
+        e.stopPropagation()
+        void form.handleSubmit()
       }}
-      className="max-w-md mx-auto p-6 space-y-4"
+      className="mx-auto max-w-md space-y-4 p-6"
     >
       <form.Field name="name">
         {(field) => (
           <div>
-            <label htmlFor="name">Name</label>
+            <label htmlFor={field.name}>Name</label>
             <input
-              id="name"
-              name="name"
+              id={field.name}
+              name={field.name}
               value={field.state.value}
+              onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
             />
+            {field.state.meta.errors.map((error) => (
+              <p key={error?.message} className="text-sm text-red-500">{error?.message}</p>
+            ))}
           </div>
         )}
       </form.Field>
@@ -191,14 +125,18 @@ export default function ContactPage() {
       <form.Field name="email">
         {(field) => (
           <div>
-            <label htmlFor="email">Email</label>
+            <label htmlFor={field.name}>Email</label>
             <input
-              id="email"
-              name="email"
+              id={field.name}
+              name={field.name}
               type="email"
               value={field.state.value}
+              onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
             />
+            {field.state.meta.errors.map((error) => (
+              <p key={error?.message} className="text-sm text-red-500">{error?.message}</p>
+            ))}
           </div>
         )}
       </form.Field>
@@ -206,33 +144,37 @@ export default function ContactPage() {
       <form.Field name="message">
         {(field) => (
           <div>
-            <label htmlFor="message">Message</label>
+            <label htmlFor={field.name}>Message</label>
             <textarea
-              id="message"
-              name="message"
+              id={field.name}
+              name={field.name}
               value={field.state.value}
+              onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
             />
+            {field.state.meta.errors.map((error) => (
+              <p key={error?.message} className="text-sm text-red-500">{error?.message}</p>
+            ))}
           </div>
         )}
       </form.Field>
 
-      <form.Subscribe
-        selector={(s) => [s.canSubmit, s.isSubmitting]}
-      >
-        {([canSubmit, isSubmitting]) => (
-          <button
-            type="submit"
-            disabled={!canSubmit || isSubmitting}
-          >
-            {isSubmitting ? 'Submitting...' : 'Send'}
-          </button>
+      <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit] as const}>
+        {([canSubmit, isSubmitting, submitError]) => (
+          <div>
+            {submitError ? <p role="alert">{String(submitError)}</p> : null}
+            <button type="submit" disabled={!canSubmit || isSubmitting}>
+              {isSubmitting ? 'Sending...' : 'Send'}
+            </button>
+          </div>
         )}
       </form.Subscribe>
     </form>
   )
 }
 ```
+
+The same three-line binding (`value`, `onBlur`, `onChange`) and the same error loop apply to every field. Extract a field component once there are three or more (see [shadcn-integration.md](shadcn-integration.md)).
 
 ---
 
@@ -243,6 +185,10 @@ export default function ContactPage() {
 | `formOptions()` | Shared config (defaults, validation) |
 | `useForm()` | Initialize form with options |
 | `form.Field` | Render individual field with state |
-| `field.state` | Current value, errors, metadata |
-| `form.Subscribe` | Watch specific form state |
-| `form.handleSubmit()` | Trigger validation and submit |
+| `field.state` | `value` and `meta` (errors, isTouched, isValid, isValidating) |
+| `field.handleChange` / `field.handleBlur` | Write the value / mark the field blurred |
+| `form.Subscribe` | Watch specific form state with a `selector` |
+| `form.handleSubmit()` | Run validation, then `onSubmit` |
+| `validators.onSubmitAsync` | Server round-trip on submit; return `{ form, fields }` to refuse |
+
+Errors follow the validator that produced them: a Standard Schema gives issue objects (read `.message`), a function validator gives whatever it returns (usually a string). See [field-api.md](field-api.md).

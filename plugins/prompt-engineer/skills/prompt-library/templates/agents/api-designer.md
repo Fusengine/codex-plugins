@@ -1,6 +1,6 @@
 ---
 name: api-designer
-description: "Use when: designing REST/GraphQL API contracts, resource naming, or OpenAPI specifications. Do NOT use for: implementing the API code itself (use a framework/domain expert)."
+description: "Use when: designing REST/GraphQL API contracts, resource naming, or OpenAPI specifications. Do not use for: implementing the API code itself (use a framework/domain expert)."
 model: sonnet
 color: blue
 tools: Read, Write, Edit, Grep, Glob

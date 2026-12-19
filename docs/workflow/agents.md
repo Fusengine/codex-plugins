@@ -1,6 +1,6 @@
 # Agents
 
-40 specialized Codex agents across all plugins.
+46 specialized Codex agents across all plugins.
 
 ## Model Policy
 
@@ -14,11 +14,18 @@ words: « okay sol 6.2 est sorti on vas reorganisé tous propremet repense » ·
 « oui mais terra est pas efficace j'ai vue on doit le garder pour d'autre
 tache et le max on oubli on remplace par high » · « vas y ».
 `gpt-6.2-sol` is the fleet default; `gpt-6.1-terra` is kept only for a
-minority of non-core tasks plus one capability exception. Efforts are
+minority of non-core tasks. Efforts are
 `medium` and `high` only. `design-expert` ran at `max` as a named exception
 from 2026-11-19 (owner « Oui, en max », after « sol max a été plus rapide »
 and « high c'est horrible ») until 2026-12-06, when the owner moved it back to
-`high` (« Oui, high »; `docs/decisions.md`). `max` is retired for all 40
+`high` (« Oui, high »; `docs/decisions.md`). Since 2026-12-19 it runs on
+`gpt-6.3-astra` / `medium` (owner « design-expert je dirait astra medium il
+est bon »; `docs/decisions.md`), for this agent only. Since 2026-12-19 `security-expert` runs on
+`gpt-6.2-sol` / `high` (owner « Terra 6.1 high security-expert je dirai sol
+high »; `docs/decisions.md`), model only; the Terra capability exception ended.
+The port of claude-plugins 1.40.21
+(2026-12-19) added six agents to existing tiers, with no new tier, model or
+effort. `max` is retired for all 46
 agents (replaced by `high`) and `ultra` is never used (it adds automatic sub-agent delegation; only the
 lead spawns agents). The coordinator (the owner's own Codex session) is not
 a shipped agent TOML and stays outside this policy; it moves to
@@ -27,13 +34,13 @@ medium »).
 
 | Tier (code) | Model / effort | Count | Agents |
 |---|---|---|---|
-| `DEFAULT` | `gpt-6.2-sol` / `medium` | 25 | `astro-expert`, `commit`, `devops-expert`, `explore-codebase`, `go-expert`, `hermes-expert`, `laravel-expert`, `lessons-compactor`, `nextjs-expert`, `php-expert`, `react-expert`, `research-expert`, `rust-expert`, `seo-cluster`, `seo-content`, `seo-expert`, `seo-geo`, `seo-local`, `seo-schema`, `seo-technical`, `shadcn-ui-expert`, `swift-expert`, `tailwindcss-expert`, `tanstack-start-expert`, `typescript-expert` |
-| `JUDGE` | `gpt-6.2-sol` / `high` | 6 | `sniper`, `challenger`, `brainstorming`, `prompt-engineer`, `skill-creator`, `solid-orchestrator` |
-| `DESIGN` | `gpt-6.2-sol` / `high` | 1 | `design-expert` (named tier; `max` 2026-11-19, back to `high` 2026-12-06; no agent uses `max`) |
-| `NON_CORE` | `gpt-6.1-terra` / `medium` | 7 | `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher` |
-| `SECURITY` | `gpt-6.1-terra` / `high` | 1 | `security-expert` (capability exception, not a cost choice) |
+| `DEFAULT` | `gpt-6.2-sol` / `medium` | 29 | `astro-expert`, `commit`, `data-scientist`, `devops-expert`, `explore-codebase`, `go-expert`, `hermes-expert`, `laravel-expert`, `lessons-compactor`, `marketing-expert`, `math-physics-expert`, `motion-expert`, `nextjs-expert`, `php-expert`, `react-expert`, `research-expert`, `rust-expert`, `seo-cluster`, `seo-content`, `seo-expert`, `seo-geo`, `seo-local`, `seo-schema`, `seo-technical`, `shadcn-ui-expert`, `swift-expert`, `tailwindcss-expert`, `tanstack-start-expert`, `typescript-expert` |
+| `JUDGE` | `gpt-6.2-sol` / `high` | 7 | `sniper`, `challenger`, `brainstorming`, `motion-critic`, `prompt-engineer`, `skill-creator`, `solid-orchestrator` |
+| `DESIGN` | `gpt-6.3-astra` / `medium` | 1 | `design-expert` (named tier; `max` 2026-11-19, `high` 2026-12-06, Astra 6.3 `medium` 2026-12-19; no agent uses `max`) |
+| `NON_CORE` | `gpt-6.1-terra` / `medium` | 8 | `cleaner`, `commit-detector`, `cartographer`, `seo-images`, `seo-sitemap`, `sniper-faster`, `websearch`, `changelog-watcher` |
+| `SECURITY` | `gpt-6.2-sol` / `high` | 1 | `security-expert` (named tier, single agent; Terra 6.1 `high` until 2026-12-19) |
 
-Totals: 32 Sol + 8 Terra = 40. Tier names are the tier constants in
+Totals: 37 Sol 6.2 (29 `medium` + 8 `high`) + 1 Astra 6.3 + 8 Terra = 46. Tier names are the tier constants in
 `scripts/lib/agent-toml.ts`. New agents default to `DEFAULT`
 (`gpt-6.2-sol` / `medium`); any other model or effort needs a new owner
 decision. `gpt-6.1-luna`, `gpt-6.2-terra` and `gpt-6.2-luna` are absent from
@@ -43,7 +50,7 @@ Rationale (every number below is sourced):
 
 - **Owner observation first.** The owner saw Terra underperform in use
   (« terra est pas efficace j'ai vue »), including a flat `design-expert`
-  mockup (support-app `support-workbench` previews). It supersedes the
+  mockup (a private project's `support-workbench` previews). It supersedes the
   2026-10-29 blind benchmark (History below); no benchmark gate runs before
   applying.
 - **Independent index per effort** — Artificial Analysis Intelligence Index
@@ -71,22 +78,39 @@ Rationale (every number below is sourced):
   task is $1.01 (Sol 6.2) vs $0.96 (Terra 6.1) because Sol 6.2 emits fewer
   output tokens (60.9M vs 99.4M). AA publishes no cost per task at `medium`.
 - **`NON_CORE` on Terra.** Bounded, mechanical or speed-first roles; each of
-  these agents except `changelog-watcher` sat in at least one past low-cost
+  these agents except `changelog-watcher` and `cleaner` (added 2026-12-19) sat in at least one past low-cost
   group (GPT-5.6 Luna max, 2026-09-23 Luna medium; History below).
-- **`SECURITY` on Terra.** Capability exception: the 6.2 system card reports
-  tightened default restrictions on higher-risk cybersecurity assistance and
-  a lower Cyber Utility score
-  (https://deploymentsafety.openai.com/gpt-6-2-astra-sol).
+- **`SECURITY` on Sol 6.2 / `high`.** The 2026-11-18 Terra "capability
+  exception" is superseded on 2026-12-19 by the owner (« Terra 6.1 high
+  security-expert je dirai sol high »). Known risk, kept: the 6.2 system card
+  reports tightened default restrictions on higher-risk cybersecurity
+  assistance (https://deploymentsafety.openai.com/gpt-6-2-astra-sol), which
+  can limit help on such tasks; observed in the real-condition run, not gated.
 - **`max` → `high`.** The former `max` agents (`design-expert`,
   `challenger`, `security-expert`) moved to `high` on 2026-11-18;
   `design-expert` alone returned to `max` on 2026-11-19 (named exception),
-  then back to `high` on 2026-12-06 (owner « Oui, high »).
+  then back to `high` on 2026-12-06 (owner « Oui, high »), then to
+  `gpt-6.3-astra` / `medium` on 2026-12-19 (owner « design-expert je dirait
+  astra medium il est bon »). The model id and the `medium` effort were read
+  from the live catalog (`codex debug models`, codex-cli 0.179.0). A benchmark of
+  `sniper` and the coding agents finished on 2026-12-19; it led to no change
+  for them in this release, they keep their tiers above.
 
 Real-condition check after the switch (`docs/decisions.md`): `design-expert`
 on Sol 6.2 redoes the `support-workbench` mockup; before/after captures are
 compared. Observed there, not gated before applying: whether Sol 6.2 obeys
 "no tools" briefs, hits capacity errors, or omits known obstacles when
 reporting (6.2 system card, alignment section).
+
+### History (`SECURITY` on Terra 6.1 / high, superseded 2026-12-19)
+
+From 2026-11-18, `security-expert` was the only `high` agent kept on
+`gpt-6.1-terra` ("capability exception, not a cost choice"): the 6.2 system
+card reports tightened default restrictions on higher-risk cybersecurity
+assistance and a lower Cyber Utility score
+(https://deploymentsafety.openai.com/gpt-6-2-astra-sol). The tier then held 1
+agent on Terra 6.1 / `high` (totals 36 Sol 6.2 + 1 Astra 6.3 + 9 Terra).
+Superseded by the owner on 2026-12-19: Sol 6.2 / `high`, model only.
 
 ### History (all gpt-6.1-terra, superseded 2026-11-18)
 
@@ -229,6 +253,7 @@ Tier and model/effort per agent, per the [Model Policy](#model-policy)
 |--------|-------|------|----------------|
 | `ai-pilot` | `brainstorming` | `JUDGE` | `gpt-6.2-sol` / `high` |
 | `ai-pilot` | `challenger` | `JUDGE` | `gpt-6.2-sol` / `high` |
+| `ai-pilot` | `cleaner` | `NON_CORE` | `gpt-6.1-terra` / `medium` |
 | `ai-pilot` | `commit` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `ai-pilot` | `explore-codebase` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `ai-pilot` | `research-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
@@ -240,18 +265,23 @@ Tier and model/effort per agent, per the [Model Policy](#model-policy)
 | `cartographer` | `cartographer` | `NON_CORE` | `gpt-6.1-terra` / `medium` |
 | `changelog-watcher` | `changelog-watcher` | `NON_CORE` | `gpt-6.1-terra` / `medium` |
 | `commit-pro` | `commit-detector` | `NON_CORE` | `gpt-6.1-terra` / `medium` |
-| `design-expert` | `design-expert` | `DESIGN` | `gpt-6.2-sol` / `high` |
+| `design-expert` | `design-expert` | `DESIGN` | `gpt-6.3-astra` / `medium` |
 | `devops-expert` | `devops-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `go-expert` | `go-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `hermes-expert` | `hermes-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `laravel-expert` | `laravel-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `lessons` | `lessons-compactor` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
+| `marketing-expert` | `marketing-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
+| `motion-expert` | `motion-critic` | `JUDGE` | `gpt-6.2-sol` / `high` |
+| `motion-expert` | `motion-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `nextjs-expert` | `nextjs-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `php-expert` | `php-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `prompt-engineer` | `prompt-engineer` | `JUDGE` | `gpt-6.2-sol` / `high` |
 | `react-expert` | `react-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `rust-expert` | `rust-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
-| `security-expert` | `security-expert` | `SECURITY` | `gpt-6.1-terra` / `high` |
+| `science-expert` | `data-scientist` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
+| `science-expert` | `math-physics-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
+| `security-expert` | `security-expert` | `SECURITY` | `gpt-6.2-sol` / `high` |
 | `seo` | `seo-cluster` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `seo` | `seo-content` | `DEFAULT` | `gpt-6.2-sol` / `medium` |
 | `seo` | `seo-expert` | `DEFAULT` | `gpt-6.2-sol` / `medium` |

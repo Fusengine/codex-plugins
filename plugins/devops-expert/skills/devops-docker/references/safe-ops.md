@@ -48,7 +48,7 @@ A volume with no container listed is "unused" for Docker - that does **not** mea
 | `docker builder prune` / `-a` | dangling / all unused build cache (`--keep-storage`, `--filter until=24h` narrow it) | Slower next build only |
 | `podman system reset` | **all** pods, containers, images, networks, volumes, machines; deletes `graphRoot`/`runRoot` | Everything local lost |
 
-Sources: https://docs.docker.com/reference/cli/docker/system/prune/ , https://docs.docker.com/reference/cli/docker/volume/prune/ , https://docs.docker.com/reference/cli/docker/volume/rm/ , https://docs.docker.com/reference/cli/docker/compose/down/ , https://docs.docker.com/reference/cli/docker/image/prune/ , https://docs.docker.com/reference/cli/docker/builder/prune/ , `podman-system-reset.1.md` at Podman v6.1.4.
+Sources: https://docs.docker.com/reference/cli/docker/system/prune/ , https://docs.docker.com/reference/cli/docker/volume/prune/ , https://docs.docker.com/reference/cli/docker/volume/rm/ , https://docs.docker.com/reference/cli/docker/compose/down/ , https://docs.docker.com/reference/cli/docker/image/prune/ , https://docs.docker.com/reference/cli/docker/builder/prune/ , `podman-system-reset.1.md` at Podman v6.2.1 (unchanged since v6.1.4).
 
 Also destructive, covered elsewhere: registry `garbage-collect` without `--dry-run` and `cosign clean` ([registries-supply-chain.md](registries-supply-chain.md)); switching the storage backend hides (does not delete) images ([engine-daemon-config.md](engine-daemon-config.md)).
 

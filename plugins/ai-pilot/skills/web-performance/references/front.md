@@ -54,7 +54,7 @@ Lab measurement for this domain: Lighthouse performance run on the running app -
 - **Nuance**: consent managers that must run first are a legitimate exception.
 
 ### 22. JS split per page
-- **Check**: Next.js / Astro / TanStack Start split per route by default -- look for giant shared imports in root layouts; React/Vite: `React.lazy` + dynamic `import()` per route, `build.rollupOptions.output.manualChunks`.
+- **Check**: Next.js / Astro / TanStack Start split per route by default -- look for giant shared imports in root layouts; React/Vite: `React.lazy` + dynamic `import()` per route, `build.rolldownOptions.output.codeSplitting` (Vite 8).
 - **Measure**: per-route JS from the build output (`next build` route table, `vite build` chunk list); Lighthouse "Reduce unused JavaScript".
 - **Nuance**: over-splitting creates request waterfalls; split by route and heavy widget, not per component.
 

@@ -14,9 +14,9 @@ manifests (devops-kubernetes) or SaaS vendor products.
 
 # DevOps Observability
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY monitoring config or change, spawn in parallel, one `spawn_agent` call each:
+Before any monitoring config or change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find existing `prometheus.yml`, rule files, Alertmanager/Loki/Alloy/Collector configs, Helm values, dashboards, ServiceMonitors
 2. **research-expert** - verify option names for the deployed version at prometheus.io, grafana.com/docs, opentelemetry.io (the OpenTelemetry Collector renames components between 0.x releases)
@@ -26,19 +26,19 @@ Then discover read-only (running versions, `promtool check`, `amtool check-confi
 
 ## Versions (checked 2026-11-10)
 
-Prometheus 3.16.0 is latest; **LTS 3.13** is the conservative choice. Alertmanager 0.35.0 has breaking flag/config changes (event recorder outputs need a `name`). **Promtail reached end of life on 2026-03-02**: collect logs with Grafana Alloy. The OpenTelemetry Collector renamed `otlp` to `otlp_grpc`, `otlphttp` to `otlp_http`, and added a `queue_batch` processor meant to replace `batch`; read its changelog before every 0.x bump.
+Prometheus 3.17.0 (2026-12-11) is latest; **LTS 3.13** (3.13.7) is the conservative choice. **Patched minimum:** 3.17.0, or 3.13.6 on the LTS line (both list `[SECURITY]` entries for the Go toolchain, `golang.org/x/net` and the open redirect in the `/graph` UI redirect): https://github.com/prometheus/prometheus/releases/tag/v3.17.0 and .../v3.13.6. Grafana **13.3.3** is the patched minimum (fixes CVE-2026-111006 and CVE-2026-88965; 13.4.0, released the same day, lists only CVE-2026-88965, https://github.com/grafana/grafana/releases/tag/v13.3.3); 13.4.0 drops the deprecated `alertId` annotations query parameter in favour of `alertUID`, and its provisioning docs differ from 13.3.0 only by one added sentence about the `grafana.app/managerAllowsEdits` annotation. Alertmanager 0.35.0 introduced breaking flag/config changes (event recorder outputs need a `name`; 0.35.1 is current). **Promtail reached end of life on 2026-03-02**: collect logs with Grafana Alloy. The OpenTelemetry Collector renamed `otlp` to `otlp_grpc`, `otlphttp` to `otlp_http`, and added a `queue_batch` processor meant to replace `batch`; read its changelog before every 0.x bump.
 
 Pinned versions:
 
 ```yaml
-prometheus: "3.16.0 (2026-11-04); LTS 3.13 (supported to 2027-07-31)"
-alertmanager: "0.35.0 (2026-11-09)"
-grafana: "13.3.0"
-loki: "3.7.9"
-grafana-alloy: "1.21.3 (2026-10-28)"
-opentelemetry-collector: "0.165.0 (core 1.71.0)"
-prometheus-operator: "0.95.1 (2026-11-05); kube-prometheus-stack chart 93.1.1 (main)"
-exporters: "node_exporter 1.12.1, blackbox_exporter 0.29.1, cAdvisor 0.60.6, kube-state-metrics 2.20.0"
+prometheus: "3.17.0 (2026-12-11); LTS 3.13.7 (supported to 2027-07-31); patched minimum 3.17.0, or 3.13.6 on the LTS line"
+alertmanager: "0.35.1 (2026-11-24)"
+grafana: "13.4.0 / 13.3.3 (2026-12-08); patched minimum 13.3.3 (CVE-2026-111006 and CVE-2026-88965); provisioning docs read at 13.3.0"
+loki: "3.7.11 (2026-11-27; patched minimum 3.7.11: security dependency updates in 3.7.10 and 3.7.11)"
+grafana-alloy: "1.22.1 (2026-12-10)"
+opentelemetry-collector: "0.167.0 (core 1.73.0, 2026-12-11)"
+prometheus-operator: "0.95.2 (2026-11-12); kube-prometheus-stack chart 96.2.1 (2026-12-11, appVersion v0.95.2; patched minimum chart 95.0.0, GHSA-w924-56xw-8jfv)"
+exporters: "node_exporter 1.13.1, blackbox_exporter 0.30.0, cAdvisor 0.61.1, kube-state-metrics 2.21.0"
 ```
 
 ## Overview
@@ -46,7 +46,7 @@ exporters: "node_exporter 1.12.1, blackbox_exporter 0.29.1, cAdvisor 0.60.6, kub
 | Need | Decision in one line |
 |------|----------------------|
 | **What to instrument** | USE for resources, RED for services, golden signals at the edge; plus a blackbox probe of every user-facing URL |
-| **Metrics store** | Prometheus (local TSDB, retention by time AND size flags); long-term via remote write to Mimir/Thanos/VictoriaMetrics only when needed |
+| **Metrics store** | Prometheus (local TSDB, retention by time and size flags); long-term via remote write to Mimir/Thanos/VictoriaMetrics only when needed |
 | **Alerts** | Symptom-based, `for:` + `keep_firing_for`, severity `page`/`ticket`, every alert has `runbook_url`; routing and inhibition in Alertmanager |
 | **Kubernetes** | kube-prometheus-stack; ServiceMonitor/PodMonitor/PrometheusRule; check the `release` label selectors and PVCs |
 | **Logs** | Loki + Alloy; few static labels, rest in structured metadata; retention by the compactor |

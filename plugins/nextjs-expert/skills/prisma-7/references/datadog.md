@@ -32,7 +32,6 @@ tracer.init({
   version: '1.0.0',
   hostname: process.env.DD_AGENT_HOST || 'localhost',
   port: parseInt(process.env.DD_TRACE_AGENT_PORT || '8126'),
-  analytics: true,
 })
 
 tracer.use('prisma', {
@@ -191,9 +190,9 @@ export async function getUsersWithMetrics(): Promise<{
     statusCode: 200,
   }
 
-  // Send custom metrics to Datadog
-  tracer.reportMetric('users.fetch.duration', duration)
-  tracer.reportMetric('users.count', users.length)
+  // Send custom metrics to Datadog through DogStatsD (agent port 8125)
+  tracer.dogstatsd.distribution('users.fetch.duration', duration)
+  tracer.dogstatsd.gauge('users.count', users.length)
 
   return { users, metrics }
 }
@@ -339,9 +338,7 @@ export function reportPrismaMetrics(operation: string, duration: number): void {
     tags: { operation },
   }
 
-  tracer.reportMetric(report.metricName, report.value, {
-    tags: Object.entries(report.tags).map(([key, value]) => `${key}:${value}`),
-  })
+  tracer.dogstatsd.distribution(report.metricName, report.value, report.tags)
 }
 
 /**
@@ -354,9 +351,7 @@ export function reportQueryCount(model: string, count: number): void {
     tags: { model },
   }
 
-  tracer.reportMetric(report.metricName, report.value, {
-    tags: Object.entries(report.tags).map(([key, value]) => `${key}:${value}`),
-  })
+  tracer.dogstatsd.gauge(report.metricName, report.value, report.tags)
 }
 ```
 

@@ -108,9 +108,17 @@ const nextConfig = {
 }
 ```
 
+## Safe Mode (16.5, experimental)
+```typescript
+const nextConfig = { experimental: { imgOptSafeMode: true } }  // memory-safe decoders, process isolation, seccomp sandbox
+```
+Hardens optimization of untrusted images; may be ignored in production when the host provides its own image optimization (e.g. Vercel). Self-hosted apps should also run 16.5.2 or later (see [upgrade.md](upgrade.md)): 16.4.5 fixed an SVG-rejection bypass (GHSA-7qx7-33qx-rqx2, with `images.dangerouslyAllowSVG: false`), and 16.5.2 fixes two Image Optimization denial-of-service issues from crafted TIFF and extreme-aspect-ratio PNG images (GHSA-8887-pcm3-cj28, GHSA-7v27-pfr2-q832). Sources: https://nextjs.org/blog/next-16-5, https://nextjs.org/blog/november-2026-security-release, https://nextjs.org/blog/december-2026-security-release
+
 ## Loader Custom
 ```typescript
-const cloudinaryLoader = ({ src, width, quality }) => {
+import Image, { type ImageLoaderProps } from 'next/image'
+
+const cloudinaryLoader = ({ src, width, quality }: ImageLoaderProps) => {
   return `https://res.cloudinary.com/demo/image/upload/w_${width},q_${quality || 75}/${src}`
 }
 

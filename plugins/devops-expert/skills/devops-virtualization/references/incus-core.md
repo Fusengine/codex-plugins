@@ -16,7 +16,7 @@ related: incus-profiles-lxd-migration.md, cloud-init-nocloud.md, guest-agent.md,
 | Channel | Version | Date | Source |
 |---------|---------|------|--------|
 | LTS | 7.0.2 (7.0 line; 6.0 also LTS) | 2026-10-16 | https://github.com/lxc/incus/releases/tag/v7.0.2 ; LTS list in https://linuxcontainers.org/incus/docs/main/installing/ |
-| Feature | 7.6 | 2026-10-30 | https://github.com/lxc/incus/releases/tag/v7.6.0 |
+| Feature | 7.7 | 2026-11-27 | https://github.com/lxc/incus/releases/tag/v7.7.0 |
 
 "LTS releases are recommended for production environments ... no new features added to an LTS release". Feature releases are monthly. Debian 13 ships native `incus` packages that "track the Incus LTS releases"; the Zabbly repository (https://github.com/zabbly/incus) provides current packages for Debian 11/12/13 and Ubuntu LTS 22.04/24.04/26.04. Ubuntu 24.04+ has a native `incus` package. Choose LTS for production hosts, a feature release only for a lab that needs a new feature.
 

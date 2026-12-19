@@ -4,7 +4,7 @@ description: Use as the master reference for a full Next.js 16+ stack — Prisma
 ---
 
 <objective>
-Serves as the master reference tying together the complete recommended Next.js 16+ technology stack: App Router (nextjs-16), Prisma 7 (prisma-7), Better Auth 1.7 (better-auth), shadcn/ui CLI 4.23 (nextjs-shadcn), TanStack Form (nextjs-tanstack-form), Zustand (nextjs-zustand), Tailwind CSS 4, and next-intl 4.14 (nextjs-i18n) — pointing to the right sub-skill for each layer rather than duplicating their content.
+Serves as the master reference tying together the complete recommended Next.js 16+ technology stack: App Router (nextjs-16), Prisma 7 (prisma-7), Better Auth 1.7 (better-auth), shadcn/ui CLI 4.24 (nextjs-shadcn), TanStack Form (nextjs-tanstack-form), Zustand (nextjs-zustand), Tailwind CSS 4, and next-intl 4.17 (nextjs-i18n) — pointing to the right sub-skill for each layer rather than duplicating their content.
 
 Documents forbidden substitutions (NextAuth.js instead of Better Auth, Pages Router instead of App Router, React Hook Form instead of TanStack Form, Client-Components-by-default instead of Server-first) and provides reference material for stack-decision justification, SOLID module structure, cross-part integration points, and project bootstrapping. Does not cover core framework API details like routing internals, caching, or proxy.ts — those live in nextjs-16.
 </objective>
@@ -13,15 +13,28 @@ Documents forbidden substitutions (NextAuth.js instead of Better Auth, Pages Rou
 
 Master skill combining all framework documentation for modern Next.js development.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze project structure and existing patterns
 2. **research-expert** - Verify latest docs for all stack technologies
 3. **mcp__context7__query-docs** - Check integration compatibility
 
 After implementation, run **sniper** for validation.
+
+## Versions
+
+Pinned versions:
+
+```yaml
+nextjs: 16
+react: 19
+prisma: 7
+better-auth: 1.7
+shadcn-ui: 4.24.1
+tailwindcss: 4
+```
 
 ---
 
@@ -39,14 +52,16 @@ After implementation, run **sniper** for validation.
 
 | Layer | Technology | Skill Reference |
 |-------|------------|-----------------|
-| Framework | Next.js 16 (App Router, stable 16.4; Cache Components recommended, default in Next.js 17) | `nextjs-16` |
+| Framework | Next.js 16 (App Router, stable 16.5; patched minimum 16.5.2, see `nextjs-16` upgrade.md; Cache Components recommended, default in Next.js 17) | `nextjs-16` |
 | Database ORM | Prisma 7 (stable 7.10; 8.0 is RC only) | `prisma-7` |
-| Authentication | Better Auth 1.7 | `better-auth` |
-| UI Components | shadcn/ui CLI 4.23.0 | `nextjs-shadcn` |
+| Authentication | Better Auth 1.7 (patched minimum 1.7.16) | `better-auth` |
+| UI Components | shadcn/ui CLI 4.24.1 | `nextjs-shadcn` |
 | Forms | TanStack Form | `nextjs-tanstack-form` |
 | State | Zustand | `nextjs-zustand` |
 | Styling | Tailwind CSS 4 | `tailwindcss` |
-| i18n | next-intl 4.14 | `nextjs-i18n` |
+| i18n | next-intl 4.17 (patched minimum 4.17.3) | `nextjs-i18n` |
+
+TypeScript 7: `next build` type checks with the project's `tsc` CLI by default; install `typescript@^7` (details and caveats in `nextjs-16` installation.md). With Prisma 7 (peer range `typescript >=5.4.0`, Prisma docs say 5.4+, no TypeScript 7 statement) TypeScript 7.1.2 and 6.0.3 both passed `prisma generate` + `tsc --noEmit` on 2026-12-19, so 7 is allowed but untested by Prisma itself (`prisma-7` installation.md).
 
 ---
 

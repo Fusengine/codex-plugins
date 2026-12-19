@@ -41,8 +41,9 @@ sum="$(for f in "${files[@]}"; do jq -s -c "$per_file" "$f"; done | jq -s -c '.'
 before="$(wc -l <"$D/work/$CASE.status.before" | tr -d ' ')"; after="$(wc -l <"$D/work/$CASE.status.after" | tr -d ' ')"
 # files_changed = files of the run's clone whose CONTENT differs from the pristine project
 # (checksum compare, noise dirs excluded). T1/T8 seed a typo in the clone: 0 = typo fixed, 1 = not fixed.
-FIDUPLEX="${BENCH_TARGET:-/Users/brunoazoulay/Labo/docker-lab/dev.local/Projets/Collaborateurs/BotXnext/Website/fiduplex}"
-changed="$(rsync -rcn --itemize-changes --exclude node_modules --exclude .git --exclude dist --exclude .astro --exclude .harness --exclude .cartographer "$W/" "$FIDUPLEX/" | grep -c '^[<>c.]f' || true)"
+: "${BENCH_TARGET:?set BENCH_TARGET to the pristine project folder}"
+TARGET="$BENCH_TARGET"
+changed="$(rsync -rcn --itemize-changes --exclude node_modules --exclude .git --exclude dist --exclude .astro --exclude .harness --exclude .cartographer "$W/" "$TARGET/" | grep -c '^[<>c.]f' || true)"
 [ "$BASE" != T10 ] || changed="$(find "$W" -type f ! -name .DS_Store | wc -l | tr -d ' ')" # T10: files produced in the real folder
 typo_left=-1
 case "$BASE" in T1|T8) typo_left="$(grep -c fiducaires "$W/src/modules/marketing/pages/locales/fr-CH/faq.json" || true)" ;; esac

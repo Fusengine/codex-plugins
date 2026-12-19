@@ -15,7 +15,7 @@ project, not a config change.
 | Host OS (current series) | Debian 13, Rocky Linux 10, Ubuntu 24.04 (2026.2 support matrix) | 2026.1 source install: Ubuntu 24.04 / 26.04, Debian 12 / 13, CentOS Stream 10, Rocky 10 (compatibility matrix) | Ubuntu Resolute images and hosts for 2026.2; Kubernetes `>=1.33,<=1.35` tested |
 | Logs | `/var/log/kolla/<service>` (Docker volume `kolla_logs`) | systemd-journald, `journalctl` on the metal host | `kubectl logs` |
 | Upgrade | `kolla-ansible upgrade` (one command) | `scripts/run-upgrade.sh` or the manual playbook sequence | `helm upgrade` per chart |
-| Current version | 23.0.0 for 2026.2 | 33.1.0 for 2026.1 (2026.2 not released) | 2026.2.0 |
+| Current version | 23.0.0 for 2026.2 | 34.0.0 for 2026.2 (2026-12-08), 33.1.0 for 2026.1 | 2026.2.0 |
 | Kubernetes needed | no | no | yes - you also own the cluster lifecycle |
 
 Sources: https://docs.openstack.org/kolla-ansible/2026.2/user/support-matrix.html,

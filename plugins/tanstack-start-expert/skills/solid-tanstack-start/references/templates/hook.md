@@ -1,6 +1,6 @@
 ---
 name: hook-template
-applies-to: "**/src/modules/**/hooks/*.ts"
+applies-to: "**/src/modules/**/{hooks,queries}/*.ts"
 description: Client hook wrapping a Start server function via useServerFn / TanStack Query
 ---
 
@@ -13,7 +13,7 @@ TanStack Query for cache when needed.
 ## Mutation via useServerFn
 
 ```typescript
-// src/modules/users/src/hooks/useCreateUser.ts
+// src/modules/users/src/queries/useCreateUser.ts
 import { useServerFn } from '@tanstack/react-start'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createUser } from '../functions/create-user.functions'
@@ -35,7 +35,7 @@ export function useCreateUser() {
 ## Query via useServerFn
 
 ```typescript
-// src/modules/users/src/hooks/useUser.ts
+// src/modules/users/src/queries/useUser.ts
 import { useServerFn } from '@tanstack/react-start'
 import { useQuery } from '@tanstack/react-query'
 import { getUser } from '../functions/users.functions'

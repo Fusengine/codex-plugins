@@ -13,10 +13,10 @@ related: ["migrate-from-typeorm", "migrate-from-sequelize"]
 ## Step 1: Install Prisma
 
 ```bash
-npm install @prisma/client@7 @prisma/adapter-pg dotenv
+npm install @prisma/client@7 @prisma/adapter-pg@7 dotenv
 npm install -D prisma@7
-npx prisma init   # creates a `prisma-client` generator with `output` + the config file:
-                  # 7.10+ → prisma7.config.ts (7.0–7.9 → prisma.config.ts) — edit THAT file
+npx prisma@7 init   # creates a `prisma-client` generator with `output` + the config file:
+                  # 7.10+ → prisma7.config.ts (7.0–7.9 → prisma.config.ts) — edit that file
 ```
 
 ## Step 2: Database Introspection or Manual Schema

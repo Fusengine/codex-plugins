@@ -15,9 +15,9 @@ Molecule) and execution environments. Does not cover Terraform/OpenTofu
 
 # DevOps Ansible
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY playbook, role or inventory change, spawn in parallel, one `spawn_agent` call each:
+Before any playbook, role or inventory change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find `ansible.cfg`, `inventories/`, `roles/`, `collections/requirements.yml`, `group_vars/`, vault files
 2. **research-expert** - verify module options for the installed collection versions at docs.ansible.com
@@ -26,18 +26,18 @@ Before ANY playbook, role or inventory change, spawn in parallel, one `spawn_age
 Then read the environment read-only (`ansible --version`, `ansible-galaxy collection list`, `ansible-inventory --graph`, `ansible-doc <fqcn>`).
 After changes, run **sniper**; against real hosts follow [safe-run-protocol.md](references/safe-run-protocol.md).
 
-## Versions (checked 2026-11-10)
+## Versions (checked 2026-12-12)
 
-ansible-core 2.22.0 is the latest (PyPI; needs Python >= 3.13 on the control node). The community package `ansible` 14.6.0 pins `ansible-core ~=2.21.6` and needs Python >= 3.12; package 15.0.0 (on 2.22) is unreleased. ansible-core keeps the latest release plus two older ones. Details, Python matrix and sources: [versions-support.md](references/versions-support.md).
+ansible-core 2.22.1 is the latest (PyPI, 2026-11-30; needs Python >= 3.13 on the control node). **Patched minimum:** 2.22.1, 2.21.7 or 2.20.12, which fix CVE-2026-130644 (`ansible-galaxy collection install` validated the collection name too late when building the install path; changelogs of each line). The community package `ansible` **15.1.0** (PyPI, 2026-12-01; 15.0.0 on 2026-11-17) pins `ansible-core ~=2.22.1` and needs Python >= 3.13; package 14.x is "EOL in Dec 2026" and 16.0.0 (core 2.23) is in development (https://docs.ansible.com/projects/ansible/latest/reference_appendices/release_and_maintenance.html). ansible-core keeps the latest release plus two older ones. Details, Python matrix and sources: [versions-support.md](references/versions-support.md).
 
 Pinned versions:
 
 ```yaml
-ansible-core: "2.22.0 (maintained lines 2.22, 2.21, 2.20; 2.19 EOL Nov 2026)"
-ansible-community-package: "14.6.0 (ansible-core ~=2.21.6; 15.0.0 in development on 2.22)"
-ansible-lint: "26.11.0"
-molecule: "26.11.0"
-ansible-navigator: "26.11.0"
+ansible-core: "2.22.1 (2026-11-30; patched minimum 2.22.1, 2.21.7 or 2.20.12, CVE-2026-130644; maintained lines 2.22, 2.21, 2.20; 2.19 EOL Nov 2026)"
+ansible-community-package: "15.1.0 (2026-12-01, ansible-core ~=2.22.1, Python >= 3.13); 15.0.0 released 2026-11-17; 14.x EOL Dec 2026"
+ansible-lint: "26.11.1"
+molecule: "26.12.0"
+ansible-navigator: "26.11.1"
 ansible-builder: "3.2.0 (EE definition schema version 3)"
 ```
 
@@ -89,7 +89,7 @@ infra-ansible/
 | **Inventory and variables** | [inventory-variables.md](references/inventory-variables.md) | Static/dynamic inventory, precedence, groups |
 | **Playbooks, roles, collections** | [playbooks-roles-collections.md](references/playbooks-roles-collections.md) | Layout, FQCN, galaxy, requirements.yml, Jinja2 |
 | **Idempotency and errors** | [idempotency-handlers-errors.md](references/idempotency-handlers-errors.md) | changed_when, handlers, block/rescue/always, tags |
-| **Safe execution** | [safe-run-protocol.md](references/safe-run-protocol.md) | ANY run against real hosts, become, reboot, state: absent |
+| **Safe execution** | [safe-run-protocol.md](references/safe-run-protocol.md) | Any run against real hosts, become, reboot, state: absent |
 | **Vault and secrets** | [vault-secrets.md](references/vault-secrets.md) | Encrypting values, vault ids, no_log |
 | **Performance** | [performance-tuning.md](references/performance-tuning.md) | forks, pipelining, fact caching, strategies |
 | **Testing** | [testing-lint-molecule.md](references/testing-lint-molecule.md) | ansible-lint profiles, Molecule, ansible-test |

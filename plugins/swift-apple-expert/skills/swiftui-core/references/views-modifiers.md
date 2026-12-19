@@ -25,7 +25,7 @@ Everything visible is a View. Views are structs (value types).
 **Key Points:**
 - Implement `var body: some View`
 - Views should be lightweight
-- Extract subviews at 30+ lines
+- Extract subviews when a view mixes concerns
 - Use `@ViewBuilder` for conditional content
 
 ### View Structure Pattern
@@ -69,7 +69,7 @@ Adapt to different screen sizes and orientations.
 
 ## Best Practices
 
-- ✅ Extract subviews at 30+ lines
+- ✅ Extract subviews when a view mixes concerns
 - ✅ Use `some View` return type (opaque)
 - ✅ Prefer composition over inheritance
 - ✅ Use system colors; custom colors need light, dark and increased-contrast variants (HIG /color)

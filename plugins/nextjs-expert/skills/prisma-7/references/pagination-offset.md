@@ -154,7 +154,6 @@ async function getPaginatedPosts(
 
 ```typescript
 // lib/types/advancedPagination.ts
-import type { Prisma } from "@/generated/prisma/client";
 
 /**
  * Advanced paginated response with metadata

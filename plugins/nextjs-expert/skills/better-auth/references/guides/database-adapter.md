@@ -28,44 +28,59 @@ related: concepts/database.md, adapters/prisma.md
 
 ## Adapter Interface
 
+Build adapters with `createAdapterFactory` from `better-auth/adapters`. The factory handles schema mapping, custom id generation, JSON and date conversion and joins; you only write the database calls. Every function receives the physical `model` (table) name and already-cleaned `where` clauses.
+
 ```typescript
-import { Adapter } from "better-auth"
+import { createAdapterFactory } from "better-auth/adapters"
 
-export function myAdapter(db: MyDatabase): Adapter {
-  return {
-    id: "my-adapter",
-
-    async create(data) {
-      const { model, data: record } = data
-      return db.insert(model, record)
-    },
-
-    async findOne(data) {
-      const { model, where } = data
-      return db.findFirst(model, where)
-    },
-
-    async findMany(data) {
-      const { model, where, limit, offset, sortBy } = data
-      return db.find(model, { where, limit, offset, orderBy: sortBy })
-    },
-
-    async update(data) {
-      const { model, where, update } = data
-      return db.update(model, where, update)
-    },
-
-    async delete(data) {
-      const { model, where } = data
-      return db.delete(model, where)
-    },
-
-    async deleteMany(data) {
-      const { model, where } = data
-      return db.deleteMany(model, where)
-    }
-  }
+interface MyDatabase {
+  insert(table: string, record: Record<string, unknown>): Promise<Record<string, unknown>>
+  find(table: string, opts: { where?: unknown; limit?: number; offset?: number; orderBy?: unknown }): Promise<Record<string, unknown>[]>
+  update(table: string, where: unknown, values: Record<string, unknown>): Promise<Record<string, unknown> | null>
+  updateMany(table: string, where: unknown, values: Record<string, unknown>): Promise<number>
+  remove(table: string, where: unknown): Promise<number>
+  count(table: string, where?: unknown): Promise<number>
 }
+
+export const myAdapter = (db: MyDatabase) =>
+  createAdapterFactory({
+    config: {
+      adapterId: "my-adapter",        // Required: unique id
+      adapterName: "My Adapter",
+      usePlural: false,               // Table names are singular
+      supportsJSON: false,
+      supportsDates: true,
+      supportsBooleans: true,
+      supportsNumericIds: false
+    },
+    adapter: () => ({
+      async create({ model, data }) {
+        return (await db.insert(model, data)) as typeof data
+      },
+      async findOne({ model, where }) {
+        const [row] = await db.find(model, { where, limit: 1 })
+        return (row ?? null) as never
+      },
+      async findMany({ model, where, limit, offset, sortBy }) {
+        return (await db.find(model, { where, limit, offset, orderBy: sortBy })) as never
+      },
+      async update({ model, where, update }) {
+        return (await db.update(model, where, update as Record<string, unknown>)) as never
+      },
+      async updateMany({ model, where, update }) {
+        return db.updateMany(model, where, update)
+      },
+      async delete({ model, where }) {
+        await db.remove(model, where)
+      },
+      async deleteMany({ model, where }) {
+        return db.remove(model, where)
+      },
+      async count({ model, where }) {
+        return db.count(model, where)
+      }
+    })
+  })
 ```
 
 ## Usage
@@ -81,28 +96,41 @@ export const auth = betterAuth({
 
 ## Required Tables
 
+The factory resolves the physical names (`user`, `session`, `account`, `verification` by default); plugins add their own tables.
+
 ```typescript
-// Users
-{ id, email, emailVerified, name, image, createdAt, updatedAt }
+// user
+{ id, name, email, emailVerified, image, createdAt, updatedAt }
 
-// Sessions
-{ id, userId, token, expiresAt, createdAt, updatedAt }
+// session
+{ id, userId, token, expiresAt, ipAddress, userAgent, createdAt, updatedAt }
 
-// Accounts (OAuth)
-{ id, userId, provider, providerAccountId, accessToken, refreshToken }
+// account (OAuth and credentials)
+{ id, userId, providerId, accountId, accessToken, refreshToken, idToken,
+  accessTokenExpiresAt, refreshTokenExpiresAt, scope, password, createdAt, updatedAt }
 
-// Verifications
+// verification
 { id, identifier, value, expiresAt, createdAt, updatedAt }
 ```
 
+Optional native operations (`consumeOne`, `incrementOne`) give atomic one-time actions and counters; implement them natively when your database can (for example `DELETE ... RETURNING`).
+
 ## Testing
 
-```typescript
-import { runAdapterTests } from "better-auth/test"
+Run the whole auth flow against your adapter in your test runner:
 
-describe("My Adapter", () => {
-  runAdapterTests(myAdapter(testDb))
+```typescript
+import { betterAuth } from "better-auth"
+
+const auth = betterAuth({
+  database: myAdapter(testDb),
+  emailAndPassword: { enabled: true }
 })
+
+const { user } = await auth.api.signUpEmail({
+  body: { email: "jane@example.com", password: "password123", name: "Jane" }
+})
+// then sign in, read the session, and sign out
 ```
 
 ## Publishing
@@ -110,6 +138,6 @@ describe("My Adapter", () => {
 ```json
 {
   "name": "better-auth-adapter-mydb",
-  "peerDependencies": { "better-auth": "^1.0.0" }
+  "peerDependencies": { "better-auth": "^1.7.0" }
 }
 ```

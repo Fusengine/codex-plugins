@@ -35,10 +35,10 @@ references where the output's origin is ambiguous).
 
 ```rust
 // Over-annotated — every one of these lifetimes is inferable.
-fn first<'a>(s: &'a str) -> &'a char { /* ... */ }
+fn first_byte<'a>(s: &'a str) -> Option<&'a u8> { s.as_bytes().first() }
 
 // Idiomatic — elision handles it.
-fn first(s: &str) -> Option<&u8> { s.as_bytes().first() }
+fn first_byte(s: &str) -> Option<&u8> { s.as_bytes().first() }
 ```
 
 Reach for a named lifetime when a type stores a borrow:

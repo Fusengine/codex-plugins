@@ -12,15 +12,15 @@ related:
 
 > **Base:** same API on Base UI and Radix (plain `<table>` markup, verified against r/styles/{base,radix}-nova/table.json); TanStack Table is headless.
 > React Aria differs: `aria-nova/table.json` wraps react-aria-components `Table`/`Column`/`Row`/`Cell` — `TableHead` goes directly in `TableHeader` (no `TableRow`), one `TableHead isRowHeader`, `TableCaption` after `</Table>` (`shadcn docs table --base aria`).
-> Overlay pieces in data-table recipes (`DropdownMenuTrigger`, `Checkbox` header) follow the base rules — see [dropdown.md](dropdown.md) and [checkbox.md](checkbox.md).
+> Overlay pieces in data-table recipes (`DropdownMenuTrigger`, `Checkbox` header) follow the base rules — see [dropdown.md](dropdown.md) and [checkbox.md](checkbox.md). The recipes below show the Radix form; on Base UI use `render={<Button … />}` instead of `asChild` and the `indeterminate` prop on `Checkbox`.
 
-Fully-featured data table component built with [@tanstack/react-table](https://tanstack.com/table/latest) and shadcn/ui primitives.
+Fully-featured data table built with [@tanstack/react-table](https://tanstack.com/table/latest) **v9** and shadcn/ui primitives, following the official guide: https://ui.shadcn.com/docs/components/radix/data-table (Base UI: `/docs/components/base/data-table`).
 
 ## Installation
 
 ```bash
-npm install @tanstack/react-table
 bunx --bun shadcn@latest add table
+bun add @tanstack/react-table   # v9: feature-based API (useTable + tableFeatures)
 ```
 
 ## Basic Table Structure
@@ -74,41 +74,92 @@ export function BasicTable() {
 }
 ```
 
-## Column Definitions
+## Table Features (v9)
 
-Define columns with tanstack/react-table for reusability:
+TanStack Table v9 is feature-based: declare the behaviour the table uses with `tableFeatures()`; anything not listed is tree-shaken. The core row model is always on. Row models for optional features are `create*RowModel()` values registered on the features object (there are no `get*RowModel` options any more), and the filter/sort functions the columns rely on go under `filterFns` / `sortFns`.
 
 ```tsx
-import { ColumnDef } from "@tanstack/react-table"
+// modules/invoices/components/data-table-features.ts
+import {
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures,
+} from "@tanstack/react-table"
 
-export type Invoice = {
+export const features = tableFeatures({
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: { includesString: filterFn_includesString },
+  sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
+})
+```
+
+```ts
+// modules/invoices/src/interfaces/invoice-table.interface.ts
+import type { features } from "../../components/data-table-features"
+
+/** First generic of `ColumnDef`, `Column`, `Table` and `Row`: tells each type which feature APIs exist. */
+export type DataTableFeatures = typeof features
+
+export interface Invoice {
   id: string
   status: "pending" | "processing" | "success" | "failed"
   email: string
   amount: number
 }
+```
 
-export const columns: ColumnDef<Invoice>[] = [
-  {
-    accessorKey: "status",
+## Column Definitions
+
+Define columns with `createColumnHelper<Features, Row>()`: `accessor` for data columns, `display` for columns without data, `columns([...])` to keep the types.
+
+```tsx
+"use client"
+
+import { createColumnHelper } from "@tanstack/react-table"
+import { ArrowUpDown } from "lucide-react"
+
+import { Button } from "@/modules/cores/shadcn/components/ui/button"
+import type { DataTableFeatures, Invoice } from "../src/interfaces/invoice-table.interface"
+
+const columnHelper = createColumnHelper<DataTableFeatures, Invoice>()
+
+export const columns = columnHelper.columns([
+  columnHelper.accessor("status", {
     header: "Status",
     cell: ({ row }) => (
       <div className="capitalize">{row.getValue("status")}</div>
     ),
-  },
-  {
-    accessorKey: "email",
+  }),
+  columnHelper.accessor("email", {
     header: ({ column }) => (
-      <button
+      <Button
+        variant="ghost"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
         Email
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </button>
+        <ArrowUpDown />
+      </Button>
     ),
-  },
-  {
-    accessorKey: "amount",
+  }),
+  columnHelper.accessor("amount", {
     header: () => <div className="text-right">Amount</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("amount"))
@@ -118,23 +169,23 @@ export const columns: ColumnDef<Invoice>[] = [
       }).format(amount)
       return <div className="text-right font-medium">{formatted}</div>
     },
-  },
-]
+  }),
+])
 ```
 
 ## Data Table Pattern with Sorting & Pagination
+
+`useTable` takes the `features` object. Pagination is on as soon as `rowPaginationFeature` and `createPaginatedRowModel()` are registered (10 rows per page); sorting only needs its state wired. Render headers and cells with `<table.FlexRender header={header} />` / `<table.FlexRender cell={cell} />` (the v8 `flexRender(...)` helper still works).
 
 ```tsx
 "use client"
 
 import { useState } from "react"
 import {
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  getPaginationRowModel,
-  SortingState,
-  useReactTable,
+  useTable,
+  type ColumnDef,
+  type RowData,
+  type SortingState,
 } from "@tanstack/react-table"
 
 import {
@@ -146,22 +197,25 @@ import {
   TableRow,
 } from "@/modules/cores/shadcn/components/ui/table"
 import { Button } from "@/modules/cores/shadcn/components/ui/button"
+import type { DataTableFeatures } from "../src/interfaces/invoice-table.interface"
+import { features } from "./data-table-features"
 
-interface DataTableProps<TData> {
-  columns: ColumnDef<TData>[]
+interface DataTableProps<TData extends RowData> {
+  columns: ColumnDef<DataTableFeatures, TData>[]
   data: TData[]
 }
 
-/** Generic data table built on TanStack Table. */
-export function DataTable<TData>({ columns, data }: DataTableProps<TData>) {
+/** Generic data table built on TanStack Table v9. */
+export function DataTable<TData extends RowData>({
+  columns,
+  data,
+}: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([])
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     state: {
       sorting,
@@ -170,19 +224,16 @@ export function DataTable<TData>({ columns, data }: DataTableProps<TData>) {
 
   return (
     <div className="w-full">
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                    {header.isPlaceholder ? null : (
+                      <table.FlexRender header={header} />
+                    )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -191,13 +242,13 @@ export function DataTable<TData>({ columns, data }: DataTableProps<TData>) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
+                      <table.FlexRender cell={cell} />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -246,10 +297,11 @@ Fetch data in Server Components and pass to DataTable:
 
 ```tsx
 // app/invoices/page.tsx (Server Component)
-import { DataTable } from "@/modules/cores/shadcn/components/data-table"
-import { columns } from "./_components/columns"
+import { DataTable } from "@/modules/invoices/components/data-table"
+import { columns } from "@/modules/invoices/components/columns"
+import type { Invoice } from "@/modules/invoices/src/interfaces/invoice-table.interface"
 
-async function getInvoices() {
+async function getInvoices(): Promise<Invoice[]> {
   const response = await fetch(
     process.env.NEXT_PUBLIC_API_URL + "/api/invoices",
     {
@@ -283,27 +335,91 @@ export default async function InvoicesPage() {
 
 ### Filtering
 
-```tsx
-import { Input } from "@/modules/cores/shadcn/components/ui/input"
-import { getFilteredRowModel } from "@tanstack/react-table"
+The filtered row model and `columnFilteringFeature` are already in `features`: wire the filter state, then set a column filter from an input.
 
-/** Data table with a global search filter. */
-export function DataTableWithFilter<TData>({
+```tsx
+"use client"
+
+import { useState } from "react"
+import {
+  useTable,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type RowData,
+} from "@tanstack/react-table"
+
+import { Input } from "@/modules/cores/shadcn/components/ui/input"
+import type { DataTableFeatures } from "../src/interfaces/invoice-table.interface"
+import { features } from "./data-table-features"
+
+/** Data table with a filter on the `email` column. */
+export function DataTableWithFilter<TData extends RowData>({
   columns,
   data,
-}: DataTableProps<TData>) {
-  const [globalFilter, setGlobalFilter] = useState("")
+}: {
+  columns: ColumnDef<DataTableFeatures, TData>[]
+  data: TData[]
+}) {
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    state: {
+      columnFilters,
+    },
+  })
+
+  return (
+    <div className="w-full space-y-4">
+      <Input
+        placeholder="Filter emails..."
+        value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
+        onChange={(event) =>
+          table.getColumn("email")?.setFilterValue(event.target.value)
+        }
+        className="max-w-sm"
+      />
+      {/* Table UI... */}
+    </div>
+  )
+}
+```
+
+### Global filter
+
+`globalFilteringFeature` adds one search box across every column (`table.setGlobalFilter`).
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { useTable, type ColumnDef, type RowData } from "@tanstack/react-table"
+
+import { Input } from "@/modules/cores/shadcn/components/ui/input"
+import type { DataTableFeatures } from "../src/interfaces/invoice-table.interface"
+import { features } from "./data-table-features"
+
+/** Data table with a search across all columns. */
+export function DataTableWithGlobalFilter<TData extends RowData>({
+  columns,
+  data,
+}: {
+  columns: ColumnDef<DataTableFeatures, TData>[]
+  data: TData[]
+}) {
+  const [globalFilter, setGlobalFilter] = useState("")
+
+  const table = useTable({
+    features,
+    data,
+    columns,
+    onGlobalFilterChange: setGlobalFilter,
     state: {
       globalFilter,
     },
-    onGlobalFilterChange: setGlobalFilter,
   })
 
   return (
@@ -311,9 +427,10 @@ export function DataTableWithFilter<TData>({
       <Input
         placeholder="Filter all columns..."
         value={globalFilter}
-        onChange={(event) => setGlobalFilter(event.target.value)}
+        onChange={(event) => table.setGlobalFilter(event.target.value)}
         className="max-w-sm"
       />
+      <p>{table.getFilteredRowModel().rows.length} row(s)</p>
       {/* Table UI... */}
     </div>
   )
@@ -323,35 +440,38 @@ export function DataTableWithFilter<TData>({
 ### Row Selection
 
 ```tsx
-import {
-  Checkbox,
-} from "@/modules/cores/shadcn/components/ui/checkbox"
+import { createColumnHelper } from "@tanstack/react-table"
 
-export const columns: ColumnDef<Invoice>[] = [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected()}
-        onCheckedChange={(value) =>
-          table.toggleAllPageRowsSelected(!!value)
-        }
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  // ... rest of columns
-]
+import { Checkbox } from "@/modules/cores/shadcn/components/ui/checkbox"
+import type { DataTableFeatures, Invoice } from "../src/interfaces/invoice-table.interface"
+
+const columnHelper = createColumnHelper<DataTableFeatures, Invoice>()
+
+export const selectColumn = columnHelper.display({
+  id: "select",
+  header: ({ table }) => (
+    <Checkbox
+      checked={
+        table.getIsAllPageRowsSelected() ||
+        (table.getIsSomePageRowsSelected() && "indeterminate")
+      }
+      onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+      aria-label="Select all"
+    />
+  ),
+  cell: ({ row }) => (
+    <Checkbox
+      checked={row.getIsSelected()}
+      onCheckedChange={(value) => row.toggleSelected(!!value)}
+      aria-label="Select row"
+    />
+  ),
+  enableSorting: false,
+  enableHiding: false,
+})
 ```
+
+Put `selectColumn` first in the `columnHelper.columns([...])` list. Base UI: replace the `checked={… "indeterminate"}` expression with `checked={table.getIsAllPageRowsSelected()}` plus `indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}`.
 
 ## CSS Classes
 
@@ -362,12 +482,13 @@ export const columns: ColumnDef<Invoice>[] = [
 - `.h-24` - 96px height
 - `.space-x-2` - Horizontal spacing
 
-## API Reference
+## API Reference (TanStack Table v9)
 
-- `ColumnDef<TData>` - Column definition type
-- `useReactTable()` - Main hook for table logic
-- `flexRender()` - Render flexible cell/header content
-- `getCoreRowModel()` - Base row processing
-- `getSortedRowModel()` - Add sorting support
-- `getPaginationRowModel()` - Add pagination support
-- `getFilteredRowModel()` - Add filtering support
+- `useTable({ features, data, columns, ... })` - Main hook (replaces v8 `useReactTable`)
+- `tableFeatures({ ... })` - Declares features, row models, filter and sort functions
+- `ColumnDef<TFeatures, TData>` - Column definition type (features first)
+- `createColumnHelper<TFeatures, TData>()` - `accessor`, `display`, `columns([...])`
+- `<table.FlexRender header={header} />` / `cell={cell}` - Render header and cell content (v8 `flexRender()` still works)
+- `createSortedRowModel()` - Add sorting support (v8 `getSortedRowModel()`)
+- `createPaginatedRowModel()` - Add pagination support (v8 `getPaginationRowModel()`)
+- `createFilteredRowModel()` - Add filtering support (v8 `getFilteredRowModel()`)

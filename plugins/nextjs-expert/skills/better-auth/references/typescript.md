@@ -36,9 +36,8 @@ export const auth = betterAuth({
 })
 
 // Inferred types
-type Auth = typeof auth
-type Session = Auth["$Infer"]["Session"]
-type User = Auth["$Infer"]["User"]
+type Session = typeof auth.$Infer.Session
+type User = typeof auth.$Infer.Session.user
 ```
 
 ## Extending User Type
@@ -47,8 +46,10 @@ type User = Auth["$Infer"]["User"]
 export const auth = betterAuth({
   user: {
     additionalFields: {
-      role: { type: "string", required: false, defaultValue: "user" },
-      organizationId: { type: "string", required: false }
+      // input: false = the server sets it. Without it, any visitor can send the field
+      // in the sign-up body and later change it with the update-user call.
+      role: { type: "string", required: false, defaultValue: "user", input: false },
+      organizationId: { type: "string", required: false, input: false }
     }
   }
 })
@@ -56,32 +57,45 @@ export const auth = betterAuth({
 // User type now includes role and organizationId
 ```
 
+Give a field `input: false` unless it is harmless for the user to choose it (a display preference, a locale). Anything that grants access or ties the user to a tenant (`role`, `plan`, `organizationId`) is set by your own server code: a `databaseHooks.user.create.before` hook, or the organization plugin.
+
 ## Client Types
+
+`createAuthClient` takes no server type parameter. Pass `inferAdditionalFields<typeof auth>()` so the client knows your custom user and session fields:
 
 ```typescript
 import { createAuthClient } from "better-auth/react"
+import { inferAdditionalFields } from "better-auth/client/plugins"
 import type { auth } from "./auth"
 
-export const authClient = createAuthClient<typeof auth>()
+export const authClient = createAuthClient({
+  plugins: [inferAdditionalFields<typeof auth>()]
+})
 
 // Full type safety on client
-const session = await authClient.getSession()
-session.user.role  // TypeScript knows about custom fields
+const { data: session } = await authClient.getSession()
+session?.user.role  // TypeScript knows about custom fields
 ```
 
 ## Plugin Types
 
+The client gets a plugin's methods from the matching client plugin, not from the server config:
+
 ```typescript
+import { betterAuth } from "better-auth"
 import { twoFactor, organization } from "better-auth/plugins"
+import { createAuthClient } from "better-auth/react"
+import { twoFactorClient, organizationClient } from "better-auth/client/plugins"
 
 export const auth = betterAuth({
-  plugins: [twoFactor(), organization()]
+  plugins: [twoFactor(), organization({ requireEmailVerificationOnInvitation: true })]
 })
 
-// Client gets plugin methods typed
-const authClient = createAuthClient<typeof auth>()
-await authClient.twoFactor.enable()  // Typed
-await authClient.organization.create()  // Typed
+const authClient = createAuthClient({
+  plugins: [twoFactorClient(), organizationClient()]
+})
+await authClient.twoFactor.enable({ password })  // Typed
+await authClient.organization.create({ name: "My Org", slug: "my-org" })  // Typed
 ```
 
 ## API Route Types

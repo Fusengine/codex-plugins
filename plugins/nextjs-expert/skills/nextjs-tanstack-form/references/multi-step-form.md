@@ -12,184 +12,176 @@ related: array-fields.md
 
 ## Overview
 
-Multi-step forms distribute complex data collection across sequential steps, improving UX and form completion rates. Each step validates independently before advancing, with state persisting across sessions.
+One `useForm` holds the values of every step, so going back never loses data. Each step declares the fields it shows; **Next** validates only those fields with `form.validateField`, and the final submit validates the fields of the last step. The wizard keeps only the current step index in `useState`.
 
-## Step State Management
+There is no step API in TanStack Form: do not return errors from `onSubmit` (its return value is ignored).
 
-Track current step and persisted data:
+## Step definitions
 
-```typescript
-// hooks/useMultiStepForm.ts
-import { useState, useEffect } from 'react'
+```ts
+// lib/forms/checkout-steps.ts
+import { z } from 'zod'
 
-export function useMultiStepForm(totalSteps: number, storageKey: string) {
-  const [currentStep, setCurrentStep] = useState(1)
-  const [formData, setFormData] = useState({})
+export const checkoutSchema = z.object({
+  firstName: z.string().min(1, 'Required'),
+  email: z.email('Invalid email'),
+  street: z.string().min(1, 'Required'),
+  zipCode: z.string().regex(/^\d{5}$/, 'Must be 5 digits'),
+})
 
-  // Load persisted data on mount
-  useEffect(() => {
-    const saved = sessionStorage.getItem(storageKey)
-    if (saved) setFormData(JSON.parse(saved))
-  }, [storageKey])
+export type CheckoutValues = z.infer<typeof checkoutSchema>
 
-  // Persist to sessionStorage
-  const updateFormData = (data: Record<string, any>) => {
-    const updated = { ...formData, ...data }
-    setFormData(updated)
-    sessionStorage.setItem(storageKey, JSON.stringify(updated))
-  }
+export const checkoutDefaults: CheckoutValues = { firstName: '', email: '', street: '', zipCode: '' }
 
-  const nextStep = () => {
-    if (currentStep < totalSteps) setCurrentStep(s => s + 1)
-  }
-
-  const prevStep = () => {
-    if (currentStep > 1) setCurrentStep(s => s - 1)
-  }
-
-  return {
-    currentStep,
-    formData,
-    updateFormData,
-    nextStep,
-    prevStep,
-    isFirstStep: currentStep === 1,
-    isLastStep: currentStep === totalSteps,
-  }
-}
+/** Fields shown by each step, in order. */
+export const checkoutSteps: ReadonlyArray<ReadonlyArray<keyof CheckoutValues>> = [
+  ['firstName', 'email'],
+  ['street', 'zipCode'],
+]
 ```
 
-## Step Validation
+## Session Persistence
 
-Validate before advancing to next step:
+The draft is restored after hydration (never while rendering, which would not match the server HTML) and cleared on completion:
 
-```typescript
-// utils/stepValidators.ts
-export const stepValidators = {
-  personal: (data: any) => {
-    const errors: Record<string, string> = {}
-    if (!data.firstName?.trim()) errors.firstName = 'Required'
-    if (!data.email?.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-      errors.email = 'Invalid email'
-    }
-    return errors
-  },
+```ts
+// lib/forms/draft-storage.ts
+/**
+ * Reads a saved form draft.
+ *
+ * @param key - sessionStorage key
+ * @returns The parsed draft, or null when there is none
+ */
+export function readDraft<T>(key: string): T | null {
+  const raw = sessionStorage.getItem(key)
+  return raw ? (JSON.parse(raw) as T) : null
+}
 
-  address: (data: any) => {
-    const errors: Record<string, string> = {}
-    if (!data.street?.trim()) errors.street = 'Required'
-    if (!data.city?.trim()) errors.city = 'Required'
-    if (!data.zipCode?.match(/^\d{5}$/)) {
-      errors.zipCode = 'Must be 5 digits'
-    }
-    return errors
-  },
+/** Saves a form draft. */
+export function writeDraft(key: string, value: unknown): void {
+  sessionStorage.setItem(key, JSON.stringify(value))
+}
 
-  payment: (data: any) => {
-    const errors: Record<string, string> = {}
-    if (!data.cardNumber?.match(/^\d{16}$/)) {
-      errors.cardNumber = 'Invalid card'
-    }
-    return errors
-  },
+/** Removes a saved draft. */
+export function clearDraft(key: string): void {
+  sessionStorage.removeItem(key)
 }
 ```
 
 ## Form Component
 
-Integrate TanStack Form with step management:
-
-```typescript
-// components/MultiStepForm.tsx
+```tsx
+// components/CheckoutWizard.tsx
 'use client'
 
-import { useForm } from '@tanstack/react-form'
-import { useMultiStepForm } from '@/hooks/useMultiStepForm'
-import { stepValidators } from '@/utils/stepValidators'
+import { useEffect, useState } from 'react'
+import { useForm, type AnyFieldApi } from '@tanstack/react-form'
+import { checkoutDefaults, checkoutSchema, checkoutSteps, type CheckoutValues } from '@/lib/forms/checkout-steps'
+import { clearDraft, readDraft, writeDraft } from '@/lib/forms/draft-storage'
 
-export function MultiStepForm() {
-  const { currentStep, formData, updateFormData, nextStep, prevStep, isLastStep } =
-    useMultiStepForm(3, 'checkout')
+const STORAGE_KEY = 'checkout'
+const { shape } = checkoutSchema // one value schema per field
+
+function TextInput({ field, label }: { field: AnyFieldApi; label: string }) {
+  return (
+    <div>
+      <label htmlFor={field.name}>{label}</label>
+      <input
+        id={field.name}
+        name={field.name}
+        value={field.state.value}
+        onBlur={field.handleBlur}
+        onChange={(e) => field.handleChange(e.target.value)}
+      />
+      {field.state.meta.errors.map((error) => (
+        <p key={error?.message} role="alert">{error?.message}</p>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Two-step checkout wizard.
+ *
+ * @param onComplete - Called with every value when the last step validates
+ */
+export function CheckoutWizard({ onComplete }: { onComplete: (value: CheckoutValues) => Promise<void> }) {
+  const [step, setStep] = useState(0)
+  const isLastStep = step === checkoutSteps.length - 1
 
   const form = useForm({
-    defaultValues: formData,
+    defaultValues: checkoutDefaults,
     onSubmit: async ({ value }) => {
-      if (currentStep === 1) {
-        const errors = stepValidators.personal(value)
-        if (Object.keys(errors).length === 0) {
-          updateFormData(value)
-          nextStep()
-        }
-        return { errors }
-      }
-
-      if (currentStep === 2) {
-        const errors = stepValidators.address(value)
-        if (Object.keys(errors).length === 0) {
-          updateFormData(value)
-          nextStep()
-        }
-        return { errors }
-      }
-
-      // Final submission
-      await submitOrder(value)
+      await onComplete(value)
+      clearDraft(STORAGE_KEY)
     },
   })
 
+  useEffect(() => {
+    const draft: CheckoutValues | null = readDraft(STORAGE_KEY)
+    if (draft) form.reset(draft, { keepDefaultValues: true }) // without it the draft becomes the default and a re-render wipes it
+  }, [form])
+
+  async function next() {
+    // Validate only the fields of the current step
+    const results = await Promise.all(checkoutSteps[step].map((name) => form.validateField(name, 'submit')))
+    if (results.some((errors) => errors.length > 0)) return
+    writeDraft(STORAGE_KEY, form.state.values)
+    setStep((current) => current + 1)
+  }
+
   return (
-    <div className="max-w-lg mx-auto p-6">
-      <div className="mb-8 flex gap-2">
-        {[1, 2, 3].map(step => (
-          <div
-            key={step}
-            className={`h-2 flex-1 rounded ${
-              step <= currentStep ? 'bg-blue-600' : 'bg-gray-300'
-            }`}
-          />
-        ))}
-      </div>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        if (isLastStep) void form.handleSubmit()
+        else void next()
+      }}
+    >
+      {step === 0 && (
+        <>
+          <form.Field name="firstName" validators={{ onChange: shape.firstName }}>
+            {(field) => <TextInput field={field} label="First name" />}
+          </form.Field>
+          <form.Field name="email" validators={{ onChange: shape.email }}>
+            {(field) => <TextInput field={field} label="Email" />}
+          </form.Field>
+        </>
+      )}
+      {step === 1 && (
+        <>
+          <form.Field name="street" validators={{ onChange: shape.street }}>
+            {(field) => <TextInput field={field} label="Street" />}
+          </form.Field>
+          <form.Field name="zipCode" validators={{ onChange: shape.zipCode }}>
+            {(field) => <TextInput field={field} label="ZIP code" />}
+          </form.Field>
+        </>
+      )}
 
-      <form
-        onSubmit={e => {
-          e.preventDefault()
-          form.handleSubmit()
-        }}
-      >
-        {currentStep === 1 && <PersonalStep form={form} />}
-        {currentStep === 2 && <AddressStep form={form} />}
-        {currentStep === 3 && <PaymentStep form={form} />}
-
-        <div className="mt-8 flex gap-4">
-          {!form.state.isSubmitting && currentStep > 1 && (
-            <button
-              type="button"
-              onClick={prevStep}
-              className="px-4 py-2 bg-gray-200 rounded"
-            >
-              Previous
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <div>
+            {step > 0 && !isSubmitting && (
+              <button type="button" onClick={() => setStep((current) => current - 1)}>
+                Previous
+              </button>
+            )}
+            <button type="submit" disabled={isSubmitting}>
+              {isLastStep ? 'Complete' : 'Next'}
             </button>
-          )}
-          <button
-            type="submit"
-            disabled={form.state.isSubmitting}
-            className="ml-auto px-4 py-2 bg-blue-600 text-white rounded"
-          >
-            {isLastStep ? 'Complete' : 'Next'}
-          </button>
-        </div>
-      </form>
-    </div>
+          </div>
+        )}
+      </form.Subscribe>
+    </form>
   )
 }
 ```
 
-## Session Persistence
+## Notes
 
-Clear on completion:
-
-```typescript
-function clearFormSession(storageKey: string) {
-  sessionStorage.removeItem(storageKey)
-}
-```
+- Validators sit on the fields (`checkoutSchema.shape.<name>`), so each step is checked by the fields it mounts. `validateField(name, 'submit')` runs the validators of that field and returns its errors.
+- Only mounted fields validate on the final `handleSubmit`: earlier steps were checked by **Next**. The Server Action that stores the order validates the whole schema again.
+- Values of fields on other steps stay in the form: the final `handleSubmit` receives all of them.
+- Do not store card numbers or other secrets in `sessionStorage`; keep sensitive steps out of the draft.

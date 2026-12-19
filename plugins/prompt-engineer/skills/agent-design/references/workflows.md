@@ -18,7 +18,7 @@ X - eXamine    : Validate the result
 │ 1. Launch explore-codebase (architecture)           │
 │ 2. Launch research-expert (documentation)           │
 │ 3. Launch specialized-expert (framework)            │
-│    → Execute in PARALLEL                            │
+│    → Execute in parallel                            │
 └─────────────────────────────────────────────────────┘
                          │
                          ▼
@@ -60,7 +60,7 @@ X - eXamine    : Validate the result
 ├─────────────────────────────────────────────────────┤
 │ - Define expected inputs/outputs                    │
 │ - Create test files                                 │
-│ - DO NOT implement yet                              │
+│ - Do not implement yet                              │
 └─────────────────────────────────────────────────────┘
                          │
                          ▼
@@ -76,7 +76,7 @@ X - eXamine    : Validate the result
 ┌─────────────────────────────────────────────────────┐
 │            3. COMMIT TESTS                           │
 ├─────────────────────────────────────────────────────┤
-│ - Commit tests BEFORE the code                      │
+│ - Commit tests before the code                      │
 │ - Message: "test: add tests for [feature]"          │
 └─────────────────────────────────────────────────────┘
                          │
@@ -118,7 +118,7 @@ Simplified workflow for development tasks:
 │ - Read files    │
 │ - Understand    │
 │   the context   │
-│ - DO NOT code   │
+│ - Do not code   │
 └────────┬────────┘
          │
          ▼

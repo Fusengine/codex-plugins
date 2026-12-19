@@ -10,7 +10,7 @@ related: age-ratings.md, testflight.md, storekit-2026-updates.md
 
 # App Store Connect 2025-2026
 
-All entries: App Store Connect release notes (https://developer.apple.com/help/app-store-connect/release-notes/) and Apple Developer News, read 2026-11-13.
+All entries: App Store Connect release notes (https://developer.apple.com/help/app-store-connect/release-notes/) and Apple Developer News, read 2026-11-13 and re-read 2026-12-12 (new entries since then are marked below).
 
 ## Deadlines and cut-offs
 
@@ -19,6 +19,8 @@ All entries: App Store Connect release notes (https://developer.apple.com/help/a
 | Early 2027 | **Regulated medical device status** required for existing apps in the EEA, UK or US that are in Health & Fitness or Medical, or that report "frequent" Medical or Treatment Information in the age questionnaire. Without it you cannot submit updates. New apps need it since 2026-03-26. "If your app is not a regulated medical device, you can select No" | https://developer.apple.com/news/?id=nyqbfz1y |
 | Early 2027 | App Store Connect stops accepting **On-Demand Resources** uploads from new apps or apps that never used them; migrate to Background Assets | ASC release notes 2026-11-12 |
 | 2027-01-12 | Age rating declarations | [age-ratings.md](age-ratings.md) |
+| 2026-12-10 | App Store Connect deprecates support for **geographic coverage files** (new since 2026-11-13; the one-sentence note gives no detail. Geographic coverage files belong to apps that use location to provide routing information; check any tooling that uses the App Store Connect API `routingAppCoverages` resource, https://developer.apple.com/documentation/appstoreconnectapi/routing-app-coverages) | ASC release notes 2026-12-10 |
+| 2026-11-16 | Regulations and permits (ICP, game licenses, medical device declarations) moved from App Information to the new **App Compliance** page, which also holds the declarations for AI-generated (AIGC) content and features needing a Security Assessment in mainland China (new since 2026-11-13) | ASC release notes 2026-11-16 |
 | Later in 2026 | New Sign in with Apple addresses issued on `private.icloud.com` | https://developer.apple.com/news/?id=1ptvdtcm (2026-08-24) |
 
 ## Sign in with Apple private relay domain

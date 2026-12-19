@@ -28,7 +28,7 @@ related: third-party.md, scripts.md
 ## useReportWebVitals
 ```typescript
 // app/layout.tsx
-import { WebVitals } from '@/modules/cores/analytics/src/components/WebVitals'
+import { WebVitals } from '@/modules/cores/analytics/components/WebVitals'
 
 export default function RootLayout({ children }) {
   return (
@@ -43,7 +43,7 @@ export default function RootLayout({ children }) {
 ```
 
 ```typescript
-// modules/cores/analytics/src/components/WebVitals.tsx
+// modules/cores/analytics/components/WebVitals.tsx
 'use client'
 import { useReportWebVitals } from 'next/web-vitals'
 

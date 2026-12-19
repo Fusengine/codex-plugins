@@ -100,12 +100,11 @@ export default defineConfig({
     "db:seed": "bunx prisma db seed",
     "db:reset": "bunx prisma migrate reset",
     "postinstall": "bunx prisma generate"
-  },
-  "prisma": {
-    "seed": "bun run prisma/seed.ts"
   }
 }
 ```
+
+The seed command is `migrations.seed` in the config file (see above). The `"prisma": { "seed": ... }` key of `package.json` is a v6 setting and is no longer read in Prisma 7.
 
 ---
 
@@ -121,9 +120,11 @@ generator client {
   previewFeatures = ["fullTextSearchPostgres"]
 }
 
+// v7: no `url`, `directUrl` or `shadowDatabaseUrl` here: the schema is
+// rejected if they are present. The URL lives in the config file
+// (`datasource.url`, optional `datasource.shadowDatabaseUrl`).
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 ```
 
@@ -149,6 +150,6 @@ datasource db {
 
 1. **Use prisma.config.ts** - Modern configuration
 2. **Environment variables** - Never hardcode URLs
-3. **Seed in package.json** - Standard location
+3. **Seed in `migrations.seed`** - Config file, not `package.json` (v6 key no longer read)
 4. **postinstall hook** - Auto-generate on install
 5. **Format on save** - Keep schema clean

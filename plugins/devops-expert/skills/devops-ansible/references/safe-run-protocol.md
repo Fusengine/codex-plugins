@@ -1,7 +1,7 @@
 ---
 name: safe-run-protocol
 description: How to run Ansible against real hosts - read-only discovery, syntax check, check and diff mode, --limit, canary, serial batches with max_fail_percentage, privilege escalation, and the catalogue of destructive plays and commands in ACTION / EFFECT / PROOF / WAIT-FOR-GO format
-when-to-use: Before ANY ansible-playbook or ad-hoc command that is not purely read-only, and whenever state absent, reboot, a service stop/restart, a package removal or a wide become run is on the table
+when-to-use: Before any ansible-playbook or ad-hoc command that is not purely read-only, and whenever state absent, reboot, a service stop/restart, a package removal or a wide become run is on the table
 keywords: check mode, diff, limit, canary, serial, max_fail_percentage, become, reboot, state absent, extra vars, step, start-at-task, wait-for-go
 priority: critical
 related: idempotency-handlers-errors.md, vault-secrets.md, performance-tuning.md

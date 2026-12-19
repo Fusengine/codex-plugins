@@ -30,7 +30,7 @@ Route::get('/coach', function () {
 });
 ```
 
-Emits Vercel-compatible chunks (`0:"text"`, `e:{...}`, etc.).
+Emits the AI SDK UI message stream: SSE parts (`data: {"type":"text-delta",...}`), header `x-vercel-ai-ui-message-stream: v1`, closing `data: [DONE]`. Read it with `useChat` (AI SDK 5+, `DefaultChatTransport`); the older `0:"text"` data stream format is not what this method sends. For a chat UI that posts the whole conversation, `Vercel::chat($request)` + `->usingProtocol($chat->protocol())` (Laravel docs, "Frontend Integration") avoids reshaping the request.
 
 ## Iterating manually (server-side)
 

@@ -34,23 +34,22 @@ related: namespaces.md, templates/lazy-loading-routes.md
 
 ## Backend Configuration
 
-**Configure HTTP backend for lazy loading.**
+**Bundle each module's JSON file as its own chunk.**
 
 ### Purpose
-- Fetch translations from server
-- Cache translation responses
-- Handle loading errors
+- One lazy chunk per `<lang>.json` of each module
+- Only the current language is downloaded
+- Hashed file names: browser caching without a cache-busting query string
 
 ### When to Use
-- All apps with lazy loading
-- CDN-hosted translations
-- Versioned translation files
+- All Vite apps with lazy loading
 
 ### Key Points
-- `loadPath` pattern with `{{lng}}` `{{ns}}`
-- HTTP caching recommended
-- Version query string for cache busting
-- Error handling for offline
+- `i18next-resources-to-backend` + `import.meta.glob` (config in `templates/basic-setup.md`)
+- Namespace = module folder, shared module = `common`
+- No `public/locales/`, no `loadPath`, no HTTP backend
+- A missing file rejects the load; chunks are fetched on demand, so handle a failed fetch (offline) like any lazy import
+- A `fallbackLng` function (`[]` for a planned language, the default one otherwise) keeps the download to one language
 
 ---
 

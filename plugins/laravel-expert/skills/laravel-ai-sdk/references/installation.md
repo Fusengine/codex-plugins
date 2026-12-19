@@ -8,8 +8,10 @@ description: Install and configure laravel/ai for Laravel 13
 ## Install
 
 ```shell
-composer require laravel/ai
+composer require "laravel/ai:^1.3"
 ```
+
+`^1.3` is the patched minimum (current 1.6): earlier 1.x releases download remote attachments without a size limit ([GHSA-5f33-rwrf-x7hf](https://github.com/laravel/ai/security/advisories/GHSA-5f33-rwrf-x7hf)) and 1.0.0 allowed server-side request forgery through client-supplied file URLs ([GHSA-6qhr-3g93-pxhw](https://github.com/laravel/ai/security/advisories/GHSA-6qhr-3g93-pxhw)). Never pass a URL taken from user input to an attachment without validating its host.
 
 ## Publish config + migrations
 

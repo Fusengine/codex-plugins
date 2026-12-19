@@ -34,14 +34,13 @@ export const server = {
 
 ```astro
 ---
-import { actions, getActionResult } from 'astro:actions';
+import { actions, isInputError } from 'astro:actions';
 
-const result = getActionResult(Astro, actions.contact);
-const success = result && !result.error;
-const errors = result?.error?.fields;
+const result = Astro.getActionResult(actions.contact);
+const errors = isInputError(result?.error) ? result.error.fields : undefined;
 ---
 
-{success && (
+{result && !result.error && (
   <div class="success">
     Thanks {result.data.name}! We'll be in touch.
   </div>

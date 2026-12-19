@@ -33,7 +33,7 @@ Exposure visibility: <private repo | public repo | public image | chat | unknown
 
 ## 5. Clean up exposure
 - [ ] Removed from the working tree and from artifacts (images deleted by their owner, logs purged by policy)
-- [ ] Git history rewrite considered ONLY after rotation, with the owner's explicit go (force-push); hosting-provider cache purge requested if available
+- [ ] Git history rewrite considered only after rotation, with the owner's explicit go (force-push); hosting-provider cache purge requested if available
 - [ ] Clones/forks/CI caches assumed to retain the secret
 
 ## 6. Prevent recurrence

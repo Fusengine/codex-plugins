@@ -99,7 +99,7 @@ public class PaymentConfig {
 }
 ```
 
-## Interfaces Location (CRITICAL)
+## Interfaces Location (critical)
 
 ```
 modules/order/
@@ -114,7 +114,7 @@ modules/order/
     └── OrderDTO.java
 ```
 
-**FORBIDDEN:**
+**Forbidden:**
 ```
 ❌ interfaces/ with implementations
 ❌ services/OrderService.java with both interface + impl

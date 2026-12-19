@@ -94,4 +94,6 @@ class UpdateSearchIndex implements ShouldQueue
 }
 ```
 
+`#[RetryFor]` (13.43+) sets a relative retry window instead of an attempt count: `#[RetryFor(90)]` (seconds), `#[RetryFor(minutes: 10)]`, `#[RetryFor(hours: 1, minutes: 30)]`. A `retryUntil()` method or property takes precedence.
+
 `#[DebounceFor]` and `ShouldBeUnique` are mutually exclusive. Since 13.2, `#[Queue]` / `#[Connection]` accept enums and `#[Backoff]` is variadic (`#[Backoff(10, 30, 60)]`); since 13.16 queue attributes may be declared on traits.

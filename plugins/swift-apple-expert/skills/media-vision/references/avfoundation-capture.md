@@ -9,11 +9,11 @@ Verified 2026-11-13 on `https://developer.apple.com/tutorials/data/documentation
 | `AVCaptureSession`, `AVCaptureDevice`, `AVCaptureDeviceInput`, `AVCapturePhotoOutput` | long-standing (iOS 4.0 / 10.0; tvOS 17.0; visionOS 1.0, photo output not on visionOS) | Core capture graph |
 | `AVCaptureDevice.default(_:for:position:)`, `AVCaptureDevice.DiscoverySession` | iOS 10.0, visionOS 2.1 | Find cameras |
 | `AVCaptureDevice.isCenterStageEnabled` | iOS 14.5, macOS 12.3, tvOS 17.0 | Class property |
-| `AVCaptureDeviceDirectionCoordinator` | iOS/iPadOS/Mac Catalyst 27.1, tvOS 27.3 (beta), visionOS 27.3 (beta) | Tracks which direction each camera faces relative to a view |
+| `AVCaptureDeviceDirectionCoordinator` | iOS/iPadOS/Mac Catalyst 27.1, tvOS 27.3, visionOS 27.3 (27.3 is an RC; no beta flag on the page on 2026-12-12) | Tracks which direction each camera faces relative to a view |
 | `AVCaptureDeviceDescriptor`, `AVCaptureDeviceDirectionMap` | same as the coordinator | Sendable camera identifier; `forwardFacingDeviceDescriptors` / `backwardFacingDeviceDescriptors` |
 | `AVCaptureDevice.DeviceType.builtInOuterUltraWideCamera`, `.builtInInnerUltraWideCamera` | iOS/iPadOS/Mac Catalyst 27.1 | Used in Apple's coordinator sample |
 
-The coordinator, descriptor and direction map are `avkit` pages; the two device types are `avfoundation/avcapturedevice/devicetype-swift.struct/...` pages. The 27.3 platforms are beta at the date read.
+The coordinator, descriptor and direction map are `avkit` pages; the two device types are `avfoundation/avcapturedevice/devicetype-swift.struct/...` pages. The 27.3 platforms are release candidates (not final) at the date read, 2026-12-12; availability re-read that day.
 
 ## Classic capture setup
 

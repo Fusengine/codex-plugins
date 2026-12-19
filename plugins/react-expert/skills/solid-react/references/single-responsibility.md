@@ -29,16 +29,18 @@ All source-file types (component, hook, service, store, other) use `FUSE_SOLID_M
 
 ---
 
-## How to Split? - MODULAR PATHS
+## How to Split? - Modular Paths
 
 When a file mixes responsibilities, split using this structure:
 
 ```
 modules/[feature]/src/
-├── interfaces/           # Types ONLY
+├── interfaces/           # Types only
 │   └── xxx.interface.ts
 ├── services/             # Business logic
 │   └── xxx.service.ts
+├── queries/              # TanStack Query definitions
+│   └── useXxx.ts
 ├── hooks/                # State/Effects
 │   └── useXxx.ts
 ├── stores/               # Zustand stores
@@ -60,7 +62,7 @@ After (split into modular structure):
 ```
 modules/users/src/interfaces/user.interface.ts    → Types
 modules/users/src/services/user.service.ts        → API calls
-modules/users/src/hooks/useUser.ts                → State
+modules/users/src/queries/useUser.ts              → Server state
 modules/users/src/validators/user.validator.ts    → Validation
 modules/users/components/UserDashboard.tsx        → UI only
 ```
@@ -73,7 +75,8 @@ modules/users/components/UserDashboard.tsx        → UI only
 |--------------|----------|
 | Types/Interfaces | `modules/[feature]/src/interfaces/` |
 | Business logic | `modules/[feature]/src/services/` |
-| React hooks | `modules/[feature]/src/hooks/` |
+| TanStack Query definitions | `modules/[feature]/src/queries/` |
+| Other React hooks | `modules/[feature]/src/hooks/` |
 | Zustand stores | `modules/[feature]/src/stores/` |
 | Validation | `modules/[feature]/src/validators/` |
 | UI Components | `modules/[feature]/components/` |
@@ -101,13 +104,13 @@ modules/users/components/UserDashboard.tsx        → UI only
 
 ## React Specific Rules
 
-### Components Should ONLY:
+### Components Should Only:
 - Import from own `src/` or `cores/`
 - Use hooks for logic
 - Render UI
 - Handle events
 
-### Components Should NEVER:
+### Components Should Never:
 - Define types (→ `interfaces/`)
 - Contain business logic (→ `services/`)
 - Fetch data directly (→ use TanStack Query hooks)
@@ -129,7 +132,7 @@ modules/users/components/UserDashboard.tsx        → UI only
 - [ ] Source file stays within `FUSE_SOLID_MAX_LINES`
 - [ ] Types in `interfaces/` only
 - [ ] Services in `services/`
-- [ ] Hooks in `hooks/`
+- [ ] TanStack Query definitions in `queries/`, other hooks in `hooks/`
 - [ ] Stores in `stores/`
 - [ ] Validators in `validators/`
 - [ ] Components only render UI

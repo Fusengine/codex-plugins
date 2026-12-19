@@ -31,23 +31,64 @@ related: plugins/organization.md
 ```typescript
 // modules/auth/src/services/auth.ts
 import { betterAuth } from "better-auth"
+import { prismaAdapter } from "better-auth/adapters/prisma"
 import { organization } from "better-auth/plugins"
+import { createAccessControl } from "better-auth/plugins/access"
+import { adminAc, defaultStatements, memberAc, ownerAc } from "better-auth/plugins/organization/access"
+import { prisma } from "@/modules/cores/db/prisma"
+
+// Permissions are resource -> actions statements, not strings
+export const ac = createAccessControl({
+  ...defaultStatements,
+  project: ["create", "read", "update", "delete"]
+})
+
+export const roles = {
+  owner: ac.newRole({ ...ownerAc.statements, project: ["create", "read", "update", "delete"] }),
+  admin: ac.newRole({ ...adminAc.statements, project: ["create", "read", "update"] }),
+  member: ac.newRole({ ...memberAc.statements, project: ["read"] })
+}
 
 export const auth = betterAuth({
-  database: prismaAdapter(prisma),
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
   plugins: [
     organization({
       allowUserToCreateOrganization: true,
       organizationLimit: 5,
       membershipLimit: 100,
-      roles: {
-        owner: { permissions: ["*"] },
-        admin: { permissions: ["member:read", "member:write", "invite:*"] },
-        member: { permissions: ["member:read"] }
-      }
+      requireEmailVerificationOnInvitation: true,  // an unverified sign-up cannot accept an invitation sent to someone else
+      ac,
+      roles
     })
   ]
 })
+```
+
+## Enforce the `project` rights on the server
+
+The roles above only describe who may do what. Better Auth enforces its own endpoints (members, invitations) but never your `project` actions: check them yourself in every Server Action or route that touches a project. A hidden button is not a check.
+
+```typescript
+// modules/projects/src/actions/update-project.ts
+"use server"
+import { headers } from "next/headers"
+import { auth } from "@/modules/auth/src/services/auth"
+
+export async function updateProject(projectId: string, name: string) {
+  const requestHeaders = await headers()
+  const session = await auth.api.getSession({ headers: requestHeaders })
+  if (!session) throw new Error("Unauthorized")
+
+  // Checks the role of the signed-in user in the active organization
+  const { success } = await auth.api.hasPermission({
+    headers: requestHeaders,
+    body: { permissions: { project: ["update"] } }
+  })
+  if (!success) throw new Error("Forbidden")
+
+  // The project must belong to the active organization too: load it by id and organizationId
+  // await db.project.update({ where: { id: projectId, organizationId: session.session.activeOrganizationId }, data: { name } })
+}
 ```
 
 ## Client Setup
@@ -57,7 +98,8 @@ import { createAuthClient } from "better-auth/react"
 import { organizationClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
-  plugins: [organizationClient()]
+  // Pass the same ac and roles so permission checks are typed
+  plugins: [organizationClient({ ac, roles })]
 })
 ```
 
@@ -65,6 +107,8 @@ export const authClient = createAuthClient({
 
 ```typescript
 "use client"
+import { authClient } from "@/modules/auth/src/hooks/auth-client"
+
 export function OrganizationManager() {
   const { data: org } = authClient.useActiveOrganization()
 
@@ -72,23 +116,33 @@ export function OrganizationManager() {
     await authClient.organization.create({ name: "My Org", slug: "my-org" })
   }
 
-  async function inviteMember(email: string) {
-    await authClient.organization.inviteMember({ email, role: "member" })
+  async function inviteMember(formData: FormData) {
+    await authClient.organization.inviteMember({ email: String(formData.get("email")), role: "member" })
   }
 
-  async function removeMember(userId: string) {
-    await authClient.organization.removeMember({ userId })
+  async function removeMember(memberIdOrEmail: string) {
+    await authClient.organization.removeMember({ memberIdOrEmail })
   }
 
-  async function updateRole(userId: string, role: string) {
-    await authClient.organization.updateMemberRole({ userId, role })
+  async function updateRole(memberId: string, role: "admin" | "member") {
+    await authClient.organization.updateMemberRole({ memberId, role })
   }
 
   return (
     <div>
       <h1>{org?.name}</h1>
       <button onClick={createOrg}>Create Org</button>
-      <input placeholder="Email" onSubmit={e => inviteMember(e.target.value)} />
+      <form action={inviteMember}>
+        <input name="email" type="email" placeholder="Email" />
+        <button type="submit">Invite</button>
+      </form>
+      {org?.members.map(m => (
+        <div key={m.id}>
+          {m.role}
+          <button onClick={() => updateRole(m.id, "admin")}>Make admin</button>
+          <button onClick={() => removeMember(m.id)}>Remove</button>
+        </div>
+      ))}
     </div>
   )
 }

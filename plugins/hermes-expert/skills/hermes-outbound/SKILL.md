@@ -20,13 +20,15 @@ the owner's existing send mechanism).
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources (hermes-core
+`release-watch.md`). Never apply guidance from this skill to a newer version
+without that check.
 
 ## Native vs pattern
 
-| Piece | Status in 0.23.0 | Where |
+| Piece | Status in 1.0.7 | Where |
 |-------|------------------|-------|
 | Approval for outbound email/messages | **Not native.** Hermes approvals cover dangerous terminal commands, MCP calls, optional memory/skill writes - not "send this email" | hermes-security |
 | "No send without go" | **Pattern**: `approvals.deny` on send commands, no send credential in the agent profile, exact preview, then the owner's existing send mechanism after the go | [hermes-security locked-send-pattern.md](../hermes-security/references/locked-send-pattern.md) |

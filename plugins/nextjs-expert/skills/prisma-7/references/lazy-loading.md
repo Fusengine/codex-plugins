@@ -202,7 +202,7 @@ export async function getUserWithLazyPosts(userId: string) {
 
 ```typescript
 // lib/api/user-endpoint.ts
-import type { Request, NextResponse } from 'next'
+import { NextResponse } from 'next/server'
 
 /**
  * @description API endpoint that returns user with all data
@@ -217,7 +217,7 @@ export async function GET(req: Request): Promise<NextResponse> {
     include: { posts: true, profile: true, comments: true },
   })
 
-  return Response.json(user)
+  return NextResponse.json(user)
 }
 ```
 

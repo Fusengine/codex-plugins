@@ -64,7 +64,7 @@ datasource db {
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma" // REQUIRED in v7
+  output   = "../src/generated/prisma" // required in v7
 }
 
 model User {

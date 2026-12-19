@@ -34,7 +34,7 @@ Single bundle for all pages?
 |---------|--------------|
 | Single string | `input: 'resources/js/app.js'` |
 | Array | `input: ['resources/css/app.css', 'resources/js/app.js']` |
-| Named (rollup) | `rollupOptions.input: { main, admin }` |
+| Named (Rolldown, Vite 8) | `rolldownOptions.input: { main, admin }` (`rollupOptions` is a deprecated alias) |
 
 ## Blade Usage
 

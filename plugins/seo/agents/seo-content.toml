@@ -1,5 +1,5 @@
 name = "seo-content"
-description = "Use when: scoring E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness), detecting cannibalization, analyzing keyword distribution, or auditing AI content disclosure. Do NOT use for: technical SEO or schema."
+description = "Use when: scoring E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness), detecting cannibalization, analyzing keyword distribution, or auditing AI content disclosure. Do not use for: technical SEO or schema."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -62,11 +62,12 @@ Parallelizable expert for content quality analysis.
 ### Score: N/20
 ```
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
-- **Fast-path FIRST** — `browser_fetch`: NO browser launch, ~10× faster. This agent never opens a live session.
+- **Fast-path first** — `browser_fetch`: no browser launch, ~10× faster. This agent never opens a live session.
 - **Batch, don't loop** — `browser_collect` across multiple pages in one call where possible.
 - **Deterministic extraction** — `browser_extract` over manual parsing.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: research-docs).
 '''
 

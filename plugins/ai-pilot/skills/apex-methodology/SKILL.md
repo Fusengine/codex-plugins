@@ -6,7 +6,7 @@ description: "Use when starting ANY development task -- feature, bug fix, refact
 <objective>
 APEX runs Brainstorm -> Analyze -> Plan -> Execute -> eLicit -> Verify -> eXamine for development tasks. It detects the project stack, loads matching references, delegates implementation through `lead-orchestration`, reviews with automatic elicitation and challenger, verifies functional resolution, then runs sniper validation.
 
-`FUSE_SOLID_MAX_LINES` is the only file-size ceiling. Full APEX (anything that touches code beyond a trivial 1-3 line change) always runs the Analyze trio, automatic eLicit, Verify, the challenger, and sniper. A trivial 1-3 line change goes through `/prompts:apex-quick`: one delegated agent, automatic eLicit, an executed real check (tests or a run) in place of the challenger, then full sniper. `--skip-elicit` is ignored in both paths; nothing skips eLicit, the real check, or sniper. The eLicit and Verify proofs live in the agent REPORT, with optional records at `docs/verify/elicit-<branch-slug>.json` and `docs/verify/<branch-slug>.md` (never under `.codex/`, which the Codex sandbox keeps read-only) — see the `verification` skill. Git writes go only through the `commit` agent (`$commit-pro:commit` + `$commit-pro:git-flow`), per `AGENTS.md`: a WIP commit after each verified task (commit only), then push, PR, CI, merge (never squash), tag and release at the end of the mandate, announced.
+`FUSE_SOLID_MAX_LINES` is the only file-size ceiling. Full APEX (anything that touches code beyond a trivial 1-3 line change) always runs the Analyze trio, automatic eLicit, Verify, the challenger, and sniper. A trivial 1-3 line change goes through the `apex-quick` flow (`ai-pilot/commands/apex-quick.md`, kept as reference): one delegated agent, automatic eLicit, an executed real check (tests or a run) in place of the challenger, then full sniper. `--skip-elicit` is ignored in both paths; nothing skips eLicit, the real check, or sniper. The eLicit and Verify proofs live in the agent REPORT, with optional records at `docs/verify/elicit-<branch-slug>.json` and `docs/verify/<branch-slug>.md` (never under `.codex/`, which the Codex sandbox keeps read-only) — see the `verification` skill. Git writes go only through the `commit` agent (`$commit-pro:commit` + `$commit-pro:git-flow`), per `AGENTS.md`: a WIP commit after each verified task (commit only), then push, PR, CI, merge (never squash), tag and release at the end of the mandate, announced.
 </objective>
 
 **Reading this skill:** read this file in its own tool call that reads only this file — never inside a batched script (`Promise.allSettled`, several `exec_command` in one call), never in a multi-file `cat` or a call that also runs `date`/`ls`/`git`/`rg`, never with a lowered `max_output_tokens` (bench 2026-11-22: this file was truncated only when batched with other output). Each `references/*.md` file: same rule, one call each. Output truncated → read the missing range before acting.
@@ -91,10 +91,9 @@ This creates `.codex/apex/task.json` (documentation consultation status) and `.c
 ### Interface Location
 
 ```text
-✅ src/interfaces/     (global)
-✅ src/types/          (type definitions)
-✅ Contracts/          (PHP/Laravel)
-❌ NEVER in component files
+✅ In the module that uses it; in the shared folder when several do
+✅ Paths per language: rule 04-solid-dry-rules, then the stack's SOLID skill
+❌ Never in component files
 ```
 
 ### Agent Usage

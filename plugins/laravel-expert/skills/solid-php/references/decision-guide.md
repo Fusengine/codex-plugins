@@ -85,7 +85,7 @@ Request Flow:
 | Architecture | Interface Location |
 |--------------|-------------------|
 | Standard Laravel | `app/Contracts/` |
-| FuseCore Modular | `app/Modules/[Feature]/Contracts/` |
+| FuseCore Modular | `FuseCore/[Module]/App/Contracts/`, shared: `FuseCore/Core/App/Contracts/` |
 | DDD | `app/Domain/[Context]/Contracts/` |
 
 ---

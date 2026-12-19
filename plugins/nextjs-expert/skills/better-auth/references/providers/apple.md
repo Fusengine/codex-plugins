@@ -47,31 +47,41 @@ import { betterAuth } from "better-auth"
 
 export const auth = betterAuth({
   socialProviders: {
-    apple: {
-      clientId: process.env.APPLE_CLIENT_ID!,       // Services ID
-      clientSecret: process.env.APPLE_CLIENT_SECRET!, // Generated JWT
-      // Or use key file directly:
-      // privateKey: process.env.APPLE_PRIVATE_KEY!,
-      // keyId: process.env.APPLE_KEY_ID!,
-      // teamId: process.env.APPLE_TEAM_ID!
-    }
-  }
+    // A provider can be an async function, so the client secret is generated at startup
+    apple: async () => ({
+      clientId: process.env.APPLE_CLIENT_ID!,  // Services ID
+      clientSecret: await generateAppleClientSecret(
+        process.env.APPLE_CLIENT_ID!,
+        process.env.APPLE_TEAM_ID!,
+        process.env.APPLE_KEY_ID!,
+        process.env.APPLE_PRIVATE_KEY!
+      ),
+      appBundleIdentifier: process.env.APPLE_APP_BUNDLE_IDENTIFIER  // Optional: native ID-token sign-in
+    })
+  },
+  // Apple posts the callback from this origin
+  trustedOrigins: ["https://appleid.apple.com"]
 })
 ```
 
 ### 4. Generate Client Secret (JWT)
 
-```typescript
-import jwt from "jsonwebtoken"
+Apple wants a JWT signed with your `.p8` key as the client secret. It must not expire more than six months ahead, so generate it from configuration (180 days here) instead of pasting a static token:
 
-const clientSecret = jwt.sign({}, privateKey, {
-  algorithm: "ES256",
-  expiresIn: "180d",
-  audience: "https://appleid.apple.com",
-  issuer: TEAM_ID,
-  subject: CLIENT_ID,
-  keyid: KEY_ID
-})
+```typescript
+import { SignJWT, importPKCS8 } from "jose"
+
+export async function generateAppleClientSecret(clientId: string, teamId: string, keyId: string, privateKey: string) {
+  const key = await importPKCS8(privateKey.replace(/\\n/g, "\n"), "ES256")
+  return new SignJWT({})
+    .setProtectedHeader({ alg: "ES256", kid: keyId })
+    .setIssuer(teamId)
+    .setSubject(clientId)
+    .setAudience("https://appleid.apple.com")
+    .setIssuedAt()
+    .setExpirationTime("180d")
+    .sign(key)
+}
 ```
 
 ## Client Usage
@@ -91,7 +101,6 @@ await signIn.social({ provider: "apple" })
 
 ```bash
 APPLE_CLIENT_ID=com.yourapp.web        # Services ID
-APPLE_CLIENT_SECRET=eyJhbGciOiJFUzI1NiI...  # Generated JWT
 APPLE_TEAM_ID=XXXXXXXXXX
 APPLE_KEY_ID=XXXXXXXXXX
 APPLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n..."

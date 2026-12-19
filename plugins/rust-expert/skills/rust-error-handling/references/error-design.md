@@ -8,8 +8,8 @@ recoverable `Result` and a `panic!`.
 This is the decision that dictates everything else:
 
 ```
-your crate is a LIBRARY  ─► typed enum via thiserror ─► callers can match & recover
-your crate is a BINARY   ─► anyhow::Result + .context ─► one type, rich diagnostics
+your crate is a library  ─► typed enum via thiserror ─► callers can match & recover
+your crate is a binary   ─► anyhow::Result + .context ─► one type, rich diagnostics
 ```
 
 A single workspace often has both: inner library crates each expose their own
@@ -38,6 +38,9 @@ pub enum ConfigError {
 }
 ```
 
+- **An error that can never happen** uses `std::convert::Infallible`, which has been an alias of the
+  never type `!` since Rust 1.100 (a crate with an older MSRV keeps writing `Infallible`; see
+  [rust-1-100.md](../../rust-core-language/references/rust-1-100.md)).
 - **`#[from]` implies `#[source]`.** Do not annotate both on the same field.
 - **Add a message per variant** with `#[error("...")]`; it becomes the `Display` output.
 - For an opaque public type that hides its internals, wrap a private repr with

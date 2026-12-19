@@ -56,7 +56,7 @@ class MeteredBillingController extends Controller
             'api_calls' => [
                 'used' => $this->getUsage($subscription, 'api_calls'),
                 'limit' => $user->getPlanLimit('api_calls'),
-                'resets_at' => $subscription->asStripeSubscription()->current_period_end,
+                'resets_at' => $subscription->currentPeriodEnd()?->getTimestamp(),
             ],
             'storage_gb' => [
                 'used' => $this->getUsage($subscription, 'storage'),
@@ -74,11 +74,15 @@ class MeteredBillingController extends Controller
             return 0;
         }
 
-        $summary = \Stripe\SubscriptionItem::retrieve($item->stripe_id)
-            ->usageRecordSummaries(['limit' => 1])
-            ->data[0] ?? null;
+        // Usage records were replaced by Billing Meters. Without value_grouping_window, Stripe
+        // returns a single summary for the whole range, aggregated with the meter's formula.
+        $summary = $subscription->owner->meterEventSummaries(
+            config("billing.meters.{$type}"),
+            now()->startOfMonth()->getTimestamp(),
+            now()->startOfMinute()->getTimestamp(),
+        )->first();
 
-        return $summary?->total_usage ?? 0;
+        return (int) ($summary?->aggregated_value ?? 0);
     }
 }
 ```
@@ -146,8 +150,8 @@ class ReportApiUsage implements ShouldQueue
 
         // Batch: accumulate in cache, report hourly
         $key = "usage:{$this->userId}:" . now()->format('YmdH');
+        Cache::add($key, 0, 7200); // create the counter with its TTL if missing
         $count = Cache::increment($key, $this->quantity);
-        Cache::expire($key, 7200);
 
         // Report every 100 calls or hourly via scheduler
         if ($count % 100 === 0) {
@@ -270,6 +274,12 @@ return [
         'base' => env('STRIPE_PRICE_BASE'),
         'api_calls' => env('STRIPE_PRICE_API_CALLS'),
         'storage' => env('STRIPE_PRICE_STORAGE'),
+    ],
+
+    // Meter IDs (mtr_...), not event names
+    'meters' => [
+        'api_calls' => env('STRIPE_METER_API_CALLS'), // aggregation formula: sum
+        'storage' => env('STRIPE_METER_STORAGE'), // formula: last (the full size is reported every hour)
     ],
 
     'limits' => [

@@ -31,6 +31,9 @@ const fontPath = path.join(
 );
 const fontData = readFileSync(fontPath);
 
+// satori() is typed for React elements; a plain `{ type, props }` object is the same shape.
+type SatoriNode = Parameters<typeof satori>[0];
+
 export async function generateOgImage(title: string, subtitle?: string) {
   return satori(
     {
@@ -63,7 +66,7 @@ export async function generateOgImage(title: string, subtitle?: string) {
           },
         ].filter(Boolean),
       },
-    },
+    } as SatoriNode,
     {
       width: 1200,
       height: 630,
@@ -83,18 +86,19 @@ import { generateOgImage } from '../../lib/og-template';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
-  return posts.map((post) => ({ params: { slug: post.slug } }));
+  return posts.map((post) => ({ params: { slug: post.id } }));
 }
 
 export const GET: APIRoute = async ({ params }) => {
   const posts = await getCollection('blog');
-  const post = posts.find((p) => p.slug === params.slug);
+  const post = posts.find((p) => p.id === params.slug);
   const title = post?.data.title ?? 'My Blog';
 
   const svg = await generateOgImage(title, 'My Blog');
   const png = new Resvg(svg).render().asPng();
 
-  return new Response(png, {
+  // Resvg returns a Node Buffer; wrap it as a Uint8Array to satisfy `BodyInit`.
+  return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000' },
   });
 };
@@ -104,7 +108,8 @@ export const GET: APIRoute = async ({ params }) => {
 
 ```astro
 ---
-const ogImage = new URL(`/og/${post.slug}.png`, Astro.site);
+const { post } = Astro.props; // a blog collection entry
+const ogImage = new URL(`/og/${post.id}.png`, Astro.site);
 ---
 <meta property="og:image" content={ogImage} />
 <meta name="twitter:image" content={ogImage} />

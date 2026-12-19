@@ -124,7 +124,7 @@ exit 0
 ```bash
 #!/bin/bash
 # Laravel SOLID Validation
-# Interfaces in app/Contracts/
+# Interfaces in Contracts/ (app/Contracts/ or FuseCore/[Module]/App/Contracts/)
 
 set -e
 
@@ -157,8 +157,8 @@ fi
 
 # Check interface location
 if grep -q "^interface " "$FILE_PATH" 2>/dev/null; then
-    if [[ "$FILE_PATH" != *"app/Contracts/"* ]]; then
-        echo "ERROR: Interfaces must be in app/Contracts/"
+    if [[ "$FILE_PATH" != *"/Contracts/"* ]]; then
+        echo "ERROR: Interfaces must be in Contracts/"
         exit 1
     fi
 fi

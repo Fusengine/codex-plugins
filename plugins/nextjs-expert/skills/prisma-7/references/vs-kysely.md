@@ -66,7 +66,7 @@ async function getUserWithPosts(db: Kysely<Database>, id: number) {
   return db
     .selectFrom("users")
     .selectAll()
-    .leftJoin("posts", "posts.userId", "=", "users.id")
+    .leftJoin("posts", "posts.userId", "users.id")
     .where("users.id", "=", id)
     .executeTakeFirst();
 }
@@ -88,7 +88,7 @@ model User {
 
 ```typescript
 // Generated automatically by Prisma
-// Module: node_modules/.prisma/client/index.d.ts
+// Module: src/generated/prisma/models/User.ts (v7: generated into your `output` folder, not node_modules)
 type User = {
   id: number;
   email: string;
@@ -148,7 +148,7 @@ async function searchActiveUsers(
 ) {
   return db
     .selectFrom("users")
-    .leftJoin("posts", "posts.userId", "=", "users.id")
+    .leftJoin("posts", "posts.userId", "users.id")
     .where((eb) =>
       eb.or([
         eb("users.email", "like", `%${search}%`),
@@ -156,7 +156,7 @@ async function searchActiveUsers(
       ])
     )
     .groupBy("users.id")
-    .having("count(posts.id)", ">", 0)
+    .having((eb) => eb.fn.count("posts.id"), ">", 0)
     .select([
       "users.id",
       "users.email",

@@ -56,7 +56,7 @@ useDeferredValue(value, initialValue?)
 
 ### Key Point
 
-Updates after `await` are NOT automatically transitions.
+Updates after `await` are not automatically transitions.
 Wrap them in another `startTransition` if needed.
 
 ---

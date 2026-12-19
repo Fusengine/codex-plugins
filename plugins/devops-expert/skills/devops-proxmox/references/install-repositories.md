@@ -11,20 +11,20 @@ related: upgrade-migration.md, cluster-quorum.md
 
 **Load when:** a node is being installed, `apt update` fails (401 on enterprise), a repository must be chosen, or a version/EOL claim is needed.
 
-## Versions as verified on 2026-11-10
+## Versions as verified on 2026-12-12 (PBS and lifecycle rows on 2026-11-10)
 
 | Product | Current | Facts | Source |
 |---------|---------|-------|--------|
-| Proxmox VE | **9.2** (released 2026-05-21) | Debian 13.5 Trixie, kernel 7.0 default, QEMU 11.0, LXC 7.0, ZFS 2.4, Ceph Squid 19.2.3 / Tentacle 20.2.1 | https://pve.proxmox.com/wiki/Roadmap |
+| Proxmox VE | **9.3** (released 2026-11-25; 9.2 was 2026-05-21) | Debian 13.8 Trixie, kernel 7.0 default (7.3 opt-in), QEMU 11.1, LXC 7.0, ZFS 2.4, Ceph Tentacle 20.2.5, Ceph Umbrella 21.2.0 as tech preview | https://pve.proxmox.com/wiki/Roadmap |
 | PVE 9.2 arm64 | released 2026-08-05 | NVIDIA Grace / Vera officially; UEFI+ACPI only; no live migration across architectures; subscription keys are per architecture | https://pve.proxmox.com/wiki/Roadmap , https://pve.proxmox.com/wiki/Package_Repositories |
 | PVE 9 lifecycle | first release 2025-08, EOL **tba** | Supported at least as long as Debian security supports the base (about 3 years) | https://pve.proxmox.com/wiki/FAQ |
 | PVE 8 lifecycle | **EOL 2026-08** (Debian 12 EOL 2026-07) | Any PVE 8 node is out of support: plan the 8 to 9 upgrade | https://pve.proxmox.com/wiki/FAQ |
 | Proxmox Backup Server | **4.2** (released 2026-04-29) | Debian 13.4, kernel 7.0, ZFS 2.4.1; PBS 4 EOL TBA; PBS 3 EOL 2026-08 | https://pbs.proxmox.com/wiki/Roadmap , https://pbs.proxmox.com/docs/faq.html |
 | Ceph on PVE 9 | Tentacle 20.2 recommended (est. EOL 2027-11); Squid 19.2 est. EOL 2026-09 | Since 9.2, fresh installs default to Tentacle; existing clusters stay on their release | https://pve.proxmox.com/wiki/Package_Repositories , Roadmap |
 
-Reference documentation build read: `version 9.2.13, Thu Sep 24 2026` (header of every man page under https://pve.proxmox.com/pve-docs/).
+Reference documentation: the files of this skill were read at build `version 9.2.13, Thu Sep 24 2026` (header of every man page under https://pve.proxmox.com/pve-docs/); the published docs are now `version 9.3.1` (2026-11-25) and only the nftables, volume-chain and tech-preview statements were re-checked against them. Confirm any option with `man <cmd>` on the installed node.
 
-Before advising, re-read the Roadmap page: if a release newer than 9.2 exists, read its "Known Issues & Breaking Changes" first.
+Before advising, re-read the Roadmap page: if a release newer than 9.3 exists, read its "Known Issues & Breaking Changes" first. 9.3 has two: stricter firewall rule validation ([firewall.md](firewall.md)) and a manual rescan to grow iSCSI LUNs ([storage-model.md](storage-model.md)).
 
 ## Repository decision
 

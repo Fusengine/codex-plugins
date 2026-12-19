@@ -89,10 +89,14 @@ export const Route = createFileRoute('/users')({
 ```ts
 // src/modules/cores/server/db.ts
 import '@tanstack/react-start/server-only'
-import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+// Prisma 7: the client is generated into the project (`output` of the `prisma-client` generator), not `@prisma/client`.
+import { PrismaClient } from '../generated/prisma/client'
 
-/** Shared DB client — never reaches a client bundle. */
-export const db = new PrismaClient()
+/** Shared DB client — never reaches a client bundle. Prisma 7 requires a driver adapter. */
+export const db = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+})
 ```
 
 ```ts

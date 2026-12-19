@@ -271,7 +271,8 @@ USING GIN (to_tsvector('english', title || ' ' || content));
 generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"
-  previewFeatures = ["fullTextSearchMysql", "fullTextIndexMysql"]
+  // v7: MySQL full-text search and `@@fulltext` are GA — no previewFeatures entry
+  // ("fullTextSearchMysql" / "fullTextIndexMysql" are rejected by Prisma 7.10)
 }
 
 model Post {

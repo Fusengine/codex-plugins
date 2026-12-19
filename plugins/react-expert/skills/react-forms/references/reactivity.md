@@ -1,17 +1,17 @@
 ---
 name: reactivity
-description: TanStack Form Reactivity & Performance - useStore, form.Subscribe, selector patterns
+description: TanStack Form Reactivity & Performance - useSelector, form.Subscribe, selector patterns
 when-to-use: form state subscriptions, granular updates, avoiding re-renders, performance optimization
-keywords: reactivity, useStore, subscribe, selector, performance, TanStack Form, granular updates
+keywords: reactivity, useSelector, subscribe, selector, performance, TanStack Form, granular updates
 priority: high
 related: templates/reactivity-form.md
 ---
 
 # TanStack Form Reactivity & Performance
 
-## useStore Hook
+## useSelector Hook
 
-**Granular subscriptions for form state changes.**
+**Granular subscriptions for form state changes.** `useSelector(form.store, (state) => state.values.firstName)` from `@tanstack/react-form` (`useStore` is the older name of the same hook; `form.useStore` does not exist). Always pass a selector: without one the component re-renders on every change.
 
 ### Purpose
 - Subscribe to specific form state slices
@@ -26,8 +26,7 @@ related: templates/reactivity-form.md
 ### Key Points
 - Only re-renders when selected state changes
 - Requires selector function to specify what to watch
-- More efficient than form.Subscribe for single values
-- Integrates with Zustand store pattern
+- Returns the selected value to the component itself (form.Subscribe passes it to a render function)
 
 → See `templates/reactivity-form.md` for code examples
 
@@ -51,8 +50,8 @@ related: templates/reactivity-form.md
 ### Key Points
 - Selector function determines subscription scope
 - Only re-renders when selector result changes
-- More powerful than useStore for multiple selectors
-- Best for coordinating field interdependencies
+- Best for small parts of the UI (submit button, summaries) without re-rendering the parent
+- A field has no `Subscribe`: `form.Field` already subscribes to its own field
 
 → See `templates/reactivity-form.md` for code examples
 
@@ -69,7 +68,7 @@ related: templates/reactivity-form.md
 
 ### Key Points
 - Selectors receive full form state, return subset
-- Function must be stable (memoized or defined outside)
+- Selectors can be inline, but the result is compared with `===`: select primitives, or pass `{ compare: shallow }` (`shallow` is exported by `@tanstack/react-store`, a dependency of `@tanstack/react-form`) as third argument of `useSelector` when the selector returns an object or array
 - Selector equality determines re-render necessity
 - Each selector creates separate subscription
 
@@ -87,9 +86,8 @@ related: templates/reactivity-form.md
 - Use separate components for unrelated field groups
 
 ### Selector Optimization
-- Memoize selector functions with `useCallback`
+- Select the smallest slice (`state.canSubmit`, not `state`)
 - Return consistent object shapes
-- Avoid creating new objects in selectors
 
 ### Component Splitting
 - Isolate field components with their own subscriptions
@@ -100,9 +98,9 @@ related: templates/reactivity-form.md
 
 ---
 
-## useStore vs form.Subscribe
+## useSelector vs form.Subscribe
 
-| Aspect | useStore | form.Subscribe |
+| Aspect | useSelector | form.Subscribe |
 |--------|----------|-----------------|
 | **API Style** | Hook-based | Render function |
 | **Multiple Selectors** | Separate hooks | Single call |

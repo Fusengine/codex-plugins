@@ -26,7 +26,7 @@ Types: person, concept, organization, product. Breadth of entity coverage + inte
 
 - NLP scores each entity's prominence; scores across all entities on a page **sum to ~1.0** — entities compete for share.
 - Entity in the **H1 + first 100 words** = max salience.
-- Repetition does NOT raise salience. **Clear writing in proper context does.**
+- Repetition does not raise salience. **Clear writing in proper context does.**
 - Example: a passage can score RankBrain 0.584 vs Google 0.231 even when "Google" is the grammatical subject — salience distribution reveals the real topical focus.
 
 ## Passage-Level Ranking

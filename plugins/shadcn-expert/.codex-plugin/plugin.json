@@ -1,7 +1,7 @@
 {
   "name": "shadcn-expert",
-  "version": "1.0.38",
-  "description": "Expert shadcn/ui with Radix UI and Base UI detection, component patterns, registries, theming, and migration",
+  "version": "1.0.39",
+  "description": "Expert shadcn/ui with Base UI, Radix UI, React Aria and UI SDK detection, component patterns, registries, theming, and migration",
   "author": {
     "name": "Fusengine",
     "email": "hello@fusengine.ch",
@@ -24,7 +24,7 @@
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "shadcn/ui Expert",
-    "shortDescription": "shadcn/ui with Radix + Base UI primitives",
+    "shortDescription": "shadcn/ui with Base UI, Radix, React Aria and UI SDK primitives",
     "developerName": "Fusengine"
   }
 }

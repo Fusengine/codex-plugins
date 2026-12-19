@@ -18,7 +18,7 @@ related: use-memo.md, react-compiler.md
 const memoizedFn = useCallback((arg) => doSomething(arg), [dependency])
 ```
 
-**CRITICAL (React 19+)**: With **React Compiler**, manual `useCallback` is **mostly obsolete**.
+**Key point (React 19+)**: With **React Compiler**, manual `useCallback` is **mostly obsolete**.
 
 ---
 
@@ -45,7 +45,7 @@ Stabilize function references to prevent unnecessary re-renders in memoized chil
 
 ---
 
-## When NOT to Use (Most Cases)
+## When Not to Use (Most Cases)
 
 | Anti-Pattern | Why | Solution |
 |--------------|-----|----------|

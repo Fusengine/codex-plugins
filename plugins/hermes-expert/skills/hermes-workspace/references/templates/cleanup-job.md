@@ -2,7 +2,7 @@
 
 One job per root, run as the chief's profile (or the profile that owns the
 root). Flags: hermes-cron owns their meaning; every flag below is in the
-official cron docs for 0.23.0. Show the command to the owner before
+official cron docs for 1.0.7. Show the command to the owner before
 creating it.
 
 ```bash
@@ -25,7 +25,10 @@ as sending (hermes-security). Not through the cron job.
 
 - `hermes cron list` shows the job with its workdir.
 - `hermes cron run <name>` once, read the output, confirm nothing was
-  deleted (`ls archives/to-delete/` before and after).
+  deleted (`ls archives/to-delete/` before and after). The run is real: the
+  reversible moves happen and the report is delivered to the decisions
+  channel (add `--deliver local` and `--paused` on the first creation to test
+  quietly, then `hermes cron edit <name> --deliver <target>`).
 - `approvals.deny` covers `rm` / `find -delete` patterns, so the job cannot
   delete even under the chief's `approvals.cron_mode: approve`
   (hermes-security `approval-model.md`).

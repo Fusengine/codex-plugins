@@ -216,7 +216,6 @@ public function test_checkout_redirects_to_stripe(): void
 For unit tests that don't need real API calls:
 
 ```php
-use Laravel\Cashier\Cashier;
 use Stripe\StripeClient;
 use Mockery;
 
@@ -226,7 +225,8 @@ public function test_subscription_status_check(): void
     $mock->shouldReceive('subscriptions->retrieve')
         ->andReturn((object) ['status' => 'active']);
 
-    Cashier::setStripeClient($mock);
+    // Cashier::stripe() resolves the client from the container
+    $this->app->bind(StripeClient::class, fn () => $mock);
 
     // Your test logic
 }

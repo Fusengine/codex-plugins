@@ -27,17 +27,32 @@ fallback, WhatsApp MP3 attachment, Slack audio attachment, CLI file under
 ## Speech-to-text (`stt.*`)
 
 `stt.enabled` (default true; false keeps the audio file path for custom
-pipelines), `stt.provider`: `local` (faster-whisper, default) | `groq`
+pipelines), `stt.provider`: `local` (faster-whisper) | `groq`
 (`GROQ_API_KEY`) | `openai` (`VOICE_TOOLS_OPENAI_KEY` or `OPENAI_API_KEY`) |
-`mistral` | `xai` | `elevenlabs` | `deepinfra`; `stt.language` global hint;
-`stt.local.model` (`tiny` ... `large-v3`, `turbo`). Custom CLI:
-`stt.providers.<name>` with `type: command`, or `HERMES_LOCAL_STT_COMMAND` +
-`stt.provider: local_command`.
+`mistral` | `xai` | `elevenlabs` | `deepinfra` | `gemini` (added in the 1.0.x
+patch line: `GEMINI_API_KEY` or `GOOGLE_API_KEY`, `stt.gemini.model` default
+`gemini-transcribe-1`, `stt.gemini.mode` `verbatim` or `smart`, which drops
+fillers and applies spoken self-corrections); `stt.language` global hint
+(default `"en"`, `""` = auto-detect); `stt.local.model` (`tiny` ... `large-v3`,
+`turbo`; default `base`). Custom CLI: `stt.providers.<name>` with
+`type: command`, or `HERMES_LOCAL_STT_COMMAND` + `stt.provider: local_command`.
+
+**There is no seeded `stt.provider` default in 1.0.7** (`config_defaults.py`
+comment: "stored = explicit pick; unset = Nous if signed in, else local").
+At 1.0.2 an unset provider auto-detected `local`, then `groq`, `openai`,
+`mistral`; that is gone.
 
 **Fallback rule:** an explicit `stt.provider` (including `local` written in
 config) is honoured strictly - if it cannot run, transcription fails with a
-clear error. Auto-detection (local -> local whisper CLI / command -> cloud
-keys) happens only when no provider was ever selected.
+clear error. When no provider was ever selected: signed in to Nous Portal with
+a plan that includes speech-to-text -> the Nous Subscription route, otherwise
+local Whisper (faster-whisper installed on first use), then a local `whisper`
+CLI or `HERMES_LOCAL_STT_COMMAND`; nothing available -> the voice message passes
+through with a note to the user. **An API key alone never selects a paid
+provider** (a `GROQ_API_KEY`, `OPENAI_API_KEY`, ... set for chat or TTS is not
+used for transcription): on a host that relied on the old key auto-detection,
+set `stt.provider` explicitly. Set it explicitly anyway on an owner-facing
+profile so the engine, and who sees the audio, is a decision.
 
 ## Voice replies in chats
 
@@ -59,13 +74,20 @@ belong in SOUL.md (or a channel prompt for voice-first channels):
   the fourth"), no abbreviations or emoji.
 - Long content: a two-sentence spoken summary plus the full text as a message.
 
+Hermes also adds a short "speakable reply" instruction on spoken voice turns
+itself (`voice.concise_responses`, default true, `hermes_cli/config_defaults_voice.py`),
+and `voice.instructions` adds your own words (language, tone, pace) to every
+spoken turn; typed turns never see them. The SOUL.md rules above still carry the
+content rules (no links or markdown, numbers in spoken form).
+
 Native helpers: `tts.xai.text_normalization`, `tts.kittentts.clean_text`,
 the OpenAI `instructions` argument of `text_to_speech` (tone, pacing), Gemini
 persona prompts (`tts.gemini.persona_prompt_file`).
 
 ## Backup voice pattern
 
-**Not a built-in.** Hermes 0.23.0 has no TTS provider fallback chain: the only
+**Not a built-in.** Hermes 1.0.7 (and 1.0.2) has no TTS provider fallback chain (the Voice &
+TTS page documents none): the only
 automatic switch is at install level (Edge library missing -> NeuTTS, in
 `tools/tts_tool.py`), and `fallback_providers` / `hermes fallback` cover LLMs,
 not voice. A provider outage (for example the Edge token change fixed in
@@ -99,6 +121,8 @@ Robust pattern - health check + secondary provider:
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/voice-mode (`/voice` modes, config reference)
 - https://hermes-agent.nousresearch.com/docs/user-guide/configuration (TTS Configuration, Speech-to-Text)
 - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack (Voice Messages)
-- https://github.com/NousResearch/hermes-agent/blob/main/tools/tts_tool.py (`_select_builtin_engine`, `_load_tts_config`)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/tools/tts_tool.py (`_select_builtin_engine`, `_load_tts_config`)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/hermes_cli/config_defaults.py (`stt` block, `stt.gemini`) and `hermes_cli/config_defaults_voice.py` (`voice.concise_responses`, `voice.instructions`)
+- https://hermes-agent.nousresearch.com/docs/user-guide/features/tts (Fallback Behavior, STT)
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron (no-agent mode)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0 (Edge TTS fix)

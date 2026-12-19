@@ -11,9 +11,9 @@ Before writing any new code it requires a DRY check against `modules/core/servic
 
 # SOLID Java - Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify Java docs via Context7
@@ -21,9 +21,9 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar interfaces, services, or logic
 2. Check shared locations: `modules/core/services/`, `modules/core/interfaces/`
 3. If similar code exists -> extend/reuse instead of duplicate
@@ -31,28 +31,32 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## Architecture (Modules MANDATORY)
+## Architecture
 
-| Layer | Location |
-|-------|----------|
-| Controllers | `modules/[feature]/controllers/` |
-| Services | `modules/[feature]/services/` |
-| Repositories | `modules/[feature]/repositories/` |
-| Interfaces | `modules/[feature]/interfaces/` |
-| Models/DTOs | `modules/[feature]/models/` |
-| Shared | `modules/core/{services,interfaces,models}/` |
+```text
+modules/                   # Under src/main/java/<base package>/
+├── core/                  # Shared by several modules: services/, interfaces/, models/, exceptions/
+└── [feature]/
+    ├── controllers/       # HTTP, thin
+    ├── services/          # Business logic
+    ├── repositories/      # Data access
+    ├── interfaces/        # Interfaces only
+    ├── models/            # Entities, DTOs
+    ├── exceptions/
+    └── config/
+```
 
-**NEVER use flat `src/` structure - always `modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
-## Critical Rules (MANDATORY)
+## Critical Rules (mandatory)
 
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Controllers | Thin, delegate to services |
-| Interfaces | `modules/[feature]/interfaces/` ONLY |
+| Interfaces | `modules/[feature]/interfaces/` only |
 | Javadoc | Every public method documented |
 | Records | Use for DTOs (Java 16+) |
 | Sealed | Use for restricted hierarchies (Java 17+) |
@@ -93,5 +97,5 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 | Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Interfaces in impl files | Move to `interfaces/` directory |
 | `new ConcreteClass()` in services | Use dependency injection |
-| Flat `src/` structure | Use `modules/[feature]/` |
+| Flat packages in a new project | Use `modules/[feature]/` |
 | God classes | Split by responsibility |

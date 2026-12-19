@@ -356,8 +356,8 @@ const width = window.innerWidth;
 // GOOD
 import { onMounted, ref } from 'vue';
 
-const width = ref(0);
+const viewportWidth = ref(0);
 onMounted(() => {
-    width.value = window.innerWidth;
+    viewportWidth.value = window.innerWidth;
 });
 ```

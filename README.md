@@ -1,11 +1,11 @@
 # Fusengine Codex Plugins
 
-![version](https://img.shields.io/badge/version-1.0.85-blue?style=flat-square)
-![plugins](https://img.shields.io/badge/plugins-27-brightgreen?style=flat-square)
+![version](https://img.shields.io/badge/version-1.0.86-blue?style=flat-square)
+![plugins](https://img.shields.io/badge/plugins-30-brightgreen?style=flat-square)
 ![runtime](https://img.shields.io/badge/runtime-Bun-black?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
-> **Codex CLI plugin marketplace.** 27 plugins for APEX workflow,
+> **Codex CLI plugin marketplace.** 30 plugins for APEX workflow,
 > SOLID/DRY enforcement, framework specialists, and MCP integrations. The
 > implementation follows the official Codex CLI documentation at
 > `developers.openai.com/codex`.
@@ -26,7 +26,7 @@ codex plugin marketplace add https://github.com/fusengine/codex.git
 
 That is all. The script runs from the temporary Codex marketplace checkout,
 installs dependencies, registers the marketplace, enables hooks, copies
-`AGENTS.md`, enables the 27 plugins, prompts for Codex configuration (model,
+`AGENTS.md`, enables the 30 plugins, prompts for Codex configuration (model,
 reasoning effort, personality, approval policy, sandbox mode) and MCP API keys,
 installs a shell autoloader (`~/.config/fish/conf.d/codex-env.fish`,
 `~/.zshrc`, `~/.bashrc`, or the PowerShell profile), and resolves plugin
@@ -73,9 +73,15 @@ loaded by the shell autoloader.
 |---|---|---|
 | `CONTEXT7_API_KEY` | context7 documentation lookup | https://context7.com |
 | `EXA_API_KEY` | exa web search and research | https://exa.ai |
+| `SERPER_API_KEY` | serper-search Google results | https://serper.dev |
 | `MAGIC_API_KEY` | 21st.dev magic UI generation | https://21st.dev |
 | `GEMINI_DESIGN_API_KEY` | gemini-design AI frontend | https://aistudio.google.com/apikey |
 | `GITHUB_TOKEN` | GitHub MCP | https://github.com/settings/tokens |
+| `TREG_TOKEN` (optional) | treg paid tool and data catalog, used by `marketing-expert` | https://treg.to |
+
+Treg is never preselected. Without `TREG_TOKEN` the server is still added and
+you sign in with a treg.to account from Codex; with it, `config.toml` holds the
+variable name (`bearer_token_env_var`), never the token.
 
 You can pre-export keys before running `setup.sh`; existing environment values
 are detected and the prompt is skipped.
@@ -87,7 +93,7 @@ are detected and the prompt is skipped.
    direct `~/.codex/config.toml` patch when Codex CLI is unavailable)
 3. Enables hooks and MultiAgentV2 in `~/.codex/config.toml`, removing incompatible legacy agent limits
 4. Copies `AGENTS.md` to `~/.codex/AGENTS.md` with overwrite prompt
-5. Enables the 27 plugins (`[plugins."NAME@fusengine-codex"] enabled = true`)
+5. Enables the 30 plugins (`[plugins."NAME@fusengine-codex"] enabled = true`)
 6. Prompts for Codex config and auto-sets `suppress_unstable_features_warning`
 7. Prompts for API keys and writes `~/.codex/.env` with `chmod 600`
 8. Installs the shell autoloader
@@ -109,33 +115,36 @@ normalized plugin name.
 
 | Folder | Manifest name | Version | Description |
 |---|---|---|---|
-| `ai-pilot` | `ai-pilot` | 1.2.58 | APEX workflow, sniper, research-expert, explore-codebase, websearch |
-| `astro-expert` | `astro-expert` | 1.0.22 | Astro 7: Islands, Content Layer, Actions, Server Islands |
-| `cartographer` | `cartographer` | 1.0.24 | Auto-generated plugin and project maps |
-| `changelog-watcher` | `changelog-watcher` | 1.0.26 | Codex CLI changelog watcher and breaking-change detection |
-| `codex-rules` | `codex-rules` | 1.0.35 | Global APEX / SOLID / DRY rules injection |
-| `commit-pro` | `commit-pro` | 1.2.35 | Conventional commits, security check, version bump, tag, push |
-| `core-guards` | `core-guards` | 1.1.55 | Pre-tool-use safety, SOLID enforcement hooks, statusline |
-| `design-expert` | `design-expert` | 2.1.49 | Design director for web, web apps, iOS and Android; OKLCH tokens, Gemini Design MCP |
-| `devops-expert` | `devops-expert` | 1.0.0 | Self-hosted IT/DevOps: Docker, Kubernetes, Linux, Proxmox, OpenStack, Terraform/OpenTofu, Ansible, CI/CD, observability, backup, secrets, databases |
-| `go-expert` | `go-expert` | 1.0.19 | Go 1.27: idioms, concurrency, backend services, golangci-lint v2, govulncheck |
-| `hermes-expert` | `hermes-expert` | 1.0.0 | Nous Research Hermes Agent 0.23+: deploy from a company description, config.yaml, profiles, delegation, cron, gateways, security, chief-of-staff patterns |
-| `laravel-expert` | `laravel-expert` | 1.2.23 | Laravel 13, PHP 8.5, Eloquent, Livewire, Reverb, AI SDK, Stripe |
-| `lessons` | `lessons` | 1.0.9 | Project memory hooks for never-reproduce lessons in MEMORY/LESSON.md |
-| `memory-neural` | `memory-neural` | 1.0.10 | Persistent neural memory with Graphiti and Qdrant |
-| `nextjs-expert` | `nextjs-expert` | 1.1.39 | Next.js 16, React 19.3, RSC, Server Actions, Prisma 7, Better Auth |
-| `php-expert` | `php-expert` | 1.0.19 | PHP 8.5 for non-Laravel projects: Symfony components, PER-CS 3.1, PHPStan, Pest |
-| `prompt-engineer` | `prompt-engineer` | 1.1.21 | Prompt and agent design, A/B testing, guardrails |
-| `react-expert` | `react-expert` | 1.0.35 | React 19.3, TanStack Router, Zustand, Testing Library, shadcn/ui |
-| `rust-expert` | `rust-expert` | 1.0.19 | Rust 1.98, 2024 edition, async/tokio, axum, cargo tooling |
-| `security-expert` | `security-expert` | 1.0.29 | OWASP Top 10, CVE research, dependency audit, security headers |
-| `seo` | `seo` | 1.0.23 | SEO / SEA / GEO 2026, AI Overviews, structured data |
-| `shadcn-expert` | `shadcn-expert` | 1.0.32 | shadcn/ui with Base UI (default), Radix and React Aria; theming, registries |
-| `solid` | `solid` | 1.0.29 | Multi-language SOLID orchestrator |
-| `swift-apple-expert` | `swift-apple-expert` | 1.1.35 | Swift 6.4 and SwiftUI for iOS 27 and all Apple platforms; Apple Intelligence, system frameworks, Metal, media (15 skills) |
-| `tailwindcss` | `tailwindcss` | 1.1.25 | Tailwind v4.3, Oxide engine, OKLCH, container queries |
-| `tanstack-start-expert` | `tanstack-start-expert` | 1.0.19 | TanStack Start: file-based routing, server functions, selective SSR, Nitro |
-| `typescript-expert` | `typescript-expert` | 1.0.19 | TypeScript 7 for CLIs, libraries and backends on Node or Bun |
+| `ai-pilot` | `ai-pilot` | 1.2.92 | APEX workflow, sniper, research-expert, explore-codebase, websearch, commit, cleaner; `connect-tool` skill |
+| `astro-expert` | `astro-expert` | 1.0.30 | Astro 7: Islands, Content Layer, Actions, Server Islands |
+| `cartographer` | `cartographer` | 1.0.28 | Auto-generated plugin and project maps |
+| `changelog-watcher` | `changelog-watcher` | 1.0.30 | Codex CLI changelog watcher and breaking-change detection |
+| `codex-rules` | `codex-rules` | 1.0.49 | Global APEX / SOLID / DRY rules injection |
+| `commit-pro` | `commit-pro` | 1.2.41 | Conventional commits, security check, version bump, tag, push |
+| `core-guards` | `core-guards` | 1.1.57 | Pre-tool-use safety, SOLID enforcement hooks, statusline |
+| `design-expert` | `design-expert` | 2.1.98 | Design director for web, web apps, iOS and Android; OKLCH tokens, Gemini Design MCP |
+| `devops-expert` | `devops-expert` | 1.0.3 | Self-hosted IT/DevOps: Docker, Kubernetes, Linux, Proxmox, OpenStack, Terraform/OpenTofu, Ansible, CI/CD, observability, backup, secrets, databases |
+| `go-expert` | `go-expert` | 1.0.26 | Go 1.27: idioms, concurrency, backend services, golangci-lint v2, govulncheck |
+| `hermes-expert` | `hermes-expert` | 1.0.4 | Nous Research Hermes Agent 1.0+: deploy from a company description, config.yaml, profiles, delegation, cron, gateways, security, chief-of-staff patterns |
+| `laravel-expert` | `laravel-expert` | 1.2.31 | Laravel 13, PHP 8.3 to 8.6, Eloquent, Livewire, Reverb, AI SDK, Stripe |
+| `lessons` | `lessons` | 1.0.14 | Project memory hooks for never-reproduce lessons in MEMORY/LESSON.md |
+| `marketing-expert` | `marketing-expert` | 1.0.0 | Digital marketing on Meta, TikTok, YouTube, LinkedIn and Google Ads: audits, creative, publishing, tracking, reports; accounts through Treg |
+| `memory-neural` | `memory-neural` | 1.0.12 | Persistent neural memory with Graphiti and Qdrant |
+| `motion-expert` | `motion-expert` | 1.0.5 | Short product films from a real UI or CLI: HTML scene, headless Chrome capture, ffmpeg, owner gates, blind critic |
+| `nextjs-expert` | `nextjs-expert` | 1.1.47 | Next.js 16, React 19.3, RSC, Server Actions, Prisma 7, Better Auth |
+| `php-expert` | `php-expert` | 1.0.26 | PHP 8.6 for non-Laravel projects: Symfony components, PER-CS 3.1, PHPStan, Pest |
+| `prompt-engineer` | `prompt-engineer` | 1.1.26 | Prompt and agent design, A/B testing, guardrails |
+| `react-expert` | `react-expert` | 1.0.43 | React 19.3, TanStack Router, Zustand, Testing Library, shadcn/ui |
+| `rust-expert` | `rust-expert` | 1.0.26 | Rust 1.100, 2024 edition, async/tokio, axum, cargo tooling |
+| `science-expert` | `science-expert` | 1.1.0 | Mathematics, physics and data analysis: every result backed by executed code (Bun, Python standard library, optional uv) |
+| `security-expert` | `security-expert` | 1.0.36 | OWASP Top 10, CVE research, dependency audit, security headers |
+| `seo` | `seo` | 1.0.29 | SEO / GEO 2026, AI Overviews, structured data, landing-page quality for paid traffic |
+| `shadcn-expert` | `shadcn-expert` | 1.0.39 | shadcn/ui with Base UI (default), Radix, React Aria and UI SDK (beta); theming, registries |
+| `solid` | `solid` | 1.0.36 | Multi-language SOLID orchestrator |
+| `swift-apple-expert` | `swift-apple-expert` | 1.1.44 | Swift 6.4 and SwiftUI for iOS 27 and all Apple platforms; Apple Intelligence, system frameworks, Metal, media (15 skills) |
+| `tailwindcss` | `tailwindcss` | 1.1.32 | Tailwind v4.3, Oxide engine, OKLCH, container queries |
+| `tanstack-start-expert` | `tanstack-start-expert` | 1.0.28 | TanStack Start: file-based routing, server functions, selective SSR, Nitro |
+| `typescript-expert` | `typescript-expert` | 1.0.26 | TypeScript 7.1 for CLIs, libraries and backends on Node or Bun |
 
 ## Codex CLI Conventions
 
@@ -146,32 +155,41 @@ normalized plugin name.
 | Marketplace registry | `.agents/plugins/marketplace.json` (`source: {source:"local", path}`) | same |
 | Skill | `skills/<name>/SKILL.md` with strict `name` and `description` frontmatter | `developers.openai.com/codex/skills` |
 | Subagent | `agents/<name>.toml` with `sandbox_mode` and `developer_instructions` | `developers.openai.com/codex/subagents` |
-| Hooks | `hooks/hooks.json` with 6 stable events | `developers.openai.com/codex/hooks` |
+| Hooks | `hooks/hooks.json`, 11 events | `developers.openai.com/codex/hooks` |
 | Hook env vars | `${PLUGIN_ROOT}`, `${PLUGIN_DATA}` | same |
 | MCP servers | `mcp.json.bak` direct map (installer source; written to `config.toml`) | PR #18780 |
 | AGENTS.md | Auto-loaded from `~/.codex/AGENTS.md` plus Git root to CWD walk | `developers.openai.com/codex/guides/agents-md` |
 
-### 6 Codex Hook Events
+### 11 Codex Hook Events
 
 - `SessionStart` - session boot (`startup`, `resume`, `clear`)
 - `UserPromptSubmit` - user prompt submission
 - `PreToolUse` - before tool execution (matcher = regex on tool name)
-- `PostToolUse` - after tool execution
 - `PermissionRequest` - when approval is required
+- `PostToolUse` - after tool execution
+- `SubagentStart` / `SubagentStop` - sub-agent start and end
+- `PreCompact` / `PostCompact` - before and after a context compaction
 - `Stop` - end of turn
+- `SessionEnd` - end of session
 
-Do not register `PreCompact` for plugin hooks until Codex stabilizes it.
+Every event is wired by at least one plugin; `PermissionRequest`, `PreCompact`
+and `PostCompact` by `core-guards` only. `scripts/lib/hooks-validation.ts`
+rejects any other event name.
 
-### 22 Bundled MCP Servers
+### 24 MCP Servers In The Setup List
 
-**Originals (12):** `exa`, `sequential-thinking`, `context7`, `gemini-design`,
-`shadcn`, `magic`, `memory`, `next-devtools`, `graphiti`, `qdrant`,
-`XcodeBuildMCP`, `apple-docs`.
+The `mcp-select` prompt shows the 24 entries of
+`scripts/lib/install/mcp-catalog.ts`.
 
-**Added in v1.2.0 (+12):** `astro-docs`, `filesystem`, `fuse-browser`,
+**Written to `config.toml` when selected (13):** `exa`, `sequential-thinking`,
+`context7`, `gemini-design`, `shadcn`, `magic`, `memory`, `next-devtools`,
+`XcodeBuildMCP`, `apple-docs`, `fuse-browser`, `serper-search` (defined in the
+plugins' `mcp.json.bak`) and `treg` (defined in the catalog, never preselected).
+
+**Listed without a server definition (11):** `astro-docs`, `filesystem`,
 `postgres`, `github`, `supabase`, `slack`, `sentry`, `stripe`, `notion`,
-`brave-search`, `replicate`. They are installable through the interactive
-`mcp-select` prompt during setup.
+`brave-search`, `replicate`. Setup stores their key when they need one, but
+writes no `[mcp_servers.*]` block: add the server with `codex mcp add`.
 
 ## Layout
 
@@ -181,8 +199,8 @@ codex-plugins/
 ├── setup.sh                           # install entry point
 ├── package.json                       # Bun, type: module
 ├── tsconfig.json                      # Bun strict
-├── .agents/plugins/marketplace.json   # 27-plugin registry
-├── plugins/                           # 27 plugins
+├── .agents/plugins/marketplace.json   # 30-plugin registry
+├── plugins/                           # 30 plugins
 │   └── <plugin>/
 │       ├── .codex-plugin/plugin.json
 │       ├── skills/<name>/SKILL.md
@@ -250,7 +268,7 @@ All gaps identified in the v1.1.x parity diff are closed in v1.2.0:
 ### `plugin-scanner` Output
 
 ```text
-Plugin diagnostic (27 plugins scanned):
+Plugin diagnostic (30 plugins scanned):
   ai-pilot              manifest OK  hooks 4 evt / 12 hdl  mcp 2  skills 6  agents 5
   astro-expert          manifest OK  hooks 2 evt /  4 hdl  mcp 1  skills 12 agents 1
   ...

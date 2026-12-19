@@ -1,13 +1,13 @@
 # gateway-config.yaml - merge into ONE profile's config.yaml (hermes -p <profile> config edit).
-# Hermes Agent 0.23.0. Placeholders in <angle brackets>. Secrets NEVER here: see profile.env.example.
-# Keys verified in: user-guide/messaging/*.md, multi-profile-gateways.md, features/tts.md, voice-mode.md,
-# user-guide/security.md (unauthorized_dm_behavior). Exception, marked inline: gateway.delivery_ledger
-# is present in code (gateway/delivery_ledger.py), undocumented - verify on your version.
+# Hermes Agent 1.0.7. Placeholders in <angle brackets>. Secrets NEVER here: see profile.env.example.
+# Keys verified in: user-guide/messaging/*.md (incl. gateway.delivery_ledger, webhooks.mdx), multi-profile-gateways.md,
+# configuration.mdx (gateway.api_port), features/tts.md, voice-mode.md, user-guide/security.md (unauthorized_dm_behavior).
 
 # --- Default profile only: the host gateway serves every profile --------------
 gateway:
   multiplex_profiles: true          # explicit; unset = on when the boot preflight is safe
-  delivery_ledger: true             # present in code (gateway/delivery_ledger.py), undocumented - verify on your version; default on, at-least-once redelivery of final replies
+  delivery_ledger: true             # default on, at-least-once redelivery of final replies (messaging page)
+  # api_port: <1-65535>             # v1.0.1: pin the private 127.0.0.1 listener of CLI/TUI/Desktop (SSH PermitOpen, sandbox allowlist); absent = ephemeral; not webapp.port
   # standalone: true                # ONLY in a secondary profile that must keep its own process (temporary)
 
 # --- Platforms (bundled platform plugins, auto-loaded) ------------------------
@@ -61,7 +61,7 @@ tts:
 
 stt:
   enabled: true
-  provider: "local"                 # explicit = strict, no silent engine switch
+  provider: "local"                 # explicit = strict, no silent engine switch; unset in 1.0.7 = Nous plan if signed in, else local (an API key alone never selects a cloud engine)
   language: "<iso-639-1, or empty for auto-detect>"
   local:
     model: "base"

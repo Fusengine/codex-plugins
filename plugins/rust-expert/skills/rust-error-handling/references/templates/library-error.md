@@ -1,7 +1,7 @@
 # Template: Library Error (thiserror)
 
 A complete typed-error module for a library crate. Callers can `match` on every
-variant; `anyhow` never appears in the public API. Compiles on stable 1.96.1.
+variant; `anyhow` never appears in the public API. Last compiled on stable 1.96.1 (not recompiled for 1.100).
 
 ## Cargo.toml
 

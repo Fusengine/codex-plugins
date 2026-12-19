@@ -109,4 +109,4 @@ Reduce Transparency: custom glass/material surfaces fall back to opaque backgrou
 
 ## Done Criteria
 
-UI is done only when verified at default size AND AX5, light AND dark (+ Increase Contrast), every interactive element labeled and >= platform minimum size, Reduce Motion/Transparency honoured. Run the agent's HIG Verification Gate.
+UI is done only when verified at default size and AX5, light and dark (+ Increase Contrast), every interactive element labeled and >= platform minimum size, Reduce Motion/Transparency honoured. Run the agent's HIG Verification Gate.

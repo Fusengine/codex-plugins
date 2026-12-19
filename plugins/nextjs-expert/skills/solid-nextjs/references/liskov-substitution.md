@@ -49,7 +49,7 @@ If not → Calling code breaks when switching implementations.
 
 ### 1. Return Types Must Match
 
-Interface says `Promise<TransactionResult>` → ALL implementations return `Promise<TransactionResult>`.
+Interface says `Promise<TransactionResult>` → all implementations return `Promise<TransactionResult>`.
 
 Each implementation file in `modules/[feature]/src/services/` must follow the interface from `modules/[feature]/src/interfaces/`.
 

@@ -14,9 +14,9 @@ custom models (UUID support), and testing patterns.
 
 # Laravel Permission (Spatie)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing auth patterns
 2. **research-expert** - Verify Spatie Permission docs via Context7
@@ -245,7 +245,7 @@ beforeEach(fn () => app(PermissionRegistrar::class)->forgetCachedPermissions());
 
 ## Laravel 13 Notes
 
-Spatie Permission **8.x** (current 8.5, requires PHP 8.3+ and Laravel 12/13) is **Laravel 13 compatible**. L13 integrations:
+Spatie Permission **8.x** (current 8.6, requires PHP 8.3+ and Laravel 12/13) is **Laravel 13 compatible**. L13 integrations:
 
 - **Upgrade v6 → v7 → v8**: event classes suffixed `Event` (`RoleAttachedEvent`…), commands suffixed `Command`, `clearClassPermissions()` removed, `findByName()` / `findOrCreate()` accept `BackedEnum|string` (v8) — see [events.md](references/events.md)
 - **Cache**: the `permission.cache.key` key stays explicit (`spatie.permission.cache`) in `config/permission.php` → unaffected by L13's switch to hyphenated prefixes

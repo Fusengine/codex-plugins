@@ -64,6 +64,14 @@ hermes logs --session <id-substring>
 `hermes backup` / `hermes import` move a full home between machines;
 `hermes profile export` excludes credentials by design.
 
+Default output locations (1.0.7): `hermes backup` writes
+`~/hermes-backup-<timestamp>.zip` (override with `-o`); after a full backup it
+prunes older `hermes-backup-*.zip` files in the output directory beyond the
+newest 3 (`-k/--keep`, `0` keeps all; custom-named zips are never touched).
+`hermes profile export` writes `~/.hermes/profile-exports/<name>-<timestamp>.tar.gz`
+unless `-o` is given, and in chat `/backup export` replaced `/export`. Treat
+these folders as sensitive and move them off the machine deliberately.
+
 ## Sources
 
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes logs`, `hermes doctor`, `hermes status`, `hermes backup`)

@@ -31,10 +31,12 @@ related: plugins/2fa.md, plugins/passkey.md
 ```typescript
 // modules/auth/src/services/auth.ts
 import { betterAuth } from "better-auth"
+import { prismaAdapter } from "better-auth/adapters/prisma"
 import { twoFactor } from "better-auth/plugins"
+import { prisma } from "@/modules/cores/db/prisma"
 
 export const auth = betterAuth({
-  database: prismaAdapter(prisma),
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
   plugins: [
     twoFactor({
       issuer: "MyApp",
@@ -60,15 +62,16 @@ export const authClient = createAuthClient({
 
 ```typescript
 "use client"
+import { useState } from "react"
+import QRCode from "react-qr-code"
 import { authClient } from "@/modules/auth/src/hooks/auth-client"
-import QRCode from "qrcode.react"
 
-export function Enable2FA() {
+export function Enable2FA({ password }: { password: string }) {
   const [totpURI, setTotpURI] = useState("")
-  const [backupCodes, setBackupCodes] = useState([])
+  const [backupCodes, setBackupCodes] = useState<string[]>([])
 
   async function enable() {
-    const { data } = await authClient.twoFactor.enable({ method: "totp" })
+    const { data } = await authClient.twoFactor.enable({ password, method: "totp" })
     if (data?.method !== "totp") return  // 1.7+: discriminated response
     setTotpURI(data.totpURI)
     setBackupCodes(data.backupCodes)
@@ -98,23 +101,44 @@ export function Enable2FA() {
 
 ```typescript
 "use client"
+import { useState } from "react"
+import { authClient } from "@/modules/auth/src/hooks/auth-client"
+
 export function LoginWith2FA() {
   const [requires2FA, setRequires2FA] = useState(false)
 
-  async function login(email: string, password: string) {
-    const { data, error } = await authClient.signIn.email({ email, password })
-    if (data?.twoFactorRedirect) setRequires2FA(true)
+  async function login(formData: FormData) {
+    await authClient.signIn.email(
+      { email: String(formData.get("email")), password: String(formData.get("password")) },
+      {
+        // twoFactorRedirect is not in the inferred type: read it from the response data
+        onSuccess(context) {
+          if (context.data.twoFactorRedirect) setRequires2FA(true)
+        }
+      }
+    )
   }
 
-  async function verify2FA(code: string) {
-    await authClient.twoFactor.verifyTotp({ code })
+  async function verify2FA(formData: FormData) {
+    await authClient.twoFactor.verifyTotp({ code: String(formData.get("code")) })
   }
 
   if (requires2FA) {
-    return <input placeholder="2FA Code" onSubmit={e => verify2FA(e.target.value)} />
+    return (
+      <form action={verify2FA}>
+        <input name="code" placeholder="2FA Code" />
+        <button type="submit">Verify</button>
+      </form>
+    )
   }
 
-  return <form onSubmit={login}>...</form>
+  return (
+    <form action={login}>
+      <input name="email" type="email" />
+      <input name="password" type="password" />
+      <button type="submit">Sign in</button>
+    </form>
+  )
 }
 ```
 

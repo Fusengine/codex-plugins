@@ -109,14 +109,16 @@ function DebouncedSearchForm() {
               ? 'Query must be at least 2 characters'
               : undefined,
         }}
-        onChangeAsyncDebounceMs={300}
-        onChangeAsync={async ({ value }) => {
-          if (value.length >= 2) {
-            const results = await searchAPI(value)
-            setSearchResults(results)
-          } else {
-            setSearchResults([])
-          }
+        listeners={{
+          onChangeDebounceMs: 300,
+          onChange: async ({ value }) => {
+            if (value.length >= 2) {
+              const results = await searchAPI(value)
+              setSearchResults(results)
+            } else {
+              setSearchResults([])
+            }
+          },
         }}
         children={(field) => (
           <div>
@@ -197,15 +199,17 @@ function SearchFormWithClear() {
     >
       <form.Field
         name="query"
-        onChangeAsyncDebounceMs={300}
-        onChangeAsync={async ({ value }) => {
-          setHasSearched(value.length >= 2)
-          if (value.length >= 2) {
-            const results = await searchAPI(value)
-            setSearchResults(results)
-          } else {
-            setSearchResults([])
-          }
+        listeners={{
+          onChangeDebounceMs: 300,
+          onChange: async ({ value }) => {
+            setHasSearched(value.length >= 2)
+            if (value.length >= 2) {
+              const results = await searchAPI(value)
+              setSearchResults(results)
+            } else {
+              setSearchResults([])
+            }
+          },
         }}
         children={(field) => (
           <div>
@@ -361,10 +365,12 @@ function AdvancedSearchForm() {
               ? 'Enter at least 2 characters'
               : undefined,
         }}
-        onChangeAsyncDebounceMs={400}
-        onChangeAsync={async ({ value }) => {
-          const formState = form.getFieldValue('category')
-          await performSearch(value, { category: formState })
+        listeners={{
+          onChangeDebounceMs: 400,
+          onChange: async ({ value }) => {
+            const category = form.getFieldValue('category')
+            await performSearch(value, { category })
+          },
         }}
         children={(field) => (
           <div>
@@ -441,7 +447,7 @@ export default AdvancedSearchForm
 
 ## Best Practices
 
-1. **Debounce Async Operations** - Use `onChangeAsyncDebounceMs` to prevent excessive API calls
+1. **Debounce Async Operations** - Use the field `listeners` with `onChangeDebounceMs` to prevent excessive API calls (use `validators.onChangeAsync` + `onChangeAsyncDebounceMs` only when the result is a validation error)
 2. **Show Loading States** - Display spinner or skeleton while fetching results
 3. **Clear Results on Reset** - Clear search state when input is cleared
 4. **Minimum Query Length** - Require 2+ characters before searching

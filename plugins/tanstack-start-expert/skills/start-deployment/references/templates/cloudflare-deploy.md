@@ -32,7 +32,7 @@ import viteReact from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [
     // The Cloudflare plugin runs the SSR build in the 'ssr' Vite environment.
-    // It MUST come before tanstackStart().
+    // It must come before tanstackStart().
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
     viteReact(),
@@ -93,6 +93,6 @@ pnpm run cf-typegen
 ## Notes
 
 - Set secrets with `wrangler secret put SESSION_SECRET` (or the dashboard) — never in the repo.
-- Read env/bindings PER REQUEST; Workers inject them at request time, so module-scope reads are `undefined`.
+- Read env/bindings per request; Workers inject them at request time, so module-scope reads are `undefined`.
 - Full reference example: `examples/react/start-basic-cloudflare` in the TanStack router repo.
 - Bump `compatibility_date` to a recent date and keep the `nodejs_compat` flag.

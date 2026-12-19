@@ -32,7 +32,7 @@ final class LogRoleChanges
     public function handleRoleAttached(RoleAttachedEvent $event): void
     {
         Log::info('Role assigned', [
-            'role' => $event->role->name,
+            'roles' => $event->rolesOrIds,
             'model_type' => get_class($event->model),
             'model_id' => $event->model->getKey(),
             'actor_id' => auth()->id(),
@@ -46,7 +46,7 @@ final class LogRoleChanges
     public function handleRoleDetached(RoleDetachedEvent $event): void
     {
         Log::info('Role removed', [
-            'role' => $event->role->name,
+            'roles' => $event->rolesOrIds,
             'model_type' => get_class($event->model),
             'model_id' => $event->model->getKey(),
             'actor_id' => auth()->id(),
@@ -80,7 +80,7 @@ final class LogPermissionChanges
     public function handlePermissionAttached(PermissionAttachedEvent $event): void
     {
         Log::info('Permission granted', [
-            'permission' => $event->permission->name,
+            'permissions' => $event->permissionsOrIds,
             'model_type' => get_class($event->model),
             'model_id' => $event->model->getKey(),
             'actor_id' => auth()->id(),
@@ -93,7 +93,7 @@ final class LogPermissionChanges
     public function handlePermissionDetached(PermissionDetachedEvent $event): void
     {
         Log::info('Permission revoked', [
-            'permission' => $event->permission->name,
+            'permissions' => $event->permissionsOrIds,
             'model_type' => get_class($event->model),
             'model_id' => $event->model->getKey(),
             'actor_id' => auth()->id(),
@@ -159,12 +159,16 @@ namespace App\Listeners;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Spatie\Permission\Events\RoleAttachedEvent;
+use Spatie\Permission\Models\Role;
 
 final class NotifySecurityTeam implements ShouldQueue
 {
     public function handle(RoleAttachedEvent $event): void
     {
-        if ($event->role->name === 'Super-Admin') {
+        // assignRole() fires the event with role ids, not names
+        $isSuperAdmin = Role::whereKey($event->rolesOrIds)->where('name', 'Super-Admin')->exists();
+
+        if ($isSuperAdmin) {
             // Send notification to security team
             // Notification::send(...);
         }

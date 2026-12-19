@@ -10,7 +10,7 @@ related: single-responsibility.md, dependency-inversion.md
 
 # Modular Architecture Patterns
 
-**MANDATORY:** All Java projects use `modules/[feature]/` structure. Flat `src/` prohibited.
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ## Project Structure
 
@@ -46,9 +46,9 @@ src/main/java/com/yourapp/
 
 Every file stays within `FUSE_SOLID_MAX_LINES`.
 
-## Import Rules (CRITICAL)
+## Import Rules (critical)
 
-### ✅ ALLOWED
+### ✅ Allowed
 ```java
 // Within feature module
 import com.yourapp.modules.product.services.ProductService;
@@ -62,7 +62,7 @@ import com.yourapp.modules.core.exceptions.DomainException;
 import org.springframework.stereotype.Service;
 ```
 
-### ❌ FORBIDDEN
+### ❌ Forbidden
 ```java
 // Cross-module concrete classes (breaks modularity)
 import com.yourapp.modules.order.services.OrderService;  // Use interface!
@@ -107,7 +107,7 @@ public class OrderService {
 
 ## Refactoring Checklist
 
-- [ ] All code in `modules/[feature]/`—no flat `src/`
+- [ ] New project: all code in `modules/[feature]/`
 - [ ] Controllers thin, no business logic
 - [ ] Every file within `FUSE_SOLID_MAX_LINES`
 - [ ] Interfaces small and focused, in `interfaces/` directory
@@ -115,4 +115,4 @@ public class OrderService {
 - [ ] Shared code in `modules/core/`
 - [ ] No cross-module concrete imports
 - [ ] No circular dependencies
-- [ ] Each file has ONE responsibility
+- [ ] Each file has one responsibility

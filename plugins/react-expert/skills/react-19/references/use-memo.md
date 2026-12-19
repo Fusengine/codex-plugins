@@ -18,7 +18,7 @@ related: use-callback.md, react-compiler.md
 const memoizedValue = useMemo(() => expensiveComputation(a, b), [a, b])
 ```
 
-**CRITICAL (React 19+)**: With **React Compiler**, manual `useMemo` is **mostly obsolete**.
+**Key point (React 19+)**: With **React Compiler**, manual `useMemo` is **mostly obsolete**.
 
 ---
 
@@ -39,13 +39,13 @@ Memoize values to avoid recomputation on every render.
 |----------|-----------|
 | Truly expensive computations | >100ms measured |
 | Stable references for React.memo | Only if child is memoized |
-| Large array filter/sort | >5000 items AND profiled as slow |
+| Large array filter/sort | >5000 items and profiled as slow |
 
 **Rule**: Profile first. If computation takes <50ms, skip `useMemo`.
 
 ---
 
-## When NOT to Use (Most Cases)
+## When Not to Use (Most Cases)
 
 | Anti-Pattern | Why | Solution |
 |--------------|-----|----------|

@@ -32,7 +32,7 @@ Rust has three first-class test kinds with different visibility and different ru
 | Testing a private helper or invariant | Unit test in `#[cfg(test)]` |
 | Verifying the crate's public contract | Integration test in `tests/` |
 | Proving a doc example still compiles | Doc-test (no extra file) |
-| Shared setup across integration files | `tests/common/mod.rs` (a `mod.rs` subdir is NOT itself a test crate) |
+| Shared setup across integration files | `tests/common/mod.rs` (a `mod.rs` subdir is not itself a test crate) |
 
 ---
 
@@ -41,8 +41,8 @@ Rust has three first-class test kinds with different visibility and different ru
 `cargo-nextest` is a faster, parallel test runner, but it **does not build or run doc-tests** — this is a documented limitation, not a bug. A green `cargo nextest run` therefore says nothing about your `///` examples.
 
 ```bash
-cargo nextest run --all-features   # unit + integration ONLY
-cargo test --doc                   # doc-tests — REQUIRED as a second step
+cargo nextest run --all-features   # unit + integration only
+cargo test --doc                   # doc-tests — required as a second step
 ```
 
 Treat these two commands as a single indivisible gate. In CI, run both; never drop `cargo test --doc` because "nextest already passed."
@@ -82,12 +82,12 @@ Does the test need private items?
 
 ## Best Practices
 
-### DO
+### Do
 - Pair `cargo nextest run` with `cargo test --doc` in every gate
 - Keep integration tests black-box (public API only)
 - Put shared fixtures in `tests/common/mod.rs`
 
-### DON'T
+### Don't
 - Rely on nextest for doc-test coverage
 - Reach into private items from `tests/` (it will not compile)
 - Ship test helpers in the crate (guard with `#[cfg(test)]`)

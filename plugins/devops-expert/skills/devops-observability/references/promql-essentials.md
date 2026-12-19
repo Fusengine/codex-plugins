@@ -32,7 +32,7 @@
 histogram_quantile(0.95, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))
 ```
 
-`le` MUST stay in the `by` clause; without it the result is wrong or empty. Accuracy is bounded by bucket boundaries: the quantile is interpolated inside a bucket, so put boundaries around your SLO threshold. Quantiles cannot be averaged or summed across instances: aggregate buckets, then compute the quantile.
+`le` must stay in the `by` clause; without it the result is wrong or empty. Accuracy is bounded by bucket boundaries: the quantile is interpolated inside a bucket, so put boundaries around your SLO threshold. Quantiles cannot be averaged or summed across instances: aggregate buckets, then compute the quantile.
 
 **Native histogram** (opt-in, `scrape_native_histograms: true`, see [prometheus-config.md](prometheus-config.md)): no `le`, no `_bucket`:
 
@@ -53,7 +53,7 @@ histogram_avg(rate(http_request_duration_seconds[5m]))
 5. Grafana `$__rate_interval` is the right range variable for `rate` in dashboards; a fixed `[5m]` ignores the dashboard's resolution.
 6. `offset` and `@` modifiers apply to the selector, not to the whole expression.
 7. Staleness: a series stops being returned 5 minutes after its last sample by default lookback; `last_over_time(x[1h])` bridges gaps deliberately.
-8. Unquoted UTF-8 metric names need `--enable-feature=promql-unquoted-utf8-names`; otherwise quote them: `{"http.server.duration"}`.
+8. Unquoted UTF-8 metric names: Prometheus 3.17 and later accept unquoted Unicode and dotted names by default (`--enable-feature=promql-unquoted-utf8-names` then only switches printing to the unquoted form; https://github.com/prometheus/prometheus/releases/tag/v3.17.0); on 3.16 and earlier the flag is required for the unquoted form. Quote them to work on every version: `{"http.server.duration"}`.
 
 ## Sources (read 2026-11-10)
 

@@ -12,7 +12,7 @@ related: interface-segregation.md, dependency-inversion.md
 
 ## Definition
 
-Implementations must honor the contract. Services work with ANY implementation.
+Implementations must honor the contract. Services work with any implementation.
 
 ---
 
@@ -47,7 +47,7 @@ class PostRepository
 end
 ```
 
-**Service works with ANY repository:**
+**Service works with any repository:**
 ```ruby
 class GenericService
   def initialize(repo)
@@ -93,7 +93,7 @@ end
 
 ## LSP Violation Examples
 
-**WRONG: Missing method**
+**Wrong: Missing method**
 ```ruby
 class InvalidRepository
   # Missing methods from contract
@@ -105,7 +105,7 @@ service = GenericService.new(InvalidRepository.new)
 service.find_record(1)  # CRASH: undefined method `find'
 ```
 
-**WRONG: Different return type**
+**Wrong: Different return type**
 ```ruby
 class BadProcessor
   def process(amount:)
@@ -114,7 +114,7 @@ class BadProcessor
 end
 ```
 
-**WRONG: Different error behavior**
+**Wrong: Different error behavior**
 ```ruby
 class BadFinder
   def find(id)

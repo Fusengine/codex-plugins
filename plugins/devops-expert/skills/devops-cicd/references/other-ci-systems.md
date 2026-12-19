@@ -11,14 +11,14 @@ related: github-actions-workflows.md, gitlab-ci.md, pipeline-design.md
 
 **Load when:** the CI is not GitHub Actions or GitLab CI. This file does not teach the products; it says what they are, where the docs are, and which rules from the sibling references still apply. Read the official docs for the installed version before writing config.
 
-## Versions (checked 2026-11-10)
+## Versions (checked 2026-12-12)
 
 | System | Version | Source |
 |--------|---------|--------|
-| Jenkins | 2.590 weekly, 2.580.2 LTS (LTS baseline every 12 weeks, stable updates every 4) | https://www.jenkins.io/download/ |
-| Forgejo | v17.0.1 latest, v15.0.11 LTS | https://forgejo.org/docs/latest/ (nav header) |
-| Forgejo Runner | v17.0.1 tag (Codeberg releases API, 2026-10-26) | https://codeberg.org/forgejo/runner |
-| Woodpecker CI | v3.20.1 (GitHub release 2026-10-29); docs 3.20.x | https://woodpecker-ci.org/docs/intro |
+| Jenkins | 2.594 weekly, 2.580.3 LTS (LTS baseline every 12 weeks, stable updates every 4) | https://www.jenkins.io/download/ , https://updates.jenkins.io/current/latestCore.txt |
+| Forgejo | v17.0.3 latest, v15.0.13 LTS (2026-12-10) | https://codeberg.org/forgejo/forgejo/releases , https://endoflife.date/forgejo |
+| Forgejo Runner | v13.3.0 (2026-12-01; v12.13.3 on the previous line). The runner has its own numbering, not the Forgejo server's | https://code.forgejo.org/forgejo/runner/releases |
+| Woodpecker CI | v3.21.0 (GitHub release 2026-11-25); docs read at 3.20.x | https://woodpecker-ci.org/docs/intro |
 
 ## Jenkins
 

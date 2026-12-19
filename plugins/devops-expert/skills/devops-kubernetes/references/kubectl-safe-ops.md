@@ -1,7 +1,7 @@
 ---
 name: kubectl-safe-ops
 description: Safe kubectl operation - explicit context and namespace, diff and server dry-run, and the exact effect of destructive verbs
-when-to-use: Before ANY mutating kubectl command, and whenever delete, drain, scale to zero, rollout undo or --force is considered
+when-to-use: Before any mutating kubectl command, and whenever delete, drain, scale to zero, rollout undo or --force is considered
 keywords: kubectl, context, namespace, diff, dry-run=server, server-side apply, delete, drain, cordon, scale, rollout undo, force
 priority: critical
 related: troubleshooting-playbook.md, workloads-scheduling.md, storage-csi.md

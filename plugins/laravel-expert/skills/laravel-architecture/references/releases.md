@@ -23,7 +23,7 @@ Laravel follows semantic versioning with annual major releases. Choose versions 
 | **Minor** (13.1) | Weekly | No |
 | **Patch** (13.0.1) | As needed | No |
 
-**Constraint**: Always use `^13.0` in `composer.json` (not `13.*`). Current stable: **13.40** (Nov 2026).
+**Constraint**: Always use a caret constraint in `composer.json` (not `13.*`), and raise its floor to the patched minimum: `^13.46` (Laravel 12: `^12.77`). Current stable: **13.46** (Dec 2026); see [security-minimums.md](../../laravel-upgrade-v13/references/security-minimums.md).
 
 ---
 
@@ -41,7 +41,7 @@ Laravel follows semantic versioning with annual major releases. Choose versions 
 | Version | PHP | Release | Bug Fixes | Security |
 |---------|-----|---------|-----------|----------|
 | **12** | 8.2 - 8.5 | Feb 24, 2025 | Aug 13, 2026 | Feb 24, 2027 |
-| **13** | 8.3 - 8.5 | Mar 17, 2026 | Q3 2027 | Mar 17, 2028 |
+| **13** | 8.3 - 8.6 | Mar 17, 2026 | Q3 2027 | Mar 17, 2028 |
 
 **Recommendation**: Use Laravel 13 for new projects (current stable).
 
@@ -86,9 +86,11 @@ Current version supported?
 | 10 | 8.1 | 8.3 |
 | 11 | 8.2 | 8.4 |
 | 12 | 8.2 | 8.5 |
-| 13 | 8.3 | 8.5 |
+| 13 | 8.3 | 8.6 |
 
-**Tip**: Target PHP 8.5 (current stable) for best performance and features — some L13 features (e.g. `#[BindWhen]`) require it.
+Source: [Laravel 13 support policy](https://laravel.com/docs/13.x/releases#support-policy). PHP 8.6 is supported by Laravel 13 only (not 12).
+
+**Tip**: Target PHP 8.5 or newer for best performance and features — some L13 features (e.g. `#[BindWhen]`) require 8.5.
 
 ---
 

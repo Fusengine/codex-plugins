@@ -191,7 +191,7 @@ export function validateEmailInput(
     return {
       isValid: false,
       errors: error instanceof z.ZodError
-        ? error.errors.map(e => e.message)
+        ? error.issues.map(e => e.message)
         : ['Invalid email format']
     };
   }

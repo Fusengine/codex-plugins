@@ -14,33 +14,31 @@ related: localization.md
 ### Basic Translation
 
 ```blade
-{{ __('messages.welcome') }}
-@lang('messages.welcome')
+{{ __('profile.title') }}
+@lang('profile.title')
 ```
 
 ### With Replacements
 
 ```blade
-{{ __('Hello :name', ['name' => $user->name]) }}
+{{ __('profile.hello', ['name' => $user->name]) }}
 ```
 
 ### Pluralization
 
 ```blade
-{{ trans_choice('messages.apples', $count) }}
+{{ trans_choice('orders.items', $count) }}
 ```
 
 ## JSON Translations
 
-```blade
-{{ __('Welcome to our application') }}
-```
-
-Looks up key in `lang/{locale}.json`.
+The keys above live in the module's JSON files (`Resources/lang/<lang>.json`, see
+[modules.md](modules.md)). Do not use the English sentence as the key
+(`__('Welcome to our application')`): that puts visible text in the view.
 
 ## Best Practices
 
 1. **Use `@lang`** for readability in templates
-2. **Extract strings early** - Avoid hardcoded text
-3. **Group by feature** - `auth.login.title`, `auth.login.button`
+2. **Extract strings early** - No visible text in a view
+3. **Prefix keys by module** - `orders.title`, `profile.hello`
 4. **Never concatenate** - Use `:placeholder` replacements

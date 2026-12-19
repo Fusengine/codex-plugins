@@ -53,8 +53,8 @@ final class BlogServiceProvider extends ServiceProvider
         // Load module migrations
         $this->loadModuleMigrations();
 
-        // Load module translations (if needed)
-        // $this->loadModuleTranslations();
+        // Load the module's JSON translations: Resources/lang/<lang>.json (the module root is two folders up)
+        $this->loadJsonTranslationsFrom(__DIR__.'/../../Resources/lang');
     }
 }
 ```

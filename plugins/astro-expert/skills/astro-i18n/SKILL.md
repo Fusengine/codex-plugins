@@ -11,9 +11,9 @@ Also covers translating Content Collections per locale and adding `hreflang` alt
 
 # Astro i18n
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing routing, content collections, and locale files
 2. **research-expert** - Verify latest Astro i18n docs via Context7/Exa
@@ -51,6 +51,7 @@ Astro's built-in i18n system provides:
 
 | Topic | Reference | When to Consult |
 |-------|-----------|-----------------|
+| Translations (JSON per module) | [translations.md](references/translations.md) | Any visible UI text |
 | Routing config | [routing-config.md](references/routing-config.md) | Setup and config options |
 | Strategies | [strategies.md](references/strategies.md) | prefix-always vs prefix-other-locales |
 | Helper functions | [helper-functions.md](references/helper-functions.md) | getRelativeLocaleUrl and all helpers |
@@ -75,11 +76,13 @@ Astro's built-in i18n system provides:
 3. **Content Collections per locale** — organize translated content in `src/content/[type]/[locale]/`
 4. **Sitemap hreflang** — always configure `@astrojs/sitemap` with `i18n` option for SEO
 5. **Fallback locales** — configure `fallback` to prevent 404s for missing translations
+6. **UI text in JSON** — one `<lang>.json` per language in each module (`src/modules/[feature]/src/i18n/`), shared text in `src/i18n/`; never a `.ts` catalogue (`references/translations.md`)
 
 ---
 
 ## Forbidden
 
+- Hardcoding visible text or a translation object in the code
 - Hardcoding locale strings in URL paths
 - Parsing the URL manually to detect locale (use `Astro.currentLocale`)
 - Skipping hreflang configuration for SEO-sensitive sites

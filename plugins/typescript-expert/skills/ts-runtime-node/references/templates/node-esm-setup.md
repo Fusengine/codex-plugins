@@ -25,7 +25,7 @@ tests with `node:test`. No bundler, no `ts-node`.
     "test:watch": "node --test --watch"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "@types/node": "^26.0.0"
   }
 }
@@ -107,7 +107,7 @@ test("greet shouts when asked", () => {
 ## Run it
 
 ```bash
-npm run typecheck   # real type safety (stripping does NOT type-check)
+npm run typecheck   # real type safety (stripping does not type-check)
 npm start           # node src/index.ts  → HELLO, NODE 24!
 npm test            # node --test
 ```

@@ -49,7 +49,7 @@ Facades extend `Illuminate\Support\Facades\Facade` and define a `getFacadeAccess
 | Aspect | Facades | DI |
 |--------|---------|-----|
 | Syntax | `Cache::get()` | `$this->cache->get()` |
-| Testing | Fake with `Cache::fake()` | Mock in constructor |
+| Testing | `Mail::fake()` (where a fake exists) or `Cache::shouldReceive()` | Mock in constructor |
 | Discoverability | IDE needs helper | Clear dependencies |
 | Coupling | Implicit | Explicit |
 
@@ -86,10 +86,10 @@ class Payment extends Facade
 ## Testing with Facades
 
 ```php
-// Fake the facade
-Cache::fake();
+// Fake the facade (Bus, Event, Exceptions, Http, Mail, Notification, Process, Queue and Storage have fake())
+Mail::fake();
 
-// Assert interactions
+// Facades without fake() are mocked with shouldReceive()
 Cache::shouldReceive('get')
     ->once()
     ->with('key')

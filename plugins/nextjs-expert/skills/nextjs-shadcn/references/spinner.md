@@ -271,6 +271,7 @@ interface SpinnerProps extends React.SVGAttributes<SVGSVGElement> {}
 Control spinner appearance with Tailwind:
 
 ```tsx
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 {/* Size variants */}
 <Spinner className="h-4 w-4" />    {/* Small */}
 <Spinner className="h-6 w-6" />    {/* Medium */}
@@ -290,6 +291,7 @@ Control spinner appearance with Tailwind:
 Spinner uses built-in CSS animation. For custom animation:
 
 ```tsx
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 <Spinner className="animate-pulse" />
 <Spinner className="animate-bounce" />
 ```

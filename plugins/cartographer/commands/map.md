@@ -21,7 +21,7 @@ Refresh the cartography and optionally enrich descriptions.
    - "Do you also want to enrich the **plugins** map (~/.codex/plugins/.../fusengine-plugins/.cartographer/)?"
 2. **Read** the relevant map(s):
    - Project: `.cartographer/project/index.md`
-   - Plugins: `${PLUGIN_ROOT}/../.cartographer/index.md`
+   - Plugins: the path given after `Plugin skills map:` in the SessionStart context
 3. **Display** the map with plugin count, agents, skills summary
 4. If `--enrich` or user confirms: launch the cartographer agent to replace truncated descriptions with full frontmatter descriptions on the selected scope(s)
 

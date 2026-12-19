@@ -46,7 +46,7 @@ php artisan config:clear
 php artisan route:clear
 php artisan view:clear
 
-# IMPORTANT: Reset permission cache
+# Important: Reset permission cache
 echo "Resetting permission cache..."
 php artisan permission:cache-reset
 

@@ -49,7 +49,7 @@ export function readSessionToken(): string | null {
   const header = getRequestHeader('cookie')
   if (!header) return null
   for (const part of header.split(/;\s*/)) {
-    // Split only on the FIRST '=' — signed/base64 values often contain '='.
+    // Split only on the first '=' — signed/base64 values often contain '='.
     const eq = part.indexOf('=')
     if (eq === -1) continue
     if (part.slice(0, eq) === SESSION_COOKIE) return part.slice(eq + 1)
@@ -75,7 +75,7 @@ const csrfMiddleware = createMiddleware().server(async ({ next }) => {
   const request = getRequest()
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     const origin = request.headers.get('origin')
-    // Compare the FULL origin (scheme + host + port).
+    // Compare the full origin (scheme + host + port).
     if (!origin || new URL(origin).origin !== process.env.APP_ORIGIN) {
       throw new Error('Origin check failed')
     }
@@ -152,5 +152,5 @@ export const login = createServerFn({ method: 'POST' })
 ## Notes
 
 - Attach `csrfMiddleware` in `src/start.ts` so it runs on every non-GET request, including server routes and SSR.
-- If you do NOT define `src/start.ts`, Start auto-installs its `createCsrfMiddleware()` for server functions.
+- If you do not define `src/start.ts`, Start auto-installs its `createCsrfMiddleware()` for server functions.
 - `DUMMY_PASSWORD_HASH` is computed once at startup with the same algorithm/cost as real hashes, so the missing-user branch costs the same time as wrong-password.

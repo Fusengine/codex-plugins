@@ -87,7 +87,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions'
 
 const getBuildData = createServerFn({ method: 'GET' })
-  .middleware([staticFunctionMiddleware]) // LAST in the chain
+  .middleware([staticFunctionMiddleware]) // Last in the chain
   .handler(async () => 'Hello, world!')
 ```
 
@@ -95,12 +95,12 @@ const getBuildData = createServerFn({ method: 'GET' })
 
 ## Best Practices
 
-### DO
+### Do
 - Put logging/observability in `requestMiddleware`
 - Re-add `createCsrfMiddleware()` when you own `src/start.ts`
 - Keep `staticFunctionMiddleware` last
 
-### DON'T
+### Don't
 - Assume CSRF is auto-installed once `src/start.ts` exists
 - Chain anything after `staticFunctionMiddleware`
 

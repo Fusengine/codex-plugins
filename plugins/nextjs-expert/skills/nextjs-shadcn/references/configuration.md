@@ -42,7 +42,7 @@ Place at project root. Base UI project (the default since July 2026):
 }
 ```
 
-For Radix use `"style": "radix-nova"`; for React Aria `"style": "aria-nova"` (the suffix is the
+For Radix use `"style": "radix-nova"`; for React Aria `"style": "aria-nova"`; for UI SDK (beta) `"style": "ui-sdk-nova"` (the suffix is the
 visual style picked at init: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`).
 Projects created before CLI v4 have `"new-york"` (Radix); `"default"` is deprecated.
 
@@ -50,7 +50,7 @@ Projects created before CLI v4 have `"new-york"` (Radix); `"default"` is depreca
 
 | Field | Value | Notes |
 |-------|-------|-------|
-| `style` | `base-*` \| `radix-*` \| `aria-*` \| `new-york` | Encodes the base + visual style. **Cannot be changed after init** |
+| `style` | `base-*` \| `radix-*` \| `aria-*` \| `ui-sdk-*` \| `new-york` | Encodes the base + visual style. **Cannot be changed after init** |
 | `rsc` | `true` | CLI adds `"use client"` to client components automatically |
 | `tsx` | `true` | `false` generates `.jsx` |
 | `tailwind.config` | `""` | **Leave empty for Tailwind v4** (CSS-first config) |
@@ -248,12 +248,14 @@ Mode toggle: [theming.md](theming.md).
 
 `init --rtl` (new) or `migrate rtl` (existing) sets `"rtl": true`. Then render
 `<html lang="ar" dir="rtl">` and wrap `{children}` in
-`<DirectionProvider direction="rtl">` from the `direction` component.
+`<DirectionProvider direction="rtl">` from the `direction` component. UI SDK projects have no
+`direction` component (`ui-sdk-nova/direction.json` returns 404) and no provider: components read
+`dir="rtl"` from `<html>`.
 
 ## Verification Checklist
 
 - [ ] `components.json` validates against `https://ui.shadcn.com/schema.json`
-- [ ] `style` prefix matches the installed primitive (`@base-ui/react` ↔ `base-*`, `radix-ui` ↔ `radix-*`)
+- [ ] `style` prefix matches the installed primitive (`@base-ui/react` ↔ `base-*`, `radix-ui` ↔ `radix-*`, `@ui-sdk/react` ↔ `ui-sdk-*`)
 - [ ] `tailwind.config` is `""` and `tailwind.css` points to `app/globals.css`
 - [ ] Aliases point to `@/modules/cores/...` and resolve through `tsconfig` paths
 - [ ] `globals.css` imports `tailwindcss` and `shadcn/tailwind.css`, defines `@theme inline`

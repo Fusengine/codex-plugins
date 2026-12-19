@@ -21,7 +21,7 @@ Load to understand the file tree and the role of each wiring file.
 │   │   ├── __root.tsx       # Document shell (required)
 │   │   └── index.tsx        # First page route
 │   ├── router.tsx           # getRouter() factory (required)
-│   ├── routeTree.gen.ts     # GENERATED — do not edit
+│   ├── routeTree.gen.ts     # generated — do not edit
 │   └── env.d.ts             # Env var typings (optional but recommended)
 ├── vite.config.ts           # or rsbuild.config.ts
 ├── package.json
@@ -113,6 +113,7 @@ Add/rename files under `src/routes/` and the plugin regenerates it on dev/build.
 ## A Route File
 
 ```tsx
+// fragment: typed against the generated src/routeTree.gen.ts
 // src/routes/index.tsx
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'

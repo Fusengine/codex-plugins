@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
 // Without React Compiler
 import { memo, useCallback, useMemo } from 'react'
 
-const ExpensiveComponent = memo(function ExpensiveComponent({ data, onClick }) {
+const ExpensiveComponent = memo(function ExpensiveComponent({ data, onClick }: { data: { id: string }; onClick: (id: string) => void }) {
   const processed = useMemo(() => expensiveCalc(data), [data])
   const handler = useCallback(() => onClick(data.id), [onClick, data.id])
 

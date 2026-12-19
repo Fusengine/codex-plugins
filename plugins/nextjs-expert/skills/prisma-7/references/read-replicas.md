@@ -12,7 +12,7 @@ related: connection-pooling.md, deployment.md
 
 ## Configuration
 
-Replicas are NOT declared in the schema. The schema keeps a single URL-less datasource (the CLI URL lives in `prisma.config.ts`); replicas are wired at runtime with the `@prisma/extension-read-replicas` extension (v0.5+, requires `@prisma/client` ^7), one `PrismaClient` + driver adapter per database:
+Replicas are not declared in the schema. The schema keeps a single URL-less datasource (the CLI URL lives in `prisma.config.ts`); replicas are wired at runtime with the `@prisma/extension-read-replicas` extension (v0.5+, requires `@prisma/client` ^7), one `PrismaClient` + driver adapter per database:
 
 ```prisma
 // prisma/schema.prisma

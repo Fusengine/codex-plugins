@@ -4,24 +4,34 @@ description: Use when building UI components in Next.js App Router with shadcn/u
 ---
 
 <objective>
-Builds UI components for Next.js App Router with shadcn/ui (CLI 4.23.0) and Tailwind CSS v4 on whichever component base the project uses — Base UI (default for new projects since July 2026), Radix UI (unified `radix-ui` package, fully supported) or React Aria (added July 2026): forms (Field/FieldLabel/FieldError pattern with TanStack Form, never React Hook Form), overlays (Dialog, Sheet, Drawer, Popover, Tooltip), feedback (Alert, Toast on Base UI / Sonner on Radix and Aria, Progress, Skeleton), data display (Table, Badge, Calendar, Chart), and navigation (Sidebar, Command, DropdownMenu).
+Builds UI components for Next.js App Router with shadcn/ui (CLI 4.24.1) and Tailwind CSS v4 on whichever component base the project uses — Base UI (default for new projects since July 2026), Radix UI (unified `radix-ui` package, fully supported), React Aria (added July 2026) or UI SDK (beta, added December 2026): forms (Field/FieldLabel/FieldError pattern with TanStack Form, never React Hook Form), overlays (Dialog, Sheet, Drawer, Popover, Tooltip), feedback (Alert, Toast on Base UI / Sonner on Radix and Aria / own `toast` on UI SDK, Progress, Skeleton), data display (Table, Badge, Calendar, Chart), and navigation (Sidebar, Command, DropdownMenu).
 
 Requires detecting the base from `components.json` before writing any component code, installing components via `bunx --bun shadcn@latest add` (never hand-written) to `@/modules/cores/shadcn/components/ui/`, and covers MCP registry tools (`mcp__shadcn__*`) for discovering components before implementing. This is the Next.js App Router variant of shadcn/ui — for a plain React/Vite app see react-shadcn instead.
 </objective>
 
 # shadcn/ui for Next.js
 
-Accessible, copy-in components on Base UI, Radix UI or React Aria primitives, styled with Tailwind CSS v4.
+Accessible, copy-in components on Base UI, Radix UI, React Aria or UI SDK primitives, styled with Tailwind CSS v4.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing components and patterns
 2. **research-expert** - Verify latest shadcn/ui docs via Context7/Exa
 3. **mcp__shadcn__*** - Search registry for component availability
 
 After implementation, run **sniper** for validation.
+
+## Versions
+
+Pinned versions:
+
+```yaml
+shadcn-ui: 4.24.1
+nextjs: 16
+tailwindcss: 4
+```
 
 ---
 
@@ -41,7 +51,7 @@ After implementation, run **sniper** for validation.
 | Feature | Benefit |
 |---------|---------|
 | Copy/paste model | Components copied to your project, full ownership |
-| Choice of base | Base UI (default), Radix UI or React Aria — same component names |
+| Choice of base | Base UI (default), Radix UI, React Aria or UI SDK (beta) — same component names |
 | Tailwind CSS v4 styling | CSS-first theme (`@theme inline`, OKLCH tokens) |
 | TanStack Form ready | Field + FieldError accept Standard Schema issues |
 | Server Components | `"rsc": true` — CLI adds `"use client"` only where needed |
@@ -51,11 +61,11 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **Detect the base first** - Read `components.json` `style`: `base-*` = Base UI, `radix-*` / `new-york` = Radix, `aria-*` = React Aria. Never mix bases in one component
-2. **New projects default to Base UI** - `init` picks Base UI unless `-b radix` / `-b aria` is passed
-3. **Composition follows the base** - Base UI uses `render={<Button />}`; Radix uses `asChild`. Reference examples marked Radix must be translated on Base UI projects
-4. **NEVER create components manually** - Always install with `bunx --bun shadcn@latest add` (the registry serves the variant for the project's base)
-5. **TanStack Form only** - NOT React Hook Form; wire errors with `data-invalid` on `Field` + `aria-invalid` on the control
+1. **Detect the base first** - Read `components.json` `style`: `base-*` = Base UI, `radix-*` / `new-york` = Radix, `aria-*` = React Aria, `ui-sdk-*` = UI SDK (beta). Never mix bases in one component
+2. **New projects default to Base UI** - `init` picks Base UI unless `-b radix` / `-b aria` / `-b ui-sdk` is passed
+3. **Composition follows the base** - Base UI and UI SDK use `render={<Button />}`; Radix uses `asChild`. Reference examples marked Radix must be translated on Base UI and UI SDK projects
+4. **Never create components manually** - Always install with `bunx --bun shadcn@latest add` (the registry serves the variant for the project's base)
+5. **TanStack Form only** - not React Hook Form; wire errors with `data-invalid` on `Field` + `aria-invalid` on the control
 6. **SOLID paths** - Components at `@/modules/cores/shadcn/components/ui/`
 
 ---
@@ -77,13 +87,15 @@ After implementation, run **sniper** for validation.
 Shared across bases: component names, `showCloseButton` on `DialogContent`/`SheetContent`,
 the `Field` family, theme tokens.
 
+UI SDK (beta, CLI 4.24.0, 2026-12-03; sources: https://github.com/shadcn-ui/ui/releases/tag/shadcn%404.24.0, https://github.com/shadcn-ui/ui/pull/12942) follows the Base UI column with these differences: package `@ui-sdk/react`, `render` without `nativeButton`, no providers or portals (popups render in place), `placeholder` on `Select`, array `Slider` value, `checked="indeterminate"`, its own Calendar (ISO date strings via `value` / `onValueChange`, not react-day-picker), empty-string boolean data attributes (style them `data-[selected]:`), own `toast` component (`Toaster` + `toast()`, no Sonner), `@layer ui-sdk;` as the first line of `app/globals.css`, `shadcn docs` links to ui-sdk.dev, and blocks (`login-01`, `sidebar-07`) are not served yet. Full list of differences: https://raw.githubusercontent.com/shadcn-ui/ui/main/skills/shadcn/rules/ui-sdk.md (also installed with the project under `node_modules/@ui-sdk/react/docs/`).
+
 ---
 
 ## Architecture
 
 ### Component Foundation
 
-- **Primitives** - Base UI / Radix UI / React Aria (per `components.json`)
+- **Primitives** - Base UI / Radix UI / React Aria / UI SDK (per `components.json`)
 - **Tailwind CSS v4** - CSS-first config: `@import "tailwindcss"`, `@import "shadcn/tailwind.css"`, `@custom-variant dark`, `@theme inline`
 - **class-variance-authority** - Variant management for component styles
 - **`cn` package** - Registry components `import { cn } from "cn"` (Sept 2026, drop-in for `twMerge(clsx(...))`); `lib/utils.ts` re-exports it; migrate old projects with `shadcn migrate cn`
@@ -105,7 +117,7 @@ Add the shadcn server to `~/.codex/config.toml` (`[mcp_servers.shadcn]` — the 
 - `mcp__shadcn__get_item_examples_from_registries` - Get usage examples
 - `mcp__shadcn__get_add_command_for_items` - Get installation commands
 
-CLI helpers for agents: `shadcn info` (framework, base, installed components) and `shadcn docs <component> -b <base|radix|aria>`.
+CLI helpers for agents: `shadcn info` (framework, base, installed components) and `shadcn docs <component> -b <base|radix|aria|ui-sdk>`.
 
 See [installation.md](references/installation.md) for complete setup.
 
@@ -118,7 +130,7 @@ See [installation.md](references/installation.md) for complete setup.
 | Setup | Init, configuration, theming, icons | [installation.md](references/installation.md) |
 | Forms | Button, Input, Field, Select, Checkbox, Switch, Slider | [field-patterns.md](references/field-patterns.md) |
 | Overlay | Dialog, Sheet, Drawer, Popover, Tooltip, HoverCard | [dialog.md](references/dialog.md) |
-| Feedback | Alert, Toast (Base UI) / Sonner (Radix, Aria), Progress, Skeleton, Spinner | [toast.md](references/toast.md) |
+| Feedback | Alert, Toast (Base UI) / Sonner (Radix, Aria) / own `toast` (UI SDK), Progress, Skeleton, Spinner | [toast.md](references/toast.md) |
 | Data Display | Table, Badge, Avatar, Calendar, Chart, Carousel | [table.md](references/table.md) |
 | Navigation | Breadcrumb, DropdownMenu, Command, Sidebar, Tabs | [sidebar.md](references/sidebar.md) |
 | Layout | Card, Accordion, Separator, ScrollArea, Resizable | [card.md](references/card.md) |
@@ -132,7 +144,7 @@ differences at the top.
 
 1. **Field components** - `Field` + `FieldLabel` + `FieldError errors={field.state.meta.errors}`
 2. **Server Components default** - Add `"use client"` only when interactivity is needed; forms can also use Server Actions + `useActionState` with the same `Field` pattern
-3. **Toasts per base** - Base UI Toast on Base UI; Sonner on Radix/Aria (the Radix Toast is deprecated)
+3. **Toasts per base** - Base UI Toast on Base UI; Sonner on Radix/Aria (the Radix Toast is deprecated); own `toast` component on UI SDK
 4. **MCP tools first** - Use `mcp__shadcn__*` to explore before implementing
 5. **Theming via CSS variables** - OKLCH tokens in `app/globals.css` `:root` / `.dark`, exposed with `@theme inline`
 6. **Accessibility** - Rely on the primitives' keyboard navigation and ARIA; keep `aria-invalid` on invalid controls

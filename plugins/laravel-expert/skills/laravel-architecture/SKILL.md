@@ -15,9 +15,9 @@ logging, error handling, and package authoring).
 
 # Laravel Architecture Patterns
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify Laravel patterns via Context7
@@ -44,7 +44,7 @@ Laravel architecture focuses on clean separation of concerns, dependency injecti
 ## Critical Rules
 
 1. **Thin controllers** - Delegate business logic to services
-2. **Interfaces in app/Contracts/** - Never alongside implementations
+2. **Interfaces in `app/Contracts/`** (with modules: `FuseCore/[Module]/App/Contracts/`) - Never alongside implementations
 3. **DI over facades** - Constructor injection for testability
 4. **Files within `FUSE_SOLID_MAX_LINES`** - Split larger files per SOLID
 5. **Environment separation** - .env never committed
@@ -226,9 +226,9 @@ $config = config('app.name');
 
 ### Updated stack
 - **Symfony 7.4 and 8.0** supported side by side (HttpFoundation, Console, Mailer)
-- **PHP 8.3 minimum** (8.2 dropped)
+- **PHP 8.3 minimum** (8.2 dropped); PHP 8.3 to 8.6 supported
 - **pda/pheanstalk 7.x / 8.x** required for the Beanstalk driver (5.x dropped)
-- Current stable version: **13.40** (November 2026)
+- Current stable version: **13.46** (December 2026); use `^13.46` as the floor, since it contains the security fixes of 13.43 to 13.46 (see [[laravel-upgrade-v13]] `security-minimums.md`)
 
 ### Cache::touch() API
 New method to refresh the TTL without recomputing the value.
@@ -244,13 +244,17 @@ See [[laravel-queues]] for declarative routing per job class (`Queue::route(Proc
 ### Nested model boot → LogicException
 Laravel 13 throws a `LogicException` when a model is instantiated during its own boot (`new static()` inside the model's `boot()` or a trait's `boot*()`). Move that logic out of the boot cycle.
 
-### What's new in 13.x (13.1 → 13.40)
+### What's new in 13.x (13.1 → 13.46)
 - **`php artisan dev`** (13.16+): runs the server, `queue:listen`, Pail and Vite in a single terminal; customizable via `Illuminate\Foundation\DevCommands::artisan('horizon', 'horizon')` in `AppServiceProvider::boot()`, listed via `php artisan dev:list` (requires Node 22.13+)
 - **`#[BindWhen(Impl::class, static fn () => ...)]`** (13.22+): conditional binding declared on the interface — requires **PHP 8.5**
 - Enum (`UnitEnum`) support in most managers (`Cache::store()`, `Queue`, `Log`, `Mail`, `Auth::guard()`…) (13.3 → 13.7)
 - Guzzle 8 supported (13.26+)
 - Queue worker: `queue:work --memory` accepts percentages (13.35+); workers can flush sticky connections between jobs (13.36+); `JobProcessed` (13.34+) and `JobAttempted` (13.39+) events carry the job duration
 - `#[Table(key: false)]` (13.39+) disables the primary key on a model (see [[laravel-eloquent]])
+- 13.43+: `#[RetryFor(hours: 1)]` queue attribute and `releaseUsingBackoff()` (see [[laravel-queues]]); `Stringable::isBlank()` / `isNotBlank()`; `RawTemplate` for inline Blade components
+- 13.45+: peak memory usage on `JobAttempted`, duration on `MigrationEnded`
+- 13.46+: `Worker::reportUsing()`, `usingReadPdo()`, `PendingProcess::inheritStdio()`
+- **Security floor**: 13.43 to 13.46 close validation, IP-spoofing, `X-Forwarded-Prefix` and `where*` operator-injection advisories; the `email` rule rejects addresses over 254 characters from 13.43 (see [[laravel-upgrade-v13]] `security-minimums.md`)
 
 ## Migration Laravel 12 → 13
 

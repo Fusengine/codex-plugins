@@ -20,7 +20,7 @@ how to change that logic. There is no porting step from these snippets into this
 ```bash
 #!/bin/bash
 # Swift SOLID Validation
-# Protocols in Sources/Interfaces/
+# Protocols in Features/[Feature]/Protocols/ or Core/Protocols/
 
 set -e
 
@@ -53,8 +53,8 @@ fi
 
 # Check protocol location
 if grep -q "^protocol " "$FILE_PATH" 2>/dev/null; then
-    if [[ "$FILE_PATH" != *"Sources/Interfaces/"* ]] && [[ "$FILE_PATH" != *"Protocols/"* ]]; then
-        echo "ERROR: Protocols must be in Sources/Interfaces/"
+    if [[ "$FILE_PATH" != *"/Protocols/"* ]]; then
+        echo "ERROR: Protocols must be in Protocols/"
         exit 1
     fi
 fi

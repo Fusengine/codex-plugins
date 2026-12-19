@@ -145,20 +145,9 @@ First Load JS increased by: +3.9 kB (acceptable)
 
 ## PR Best Practices
 
-### Size Guidelines
+### Scope
 
-```text
-Small PRs (<400 lines changed):
-- Easier to review
-- Faster feedback
-- Lower risk
-
-For larger features, split into several mandates/PRs:
-- First: interfaces/types
-- Second: services
-- Third: components
-- Fourth: integration
-```
+One coherent, reviewable purpose per PR (`references/09-create-pr.md`, "Size Guidelines").
 
 ### Review-Friendly
 

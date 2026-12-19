@@ -29,7 +29,8 @@ all-features = true
 
 [advisories]
 # Fail on RustSec advisories, unmaintained and yanked crates.
-unmaintained = "workspace"
+# cargo-deny 0.22 defaults: unmaintained = "workspace", unsound = "workspace", yanked = "warn".
+unmaintained = "workspace"        # only direct dependencies of workspace crates; "all" also covers transitive ones
 yanked = "deny"
 ignore = []                       # add "RUSTSEC-XXXX-YYYY" with a reason when justified
 
@@ -77,8 +78,8 @@ repository = "https://example.com/org/repo"
 # Single source of truth for dependency versions.
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
-anyhow = "1"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros"] }   # >= 1.54.1 (1.54.0 is yanked)
+anyhow = "1.0.103"
 
 # Shared lint policy.
 [workspace.lints.rust]
@@ -112,7 +113,8 @@ workspace = true
 
 ## Notes
 
-- Version numbers above are illustrative — ALWAYS confirm the current release on crates.io or Context7 before committing; the ecosystem moves faster than any template.
+- Version numbers above are illustrative — always confirm the current release on crates.io or Context7 before committing; the ecosystem moves faster than any template. Security floors are listed in `rust-ecosystem-crates/references/crate-decision-map.md`.
+- With Cargo 1.100, add `[workspace.lints.cargo]` (for example `unused_dependencies = "deny"`) and `[lints] workspace = true` in every member; `missing_lints_inheritance` warns when a member forgets it.
 - `cargo deny check` runs every check with defaults if a section is omitted; the explicit config above documents intent.
 - `multiple-versions = "warn"` surfaces duplicate transitive versions without blocking; raise to `"deny"` once the graph is clean.
 - Members inherit version, edition, MSRV, license, and lints — change them once at the root.

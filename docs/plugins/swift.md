@@ -6,14 +6,14 @@ Expert Swift 6 and SwiftUI for all Apple platforms.
 
 | Agent | Description |
 |-------|-------------|
-| `swift-expert` | Complete Swift/SwiftUI development |
+| `swift-expert` | Complete Swift/SwiftUI development, with a build, test, sniper and HIG verification gate |
 
 ## Skills
 
 | Skill | Description |
 |-------|-------------|
 | `swiftui-core` | Views, navigation, SwiftData 27, WebView, App Intents, WidgetKit/ActivityKit, state, HIG |
-| `swift-core` | Swift Testing, Swift 6.2 concurrency defaults, architecture, i18n, performance, Xcode 27 agents |
+| `swift-core` | Swift Testing, Swift 6.2 concurrency defaults, Swift 6.4, architecture, i18n, performance, Xcode/OS 27 SDK changes (27.3 is an RC) |
 | `build-distribution` | Code signing, TestFlight, App Store, app icons, CI, 2027 deadlines (Developer ID G2, age ratings, SDK 27) |
 | `ios` | iPhone apps, simulator/device testing |
 | `ipados` | iPad apps, split views, multitasking, menu bar, toolbars |
@@ -25,7 +25,7 @@ Expert Swift 6 and SwiftUI for all Apple platforms.
 | `apple-frameworks` | Passkeys, MapKit, CloudKit, Core Data, TipKit, background tasks, App Attest, CarPlay, Chart3D |
 | `graphics-games` | Metal 4, MetalFX, GameKit, Game Controller, Game Porting Toolkit 4 |
 | `media-vision` | AVFoundation, Now Playing, PhotoKit, Vision, Speech, Core ML, Core Location |
-| `mcp-tools` | Xcode automation |
+| `mcp-tools` | XcodeBuildMCP, Apple Docs MCP, Xcode 27 agents and `xcrun mcpbridge` |
 | `solid-swift` | SOLID principles |
 
 ## MCP Servers
@@ -39,6 +39,6 @@ Expert Swift 6 and SwiftUI for all Apple platforms.
 ## SOLID Rules
 
 - Files respect `FUSE_SOLID_MAX_LINES` (the hook's ceiling; same ceiling for Views)
-- Protocols in `Protocols/`
+- Protocols in `Protocols/` (`Features/[Feature]/Protocols/` or `Core/Protocols/`)
 - `@MainActor` on ViewModels
 - Sendable compliance

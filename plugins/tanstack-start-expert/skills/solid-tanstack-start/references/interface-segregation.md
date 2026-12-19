@@ -24,7 +24,7 @@ Start pushes data across three seams; each deserves its own narrow type.
 export interface User {
   id: string
   email: string
-  passwordHash: string // NEVER crosses to the client
+  passwordHash: string // Never crosses to the client
   createdAt: string
 }
 
@@ -59,7 +59,7 @@ interface RouterContext {
 export const Route = createRootRouteWithContext<RouterContext>()({ /* ... */ })
 ```
 
-Do NOT stuff feature-specific data into `RouterContext`. Add per-route data via
+Do not stuff feature-specific data into `RouterContext`. Add per-route data via
 `beforeLoad` returning a focused object — Start merges it into that route's typed
 context without widening the global one.
 
@@ -86,6 +86,6 @@ export const getUser = createServerFn({ method: 'GET' })
 - [ ] Components import the view type, never the DB type.
 - [ ] `RouterContext` holds only app-global data.
 - [ ] Boundary types are plain serializable objects.
-- [ ] All in `src/interfaces/`, never inline in a route.
+- [ ] All in `src/modules/[feature]/src/interfaces/`, never inline in a route.
 
 Template: `templates/interface.md`.

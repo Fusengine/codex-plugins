@@ -34,7 +34,7 @@ pscale connection create [database] [branch] --output-format json
 ```typescript
 /**
  * PlanetScale Prisma schema configuration.
- * relationMode = "prisma" is REQUIRED for PlanetScale.
+ * relationMode = "prisma" is required for PlanetScale.
  * See `GeneratorConfig` and `ModelDefinition` in /plugins/nextjs-expert/skills/prisma-7/references/interfaces/schema.types.md
  * @module modules/database/src/schema
  */
@@ -72,7 +72,7 @@ type Post = {
 }
 ```
 
-**CRITICAL**: Always include `relationMode = "prisma"` in datasource for PlanetScale.
+**Critical**: Always include `relationMode = "prisma"` in datasource for PlanetScale.
 
 ---
 

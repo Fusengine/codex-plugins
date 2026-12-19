@@ -70,7 +70,7 @@ When Docker enables IP forwarding it sets the `filter` `FORWARD` policy to `DROP
 
 ## nftables backend (new in 29.0, still experimental)
 
-Status 2026-11-10: **experimental**; options and behaviour may change; overlay rules are not migrated, so it **cannot be used in Swarm mode** (https://docs.docker.com/engine/network/firewall-nftables/).
+Status 2026-12-12: **experimental**; options and behaviour may change; the nftables page still states that overlay rules are not migrated and that nftables cannot be enabled in Swarm mode (https://docs.docker.com/engine/network/firewall-nftables/, read 2026-12-12), while the 29.10.0 release notes say engines on the nftables backend can now join a Swarm (experimental, https://docs.docker.com/engine/release-notes/29/): treat Swarm on nftables as **not supported** until the page changes.
 
 - Enable: `"firewall-backend": "nftables"` in daemon.json (or `--firewall-backend=nftables`). Docker creates tables `ip docker-bridges` and `ip6 docker-bridges`: **do not edit them**.
 - Docker **does not enable IP forwarding** itself with nftables; startup fails if the default bridge needs it. Set `net.ipv4.ip_forward=1` and `net.ipv6.conf.all.forwarding=1` (sysctl.d) and block unwanted forwarding between non-Docker interfaces yourself, or use `"ip-forward": false` (some bridge features, including port forwarding, may then fail).

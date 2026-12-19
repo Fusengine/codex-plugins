@@ -41,8 +41,8 @@ Each modification risks breaking existing code.
 
 ### With OCP (Good)
 
-Add Stripe → Create `StripeAdapter` in `modules/payments/src/services/`
-Add PayPal → Create `PayPalAdapter` in `modules/payments/src/services/`
+Add Stripe → Create `StripeAdapter` in `modules/payments/src/adapters/`
+Add PayPal → Create `PayPalAdapter` in `modules/payments/src/adapters/`
 
 No modification to existing code.
 
@@ -70,10 +70,10 @@ modules/payments/src/services/
 
 Each new provider = new file, no modification.
 
-### Step 3: Factory in cores/
+### Step 3: Factory in the same module
 
 ```
-modules/cores/lib/factories/
+modules/payments/src/factories/
 └── payment.factory.ts     # Creates correct provider
 ```
 
@@ -87,7 +87,7 @@ Factory chooses implementation based on config.
 |------|----------|
 | Interface | `modules/[feature]/src/interfaces/` |
 | Provider implementations | `modules/[feature]/src/services/` |
-| Factory | `modules/cores/lib/factories/` |
+| Factory | `modules/[feature]/src/factories/` |
 
 ---
 
@@ -153,8 +153,8 @@ modules/auth/
 
 ## Where to Find Code Templates?
 
-→ `templates/adapter.md` - Adapter in `modules/[feature]/src/services/`
-→ `templates/factory.md` - Factory in `modules/cores/lib/factories/`
+→ `templates/adapter.md` - Adapter in `modules/[feature]/src/adapters/`
+→ `templates/factory.md` - Factory template
 → `templates/interface.md` - Interface in `modules/[feature]/src/interfaces/`
 
 ---
@@ -163,7 +163,7 @@ modules/auth/
 
 - [ ] Interface in `modules/[feature]/src/interfaces/`
 - [ ] One implementation file per provider in `services/`
-- [ ] Factory in `modules/cores/lib/factories/`
+- [ ] Factory in `modules/[feature]/src/factories/`
 - [ ] No switch/if that grows with features
 - [ ] New feature = new file, not modification
 - [ ] Config determines which implementation

@@ -16,9 +16,9 @@ Queue::route() in AppServiceProvider::boot().
 
 # Laravel Queues (L13 — Attributes-first)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Audit job classes, connections, queue routes
 2. **research-expert** - Verify L13 Queue + Queue::route() via Context7
@@ -32,7 +32,7 @@ After implementation, run **sniper** for validation.
 
 Laravel 13 introduces **PHP Attributes** on Queueables (Jobs, Listeners, Notifications, Mailables, Broadcast Events) as the primary configuration mechanism. Centralised routing is configured via `Queue::route()` in `AppServiceProvider::boot()`.
 
-| Attribute (L13 MAIN) | Legacy property |
+| Attribute (L13 main) | Legacy property |
 |----------------------|-----------------|
 | `#[Connection('redis')]` · `#[Queue('podcasts')]` | `public $connection` · `public $queue` |
 | `#[Tries(5)]` · `#[Timeout(120)]` · `#[MaxExceptions(3)]` | `public int $tries / $timeout / $maxExceptions` |
@@ -94,7 +94,7 @@ app/
 
 ## Quick Reference
 
-### Attribute-based Job (L13 MAIN)
+### Attribute-based Job (L13 main)
 
 ```php
 use Illuminate\Queue\Attributes\{Connection, Queue, Tries, Timeout, Backoff, MaxExceptions, FailOnTimeout, UniqueFor};
@@ -144,6 +144,8 @@ public function boot(): void
 - `Bus::bulk($jobs)` (13.13+) — push many independent jobs grouped by connection/queue, no batch tracking
 - `PreparesForDispatch` interface (13.9+) — `prepareForDispatch()` returning `false` skips dispatch
 - `Illuminate\Queue\Middleware\Release` job middleware (13.18+) — `Release::when($condition, releaseAfter: 60)`
+- `#[RetryFor(hours: 1)]` (13.43+, `Illuminate\Queue\Attributes\RetryFor`) — relative retry window (`#[RetryFor(90)]` in seconds, or named `minutes:` / `hours:`); a `retryUntil()` method or property takes precedence. Also valid on queued listeners and notifications ([docs](https://laravel.com/docs/13.x/queues#time-based-attempts))
+- `$this->releaseUsingBackoff()` (13.43+, `InteractsWithQueue`) — release the job using the delay from its `#[Backoff]` attribute ([docs](https://laravel.com/docs/13.x/queues#manually-releasing-a-job))
 
 → Legacy `public int $tries = 5` style — see [legacy-properties.md](references/legacy-properties.md)
 

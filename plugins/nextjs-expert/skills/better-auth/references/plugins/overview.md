@@ -43,6 +43,8 @@ related: concepts/plugins.md, guides/plugin-development.md
 | `openAPI` | OpenAPI documentation |
 | `bearer` | Bearer token authentication |
 
+Separate packages, each with its own import (`@better-auth/passkey`, `@better-auth/api-key`, `@better-auth/sso`, `@better-auth/scim`, `@better-auth/stripe`, `@better-auth/oauth-provider`) and a `/client` entry point where there is a client plugin. `deviceAuthorization`, `captcha`, `emailOTP`, `multiSession`, `siwe` and `genericOAuth` come from `better-auth/plugins`.
+
 ## Installation Pattern
 
 ```typescript
@@ -55,7 +57,7 @@ export const auth = betterAuth({
   // ... base config
   plugins: [
     twoFactor(),
-    organization()
+    organization({ requireEmailVerificationOnInvitation: true })
   ]
 })
 ```
@@ -79,7 +81,7 @@ export const authClient = createAuthClient({
 ## Generate Schema After Adding Plugins
 
 ```bash
-bunx auth@latest generate
+bunx auth@latest generate --config ./modules/auth/src/services/auth.ts
 bunx prisma migrate dev
 ```
 
@@ -97,7 +99,8 @@ plugins: [
     }
   }),
   organization({
-    allowUserToCreateOrganization: true
+    allowUserToCreateOrganization: true,
+    requireEmailVerificationOnInvitation: true
   })
 ]
 ```

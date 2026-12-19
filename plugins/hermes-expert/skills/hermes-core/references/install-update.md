@@ -20,8 +20,9 @@ After install:
 
 ```bash
 source ~/.bashrc      # or ~/.zshrc
-hermes setup          # full wizard
+hermes setup          # first run (v1.0.0): one question, how to power Hermes (free model = no account, no key); configured install: full reconfigure wizard
 hermes setup --portal # one-login path: Nous Portal provider + Tool Gateway
+hermes setup <model|tts|terminal|gateway|tools|agent> [--quick|--non-interactive]   # one section
 hermes model          # provider + model only
 hermes tools          # enabled tools
 hermes gateway setup  # messaging platforms
@@ -56,7 +57,24 @@ hermes update --set-channel main     # follow every commit on main (saved)
 hermes update --set-channel stable   # back to releases only (saved)
 hermes update --channel main         # one run against main, nothing saved
 hermes update --backup               # full pre-update backup of HERMES_HOME
+hermes update --force                # v1.0.0: stop every gateway at once, interrupting running turns, cron jobs and delegations (Linux, macOS)
+hermes update --no-gateway-restart   # stop nothing; you manage the gateways
+hermes update --yes                  # answer the update prompts yes (1.0.7 `-y`; read `--help` for the exact prompts it covers)
 ```
+
+`hermes update` updates Hermes itself; installed plugins update separately and,
+from the 1.0.x patch line, on their own (`plugins.auto_apply` default `true`,
+checked every `plugins.auto_update_check_hours`, default 24): see hermes-extend
+and the supply-chain point in hermes-security.
+
+Without `--force`, an update that needs a gateway restart waits for in-flight
+work (the gateway keeps answering and restarts once idle) instead of cutting
+turns off on a timer; the update lists the chats and jobs it is waiting on.
+Desktop and the Webapp offer the same choice (continue in the background, or
+cancel). After an update that left an old `hermes dashboard`/`hermes serve`
+backend running, `hermes update` prints the command that shows the move to the
+gateway: `hermes -p <profile> gateway migrate --backends --apply --dry-run`.
+A failed update now ends fully applied or fully rolled back.
 
 The channel choice is stored per install under `update.installs` in
 `config.yaml` (Hermes writes it; do not hand-edit). Moving to an older release
@@ -78,8 +96,9 @@ is a labelled rollback and is never done without asking.
    auth.json, cron jobs, pairing).
 2. Syntax validation before and after the move, automatic rollback if a
    startup file fails to parse.
-3. Stops every gateway from this install, then restarts exactly that set on
-   the new code (bots are offline during the window).
+3. Stops every gateway from this install (after in-flight work finishes, or at
+   once with `--force`), then restarts exactly that set on the new code (bots
+   are offline during the window).
 4. Detects new config options and prompts to add them.
 5. Writes a receipt to `~/.hermes/logs/update_receipts/` (`latest.json`) and
    mirrors output to `~/.hermes/logs/update.log` (`hermes logs update`).
@@ -104,5 +123,7 @@ continuing.
 
 - https://hermes-agent.nousresearch.com/docs/getting-started/installation
 - https://hermes-agent.nousresearch.com/docs/getting-started/updating
-- https://raw.githubusercontent.com/NousResearch/hermes-agent/main/cli-config.yaml.example (`updates:` block)
+- https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.7/cli-config.yaml.example (`updates:` block)
+- https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes setup`)
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Hermes stays on: restarts politely; Updates finish or roll back cleanly)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.22.0 (stable channels)

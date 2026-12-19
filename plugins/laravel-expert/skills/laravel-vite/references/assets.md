@@ -35,7 +35,7 @@ Asset needs versioning/processing?
 | Type | Example | Result |
 |------|---------|--------|
 | Relative | `../images/logo.png` | Processed, versioned |
-| Absolute | `/images/logo.png` | NOT processed |
+| Absolute | `/images/logo.png` | not processed |
 | Import | `import logo from '...'` | Returns URL string |
 
 ## Asset Types

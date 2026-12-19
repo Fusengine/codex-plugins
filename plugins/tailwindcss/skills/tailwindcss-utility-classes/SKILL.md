@@ -1,6 +1,6 @@
 ---
 name: tailwindcss-utility-classes
-description: "Use when unsure which category skill covers a given utility class and need routing to the right one. Do NOT use for concrete class lookup - go to the category skill."
+description: "Use when unsure which category skill covers a given utility class and need routing to the right one. Do not use for concrete class lookup - go to the category skill."
 ---
 
 <objective>

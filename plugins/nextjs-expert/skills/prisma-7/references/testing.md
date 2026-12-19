@@ -257,11 +257,7 @@ export default defineConfig({
     environment: 'node',
     setupFiles: ['./test/setup.ts'],
     include: ['**/*.test.ts'],
-    poolOptions: {
-      threads: {
-        singleThread: true, // Avoid parallel DB access
-      },
-    },
+    fileParallelism: false, // One test file at a time: avoids parallel DB access (Vitest 4 removed `poolOptions`)
   },
 })
 ```

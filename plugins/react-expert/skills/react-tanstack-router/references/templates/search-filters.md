@@ -14,17 +14,18 @@ Complete search page with URL-synced filters.
 src/
 ├── modules/
 │   └── products/
+│       ├── components/
+│       │   ├── ProductCard.tsx
+│       │   ├── ProductGrid.tsx
+│       │   ├── SearchFilters.tsx
+│       │   └── Pagination.tsx
 │       ├── src/
 │       │   ├── interfaces/
 │       │   │   ├── product.interface.ts
+│       │   │   ├── props.interface.ts
 │       │   │   └── search.interface.ts
-│       │   ├── queries/
-│       │   │   └── products.queries.ts
-│       │   └── components/
-│       │       ├── ProductCard.tsx
-│       │       ├── ProductGrid.tsx
-│       │       ├── SearchFilters.tsx
-│       │       └── Pagination.tsx
+│       │   └── queries/
+│       │       └── products.queries.ts
 │       └── index.ts
 └── routes/
     └── products/
@@ -195,14 +196,41 @@ function ProductsPage() {
 ## Search Filters Component
 
 ```typescript
-// src/modules/products/src/components/SearchFilters.tsx
+// src/modules/products/src/interfaces/props.interface.ts
 import type { ProductSearchSchema } from '../schemas/search.schema'
-import type { ProductCategory, SortOption } from '../interfaces/search.interface'
 
-interface SearchFiltersProps {
+/**
+ * Search filters props.
+ */
+export interface SearchFiltersProps {
   values: ProductSearchSchema
   onChange: (updates: Partial<ProductSearchSchema>) => void
 }
+
+/**
+ * Pagination data returned by the API.
+ */
+export interface PaginationMeta {
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+/**
+ * Pagination props.
+ */
+export interface PaginationProps {
+  meta: PaginationMeta
+  currentPage: number
+  onPageChange: (page: number) => void
+}
+```
+
+```typescript
+// src/modules/products/components/SearchFilters.tsx
+import type { SearchFiltersProps } from '../src/interfaces/props.interface'
+import type { ProductCategory, SortOption } from '../src/interfaces/search.interface'
 
 /**
  * Search filters sidebar component.
@@ -396,21 +424,8 @@ function ClearButton({ onClick }: { onClick: () => void }) {
 ## Pagination Component
 
 ```typescript
-// src/modules/products/src/components/Pagination.tsx
-import { Link } from '@tanstack/react-router'
-
-interface PaginationMeta {
-  total: number
-  page: number
-  pageSize: number
-  totalPages: number
-}
-
-interface PaginationProps {
-  meta: PaginationMeta
-  currentPage: number
-  onPageChange: (page: number) => void
-}
+// src/modules/products/components/Pagination.tsx
+import type { PaginationProps } from '../src/interfaces/props.interface'
 
 /**
  * Pagination component with URL sync.
@@ -490,7 +505,7 @@ export { productSearchSchema, type ProductSearchSchema } from './src/schemas/sea
 export { productsQueryOptions } from './src/queries/products.queries'
 
 // Components
-export { ProductGrid } from './src/components/ProductGrid'
-export { SearchFilters } from './src/components/SearchFilters'
-export { Pagination } from './src/components/Pagination'
+export { ProductGrid } from './components/ProductGrid'
+export { SearchFilters } from './components/SearchFilters'
+export { Pagination } from './components/Pagination'
 ```

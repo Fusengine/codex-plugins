@@ -1,7 +1,7 @@
 ---
 name: perf-troubleshooting
 description: USE-method triage of CPU, memory, disk and network on a Linux host, plus full-disk, OOM and failed-service playbooks
-when-to-use: "The server is slow", load spikes, OOM kills, disk full, a service keeps failing
+when-to-use: 'Slow server ("the server is slow"), load spikes, OOM kills, disk full, a service keeps failing'
 keywords: USE method, utilization, saturation, errors, vmstat, mpstat, pidstat, iostat, sar, PSI, free, df, lsof, ss, OOM
 priority: high
 related: kernel-sysctl-limits.md, storage-lvm-fs.md, systemd-hardening-resources.md

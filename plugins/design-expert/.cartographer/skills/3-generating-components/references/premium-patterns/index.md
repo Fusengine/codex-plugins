@@ -12,4 +12,4 @@
 ├── [08-radical-alternation/](./08-radical-alternation/index.md) — 1 files
 ├── [09-tabs-image-swap/](./09-tabs-image-swap/index.md) — 1 files
 ├── [10-accordion-carousel/](./10-accordion-carousel/index.md) — 1 files
-└── [PATTERNS.md](/Users/brunoazoulay/Labo/docker-lab/dev.local/Dev-ai/codex-plugins/plugins/design-expert/skills/3-generating-components/references/premium-patterns/PATTERNS.md) — 10 premium design patterns extracted from real Framer/Webflo
+└── PATTERNS.md — 10 premium design patterns extracted from real Framer/Webflo

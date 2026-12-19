@@ -54,13 +54,15 @@ if (condition) {
 ```typescript
 // Warning: useEffect has missing dependency
 useEffect(() => {
-  fetchData(userId)
+  document.title = `User ${userId}`
 }, []) // userId missing
 
 // Fix: Add to dependencies
 useEffect(() => {
-  fetchData(userId)
+  document.title = `User ${userId}`
 }, [userId])
+
+// Server data is not an effect: use TanStack Query with the id in the queryKey
 
 // OR: Use useCallback if function
 const fetch = useCallback(() => {
@@ -147,10 +149,10 @@ return <span>{user?.name}</span>
 | "Add loading" | Add loading state handling |
 | "Add error" | Add error boundary or state |
 
-### Example: Extract Hook
+### Example: Extract Query
 
 ```typescript
-// Before: Logic in component
+// Before: Logic in component (useEffect fetch is forbidden, rule 07)
 function UserProfile({ id }: Props) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -160,7 +162,12 @@ function UserProfile({ id }: Props) {
   return loading ? <Spinner /> : <Profile user={user} />
 }
 
-// After: Extracted hook
+// After: TanStack Query in modules/users/src/queries/useUser.ts
+export function useUser(id: string) {
+  const { data: user, isPending: loading } = useQuery({ queryKey: ['users', id], queryFn: () => fetchUser(id) })
+  return { user, loading }
+}
+
 function UserProfile({ id }: Props) {
   const { user, loading } = useUser(id)
   return loading ? <Spinner /> : <Profile user={user} />

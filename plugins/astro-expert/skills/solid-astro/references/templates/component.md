@@ -24,7 +24,9 @@ const {
 } = Astro.props;
 
 const { title, description, pubDate, author } = post.data;
-const postUrl = getRelativeLocaleUrl(locale, `blog/${post.slug}`);
+// Entry ids are `<locale>/<slug>`; drop the locale prefix, getRelativeLocaleUrl adds it back.
+const slug = post.id.startsWith(`${locale}/`) ? post.id.slice(locale.length + 1) : post.id;
+const postUrl = getRelativeLocaleUrl(locale, `blog/${slug}`);
 const formattedDate = formatDate(pubDate, locale);
 ---
 

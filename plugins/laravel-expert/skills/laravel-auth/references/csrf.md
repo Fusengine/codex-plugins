@@ -54,7 +54,7 @@ Two approaches:
 ```javascript
 // Axios (automatic)
 axios.defaults.headers.common['X-CSRF-TOKEN'] =
-    document.querySelector('meta[name="csrf-token"]').content;
+    /** @type {HTMLMetaElement} */ (document.querySelector('meta[name="csrf-token"]')).content;
 
 // Fetch
 fetch('/api/endpoint', {

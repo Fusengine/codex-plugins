@@ -29,13 +29,13 @@ related: fonts.md, third-party.md
 
 ## CSS Modules
 ```css
-/* modules/ui/components/Button.module.css */
+/* modules/cores/components/Button.module.css */
 .button { background: blue; color: white; }
 .primary { background: #0070f3; }
 ```
 
 ```typescript
-// modules/ui/components/Button.tsx
+// modules/cores/components/Button.tsx
 import styles from './Button.module.css'
 
 export function Button({ primary }: { primary?: boolean }) {

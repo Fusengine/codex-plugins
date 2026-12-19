@@ -51,30 +51,33 @@ export const auth = betterAuth({
 ## Generate Schema
 
 ```bash
-bunx auth@latest generate
+bunx auth@latest generate --config ./modules/auth/src/services/auth.ts
 bunx prisma migrate dev --name init
 ```
 
 ## Required Tables
 
-Better Auth creates these tables automatically (illustrative — always regenerate with
-`auth generate`; since 1.7 accounts are keyed on `(issuer, accountId)` and `Account.issuer` is required):
+The core tables (illustrative — always regenerate with `auth generate`, which also adds your
+plugins' models). Accounts are recognized by `providerId` + `accountId`; the account schema is
+the same as in 1.6 (1.7.0 to 1.7.2 added a required `issuer` column that 1.7.3 removed):
 
 ```prisma
 model User {
-  id            String    @id @default(cuid())
+  id            String    @id
+  name          String
   email         String    @unique
-  name          String?
-  image         String?
   emailVerified Boolean   @default(false)
+  image         String?
   createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  updatedAt     DateTime  @default(now()) @updatedAt
   sessions      Session[]
   accounts      Account[]
+
+  @@map("user")
 }
 
 model Session {
-  id        String   @id @default(cuid())
+  id        String   @id
   userId    String
   token     String   @unique
   expiresAt DateTime
@@ -82,20 +85,39 @@ model Session {
   userAgent String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
 }
 
 model Account {
-  id           String  @id @default(cuid())
-  userId       String
-  providerId   String
-  accountId    String
-  accessToken  String?
-  refreshToken String?
-  expiresAt    DateTime?
-  user         User    @relation(fields: [userId], references: [id])
+  id                    String    @id
+  userId                String
+  providerId            String
+  accountId             String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([providerId, accountId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@map("verification")
 }
 ```
 
@@ -121,6 +143,6 @@ if (process.env.NODE_ENV !== "production") {
 Some plugins require additional tables. Run generate after adding plugins:
 
 ```bash
-bunx auth@latest generate
+bunx auth@latest generate --config ./modules/auth/src/services/auth.ts
 bunx prisma migrate dev
 ```

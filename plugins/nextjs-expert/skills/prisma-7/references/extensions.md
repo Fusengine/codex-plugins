@@ -31,7 +31,9 @@ export const modelExtension = Prisma.defineExtension({
        * @param email User email to search for
        */
       async findByEmail(email: string) {
-        return this.findUnique({
+        // `this` is typed loosely: getExtensionContext gives the typed model
+        const context = Prisma.getExtensionContext(this)
+        return context.findUnique({
           where: { email },
         })
       },
@@ -40,7 +42,8 @@ export const modelExtension = Prisma.defineExtension({
        * Find all active users
        */
       async findActive() {
-        return this.findMany({
+        const context = Prisma.getExtensionContext(this)
+        return context.findMany({
           where: { status: 'ACTIVE' },
         })
       },
@@ -83,9 +86,13 @@ import { Prisma } from '../../generated/prisma/client' // v7: generated path
 /**
  * Query extension for soft delete pattern
  * Filters deleted records from all queries automatically
+ * `this` is not the client inside a query component: the callback form of
+ * `defineExtension` gives the base client (without this extension), which
+ * performs the real update.
  * @module modules/cores/db/src/extensions
  */
-export const softDeleteExtension = Prisma.defineExtension({
+export const softDeleteExtension = Prisma.defineExtension((base) =>
+  base.$extends({
   query: {
     user: {
       /**
@@ -102,15 +109,17 @@ export const softDeleteExtension = Prisma.defineExtension({
       /**
        * Replace hard delete with soft delete (sets deletedAt)
        */
-      async delete({ args, query }) {
-        return this.update({
+      async delete({ args }) {
+        // Runs on the base client, outside the caller's $transaction (see soft-delete.md)
+        return base.user.update({
           where: args.where,
           data: { deletedAt: new Date() },
         })
       },
     },
   },
-})
+  })
+)
 ```
 
 ```typescript
@@ -220,8 +229,10 @@ export const healthCheckExtension = Prisma.defineExtension({
      * Check database connection health
      */
     async $healthCheck(): Promise<HealthStatus> {
+      // `this` is typed loosely: getExtensionContext gives the typed client
+      const context = Prisma.getExtensionContext(this)
       try {
-        await this.$queryRaw`SELECT 1`
+        await context.$queryRaw`SELECT 1`
         return { status: 'healthy' }
       } catch {
         return { status: 'unhealthy' }

@@ -9,7 +9,7 @@ related: zfs-snapshots-replication.md, zfs-destructive-ops.md, capacity-smart-mo
 
 # ZFS Pools and Datasets
 
-**Load when:** creating a pool, adding capacity, replacing a disk or tuning ZFS. Version context: OpenZFS zfs-2.4.4 (2026-08-21).
+**Load when:** creating a pool, adding capacity, replacing a disk or tuning ZFS. Version context: OpenZFS zfs-2.4.5 (2026-12-03).
 
 ## Vdev layouts (zpoolconcepts(7))
 
@@ -84,11 +84,11 @@ Changing redundancy (detach, adding a non-redundant vdev, `zpool add -f`) is des
 - https://openzfs.github.io/openzfs-docs/man/master/7/zpoolconcepts.7.html (read 2026-11-10)
 - https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/Changing%20Pool%20Layout.html , https://openzfs.github.io/openzfs-docs/man/v2.4/8/zpool-add.8.html , .../zpool-remove.8.html (via Context7, 2026-11-10)
 - https://openzfs.github.io/openzfs-docs/man/v2.4/4/zfs.4.html (`zfs_arc_max`), https://openzfs.github.io/openzfs-docs/Project%20and%20Community/FAQ.html (ashift), https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Operations/TRIM.html (autotrim, default off)
-- https://github.com/openzfs/zfs/releases (zfs-2.4.4)
+- https://github.com/openzfs/zfs/releases (zfs-2.4.5)
 
 ## Not verified
 
 - `compression=lz4` and `recordsize=16K` for databases are common practice, not read from a page today; confirm in the engine's tuning guide.
 - Pool fill threshold (80 percent) is a practice rule, not read from OpenZFS docs today.
-- `zpool create -n` output format on 2.4.4 was not run (no storage commands against real hosts).
+- `zpool create -n` output format on 2.4.5 was not run (no storage commands against real hosts).
 - RAIDZ expansion and `zpool attach` onto a raidz vdev: not read; do not assume.

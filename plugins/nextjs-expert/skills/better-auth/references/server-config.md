@@ -34,21 +34,21 @@ related: basic-usage.md, session.md, hooks.md, plugins/overview.md
 // modules/auth/src/services/auth.ts
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
-import { prisma } from "@/modules/cores/database/prisma"
+import { prisma } from "@/modules/cores/db/prisma"
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    requireEmailVerification: true,  // sign-in is refused (403) until the address is verified: add emailVerification.sendVerificationEmail (email.md), or nobody can sign in
     minPasswordLength: 8
   },
 
   session: {
     expiresIn: 60 * 60 * 24 * 7,  // 7 days
-    updateAge: 60 * 60 * 24,       // Refresh 24h
-    cookieCache: { enabled: true, maxAge: 60 * 5 }
+    updateAge: 60 * 60 * 24        // Refresh 24h
+    // cookieCache is off on purpose: when on, a revoked session keeps working until the cache expires (see session.md)
   }
 })
 

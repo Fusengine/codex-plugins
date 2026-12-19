@@ -13,9 +13,9 @@ Also covers multi-language documentation with hreflang support and Content Layer
 
 Production-ready documentation theme for Astro with built-in search, dark mode, i18n, and rich plugin ecosystem.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing Starlight config, sidebar, and content structure
 2. **research-expert** - Verify Starlight plugin APIs via Context7/Exa

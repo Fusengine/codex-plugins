@@ -4,9 +4,10 @@ description: Use when writing or reviewing idiomatic Rust — edition 2024 owner
 ---
 
 <objective>
-This skill covers idiomatic Rust for stable 1.99.1, edition 2024: designing function
+This skill covers idiomatic Rust for stable 1.100.1, edition 2024: designing function
 signatures and data flow around ownership and borrowing, and using edition-2024 features
-(let chains, async closures) correctly.
+(let chains, async closures) and the 1.100 additions (never type, custom allocators)
+within the crate's MSRV.
 
 It also covers correcting the recurring failure modes of machine-generated Rust: the clone
 tax (cloning to silence the borrow checker instead of redesigning ownership), unwrap/expect
@@ -20,11 +21,11 @@ solid-rust.
 
 # Rust Core Language
 
-Idiomatic Rust for stable **1.99.1**, **edition 2024**. This skill covers what the
+Idiomatic Rust for stable **1.100.1**, **edition 2024**. This skill covers what the
 compiler will not catch for you: ownership design that avoids gratuitous cloning,
 and the recurring failure modes of machine-generated Rust.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 1. **research-expert** — confirm the current stable version and any
    feature's stabilization release before relying on it (versions move fast).
@@ -40,6 +41,7 @@ Never state a stabilization version from memory — verify against
 | Topic | When |
 |-------|------|
 | Edition 2024 features | Setting up a crate, using let chains / async closures |
+| Rust 1.100 additions and MSRV | Using `!`, custom allocators, `trim_prefix`, `[lints.cargo]`, dependency cooldown |
 | Ownership & borrowing | Designing function signatures and data flow |
 | LLM pitfalls | Reviewing or repairing generated Rust before merge |
 
@@ -56,7 +58,7 @@ Never state a stabilization version from memory — verify against
    cheap pointer-copy explicit and distinguishes it from a deep clone.
 5. **Iterators over indexed loops.** Prefer `iter()/map()/filter()/collect()` to
    `for i in 0..len { v[i] }` — no bounds-check noise, no off-by-one.
-6. **Let elision work.** Do not annotate lifetimes the compiler can infer.
+6. **Let elision do its work.** Do not annotate lifetimes the compiler can infer.
 
 ## Verified Facts (source-checked)
 
@@ -74,9 +76,19 @@ Never state a stabilization version from memory — verify against
   (outlined modules inside a custom attribute/derive macro) stabilized; allow-by-default
   `raw_borrows_via_references` lint; `UnsafeCell` contents guaranteed accessible without `get`.
   **1.99.1** (2026-10-15) fixes an x86_64 FFI `bool` return-value miscompilation.
-- **`gen` blocks are UNSTABLE** — feature gate `#![feature(gen_blocks)]`, tracking
-  issue rust-lang/rust#117078, RFC #3513. Do NOT use on stable; the returned
+- **Rust 1.100.0** (2026-11-12): never type `!` stabilized (nameable anywhere, `Infallible` is
+  now an alias of `!`, never-type fallback is `!` on every edition); `extern "custom"`
+  stabilized; custom allocators stabilized (`Allocator`, `Box::new_in`, `Vec::new_in`,
+  `Vec::with_capacity_in`); `core::mem::DropGuard`; `str::trim_prefix`/`trim_suffix`; Cargo
+  `[lints.cargo]` with `cargo::unused_dependencies`; Cargo minimum publish age. **1.100.1**
+  (2026-11-27) fixes a regression where some types were no longer seen as `Iterator`.
+  Choices and the MSRV caveat: [rust-1-100.md](references/rust-1-100.md).
+- **`gen` blocks are unstable** — feature gate `#![feature(gen_blocks)]`, tracking
+  issue rust-lang/rust#117078, RFC #3513. Do not use on stable; the returned
   iterators are not yet fused and the syntax may still change.
+
+Sources: github.com/rust-lang/rust/blob/main/RELEASES.md and
+blog.rust-lang.org/2026/11/12/Rust-1.100.0/ (read 2026-12-12).
 
 ## Reference Guide
 
@@ -85,6 +97,7 @@ Never state a stabilization version from memory — verify against
 | Topic | Reference | Load when |
 |-------|-----------|-----------|
 | Edition 2024 | [edition-2024.md](references/edition-2024.md) | Configuring `edition`, using let chains / async closures, checking feature stability |
+| Rust 1.100 | [rust-1-100.md](references/rust-1-100.md) | Using the never type, custom allocators, new std APIs or Cargo lints/cooldown; deciding what the MSRV allows |
 | Ownership & borrowing | [ownership-borrowing.md](references/ownership-borrowing.md) | Choosing owned vs borrowed params, designing lifetimes, sharing with Rc/Arc |
 | LLM pitfalls | [llm-pitfalls.md](references/llm-pitfalls.md) | Reviewing generated Rust for clone tax, unwrap infestation, String/&str, indexed loops |
 

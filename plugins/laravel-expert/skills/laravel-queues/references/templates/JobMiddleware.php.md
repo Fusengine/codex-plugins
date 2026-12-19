@@ -276,7 +276,7 @@ public function middleware(): array
             ->expireAfter(180),     // Lock expires after 180s
 
         // Throttle on exceptions
-        (new ThrottlesExceptions(maxAttempts: 10, decayMinutes: 5))
+        (new ThrottlesExceptions(maxAttempts: 10, decaySeconds: 300))
             ->backoff(5),
 
         // Skip conditionally

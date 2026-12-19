@@ -22,27 +22,28 @@ next_step: references/01-analyze-code.md
 ### Format
 
 ```text
-<type>/<issue-id>-<short-description>
+<type>/<scope>
 ```
 
 ### Types
 
 | Type | Use Case | Example |
 | --- | --- | --- |
-| `feature/` | New functionality | `feature/123-user-auth` |
-| `fix/` | Bug fixes | `fix/456-login-error` |
-| `hotfix/` | Urgent production fix | `hotfix/789-security-patch` |
-| `refactor/` | Code improvement | `refactor/321-clean-api` |
-| `docs/` | Documentation | `docs/654-api-guide` |
-| `test/` | Test additions | `test/987-unit-tests` |
+| `feat/` | New functionality | `feat/user-auth` |
+| `fix/` | Bug fixes, urgent production fixes included | `fix/login-error` |
+| `refactor/` | Code improvement | `refactor/clean-api` |
+| `docs/` | Documentation | `docs/api-guide` |
+| `test/` | Test additions | `test/unit-tests` |
+
+Full list of types: rule `06-tooling-rules`.
 
 ### Rules
 
 ```text
 ✅ Lowercase only
 ✅ Hyphens for spaces
-✅ Include issue/ticket ID
-✅ Max 50 characters
+✅ Under 50 characters
+❌ Issue number alone (`fix/123`)
 ✅ Descriptive but concise
 ```
 
@@ -61,7 +62,7 @@ git pull origin main
 ### Step 2: Create Branch
 
 ```bash
-git checkout -b feature/ISSUE-123-short-description
+git checkout -b feat/short-description
 ```
 
 ### Step 3: Verify Branch
@@ -109,7 +110,6 @@ Branch out of date with main → the `commit` agent's flow handles it (`mode: fu
 ```text
 □ Branch created from latest main
 □ Branch name follows convention
-□ Issue/ticket ID included
 □ Working directory clean
 □ Ready for development
 ```

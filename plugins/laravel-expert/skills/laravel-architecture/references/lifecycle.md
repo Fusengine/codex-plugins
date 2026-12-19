@@ -59,7 +59,7 @@ Providers bootstrap the entire framework:
 | `register()` | First | Bind services to container |
 | `boot()` | After all register | Use other services |
 
-**Important**: `boot()` runs after ALL providers are registered.
+**Important**: `boot()` runs after all providers are registered.
 
 ---
 

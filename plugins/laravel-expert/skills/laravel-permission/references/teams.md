@@ -60,7 +60,7 @@ Team context must be set **early** in the request lifecycle, typically in middle
 | Characteristic | Example |
 |----------------|---------|
 | `team_id = null` | Super-Admin |
-| Works in ALL teams | Platform owner |
+| Works in all teams | Platform owner |
 | Bypass team isolation | Support staff |
 
 ### Team-Scoped Roles

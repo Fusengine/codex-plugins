@@ -62,4 +62,4 @@ let activity = try Activity.request(
 )
 ```
 
-`Activity` and `ActivityStyle` (and the scheduled `request`) list **macOS 27.3 and Mac Catalyst 27.3 as BETA** in Apple's docs (read 2026-11-13): do not rely on them in a shipping macOS build before 27.3 is released. Sources: https://developer.apple.com/documentation/activitykit/activity/request(attributes:content:pushtype:style:alertconfiguration:start:), https://developer.apple.com/documentation/activitykit/activitystyle
+`Activity` and `ActivityStyle` (and the scheduled `request`) list **macOS 27.3 and Mac Catalyst 27.3** in Apple's docs (marked beta on 2026-11-13; the beta flag is gone on 2026-12-12 but macOS 27.3 is an RC, not released): do not rely on them in a shipping macOS build before 27.3 is final. On iOS and iPadOS `Activity` and `ActivityStyle` exist since 16.1 and the scheduled `request(attributes:content:pushType:style:alertConfiguration:start:)` since 26.0 (symbol pages, read 2026-12-12). Sources: https://developer.apple.com/documentation/activitykit/activity/request(attributes:content:pushtype:style:alertconfiguration:start:), https://developer.apple.com/documentation/activitykit/activitystyle

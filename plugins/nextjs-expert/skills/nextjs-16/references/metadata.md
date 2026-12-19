@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 
 ## Dynamic Metadata (async params v16)
 ```typescript
-// modules/public/blog/src/components/BlogPost.tsx
+// modules/public/blog/components/BlogPost.tsx
 import type { Metadata } from 'next'
 
 export async function generateMetadata({

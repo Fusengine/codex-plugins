@@ -16,7 +16,7 @@ related: safe-network-changes.md, wireguard.md, troubleshooting-order.md
 | Situation | Choice |
 |-----------|--------|
 | New host, nothing else manages netfilter | One `table inet firewall` with `policy drop` on `input` and `forward`; file `/etc/nftables.conf`; template [nftables.conf](templates/nftables.conf) |
-| Host also runs Docker, Podman, libvirt, kube-proxy | Do NOT `flush ruleset`. Manage only your own table (below). Docker documents that editing its tables is lost on restart; its nftables backend is experimental, not for Swarm, and has no `DOCKER-USER` chain (https://docs.docker.com/engine/network/firewall-nftables/). Container port filtering: `devops-docker` |
+| Host also runs Docker, Podman, libvirt, kube-proxy | Do not `flush ruleset`. Manage only your own table (below). Docker documents that editing its tables is lost on restart; its nftables backend is experimental, not for Swarm, and has no `DOCKER-USER` chain (https://docs.docker.com/engine/network/firewall-nftables/). Container port filtering: `devops-docker` |
 | Team already uses ufw / firewalld | Keep the front-end; do not mix it with hand-written nft files on the same host. They generate netfilter rules for you; inspect with `nft list ruleset` |
 | Old scripts call `iptables` | The iptables compatibility layer runs iptables syntax over the nf_tables kernel framework (nftables wiki). Do not mix legacy and nft-backed iptables on one host; check which backend `iptables --version` reports |
 | Kubernetes node | The CNI / kube-proxy own netfilter; no host-wide default-drop without the cluster's documented ports (`devops-k8s-cluster`) |
@@ -74,7 +74,7 @@ Distribution packages ship an `nftables.service` that loads the ruleset file at 
 | Trap | Consequence |
 |------|-------------|
 | `flush ruleset` on a container host | Deletes the engine's tables; container networking breaks until the engine restarts |
-| SSH allowed by `ct state established` only | Existing session lives, new ones fail: test with a NEW session |
+| SSH allowed by `ct state established` only | Existing session lives, new ones fail: test with a new session |
 | `policy drop` on `output` | Breaks DNS/updates unless every flow is listed; leave output open unless required |
 | IPv6 forgotten | Host reachable/exposed on v6 with no rules; `inet` table covers both |
 | Rules saved but `nftables.service` disabled | Ruleset empty after reboot (all traffic accepted) |

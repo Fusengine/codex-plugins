@@ -1,0 +1,31 @@
+{
+  "name": "marketing-expert",
+  "version": "1.0.0",
+  "description": "Expert digital marketing — Meta, TikTok, YouTube, LinkedIn and Google Ads: account connection through Treg, campaign audits, ad copy and scripts, organic publishing, community replies, tracking, measurement, email lifecycle, landing-page conversion and ad compliance — acting on the user's request, with every action checked, logged and reported",
+  "author": {
+    "name": "Fusengine",
+    "email": "hello@fusengine.ch",
+    "url": "https://github.com/fusengine"
+  },
+  "repository": "https://github.com/fusengine/agents",
+  "homepage": "https://github.com/fusengine/agents",
+  "license": "MIT",
+  "keywords": [
+    "marketing",
+    "ads",
+    "meta",
+    "tiktok",
+    "youtube",
+    "linkedin",
+    "google-ads",
+    "social-media",
+    "analytics",
+    "treg"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Marketing Expert",
+    "shortDescription": "Digital marketing specialist that acts on request, checks the result and logs every action",
+    "developerName": "Fusengine"
+  }
+}

@@ -1,4 +1,4 @@
-# Hermes Agent 0.23.0 - delegation block, default backend, one-level manager -> workers.
+# Hermes Agent 1.0.7 - delegation block, default backend, one-level manager -> workers.
 # Paste into the manager profile's config.yaml. Replace <PLACEHOLDERS>.
 # Verify after editing: hermes config get delegation.<key> ; hermes doctor
 
@@ -8,12 +8,14 @@ delegation:
   provider: "<PROVIDER>"              # empty = inherit the parent's provider/credentials
   max_spawn_depth: 1                  # flat: workers are leaves (recommended)
   orchestrator_enabled: true
-  max_concurrent_children: 10         # explicit on purpose: docs say 10 or 3 depending on the page
-  max_iterations: 250                 # lower for fleets of short tasks
+  max_concurrent_children: 10         # explicit on purpose: the value is yours (default 10, floor 1, no ceiling)
+  max_iterations: null                # null = no step cap (default since v1.0.0); a positive integer caps each child, e.g. 60 for fleets of short tasks
   child_timeout_seconds: 0            # 0 = no cap; e.g. 1800 for unattended runs (inactivity, floor 30)
   subagent_auto_approve: false        # children auto-deny dangerous commands
-  # reasoning_effort: low             # CODE-ONLY key (tools/delegate_tool_config.py), undocumented;
-  #                                   # none|minimal|low|medium|high|xhigh|max|ultra; unset = parent's level
+  auto_resume: false                  # true = the gateway re-runs children stopped by a restart/crash/limit (max 2 attempts, spends tokens unattended)
+  # reasoning_effort: low             # supported at 1.0.2 and 1.0.7 (code default "" = inherit the parent's level) but not in the
+  #                                   # documented delegation key list; none|minimal|low|medium|high|xhigh|max|ultra;
+  #                                   # a model_map option's reasoning_effort wins. Verify: hermes config get delegation.reasoning_effort
   # fallback_providers:               # optional child fallback chain; [] disables child fallback
   #   - provider: "<FALLBACK_PROVIDER>"
   #     model: "<FALLBACK_MODEL_ID>"

@@ -212,15 +212,15 @@ export function Page() {
 
 ```typescript
 import { lazy, Suspense } from 'react'
-import { ErrorBoundary } from 'react-error-boundary'
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 
 const Dashboard = lazy(() => import('./Dashboard'))
 
-function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <div className="p-4 bg-destructive/10 rounded">
       <h2>Something went wrong loading this component</h2>
-      <pre className="text-sm">{error.message}</pre>
+      <pre className="text-sm">{error instanceof Error ? error.message : String(error)}</pre>
       <button onClick={resetErrorBoundary}>Try again</button>
     </div>
   )

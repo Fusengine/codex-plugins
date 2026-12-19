@@ -11,9 +11,9 @@ Before writing any new code it requires a DRY check -- grep the codebase and `Co
 
 # SOLID C# - Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify .NET docs via Context7
@@ -21,9 +21,9 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar interfaces, services, or logic
 2. Check shared locations: `Core/Services/`, `Core/Contracts/`
 3. If similar code exists -> extend/reuse instead of duplicate
@@ -31,28 +31,30 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## Architecture (Modules MANDATORY)
+## Architecture
 
-| Layer | Location |
-|-------|----------|
-| Controllers | `Modules/[Feature]/Controllers/` |
-| Services | `Modules/[Feature]/Services/` |
-| Repositories | `Modules/[Feature]/Repositories/` |
-| Contracts | `Modules/[Feature]/Contracts/` |
-| Models | `Modules/[Feature]/Models/` |
-| Shared | `Core/{Services,Contracts,Models}/` |
+```text
+src/
+├── Core/                  # Shared by several modules: Services/, Contracts/, Models/
+└── Modules/[Feature]/
+    ├── Controllers/       # HTTP, thin
+    ├── Services/          # Business logic
+    ├── Repositories/      # Data access
+    ├── Contracts/         # Interfaces only
+    └── Models/            # Entities, DTOs
+```
 
-**NEVER use flat structure - always `Modules/[Feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
-## Critical Rules (MANDATORY)
+## Critical Rules (mandatory)
 
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Controllers | Thin, delegate to services |
-| Interfaces | `Contracts/` directory ONLY |
+| Interfaces | `Contracts/` directory only |
 | XML docs | Every public member documented |
 | DI | Use `Microsoft.Extensions.DependencyInjection` |
 | Small interfaces | 1-3 members max |
@@ -76,6 +78,6 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 | Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Interfaces in impl files | Move to `Contracts/` directory |
 | Fat interfaces (4+ members) | Split into focused interfaces |
-| Flat project structure | Use `Modules/[Feature]/` |
+| Flat structure in a new project | Use `Modules/[Feature]/` |
 | `new` for dependencies | Use constructor injection + DI |
 | Service Locator pattern | Use constructor injection |

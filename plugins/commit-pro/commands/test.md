@@ -19,7 +19,7 @@ Before any write action, ask explicit user confirmation. This includes `git add`
 
 Create a test commit.
 
-1. Stage test files:
+1. Branch check first (`commit` command Step 0), then stage test files:
    - `*.test.*`, `*.spec.*`
    - `__tests__/*`, `test/*`, `tests/*`
 2. Analyze test files to determine scope

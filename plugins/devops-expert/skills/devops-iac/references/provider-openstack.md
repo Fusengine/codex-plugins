@@ -16,7 +16,7 @@ related: layout-providers-lock.md, state-surgery.md, modules-variables.md
 | Item | Value |
 |------|-------|
 | Source | `terraform-provider-openstack/openstack` (GitHub org `terraform-provider-openstack`), community tier |
-| Latest release | 3.4.0, published 2025-11-11; no newer version in the registry list read today (about one year ago) |
+| Latest release | 3.5.1, published 2026-12-01 (GitHub releases; 3.5.0 was tagged but never released) |
 | History | 2.0.0 and 3.0.0 are major bumps; the docs index still shows an old `~> 1.53.0` example - ignore it |
 | Maintainer detail | Registry owner field shows an individual account; maintainer team and support policy **not verified** |
 
@@ -70,7 +70,7 @@ openstack --os-cloud <cloud> server show <id> -c status -c addresses
 
 ## Sources
 
-- https://registry.terraform.io/v1/providers/terraform-provider-openstack/openstack (3.4.0)
+- https://registry.terraform.io/v1/providers/terraform-provider-openstack/openstack (3.4.0 read in the registry; 3.5.1 read on GitHub releases and the provider CHANGELOG)
 - https://github.com/terraform-provider-openstack/terraform-provider-openstack/releases
 - https://raw.githubusercontent.com/terraform-provider-openstack/terraform-provider-openstack/main/docs/index.md , .../docs/resources/compute_instance_v2.md , .../networking_network_v2.md , .../networking_subnet_v2.md , .../networking_router_v2.md , .../networking_router_interface_v2.md
 

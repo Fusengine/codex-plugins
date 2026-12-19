@@ -96,4 +96,9 @@ export async function GET() {
   })
   return new Response(stream)
 }
+
+// Streaming GET handlers also export a bodyless HEAD (GHSA-88fg-wmqf-r2vf, see streaming.md)
+export function HEAD() {
+  return new Response(null)
+}
 ```

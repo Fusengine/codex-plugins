@@ -17,15 +17,6 @@ related: basic-usage.md
 - Email-optional applications
 - Community-based products
 
-## Why Username Auth
-
-| Email only | With username |
-|------------|---------------|
-| Long identifier | Short @handle |
-| Private by default | Public identity |
-| Formal | Casual/gaming |
-| No uniqueness display | Visible uniqueness |
-
 ## Overview
 Enable username-based authentication alongside or instead of email.
 
@@ -80,25 +71,21 @@ await signIn.username({
 
 ```typescript
 username({
-  minLength: 3,           // Minimum username length
-  maxLength: 20,          // Maximum username length
-  // Validation regex (alphanumeric + underscore)
-  pattern: /^[a-zA-Z0-9_]+$/
+  minUsernameLength: 3,   // Default 3
+  maxUsernameLength: 20   // Default 30
 })
 ```
+
+The default validator accepts letters, numbers, underscores and dots.
 
 ## Custom Validation
 
 ```typescript
 username({
-  validateUsername: async (username) => {
-    // Check reserved words
+  // Return true to accept the username, false to reject it
+  usernameValidator: (username) => {
     const reserved = ["admin", "root", "system"]
-    if (reserved.includes(username.toLowerCase())) {
-      return { valid: false, message: "Username is reserved" }
-    }
-    // Check profanity, etc.
-    return { valid: true }
+    return !reserved.includes(username.toLowerCase())
   }
 })
 ```
@@ -106,13 +93,13 @@ username({
 ## Check Username Availability
 
 ```typescript
-const { username: usernamePlugin } = authClient
-
-const isAvailable = await usernamePlugin.checkAvailability({
+const { data } = await authClient.isUsernameAvailable({
   username: "johndoe"
 })
 // { available: true } or { available: false }
 ```
+
+This tells anyone which usernames exist: rate limit it (`rate-limiting.md`).
 
 ## Update Username
 

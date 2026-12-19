@@ -23,14 +23,14 @@ import { defineMiddleware } from 'astro:middleware';
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, cookies, redirect, locals } = context;
 
-  // Auth check example
+  // Validate first: validateToken returns null for a missing, forged or expired token
   const token = cookies.get('auth-token');
-  if (url.pathname.startsWith('/dashboard') && !token) {
+  locals.user = token ? await validateToken(token.value) : null;
+
+  // Auth check example: gate on the validated user, never on the cookie alone
+  if (url.pathname.startsWith('/dashboard') && !locals.user) {
     return redirect('/login');
   }
-
-  // Add data to locals (available in all pages)
-  locals.user = token ? await validateToken(token.value) : null;
 
   return next();
 });

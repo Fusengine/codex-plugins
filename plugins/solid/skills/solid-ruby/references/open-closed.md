@@ -14,7 +14,7 @@ related: single-responsibility.md, interface-segregation.md
 
 Open for **extension**, closed for **modification**.
 
-Add new behavior by creating classes, NOT modifying existing ones.
+Add new behavior by creating classes, not modifying existing ones.
 
 ---
 
@@ -69,7 +69,7 @@ ChargeService.new(PayPalProcessor.new).call(amount: 5000)
 
 ## Adding New Provider
 
-**New processor (ZERO changes to ChargeService):**
+**New processor (zero changes to ChargeService):**
 ```ruby
 class ApplePayProcessor
   include ProcessorContract
@@ -86,7 +86,7 @@ ChargeService.new(ApplePayProcessor.new).call(amount: 5000)
 
 ## Anti-Pattern: Modification
 
-**WRONG:**
+**Wrong:**
 ```ruby
 class ChargeService
   def call(amount:, provider:)
@@ -101,7 +101,7 @@ class ChargeService
 end
 ```
 
-**RIGHT:**
+**Right:**
 ```ruby
 class ChargeService
   def initialize(processor)

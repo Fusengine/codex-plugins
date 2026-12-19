@@ -41,7 +41,7 @@ Two main use cases:
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 | Bad | Why | Use Instead |
 |-----|-----|-------------|
@@ -62,7 +62,7 @@ Two main use cases:
 
 ## Key Points
 
-- Changing `.current` does NOT trigger re-render
+- Changing `.current` does not trigger re-render
 - Perfect for timer IDs and DOM refs
 - Use `useState` if value affects UI
 - Lazy initialization: `if (!ref.current) ref.current = new ExpensiveObject()`

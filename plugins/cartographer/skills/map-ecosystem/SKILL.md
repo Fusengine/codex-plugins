@@ -24,7 +24,7 @@ Enrich the auto-generated `.cartographer/` index.md files with complete descript
 
 ## Steps
 
-1. **Read** the ecosystem index: `${PLUGIN_ROOT}/../.cartographer/index.md`
+1. **Read** the ecosystem index: the path given after `Plugin skills map:` in the SessionStart context
 2. **For each plugin** listed, read its `.cartographer/index.md`
 3. **For each linked file** (agents/*.md, skills/*/SKILL.md):
    - Read the source file

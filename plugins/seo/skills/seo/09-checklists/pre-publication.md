@@ -15,7 +15,7 @@ description: Pre-publication SEO checklist
 - [ ] Hn hierarchy (no skipping H2→H4)
 - [ ] URL SEO-friendly (<75 chars, lowercase, hyphens)
 - [ ] Images optimized (WebP, lazy load, <200KB)
-- [ ] Alt text on ALL images (descriptive, <125 chars)
+- [ ] Alt text on all images (descriptive, <125 chars)
 - [ ] Internal links 3-5 per 1000 words
 - [ ] External links 2-3 to authoritative sources
 - [ ] Canonical tag present (self-referencing)

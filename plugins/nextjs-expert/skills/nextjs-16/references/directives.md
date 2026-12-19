@@ -28,7 +28,7 @@ requires: app-router.md, server-components.md, cache-components.md
 Mark a component as Client Component.
 
 ```typescript
-// modules/ui/components/Counter.tsx
+// modules/cores/components/Counter.tsx
 'use client'  // Must be first line
 
 import { useState } from 'react'
@@ -43,7 +43,7 @@ export default function Counter() {
 Mark functions as Server Actions.
 
 ```typescript
-// modules/auth/src/services/actions.ts
+// modules/auth/src/actions/auth.actions.ts
 'use server'  // All exports become Server Actions
 
 export async function login(formData: FormData) {

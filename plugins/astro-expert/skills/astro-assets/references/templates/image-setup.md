@@ -39,7 +39,7 @@ npx astro add sharp
 ```astro
 ---
 // src/components/ResponsiveImage.astro
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
@@ -50,7 +50,7 @@ interface Props {
 }
 const { src, alt, priority = false, class: className } = Astro.props;
 ---
-<Image
+<Picture
   src={src}
   alt={alt}
   widths={[400, 800, 1200, src.width]}

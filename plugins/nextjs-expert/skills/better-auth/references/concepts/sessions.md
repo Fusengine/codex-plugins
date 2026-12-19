@@ -17,15 +17,6 @@ related: session.md, concepts/cookies.md, concepts/database.md, rate-limiting.md
 - Implementing session caching
 - Troubleshooting auth issues
 
-## Why Sessions
-
-| JWT only | Session-based |
-|----------|---------------|
-| No revocation | Instant revoke |
-| Token bloat | Minimal cookie |
-| Complex refresh | Auto-renewal |
-| Stateless | User tracking |
-
 ## How Sessions Work
 
 ```typescript
@@ -56,17 +47,40 @@ interface Session {
 ```typescript
 // Database (default)
 export const auth = betterAuth({
-  database: prismaAdapter(prisma)
+  database: prismaAdapter(prisma, { provider: "postgresql" })
 })
+```
 
-// Redis (secondary storage)
-export const auth = betterAuth({
-  secondaryStorage: {
-    get: (key) => redis.get(key),
-    set: (key, value, ttl) => redis.setEx(key, ttl, value),
-    delete: (key) => redis.del(key)
+With a `secondaryStorage` (Redis), sessions are stored there instead of the database; there is no `session.storage` option. Keep a copy in the database with `session.storeSessionInDatabase: true`. In 1.7 the `SecondaryStorage` interface needs `get`, `getAndDelete`, `increment`, `set` and `delete` (`compareAndSet` is optional):
+
+```typescript
+// modules/auth/src/services/redis-storage.ts
+import { type SecondaryStorage } from "better-auth"
+import { createClient } from "redis"
+
+const redis = createClient({ url: process.env.REDIS_URL })
+await redis.connect()
+
+export const redisSecondaryStorage: SecondaryStorage = {
+  get: (key) => redis.get(key),
+  getAndDelete: (key) => redis.getDel(key),
+  async increment(key, ttl) {
+    const [value] = await redis.multi().incr(key).expire(key, ttl, "NX").execTyped()
+    return Number(value)
   },
-  session: { storage: "secondary-storage" }
+  async set(key, value, ttl) {
+    if (ttl) await redis.set(key, value, { EX: ttl })
+    else await redis.set(key, value)
+  },
+  async delete(key) {
+    await redis.del(key)
+  }
+}
+
+// auth.ts
+export const auth = betterAuth({
+  secondaryStorage: redisSecondaryStorage,
+  session: { storeSessionInDatabase: false }  // default; true keeps a database copy
 })
 ```
 
@@ -87,8 +101,22 @@ const { data: session } = await authClient.getSession()
 export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 7,    // 7 days
-    updateAge: 60 * 60 * 24,         // Refresh daily
-    cookieCache: { enabled: true, maxAge: 60 * 5 }  // 5 min cache
+    updateAge: 60 * 60 * 24         // Refresh daily
   }
 })
+```
+
+## Cookie Cache (a trade-off)
+
+`session.cookieCache` stores a signed copy of the session in a cookie, so reads skip the database. The price: while the copy is valid (`maxAge`, 5 minutes in this example), a session you revoked, a user you banned or a password you changed still answers as signed in. Turn it on only where that delay is acceptable, and bypass it on sensitive reads:
+
+```typescript
+export const auth = betterAuth({
+  session: { cookieCache: { enabled: true, maxAge: 60 * 5 } }  // revoked sessions keep working for up to 5 minutes
+})
+
+// Sensitive page or action: read the database, not the cookie
+import { headers } from "next/headers"
+
+const session = await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } })
 ```

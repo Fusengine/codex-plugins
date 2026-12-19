@@ -5,9 +5,9 @@ applies-to: "**/*.astro"
 
 # TypeScript Interfaces in Astro
 
-## Rule: All Types in src/interfaces/
+## Rule: Types in an interfaces/ Folder
 
-TypeScript interfaces and types MUST live in `src/interfaces/`. Never define types in component files.
+A type used by one feature module lives in `src/modules/[feature]/src/interfaces/`; a shared type, or any type of a site made only of pages and content, lives in `src/interfaces/`. Never define types in component files.
 
 ## Directory Structure
 
@@ -77,12 +77,12 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
 }
 ```
 
-## What NOT to Do
+## What not to do
 
 ```astro
 <!-- BAD: Types defined inside component file -->
 ---
-interface Props {  // ← WRONG: should be in src/interfaces/
+interface Props {  // ← WRONG: should be in an interfaces/ folder
   title: string;
   description: string;
 }

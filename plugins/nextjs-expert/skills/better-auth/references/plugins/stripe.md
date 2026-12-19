@@ -17,92 +17,107 @@ related: plugins/overview.md
 - User-linked Stripe customers
 - Subscription management portals
 
-## Why Stripe Integration
-
-| Separate systems | Integrated |
-|------------------|------------|
-| Manual user-customer link | Auto-sync |
-| Separate webhooks | Unified handling |
-| Custom portal | Stripe Portal |
-| Manual subscription checks | Built-in status |
-
 ## Overview
-Integrate Stripe for payments, subscriptions, and customer management.
+Integrate Stripe for customers and subscriptions. The plugin ships as its own package, `@better-auth/stripe`, with a `/client` entry point (`stripe` and `stripeClient` are not exported by `better-auth/plugins` and `better-auth/client/plugins`). It also needs the official `stripe` SDK.
 
 ## Installation
 
+```bash
+bun add @better-auth/stripe stripe
+```
+
 ```typescript
 import { betterAuth } from "better-auth"
-import { stripe } from "better-auth/plugins"
+import { stripe } from "@better-auth/stripe"
+import Stripe from "stripe"
+
+const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
 export const auth = betterAuth({
   plugins: [
     stripe({
-      stripeSecretKey: process.env.STRIPE_SECRET_KEY!,
-      stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!
+      stripeClient,
+      stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
+      createCustomerOnSignUp: true,  // Auto-create a Stripe customer for each user
+      subscription: {
+        enabled: true,
+        plans: [
+          { name: "pro", priceId: "price_xxx", annualDiscountPriceId: "price_yyy" }
+        ]
+      }
     })
   ]
 })
 ```
 
+Run `npx auth@latest generate` afterwards to add the subscription table and the `stripeCustomerId` column.
+
 ## Client Setup
 
 ```typescript
 import { createAuthClient } from "better-auth/react"
-import { stripeClient } from "better-auth/client/plugins"
+import { stripeClient } from "@better-auth/stripe/client"
 
 export const authClient = createAuthClient({
-  plugins: [stripeClient()]
+  plugins: [stripeClient({ subscription: true })]
 })
 ```
 
 ## Create Checkout Session
 
 ```typescript
-const { stripe } = authClient
-
-const session = await stripe.createCheckoutSession({
-  priceId: "price_xxx",
+// Redirects to Stripe Checkout (use disableRedirect: true to get the url instead)
+await authClient.subscription.upgrade({
+  plan: "pro",
+  annual: false,
   successUrl: "/success",
   cancelUrl: "/cancel"
 })
-// Redirect to session.url
 ```
 
 ## Manage Subscription
 
 ```typescript
-// Get subscription
-const sub = await stripe.getSubscription()
+// List the user's subscriptions
+const { data: subscriptions } = await authClient.subscription.list()
 
-// Cancel subscription
-await stripe.cancelSubscription()
+// Cancel (opens the Stripe billing portal cancellation flow)
+await authClient.subscription.cancel({ returnUrl: "/settings" })
 
-// Create portal session
-const portal = await stripe.createPortalSession({
-  returnUrl: "/settings"
-})
+// Undo a scheduled cancellation
+await authClient.subscription.restore()
+
+// Open the Stripe billing portal
+await authClient.subscription.billingPortal({ returnUrl: "/settings" })
 ```
 
 ## Webhook Handler
 
-```typescript
-// app/api/stripe/webhook/route.ts
-import { auth } from "@/modules/auth/src/services/auth"
+The plugin serves the webhook itself at `POST /api/auth/stripe/webhook` through the Better Auth route handler, so no custom route is needed. In Stripe, point the webhook endpoint at `https://yourapp.com/api/auth/stripe/webhook` and use its signing secret as `stripeWebhookSecret`.
 
-export async function POST(request: Request) {
-  return auth.api.stripeWebhook({ request })
-}
+Handle extra Stripe events with the `onEvent` option:
+
+```typescript
+stripe({
+  stripeClient,
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
+  onEvent: async (event) => {
+    if (event.type === "invoice.payment_failed") {
+      // notify the customer
+    }
+  }
+})
 ```
 
 ## Configuration
 
 ```typescript
 stripe({
-  stripeSecretKey: "sk_...",
+  stripeClient,
   stripeWebhookSecret: "whsec_...",
-  createCustomerOnSignUp: true,  // Auto-create Stripe customer
-  syncUserData: true              // Sync email/name to Stripe
+  createCustomerOnSignUp: true,
+  getCustomerCreateParams: async (user) => ({ metadata: { appUserId: user.id } }),
+  subscription: { enabled: true, plans: [/* ... */] }
 })
 ```
 

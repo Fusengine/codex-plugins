@@ -105,10 +105,10 @@ proptest! {
 ## Running it (the full gate)
 
 ```bash
-# Fast, parallel — unit + integration ONLY (no doc-tests).
+# Fast, parallel — unit + integration only (no doc-tests).
 cargo nextest run --all-features
 
-# REQUIRED second step — nextest does not run doc-tests.
+# Required second step — nextest does not run doc-tests.
 cargo test --doc
 ```
 

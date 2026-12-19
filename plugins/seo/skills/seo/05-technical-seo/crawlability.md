@@ -28,13 +28,11 @@ Sitemap: https://example.com/sitemap.xml
   <url>
     <loc>https://example.com/page</loc>
     <lastmod>2026-01-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
 </urlset>
 ```
 
-Submit to: Google Search Console, Bing Webmaster Tools
+Submit to: Google Search Console, Bing Webmaster Tools. Google ignores `<priority>` and `<changefreq>`; `<lastmod>` must be W3C Datetime (a time needs a time zone offset). No nested sitemap indexes, and an HTML sitemap cannot be submitted (see `skills/seo-sitemap/SKILL.md`).
 
 ---
 

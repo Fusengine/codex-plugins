@@ -15,9 +15,9 @@ search.
 
 # Laravel Scout
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing model and search patterns
 2. **research-expert** - Verify Scout docs via Context7
@@ -74,7 +74,7 @@ $results = Article::search('laravel tutorial')->paginate(15);
 1. **Use `toSearchableArray()`** to control indexed data
 2. **Queue indexing** with `SCOUT_QUEUE=true` for performance
 3. **Use `searchable()`** for bulk import after setup
-4. **Pause indexing** during seeders with `Scout::withoutSyncing()`
+4. **Pause indexing** during seeders with `Model::withoutSyncingToSearch()`
 
 ---
 
@@ -112,7 +112,7 @@ $keyword = Post::search($query)->get();
 $semantic = Post::whereVectorSimilarTo('embedding', $embedding, minSimilarity: 0.4)->limit(10)->get();
 ```
 
-### Scout 11 (current 11.9, L13 compatible)
+### Scout 11 (current 11.11, L13 compatible)
 - `where()` accepts comparison operators: `User::search('*')->where('age', '>', 30)->get()`
 - Custom engines: `$builder->wheres` becomes a list of `['field', 'operator', 'value']`
 - Algolia uses `filters` (instead of `numericFilters`); `scout:delete-all-indexes` (Meilisearch) only deletes indexes with the `SCOUT_PREFIX` prefix

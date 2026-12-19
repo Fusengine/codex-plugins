@@ -12,24 +12,23 @@ next_step: references/swift/01-analyze-code.md
 ```text
 main (production)
   └── develop (integration)
-       ├── feature/AUTH-123-login-screen
-       └── bugfix/UI-789-button-crash
+       ├── feat/login-screen
+       └── fix/button-crash
 ```
 
 ## Branch Naming
 
 ```bash
-feature/TICKET-description    # New features
-bugfix/TICKET-description     # Bug fixes
-release/1.2.0                 # Releases
-hotfix/1.2.1-critical-fix     # Hotfixes
+# <type>/<scope>
+feat/login-screen    # New features
+fix/button-crash     # Bug fixes, urgent fixes included
 ```
 
 ## Creating Feature Branch
 
 ```bash
 git checkout develop && git pull origin develop
-git checkout -b feature/AUTH-123-login-screen
+git checkout -b feat/login-screen
 ```
 
 The branch stays local; the `commit` agent pushes it at the end of the mandate (`mode: full`).

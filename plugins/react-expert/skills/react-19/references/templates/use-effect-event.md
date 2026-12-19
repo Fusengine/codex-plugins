@@ -39,7 +39,7 @@ export function usePageTracker({
   useEffect(() => {
     // Only re-runs when pageId changes
     trackVisit()
-  }, [pageId]) // userId and trackingEnabled NOT in deps
+  }, [pageId]) // userId and trackingEnabled not in deps
 }
 ```
 
@@ -141,7 +141,7 @@ export function useWindowResize(onResize?: (size: WindowSize) => void) {
 ## Keyboard Shortcuts
 
 ```typescript
-// modules/cores/hooks/useKeyboardShortcut.ts
+// modules/cores/hooks/useKeyboardShortcut.tsx
 import { useEffect, useEffectEvent } from 'react'
 
 interface ShortcutOptions {
@@ -203,7 +203,7 @@ function Editor() {
 ## Interval with Fresh State
 
 ```typescript
-// modules/timer/hooks/useAutoSave.ts
+// modules/timer/hooks/useAutoSave.tsx
 import { useEffect, useEffectEvent, useRef } from 'react'
 
 interface AutoSaveOptions<T> {
@@ -309,7 +309,7 @@ export function useAnimationLoop(
 ## Rules
 
 - **Call only from useEffect** - Never in render or event handlers
-- **Never add to deps** - useEffectEvent is NOT a dependency
+- **Never add to deps** - useEffectEvent is not a dependency
 - **Always fresh values** - Has latest props/state without effect re-run
 - **No conditional creation** - Create at top level of component
 - **Purpose:** Stable identity with fresh values

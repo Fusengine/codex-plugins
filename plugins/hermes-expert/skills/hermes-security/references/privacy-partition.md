@@ -13,13 +13,13 @@ multiplexed gateway each routed turn resolves from its own profile:
 - provider keys, bot tokens, `${VAR}` references, memory-provider identities;
 - allowlists and slash-command gating (a default-profile opt-in never opens a
   secondary's bot);
-- outbound egress (cron delivery and `hermes send` post through that profile's bot or fail; `send_message` is not an agent-callable tool at v0.23.0 - tools/send_message_tool.py L28-30);
+- outbound egress (cron delivery and `hermes send` post through that profile's bot or fail; `send_message` is not an agent-callable tool at v1.0.2 or v1.0.7 - tools/toolsets.py);
 - session namespace `agent:<profile>:...` and its own `state.db`;
 - `terminal.*` sandbox settings and command approvals;
 - MCP connections (separate unless entry and credentials are identical);
 - the `MEDIA:` denylist covers every profile's secrets and sessions.
 
-## What is NOT isolated by profiles
+## What is not isolated by profiles
 
 - **The filesystem.** All profiles' terminals run as the same OS user unless
   you change it; profile A can `cat` profile B's workspace. `HERMES_WRITE_SAFE_ROOT`
@@ -37,7 +37,15 @@ multiplexed gateway each routed turn resolves from its own profile:
 
 1. One profile per side (`hermes profile create <private-name>`,
    `hermes profile create <company-name>`), never `--clone-all` from the other
-   side's profile.
+   side's profile. A new profile **reads the default profile's logins** for
+   any provider it has not signed in to itself: create each side with
+   `--isolated-auth` (logins copied once instead of shared; single-use OAuth
+   logins are left out and still read from the default unless the copy kept
+   another credential) or `--no-credentials` (no keys, logins or model copied;
+   run `<name> setup`; the default profile's logins stay readable for providers
+   the new profile has not signed in to), then sign in per side with
+   `hermes -p <name> auth add <provider>` and check `hermes -p <name> auth list`.
+   Better still, keep personal logins out of the default profile.
 2. Separate credentials for everything: bots, mailboxes, memory provider
    identities (`MEM0_USER_ID`, `SUPERMEMORY_CONTAINER_TAG`, ...), MCP tokens.
    Different Slack workspaces or at least different bots and allowlists.

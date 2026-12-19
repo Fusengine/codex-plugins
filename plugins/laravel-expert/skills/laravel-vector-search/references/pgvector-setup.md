@@ -75,4 +75,4 @@ Mismatch between column dimensions and embedding model = INSERT error.
 ## Notes
 
 - `vectorIndex` creates an HNSW cosine index with defaults; to tune `m` / `ef_construction`, create the index with raw SQL after profiling
-- Build the index AFTER bulk inserts during initial ingestion to avoid per-row index update overhead
+- Build the index after bulk inserts during initial ingestion to avoid per-row index update overhead

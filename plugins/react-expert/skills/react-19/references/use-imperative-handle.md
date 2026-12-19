@@ -42,7 +42,7 @@ Used with `forwardRef` (React <19) or `ref` prop (React 19+).
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 | Bad | Why | Use Instead |
 |-----|-----|-------------|

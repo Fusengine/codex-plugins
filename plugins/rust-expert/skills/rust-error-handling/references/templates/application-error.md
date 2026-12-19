@@ -2,7 +2,7 @@
 
 A complete binary entry point using `anyhow` for ergonomic propagation and layered
 context. It consumes the library's typed `ConfigError` (see the thiserror template)
-transparently through `?`. Compiles on stable 1.96.1.
+transparently through `?`. Last compiled on stable 1.96.1 (not recompiled for 1.100).
 
 ## Cargo.toml
 

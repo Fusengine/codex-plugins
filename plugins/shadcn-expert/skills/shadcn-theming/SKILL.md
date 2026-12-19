@@ -4,14 +4,14 @@ description: "Use when defining or auditing shadcn/ui design tokens, OKLCH color
 ---
 
 <objective>
-Design tokens and theming for shadcn/ui: CSS custom properties (`--background`, `--primary`, etc.), OKLCH wide-gamut colors, dark/light mode via the `.dark` class or `prefers-color-scheme`, and Tailwind v4 `@theme` directive integration — identical for the Base UI, Radix and React Aria bases. Also covers the 7 base colors, presets (`init --preset`, `apply --preset --only theme,font`), `migrate base-color`, `shadcn/tailwind.css` / `eject`, and shadcn/typeset for rendered markdown.
+Design tokens and theming for shadcn/ui: CSS custom properties (`--background`, `--primary`, etc.), OKLCH wide-gamut colors, dark/light mode via the `.dark` class or `prefers-color-scheme`, and Tailwind v4 `@theme` directive integration — identical for the Base UI, Radix, React Aria and UI SDK bases (UI SDK, beta, only adds `@layer ui-sdk;` as the first line of the global CSS). Also covers the 7 base colors, presets (`init --preset`, `apply --preset --only theme,font`), `migrate base-color`, `shadcn/tailwind.css` / `eject`, and shadcn/typeset for rendered markdown.
 
 Documents the token hierarchy (component → semantic → primitive OKLCH values) and the validation checklist (dark-mode overrides, chart/sidebar variables, no hard-coded hex).
 </objective>
 
 # shadcn Theming
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before theming work, spawn agents in parallel, one `spawn_agent` call each:
 
@@ -32,7 +32,7 @@ After: Run **sniper** for validation.
 | **Presets** | Short code bundling style, base color, theme, chart color, icons, fonts, radius, menu color/accent (build on ui.shadcn.com/create) |
 | **Radius scale** | `--radius` drives `--radius-sm` ... `--radius-4xl` via `@theme inline` |
 
-## Theme CLI (verified on shadcn 4.23.0)
+## Theme CLI (verified on shadcn 4.24.1, 2026-12-12)
 
 ```bash
 {runner} shadcn@latest init --preset <code>                 # new project from a preset
@@ -47,11 +47,11 @@ After: Run **sniper** for validation.
 
 ## Critical Rules
 
-1. **ALWAYS use OKLCH** color space for all tokens
-2. **ALWAYS define dark mode** overrides for every token
-3. **NEVER hard-code** hex or rgb in components
-4. **USE @theme inline** directive for Tailwind v4 integration
-5. **MAP semantic tokens** to primitive OKLCH values
+1. **Always use OKLCH** color space for all tokens
+2. **Always define dark mode** overrides for every token
+3. **Never hard-code** hex or rgb in components
+4. **Use @theme inline** directive for Tailwind v4 integration
+5. **Map semantic tokens** to primitive OKLCH values
 
 ## Architecture
 

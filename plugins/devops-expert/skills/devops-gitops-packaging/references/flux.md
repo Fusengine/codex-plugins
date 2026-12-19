@@ -9,7 +9,7 @@ related: flux-image-automation.md, repo-layout-promotion.md, helm-vs-kustomize.m
 
 # Flux
 
-**Load when:** Flux objects or the `flux` CLI are involved. Version 2.10.0 (released 2026-10-26); API versions: `source.toolkit.fluxcd.io/v1`, `kustomize.toolkit.fluxcd.io/v1`, `helm.toolkit.fluxcd.io/v2`, `notification.toolkit.fluxcd.io/v1`, `image.toolkit.fluxcd.io/v1`. Templates: [gitrepository.yaml](templates/flux/gitrepository.yaml), [kustomization.yaml](templates/flux/kustomization.yaml), [helmrelease.yaml](templates/flux/helmrelease.yaml). Flux objects live in `flux-system` by default and the CLI uses that namespace unless `-n` or `--ns-follows-kube-context` is set.
+**Load when:** Flux objects or the `flux` CLI are involved. Version 2.10.2 (released 2026-12-10, https://github.com/fluxcd/flux2/releases/tag/v2.10.2); it bundles Helm 4.3.3 (fixes GHSA-57p9-mwjh-ccg7, GHSA-h9jf-x595-f46h and GHSA-93vf-7wpc-3qjq), so run **2.10.2 or later** and expect charts with an external `$ref` in `values.schema.json` to fail (see [helm-4-changes.md](helm-4-changes.md)); 2.10.2 also verifies the digest of every OCI artifact layer and enforces size limits on Helm index and chart downloads. API versions: `source.toolkit.fluxcd.io/v1`, `kustomize.toolkit.fluxcd.io/v1`, `helm.toolkit.fluxcd.io/v2`, `notification.toolkit.fluxcd.io/v1`, `image.toolkit.fluxcd.io/v1`. Templates: [gitrepository.yaml](templates/flux/gitrepository.yaml), [kustomization.yaml](templates/flux/kustomization.yaml), [helmrelease.yaml](templates/flux/helmrelease.yaml). Flux objects live in `flux-system` by default and the CLI uses that namespace unless `-n` or `--ns-follows-kube-context` is set.
 
 ## Model
 
@@ -82,7 +82,7 @@ WAIT-FOR-GO  yes
 - https://fluxcd.io/flux/cmd/flux_suspend_kustomization/ , .../flux_delete_kustomization/ , .../flux_diff_kustomization/
 - https://fluxcd.io/flux/guides/repository-structure/
 - https://raw.githubusercontent.com/fluxcd/flux2-kustomize-helm-example/main/clusters/staging/infrastructure.yaml
-- https://github.com/fluxcd/flux2/releases/tag/v2.10.0
+- https://github.com/fluxcd/flux2/releases/tag/v2.10.0 , .../v2.10.2 (read 2026-12-12)
 
 ## Not verified
 

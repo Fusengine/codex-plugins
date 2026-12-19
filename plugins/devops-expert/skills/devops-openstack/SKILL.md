@@ -18,7 +18,7 @@ for those, read the vendor's own documentation.
 
 # DevOps OpenStack
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before advising or changing anything, run in parallel (one `spawn_agent` call each):
 
@@ -58,7 +58,7 @@ openstack: "2026.2 Hibiscus (current, released 2026-09-30)"
 openstack-slurp: "2026.1 Gazpacho"
 openstack-next: "2027.1 Indri (SLURP, planned 2027-03-24)"
 kolla-ansible: "23.0.0 (2026.2)"
-openstack-ansible: "33.1.0 (2026.1); 2026.2 not released on 2026-11-10"
+openstack-ansible: "34.0.0 (2026.2, tagged 2026-12-08); 33.1.0 (2026.1, SLURP); the OpenStack-Ansible procedures in this skill were read for 2026.1"
 openstack-helm: "2026.2.0"
 python-openstackclient: "10.3.1 (2026.2 series)"
 ```
@@ -108,7 +108,7 @@ openstack server event list <server>                # what Nova did to an instan
 ## Best Practices
 
 ### DO
-- Pin the deployment tool to the series branch or tag (`stable/2026.2`, OSA tag `33.1.0`) and install `python-openstackclient` with the series upper constraints
+- Pin the deployment tool to the series branch or tag (`stable/2026.2`; OSA tag `34.0.0` for 2026.2 or `33.1.0` for 2026.1) and install `python-openstackclient` with the series upper constraints
 - Keep the whole deployment config in git; diff it against the new sample files at each upgrade
 - Use application credentials in automation instead of user passwords
 - Use OVN (`neutron_plugin_agent: "ovn"` in Kolla, the OSA default `ml2.ovn`) for new clouds

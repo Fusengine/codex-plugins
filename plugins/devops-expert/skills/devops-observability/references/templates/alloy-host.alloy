@@ -1,5 +1,5 @@
-// Grafana Alloy v1.21 host agent: node metrics -> Prometheus remote write, log files -> Loki.
-// Components and arguments checked against the Alloy v1.21.3 reference.
+// Grafana Alloy v1.22 host agent: node metrics -> Prometheus remote write, log files -> Loki.
+// Components and arguments checked against the Alloy v1.21.3 reference (the docs of these components are unchanged in v1.22.1).
 // Validate:  alloy validate /etc/alloy/config.alloy
 // Run:       alloy run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
 

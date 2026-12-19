@@ -72,10 +72,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
 ## Refactoring Checklist
 
-- [ ] Each class has ONE reason to change
-- [ ] Controllers: NO business logic
-- [ ] Services: NO HTTP concerns
-- [ ] Repositories: NO business rules
+- [ ] Each class has one reason to change
+- [ ] Controllers: no business logic
+- [ ] Services: no HTTP concerns
+- [ ] Repositories: no business rules
 - [ ] All files within `FUSE_SOLID_MAX_LINES`
 - [ ] Dependencies injected via constructor
 - [ ] No `new` keyword for services/repositories

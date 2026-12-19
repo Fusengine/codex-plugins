@@ -54,16 +54,22 @@ export const Route = createFileRoute('/_authed')({
 
 → See [authed-middleware.md](templates/authed-middleware.md) for the full layout + RBAC + protected fn
 
+> `useRouteContext` accepts a typed `structuralSharing` option since
+> `@tanstack/react-router` 1.171.0. With `defaultStructuralSharing: true`, a
+> `select` that returns a function or an object with methods (a `QueryClient`, an
+> auth client) must pass `structuralSharing: false`
+> ([release notes](https://github.com/TanStack/router/releases/tag/%40tanstack%2Freact-router%401.171.0)).
+
 ---
 
 ## Best Practices
 
-### DO
+### Do
 - Preserve the target in `search: { redirect: location.href }` for post-login return
 - Resolve the user through a server function (session lives server-side)
-- Pair EVERY protected screen's action with an authorized server fn
+- Pair every protected screen's action with an authorized server fn
 
-### DON'T
+### Don't
 - Store auth state only in client context/localStorage as the source of truth
 - Treat a passing `beforeLoad` as authorization for the data it displays
 

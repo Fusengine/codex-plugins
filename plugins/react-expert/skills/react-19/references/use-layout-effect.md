@@ -41,7 +41,7 @@ Measure DOM elements or update state before browser paints to avoid visual flick
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 | Bad | Why | Use Instead |
 |-----|-----|-------------|

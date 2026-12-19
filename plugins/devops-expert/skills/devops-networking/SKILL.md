@@ -9,9 +9,9 @@ Covers server networking on Linux hosts: the host firewall, interfaces (bridge, 
 
 # DevOps Networking
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY network change, spawn in parallel, one `spawn_agent` call each:
+Before any network change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find existing firewall, netplan/interfaces, proxy and ACME configs in the repo or IaC
 2. **research-expert** - verify directives against the version in use (nftables wiki, nginx.org, caddyserver.com, doc.traefik.io, haproxy docs)
@@ -29,18 +29,18 @@ Pinned versions:
 nftables-wiki: "atomic reload via nft -f, check via nft -c (manpage updated 2026-02-07)"
 systemd: "262 (resolved.conf docs)"
 netplan: "1.1.2 (Ubuntu 24.04 package)"
-traefik: "3.7.18 (3.7.17 per endoflife.date)"
+traefik: "3.8.2 (2026-12-10); 3.7.22 on the previous line; patched minimum 3.8.1 or 3.7.21 (GHSA-h422-c34x-hh7w, GHSA-m3gr-xf9r-m4pm, GHSA-mr26-95m4-7g93, GHSA-wggr-xpvg-397w); templates written against the 3.7 docs"
 caddy: "2.11.9"
-nginx: "1.31.8 mainline, 1.30.6"
-haproxy: "3.4.7 LTS"
-certbot: "5.9.0"
-lego: "5.6.0"
-acme-sh: "3.1.6"
-unbound: "1.26.2"
+nginx: "1.31.11 mainline, 1.30.9 stable (2026-12-09; patched minimum, CVE-2026-137663 use-after-free when discarding the request body)"
+haproxy: "3.4.9 LTS (3.5.0 released 2026-12-02, not an LTS)"
+certbot: "5.11.0"
+lego: "5.10.2"
+acme-sh: "3.1.8 (2026-12-10; 3.1.7 and 3.1.8 are security hardening releases)"
+unbound: "1.26.3 (2026-12-09; patched minimum, eleven CVEs fixed)"
 coredns: "1.15.0"
 wireguard-tools: "1.0.20260223"
-headscale: "0.29.7"
-tailscale: "1.104.5"
+headscale: "0.29.8"
+tailscale: "1.106.5"
 ```
 
 ## Overview
@@ -63,7 +63,7 @@ tailscale: "1.104.5"
 3. **Check mode before apply** - `nft -c -f`, `netplan generate`, `nginx -t`, `caddy validate`, `haproxy -c`, `unbound-checkconf`
 4. **Read-only first** - identify the owning network manager and the current rules; never run two managers on one interface
 5. **Exact effect for destructive commands** - `nft flush ruleset`, `ip link del`, `wg-quick down`, `certbot revoke|delete`, deleting `acme.json`: show what disappears
-6. **One change at a time**, verified from a NEW session before the next
+6. **One change at a time**, verified from a new session before the next
 7. **Never invent a directive or flag** - cite the official page for the version in use; unknown = "not verified"
 8. **Secrets stay out of output** - WireGuard private keys, DNS-provider API tokens, ACME account keys: names and paths only (`devops-secrets`)
 
@@ -85,7 +85,7 @@ tailscale: "1.104.5"
 
 | Topic | Reference | When to Consult |
 |-------|-----------|-----------------|
-| **Safe changes** | [safe-network-changes.md](references/safe-network-changes.md) | Before ANY change that can cut your session |
+| **Safe changes** | [safe-network-changes.md](references/safe-network-changes.md) | Before any change that can cut your session |
 | **nftables** | [nftables-firewall.md](references/nftables-firewall.md) | Host firewall, opening ports, NAT, Docker coexistence |
 | **Interfaces** | [interfaces-bridge-bond-vlan.md](references/interfaces-bridge-bond-vlan.md) | Bridges, bonds, VLANs, which tool owns the config |
 | **Routing** | [routing-policy.md](references/routing-policy.md) | Static routes, multi-homing, forwarding |

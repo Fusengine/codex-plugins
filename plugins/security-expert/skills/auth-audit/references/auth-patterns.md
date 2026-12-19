@@ -33,7 +33,7 @@ Sources (abbreviations used below):
 | Token type checked (access token for authz, ID token only for authn) | L2 | ASVS 9.2.2 |
 | `aud` validated against an allowlist | L2 | ASVS 9.2.3, 10.3.1 |
 | HS256 key length | ≥ 256 bits (key at least the hash output size) | RFC7518 §3.2 |
-| Access/refresh token lifetime | No fixed number in ASVS 5.0.0 or RFC 9700. Lifetime is a documented risk decision (ASVS 7.1.1); refresh tokens MUST have an absolute expiration (ASVS 10.4.8) | ASVS 7.1.1, 10.4.8 |
+| Access/refresh token lifetime | No fixed number in ASVS 5.0.0 or RFC 9700. Lifetime is a documented risk decision (ASVS 7.1.1); refresh tokens must have an absolute expiration (ASVS 10.4.8) | ASVS 7.1.1, 10.4.8 |
 | Logout/revocation of self-contained tokens | Deny-list, per-user "not before" time, or per-user key rotation | ASVS 7.4.1 |
 | Browser apps (BFF) | Access and refresh tokens reachable only by the backend | ASVS 10.1.1 |
 

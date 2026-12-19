@@ -69,7 +69,7 @@ systemctl reload unbound ; dig @192.0.2.53 git.corp.example.com +short
 - https://www.freedesktop.org/software/systemd/man/latest/resolved.conf.html (systemd 262)
 - https://www.freedesktop.org/software/systemd/man/latest/resolvectl.html
 - https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html and `.../getting-started/configuration.html` via Context7 `/websites/unbound_nlnetlabs_nl_en`
-- Unbound 1.26.2 (release-1.26.2 tag, 2026-10-21; "a number of security fixes": https://github.com/NLnetLabs/unbound/tags.atom); CoreDNS v1.15.0 (2026-10-21: https://github.com/coredns/coredns/releases.atom)
+- Unbound 1.26.3 (release-1.26.3 tag, 2026-12-09; patched minimum, eleven CVEs including CVE-2026-133557, possible arbitrary code execution through the DNS-over-QUIC acknowledgment callback: https://github.com/NLnetLabs/unbound/releases/tag/release-1.26.3); CoreDNS v1.15.0 (2026-10-21: https://github.com/coredns/coredns/releases.atom)
 
 ## Not verified
 

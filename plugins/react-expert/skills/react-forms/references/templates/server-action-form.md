@@ -58,7 +58,6 @@ export interface AuthActionResponse {
   data?: {
     userId: string;
     email: string;
-    token: string;
   };
   error?: string;
   fieldErrors?: Record<string, string>;
@@ -151,7 +150,7 @@ export async function loginAction(
       validation.data.password
     );
 
-    if (!response.success) {
+    if (!response.success || !response.token || !response.userId) {
       return {
         success: false,
         error: response.message || "Authentication failed",
@@ -175,7 +174,6 @@ export async function loginAction(
       data: {
         userId: response.userId,
         email: validation.data.email,
-        token: response.token,
       },
     };
   } catch (error) {
@@ -420,7 +418,7 @@ export function LoginForm() {
 ```typescript
 "use client";
 
-import { useActionState, useRef, useEffect } from "react";
+import { startTransition, useActionState, useRef, useEffect } from "react";
 import { useForm } from "@tanstack/react-form";
 import { loginAction } from "@/actions/auth";
 import type { AuthActionResponse, LoginFormData } from "@/interfaces/auth";
@@ -445,38 +443,32 @@ export function LoginFormAdvanced() {
 
   const formRef = useRef<HTMLFormElement>(null);
 
+  const defaultValues: LoginFormData = {
+    email: "",
+    password: "",
+    rememberMe: false,
+  };
+
   // Initialize TanStack Form
-  const form = useForm<LoginFormData>({
-    defaultValues: {
-      email: "",
-      password: "",
-      rememberMe: false,
-    },
-    onSubmit: async (values) => {
+  const form = useForm({
+    defaultValues,
+    onSubmit: async ({ value }) => {
       // Create FormData for server action
       const formData = new FormData();
-      formData.set("email", values.email);
-      formData.set("password", values.password);
-      if (values.rememberMe) {
+      formData.set("email", value.email);
+      formData.set("password", value.password);
+      if (value.rememberMe) {
         formData.set("rememberMe", "on");
       }
 
-      // Call server action
-      await formAction(formData);
+      // useActionState dispatchers must run inside a transition
+      startTransition(() => formAction(formData));
     },
   });
 
-  // Apply server errors to form
-  useEffect(() => {
-    if (state?.fieldErrors) {
-      Object.entries(state.fieldErrors).forEach(([fieldName, error]) => {
-        form.setFieldMeta(fieldName as keyof LoginFormData, (prev) => ({
-          ...prev,
-          errors: [error],
-        }));
-      });
-    }
-  }, [state?.fieldErrors, form]);
+  // Server field errors stay in the action state and are rendered next to
+  // the client errors: field meta errors are recomputed on every validation,
+  // so writing them with setFieldMeta would lose them.
 
   // Redirect on success
   useEffect(() => {
@@ -537,11 +529,13 @@ export function LoginFormAdvanced() {
               }`}
               placeholder="you@example.com"
             />
-            {field.state.meta.errors.length > 0 && (
-              <p className="text-sm text-red-600">
-                {field.state.meta.errors.join(", ")}
-              </p>
-            )}
+            {[...field.state.meta.errors, state?.fieldErrors?.[field.name]]
+              .filter(Boolean)
+              .map((message) => (
+                <p key={message} className="text-sm text-red-600">
+                  {message}
+                </p>
+              ))}
           </div>
         )}
       />
@@ -579,11 +573,13 @@ export function LoginFormAdvanced() {
               }`}
               placeholder="••••••••"
             />
-            {field.state.meta.errors.length > 0 && (
-              <p className="text-sm text-red-600">
-                {field.state.meta.errors.join(", ")}
-              </p>
-            )}
+            {[...field.state.meta.errors, state?.fieldErrors?.[field.name]]
+              .filter(Boolean)
+              .map((message) => (
+                <p key={message} className="text-sm text-red-600">
+                  {message}
+                </p>
+              ))}
           </div>
         )}
       />
@@ -680,7 +676,7 @@ const [state, formAction, isPending] = useActionState(
 - **isPending**: Loading state during server processing
 
 ### 3. Field-Level Validation
-- Client-side with Zod schema
+- Client-side: plain HTML validation (section 4) or TanStack Form validators (section 5)
 - Server-side validation before database operation
 - Errors mapped to field names
 - Auto-scroll and focus on first error
@@ -694,7 +690,7 @@ const [state, formAction, isPending] = useActionState(
 ### 5. TanStack Form Integration (Advanced)
 - Real-time client-side validation
 - Combines with server-side validation
-- Server errors applied after submission
+- Server errors from the action state rendered next to the client errors
 - Full form state management
 
 ---
@@ -754,7 +750,7 @@ describe("LoginForm", () => {
 
 ## Related Patterns
 
-- [Server Action Error Handling](/skills/react-forms/references/patterns/server-action-error-handling.md)
-- [Form Validation with Zod](/skills/react-forms/references/patterns/zod-validation.md)
-- [TanStack Form Guide](/skills/react-forms/references/guides/tanstack-form.md)
-- [Authentication Flow](/skills/authentication/references/guides/auth-flow.md)
+- [Server Actions for forms](../server-actions.md)
+- [SSR and server validation with mergeForm](../ssr-hydration.md) and [ssr-form.md](ssr-form.md)
+- [Form validation with Zod](../zod-validation.md)
+- [TanStack Form basics](../tanstack-form-basics.md)

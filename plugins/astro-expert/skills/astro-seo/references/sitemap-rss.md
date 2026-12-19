@@ -26,7 +26,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://example.com', // REQUIRED
+  site: 'https://example.com', // required
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/admin/'),
@@ -62,7 +62,7 @@ export async function GET(context: APIContext) {
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      link: `/blog/${post.slug}/`,
+      link: `/blog/${post.id}/`,
     })),
     customData: '<language>en-us</language>',
   });

@@ -16,18 +16,19 @@ package services
 import (
 	"context"
 	"fmt"
+	"net/mail"
 
 	"myapp/internal/modules/users/models"
-	"myapp/internal/modules/users/ports"
+	"myapp/internal/modules/users/interfaces"
 )
 
 // UserService handles user business logic.
 type UserService struct {
-	repo ports.UserRepository
+	repo interfaces.UserRepository
 }
 
 // NewUserService creates a new user service.
-func NewUserService(repo ports.UserRepository) *UserService {
+func NewUserService(repo interfaces.UserRepository) *UserService {
 	return &UserService{repo: repo}
 }
 
@@ -52,10 +53,10 @@ func (s *UserService) GetUser(ctx context.Context, id string) (*models.User, err
 
 // validateEmail checks email format.
 func validateEmail(email string) error {
-	if email == "" {
+	// The comparison rejects the "Bob <bob@example.com>" form, which ParseAddress accepts.
+	if addr, err := mail.ParseAddress(email); err != nil || addr.Address != email {
 		return models.ErrInvalidEmail
 	}
-	// Add email validation logic
 	return nil
 }
 ```
@@ -70,24 +71,26 @@ package services
 import (
 	"context"
 	"fmt"
+	"net/mail"
+	"time"
 
-	"myapp/internal/core/ports"
+	"myapp/internal/core/interfaces"
 	"myapp/internal/modules/users/models"
-	userports "myapp/internal/modules/users/ports"
+	userinterfaces "myapp/internal/modules/users/interfaces"
 )
 
 // UserService handles user business logic with multiple dependencies.
 type UserService struct {
-	repo   userports.UserRepository
-	email  ports.EmailSender
-	logger ports.Logger
+	repo   userinterfaces.UserRepository
+	email  interfaces.EmailSender
+	logger interfaces.Logger
 }
 
 // NewUserService creates a new user service.
 func NewUserService(
-	repo userports.UserRepository,
-	email ports.EmailSender,
-	logger ports.Logger,
+	repo userinterfaces.UserRepository,
+	email interfaces.EmailSender,
+	logger interfaces.Logger,
 ) *UserService {
 	return &UserService{
 		repo:   repo,
@@ -109,10 +112,13 @@ func (s *UserService) CreateUser(ctx context.Context, email string) (*models.Use
 		return nil, fmt.Errorf("save failed: %w", err)
 	}
 
-	// Send welcome email asynchronously
+	// Send welcome email asynchronously. The request ctx is cancelled when the
+	// handler returns, so detach it (values kept) and bound the send with a timeout.
+	mailCtx := context.WithoutCancel(ctx)
 	go func() {
-		err := s.email.Send(ctx, email, "Welcome", "Thanks for signing up!")
-		if err != nil {
+		mailCtx, cancel := context.WithTimeout(mailCtx, 10*time.Second)
+		defer cancel()
+		if err := s.email.Send(mailCtx, email, "Welcome", "Thanks for signing up!"); err != nil {
 			s.logger.Error(fmt.Sprintf("email send failed: %v", err))
 		}
 	}()
@@ -122,7 +128,7 @@ func (s *UserService) CreateUser(ctx context.Context, email string) (*models.Use
 
 // validateEmail checks email format.
 func validateEmail(email string) error {
-	if email == "" {
+	if addr, err := mail.ParseAddress(email); err != nil || addr.Address != email {
 		return models.ErrInvalidEmail
 	}
 	return nil
@@ -140,18 +146,18 @@ import (
 	"context"
 	"fmt"
 
-	"myapp/internal/core/ports"
+	"myapp/internal/core/interfaces"
 	"myapp/internal/modules/orders/models"
-	orderports "myapp/internal/modules/orders/ports"
+	orderinterfaces "myapp/internal/modules/orders/interfaces"
 )
 
 // OrderServiceConfig groups dependencies.
 type OrderServiceConfig struct {
-	Repository      orderports.OrderRepository
-	PaymentProvider orderports.PaymentProvider
-	EmailSender     ports.EmailSender
-	Logger          ports.Logger
-	Cache           ports.Cache
+	Repository      orderinterfaces.OrderRepository
+	PaymentProvider orderinterfaces.PaymentProvider
+	EmailSender     interfaces.EmailSender
+	Logger          interfaces.Logger
+	Cache           interfaces.Cache
 }
 
 // OrderService handles order business logic.
@@ -221,16 +227,16 @@ import (
 	"fmt"
 
 	"myapp/internal/modules/users/models"
-	"myapp/internal/modules/users/ports"
+	"myapp/internal/modules/users/interfaces"
 )
 
 // UserService with advanced features.
 type UserService struct {
-	repo ports.UserRepository
+	repo interfaces.UserRepository
 }
 
 // NewUserService creates a new user service.
-func NewUserService(repo ports.UserRepository) *UserService {
+func NewUserService(repo interfaces.UserRepository) *UserService {
 	return &UserService{repo: repo}
 }
 

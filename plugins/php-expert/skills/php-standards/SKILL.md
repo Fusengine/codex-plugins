@@ -1,6 +1,6 @@
 ---
 name: php-standards
-description: Use when setting up PHP-package autoloading, coding style, or PSR interfaces — PSR-4, PER Coding Style 3.1, composer.json. Do NOT use for syntax or Laravel.
+description: Use when setting up PHP-package autoloading, coding style, or PSR interfaces — PSR-4, PER Coding Style 3.1, composer.json. Do not use for syntax or Laravel.
 ---
 
 <objective>
@@ -8,14 +8,14 @@ Covers the standards that shape a framework-agnostic PHP package: PSR-4 autoload
 
 Includes composer.json and project-structure templates (src/ for library code, tests/ wired via autoload-dev, PSR-4 namespace mapping), and the core PER/PSR-1 file rules (4 spaces, LF endings, no closing ?>).
 
-Do NOT use this skill for language syntax or feature questions — that is php-language-modern. Do NOT use it for Laravel-specific conventions, which live in the Laravel plugin.
+Do not use this skill for language syntax or feature questions — that is php-language-modern. Do not use it for Laravel-specific conventions, which live in the Laravel plugin.
 </objective>
 
 # PHP Standards (PSR / PER / Composer)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before applying a standard, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before applying a standard, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Detect existing style config (`.php-cs-fixer.php`, `phpcs.xml`), `composer.json` autoload
 2. **research-expert** - Verify a PSR's current status on php-fig.org before recommending it

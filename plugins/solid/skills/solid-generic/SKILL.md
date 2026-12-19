@@ -11,9 +11,9 @@ Before writing any new code it requires a DRY check across `modules/cores/lib`, 
 
 # SOLID Generic - TypeScript / Bun / Node.js
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze project structure and existing patterns
 2. **research-expert** - Verify latest TypeScript/Bun docs via Context7
@@ -23,9 +23,9 @@ After implementation, run **sniper** for validation.
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar function names, patterns, or logic
 2. Check shared locations: `modules/cores/lib/`, `modules/cores/interfaces/`, `modules/cores/errors/`
 3. If similar code exists -> extend/reuse instead of duplicate
@@ -34,22 +34,28 @@ After implementation, run **sniper** for validation.
 
 ---
 
-## Absolute Rules (MANDATORY)
+## Absolute Rules (mandatory)
 
 ### 1. Files within `FUSE_SOLID_MAX_LINES`
 - **Split mixed responsibilities** before the hook ceiling is reached
 - One purpose per module, service and validator
 
-### 2. Interfaces Separated (Modular MANDATORY)
+### 2. Feature Modules, Interfaces Separated
 ```text
-modules/[feature]/src/interfaces/   # Feature types
-  |- user.interface.ts
-  \- service.interface.ts
-modules/cores/interfaces/            # Shared types
-  \- shared.interface.ts
+modules/
+|- cores/             # Shared by several modules: interfaces/, lib/, errors/, constants/, factories/
+\- [feature]/src/
+   |- interfaces/     # Types only
+   |- services/       # Business logic
+   |- validators/     # Schemas
+   |- utils/          # Pure helpers
+   |- errors/         # Error classes
+   |- i18n/           # Visible text of a translated tool: <lang>.json, same keys (shared: cores/i18n/)
+   \- constants/
 ```
-**NEVER put interfaces in implementation files.**
-**NEVER use flat `src/` structure - always `modules/`.**
+Interfaces never go in implementation files. With a UI, add the folders of `solid-react` (`components/`, `hooks/`, `queries/`, `stores/`).
+
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ### 3. JSDoc Mandatory
 ```typescript

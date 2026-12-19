@@ -5,7 +5,7 @@ This audit does not soften that verdict. It explains why the page reads as horri
 each cause by impact, turns each into a reusable "never do" rule, and says which doctrine
 step should have caught it and why it did not.
 
-- Site audited (read-only): `/Users/brunoazoulay/Downloads/dossier sans titre/run-1/` (`index.html` 79 l., `styles.css` 129 l., `app.js` 198 l., `world.png`)
+- Site audited (read-only): `~/Downloads/dossier sans titre/run-1/` (`index.html` 79 l., `styles.css` 129 l., `app.js` 198 l., `world.png`)
 - Captures: `docs/validation/doctrine-coherence/t10/run-1/{desktop,mobile}-{light,dark}-{initial,result}.png`
 - Skills read: `plugins/design-expert/agents/design-expert.toml`, `skills/taste-first/SKILL.md`, `skills/design-method/SKILL.md` (worktree copy diffed against the loaded copy: identical except the Codex read-in-ranges header and `spawn_agent`/`challenger` naming), `design-method/references/moves/generate.md`, `design-method/references/register/product.md`, `design-review/references/review-procedure.md` + `pre-flight-checklist.md` (grepped), `design-web`, `design-webapp`, `design-system`, `design-motion` SKILL.md.
 - Context fact that frames everything below: the executor was `typescript-expert`; `design-expert` was only consulted. None of the gates below ran on this page.

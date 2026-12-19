@@ -40,8 +40,9 @@ src/
 │   └── [locale]/
 │       └── index.tsx
 ├── modules/cores/i18n/
-│   ├── src/config/routing.ts
-│   └── messages/
+│   ├── en.json, fr.json          # shared text -> namespace "common"
+│   └── src/{config/routing.ts, services/load-messages.ts}
+├── modules/shop/src/i18n/        # one <lang>.json per module (installation.md)
 └── middleware.ts
 ```
 
@@ -70,9 +71,10 @@ export default function App({ Component, pageProps }: AppProps) {
 // pages/[locale]/index.tsx
 import { useTranslations } from 'next-intl'
 import { routing } from '@/modules/cores/i18n/src/config/routing'
+import { loadMessages } from '@/modules/cores/i18n/src/services/load-messages'
 
 export default function HomePage() {
-  const t = useTranslations('HomePage')
+  const t = useTranslations('shop')
   return <h1>{t('title')}</h1>
 }
 
@@ -80,7 +82,7 @@ export async function getStaticProps({ locale }: { locale: string }) {
   return {
     props: {
       locale,
-      messages: (await import(`../../modules/cores/i18n/messages/${locale}.json`)).default
+      messages: await loadMessages(locale) // merged JSON files of every module
     }
   }
 }
@@ -96,7 +98,7 @@ export async function getStaticPaths() {
 ## Middleware
 
 ```typescript
-// middleware.ts (NOT proxy.ts for Pages Router)
+// middleware.ts (not proxy.ts for Pages Router)
 import createMiddleware from 'next-intl/middleware'
 import { routing } from '@/modules/cores/i18n/src/config/routing'
 

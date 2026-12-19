@@ -1,7 +1,7 @@
 # Template: Minimal REST Service
 
-**Load when:** scaffolding a fresh Go REST service. Copy-paste ready, Go 1.22+,
-stdlib router + pgx pool + constructor DI. sqlc is optional (shown as a repository
+**Load when:** scaffolding a fresh Go REST service. Copy-paste ready; the routing
+needs Go 1.22+ and the `go.mod` below targets 1.27. Stdlib router + pgx pool + constructor DI. sqlc is optional (shown as a repository
 seam).
 
 Verified against: https://go.dev/blog/routing-enhancements,
@@ -17,6 +17,7 @@ posts-api/
   cmd/api/main.go
   internal/
     domain/post.go
+    interfaces/post_store.go
     store/post_store.go
     httpapi/server.go
     httpapi/posts.go
@@ -28,9 +29,12 @@ posts-api/
 module github.com/example/posts-api
 
 go 1.27.0
+toolchain go1.27.5 // patched minimum for the Go 1.27 line (2026-12-08); `go get toolchain@go1.27.5`
 
-require github.com/jackc/pgx/v5 v5.11.0 // pgx v5.11 itself requires go >= 1.25.0
+require github.com/jackc/pgx/v5 v5.13.0 // latest (2026-11-11); v5.9.2+ carries every pgx fix in the Go vulnerability database; requires go >= 1.25.0
 ```
+
+Sources: https://go.dev/doc/devel/release (patched toolchains), https://proxy.golang.org/github.com/jackc/pgx/v5/@latest, https://vuln.go.dev/index/modules.json (pgx/v5 entries, last fixed in 5.9.2).
 
 ## internal/domain/post.go
 
@@ -45,6 +49,24 @@ type Post struct {
     Title     string    `json:"title"`
     Body      string    `json:"body"`
     CreatedAt time.Time `json:"created_at"`
+}
+```
+
+## internal/interfaces/post_store.go
+
+```go
+package interfaces
+
+import (
+    "context"
+
+    "github.com/example/posts-api/internal/domain"
+)
+
+// PostStore is the narrow contract the HTTP layer needs.
+type PostStore interface {
+    GetPost(ctx context.Context, id int64) (domain.Post, error)
+    CreatePost(ctx context.Context, p domain.Post) (int64, error)
 }
 ```
 
@@ -91,27 +113,20 @@ func (s *PostStore) CreatePost(ctx context.Context, p domain.Post) (int64, error
 package httpapi
 
 import (
-    "context"
     "log/slog"
     "net/http"
 
-    "github.com/example/posts-api/internal/domain"
+    "github.com/example/posts-api/internal/interfaces"
 )
-
-// PostStore is the narrow interface the HTTP layer needs (defined at use site).
-type PostStore interface {
-    GetPost(ctx context.Context, id int64) (domain.Post, error)
-    CreatePost(ctx context.Context, p domain.Post) (int64, error)
-}
 
 // Server holds injected dependencies. Handlers are methods on it.
 type Server struct {
-    posts  PostStore
+    posts  interfaces.PostStore
     logger *slog.Logger
 }
 
 // NewServer wires dependencies via constructor injection.
-func NewServer(posts PostStore, logger *slog.Logger) *Server {
+func NewServer(posts interfaces.PostStore, logger *slog.Logger) *Server {
     return &Server{posts: posts, logger: logger}
 }
 
@@ -135,6 +150,7 @@ package httpapi
 import (
     "encoding/json"
     "errors"
+    "log/slog"
     "net/http"
     "strconv"
 
@@ -165,6 +181,7 @@ func (s *Server) handleGetPost(w http.ResponseWriter, r *http.Request) {
 // handleCreatePost decodes the body, persists it, and returns the new id.
 func (s *Server) handleCreatePost(w http.ResponseWriter, r *http.Request) {
     var in domain.Post
+    r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // cap untrusted request bodies at 1 MiB
     if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
         http.Error(w, "invalid body", http.StatusBadRequest)
         return
@@ -178,11 +195,14 @@ func (s *Server) handleCreatePost(w http.ResponseWriter, r *http.Request) {
     writeJSON(w, http.StatusCreated, map[string]int64{"id": id})
 }
 
-// writeJSON centralizes encoding + content-type.
+// writeJSON centralizes encoding + content-type. The status line is already
+// sent, so an encoding failure can only be logged, never turned into a new status.
 func writeJSON(w http.ResponseWriter, status int, v any) {
     w.Header().Set("Content-Type", "application/json")
     w.WriteHeader(status)
-    _ = json.NewEncoder(w).Encode(v)
+    if err := json.NewEncoder(w).Encode(v); err != nil {
+        slog.Error("encode response", "err", err)
+    }
 }
 ```
 
@@ -225,6 +245,7 @@ import (
     "log/slog"
     "net/http"
     "os"
+    "time"
 
     "github.com/example/posts-api/internal/httpapi"
     "github.com/example/posts-api/internal/store"
@@ -234,6 +255,7 @@ import (
 func main() {
     ctx := context.Background()
     logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+    slog.SetDefault(logger) // package-level slog calls (writeJSON) use the same JSON handler
 
     pool, err := pgxpool.New(ctx, os.Getenv("DATABASE_URL"))
     if err != nil {
@@ -244,8 +266,19 @@ func main() {
 
     srv := httpapi.NewServer(store.NewPostStore(pool), logger)
 
-    logger.Info("listening", "addr", ":8080")
-    if err := http.ListenAndServe(":8080", srv.Handler()); err != nil {
+    // Explicit timeouts: a bare http.ListenAndServe has none (gosec G114) and
+    // lets slow clients hold connections open.
+    httpSrv := &http.Server{
+        Addr:              ":8080",
+        Handler:           srv.Handler(),
+        ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       30 * time.Second,
+        WriteTimeout:      30 * time.Second,
+        IdleTimeout:       2 * time.Minute,
+    }
+
+    logger.Info("listening", "addr", httpSrv.Addr)
+    if err := httpSrv.ListenAndServe(); err != nil {
         logger.Error("serve", "err", err)
         os.Exit(1)
     }
@@ -259,7 +292,7 @@ func main() {
 - `pgx.CollectExactlyOneRow` returns `pgx.ErrNoRows` when nothing matched — the
   handler maps that to 404.
 - Swap the inline SQL in `store` for sqlc-generated methods once you add
-  `sqlc.yaml` (`sql_package: "pgx/v5"`); the `httpapi.PostStore` interface stays
+  `sqlc.yaml` (`sql_package: "pgx/v5"`); the `interfaces.PostStore` contract stays
   identical, so handlers do not change.
 - Keep every file under the SOLID line limit (`solid-go`); split
   handlers per resource as the API grows.
@@ -267,8 +300,8 @@ func main() {
   implementation (same behavior, error text may differ, faster unmarshal); v1
   stays supported, so this template needs no change. `encoding/json/v2` itself
   is stricter (rejects invalid UTF-8 and duplicate object names) — adopt it
-  deliberately. Opt out with `GOEXPERIMENT=nojsonv2`. Source:
-  https://go.dev/doc/go1.27
+  deliberately. A temporary opt-out exists (`GOEXPERIMENT=nojsonv2`, expected to be
+  removed in a future release). Source: https://go.dev/doc/go1.27
 - Go 1.27: `http.Server.MaxHeaderValueCount` caps accepted header values;
   HTTP/1 `Response.Body.Close` now drains unread content (bounded) for
   connection reuse. Source: https://go.dev/doc/go1.27 (net/http)

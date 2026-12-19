@@ -33,16 +33,18 @@ SOLID principles orchestrator for multi-language projects.
 
 ## File Size Limits
 
-| Language | Max Lines | Split At |
-|----------|-----------|----------|
-| TypeScript | 100 | 90 |
-| PHP | 100 | 90 |
-| Swift | 100 (150 Views) | 90 |
+One ceiling for every language: `FUSE_SOLID_MAX_LINES`, enforced by the hook. Split by role well before it.
 
 ## Interface Locations
 
 | Framework | Location |
 |-----------|----------|
-| Next.js/React | `src/interfaces/` |
-| Laravel | `app/Contracts/` |
-| Swift | `Protocols/` |
+| Next.js, React, TypeScript | `modules/[feature]/src/interfaces/` |
+| TanStack Start, Astro | `src/modules/[feature]/src/interfaces/` |
+| Laravel with modules | `FuseCore/[Module]/App/Contracts/` |
+| Plain Laravel | `app/Contracts/` |
+| PHP | `src/Contracts/` |
+| Swift | `Features/[Feature]/Protocols/` |
+| Go | `internal/modules/[feature]/interfaces/` |
+
+Shared interfaces, the other languages and the rule itself: `plugins/codex-rules/rules/04-solid-dry-rules.md`. An existing project keeps its own layout.

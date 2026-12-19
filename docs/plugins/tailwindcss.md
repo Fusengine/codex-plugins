@@ -1,6 +1,6 @@
 # fuse-tailwindcss
 
-Expert Tailwind CSS v4.1 with CSS-first config and Oxide engine.
+Expert Tailwind CSS v4.3 with CSS-first config and Oxide engine.
 
 ## Agents
 
@@ -26,6 +26,8 @@ Expert Tailwind CSS v4.1 with CSS-first config and Oxide engine.
 | `tailwindcss-responsive` | Breakpoints, container queries |
 | `tailwindcss-custom-styles` | @utility, @variant, @apply |
 | `tailwindcss-utility-classes` | Complete reference |
+| `tailwindcss-utilities` | Index: which skill covers a given utility class |
+| `tailwindcss-accessibility` | Keyboard, screen readers, reduced motion, WCAG 2.2 |
 
 ## MCP Servers
 

@@ -28,7 +28,7 @@ Covers internal linking end to end: the pillar/cluster link model (cluster pages
 URL structure (placeholders, no real city):
 
 ```
-/services/[service]/              → global pillar — primary "[service]", NO city in title/H1
+/services/[service]/              → global pillar — primary "[service]", no city in title/H1
 /zones-intervention/[region]/     → regional hub — groups the local pages, owns "[service] [region]"
 /zones-intervention/[city]/       → local page — Map Pack target, owns "[service] [city]"
 ```

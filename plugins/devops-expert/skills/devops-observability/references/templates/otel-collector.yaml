@@ -1,4 +1,4 @@
-# OpenTelemetry Collector (contrib distribution, release v0.165.0) gateway pipeline.
+# OpenTelemetry Collector (contrib distribution, release v0.167.0) gateway pipeline.
 # Validate:  otelcol-contrib validate --config=otel-collector.yaml   (also: otelcol-contrib components)
 # Component type names follow the renames in collector v0.144.0: `otlp` -> `otlp_grpc`,
 # `otlphttp` -> `otlp_http` (the old names still work as deprecated aliases).

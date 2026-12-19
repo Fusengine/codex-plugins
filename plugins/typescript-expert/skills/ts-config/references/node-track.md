@@ -7,10 +7,10 @@ keywords: nodenext, type stripping, erasableSyntaxOnly, rewriteRelativeImportExt
 # Node Track (native type stripping)
 
 Load when code runs directly on Node.js (`node file.ts`) or emits `.js` for Node.
-Source of truth: nodejs.org/api/typescript.html + TypeScript 6.0 / 7.0 release notes.
+Source of truth: nodejs.org/api/typescript.html + TypeScript 6.0 / 7.x release notes.
 
 Node.js runs TypeScript by **stripping types** — it replaces type syntax with whitespace
-and performs NO type checking and NO JS code generation. `tsc` remains your checker.
+and performs no type checking and no JS code generation. `tsc` remains your checker.
 Node **ignores `tsconfig.json`**, so these flags exist to keep `tsc`'s view identical to Node's runtime.
 
 ## Why these flags
@@ -25,7 +25,7 @@ Node **ignores `tsconfig.json`**, so these flags exist to keep `tsc`'s view iden
 | `noEmit` | `true` *(optional)* | Use only if you run `*.ts` directly and never distribute `*.js`. Omit when you emit. |
 | `allowImportingTsExtensions` | `true` *(optional)* | Lets `tsc` type-check specifiers that include the `.ts` extension. |
 
-## Syntax Node's stripper CANNOT run (`erasableSyntaxOnly` flags these)
+## Syntax Node's stripper cannot run (`erasableSyntaxOnly` flags these)
 
 These require code generation, so they error under type stripping:
 

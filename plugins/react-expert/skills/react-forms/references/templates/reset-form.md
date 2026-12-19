@@ -13,7 +13,6 @@ Complete TypeScript patterns for form reset operations using TanStack Form.
 ## Pattern 1: Basic Form Reset Button
 
 ```typescript
-import { FormApi } from '@tanstack/react-form';
 import { useForm } from '@tanstack/react-form';
 
 interface UserFormData {
@@ -27,11 +26,13 @@ interface UserFormData {
  * @returns React component with form and reset functionality
  */
 export function BasicResetForm(): React.ReactElement {
-  const form = useForm<UserFormData>({
-    defaultValues: {
-      name: '',
-      email: '',
-    },
+  const defaultValues: UserFormData = {
+    name: '',
+    email: '',
+  };
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async ({ value }) => {
       console.log('Submitted:', value);
     },
@@ -96,6 +97,7 @@ export function BasicResetForm(): React.ReactElement {
 ## Pattern 2: Reset with New Default Values
 
 ```typescript
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 
 interface ProductFormData {
@@ -115,8 +117,13 @@ export function ResetWithNewDefaultsForm({
 }: {
   initialDefaults: ProductFormData;
 }): React.ReactElement {
-  const form = useForm<ProductFormData>({
-    defaultValues: initialDefaults,
+  // useForm re-applies its options on every render of this component, so the
+  // current defaults live in state: form.reset(values) alone would be undone
+  // by the next re-render, which would restore the old defaultValues.
+  const [defaults, setDefaults] = useState(initialDefaults);
+
+  const form = useForm({
+    defaultValues: defaults,
     onSubmit: async ({ value }) => {
       console.log('Product submitted:', value);
     },
@@ -129,10 +136,9 @@ export function ResetWithNewDefaultsForm({
   const handleResetWithDefaults = (
     newDefaults: ProductFormData
   ): void => {
-    form.reset();
-    form.setFieldValue('title', newDefaults.title);
-    form.setFieldValue('price', newDefaults.price);
-    form.setFieldValue('description', newDefaults.description);
+    setDefaults(newDefaults);
+    // Resets to these values and makes them the new defaults
+    form.reset(newDefaults);
   };
 
   return (
@@ -232,13 +238,15 @@ interface ContactFormData {
  * @returns React component with field-level reset capability
  */
 export function ResetSingleFieldForm(): React.ReactElement {
-  const form = useForm<ContactFormData>({
-    defaultValues: {
-      firstName: '',
-      lastName: '',
-      phone: '',
-      message: '',
-    },
+  const defaultValues: ContactFormData = {
+    firstName: '',
+    lastName: '',
+    phone: '',
+    message: '',
+  };
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async ({ value }) => {
       console.log('Message sent:', value);
     },
@@ -251,10 +259,8 @@ export function ResetSingleFieldForm(): React.ReactElement {
   const resetField = (
     fieldName: keyof ContactFormData
   ): void => {
-    const initialValues = form.getState().values;
-    const defaultValue =
-      initialValues[fieldName];
-    form.setFieldValue(fieldName, defaultValue);
+    // Restores the field's default value and clears its touched/error state
+    form.resetField(fieldName);
   };
 
   return (
@@ -381,12 +387,14 @@ export function ResetAfterSubmissionForm(): React.ReactElement {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
 
-  const form = useForm<SignupFormData>({
-    defaultValues: {
-      username: '',
-      email: '',
-      password: '',
-    },
+  const defaultValues: SignupFormData = {
+    username: '',
+    email: '',
+    password: '',
+  };
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async ({ value }) => {
       try {
         // Simulate API call
@@ -530,12 +538,14 @@ interface SettingsFormData {
 export function ResetWithConfirmationForm(): React.ReactElement {
   const [showConfirmation, setShowConfirmation] = useState(false);
 
-  const form = useForm<SettingsFormData>({
-    defaultValues: {
-      language: 'en',
-      theme: 'light',
-      notifications: true,
-    },
+  const defaultValues: SettingsFormData = {
+    language: 'en',
+    theme: 'light',
+    notifications: true,
+  };
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async ({ value }) => {
       console.log('Settings saved:', value);
     },
@@ -683,13 +693,17 @@ export function ResetWithAsyncDataForm({
   const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const form = useForm<ProfileFormData>({
-    defaultValues: {
-      displayName: '',
-      bio: '',
-      website: '',
-      avatar: '',
-    },
+  // The fetched profile is the form's default values (kept in state: useForm
+  // re-applies its options on every render, so they must be the source of truth)
+  const [profile, setProfile] = useState<ProfileFormData>({
+    displayName: '',
+    bio: '',
+    website: '',
+    avatar: '',
+  });
+
+  const form = useForm({
+    defaultValues: profile,
     onSubmit: async ({ value }) => {
       try {
         // Simulate API call to update profile
@@ -721,11 +735,10 @@ export function ResetWithAsyncDataForm({
         }, 1000);
       });
 
-      // Set fetched data as form values
-      form.setFieldValue('displayName', response.displayName);
-      form.setFieldValue('bio', response.bio);
-      form.setFieldValue('website', response.website);
-      form.setFieldValue('avatar', response.avatar);
+      // New defaults for useForm, and reset now so a refetch also replaces
+      // values the user already touched; a later form.reset() returns here
+      setProfile(response);
+      form.reset(response);
     } catch (error) {
       setFetchError(
         error instanceof Error ? error.message : 'Failed to fetch profile'
@@ -736,10 +749,10 @@ export function ResetWithAsyncDataForm({
   };
 
   /**
-   * Resets form to currently fetched data
+   * Resets form to the last fetched data (the current defaults)
    */
-  const resetToFetchedData = async (): Promise<void> => {
-    await fetchUserProfile();
+  const resetToFetchedData = (): void => {
+    form.reset();
   };
 
   // Fetch data on component mount
@@ -874,8 +887,9 @@ export function App() {
 ## Key Points
 
 - **form.reset()** - Resets all fields to their initial values
-- **form.setFieldValue()** - Updates individual field values
-- **form.getState().values** - Accesses current form state
-- **Async Data** - Use useEffect to fetch and initialize form
+- **form.reset(values)** - Resets to new values and makes them the new defaults (keep them in state too: `useForm` re-applies its `defaultValues` option on every render)
+- **form.resetField(name)** - Resets one field to its default value
+- **form.state.values** - Accesses current form values
+- **Async Data** - Fetch (TanStack Query is preferred over an effect), keep the result in state as `defaultValues`, then call `form.reset(data)`
 - **Confirmation** - Use state to manage dialog visibility
 - **Validation** - Validators work the same before/after reset

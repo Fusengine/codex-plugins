@@ -109,7 +109,7 @@ Emergency response in 2h, free estimates. ABC Plumbing,
 
 ---
 
-## Unique Content (CRITICAL)
+## Unique Content (critical)
 
 ### The 40-60% Rule
 
@@ -136,7 +136,7 @@ Each local page must be **40-60% unique** compared to others.
 ⚠️ Certifications/guarantees
 ```
 
-### ABSOLUTELY Avoid
+### Avoid completely
 
 ```text
 ❌ Duplicate content (copy-paste)

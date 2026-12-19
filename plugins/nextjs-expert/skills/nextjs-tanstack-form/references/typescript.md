@@ -2,7 +2,7 @@
 name: typescript
 description: TypeScript patterns with DeepKeys, DeepValue, and type inference
 when-to-use: Understanding form type safety and generic patterns
-keywords: DeepKeys, DeepValue, FormApi, FieldApi, z.infer, generics
+keywords: DeepKeys, DeepValue, AnyFieldApi, withForm, createFormHook, z.infer, generics
 priority: medium
 requires: validation-zod.md
 related: field-api.md
@@ -10,142 +10,197 @@ related: field-api.md
 
 # TypeScript Patterns in TanStack Form
 
+Types come from `defaultValues`: do not pass generics to `useForm`. The 12 type parameters of `useForm` and `FormApi` (23 for `FieldApi`) are inferred from the options; writing them by hand is never needed.
+
 ## Schema Type Inference
 
-```typescript
+```ts
+// lib/user-schema.ts
 import { z } from 'zod'
 
-const userSchema = z.object({
+export const userSchema = z.object({
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   address: z.object({
     street: z.string(),
     city: z.string(),
   }),
 })
 
-type UserFormData = z.infer<typeof userSchema>
-// Inferred type:
-// {
-//   name: string
-//   email: string
-//   address: { street: string; city: string }
-// }
+export type UserFormData = z.infer<typeof userSchema>
+// { name: string; email: string; address: { street: string; city: string } }
 ```
 
-## DeepKeys for Path Autocompletion
+## Typing the form from defaultValues
 
-```typescript
-type DeepKeys<T, Prefix = ''> = T extends object
-  ? {
-      [K in keyof T]: K extends string
-        ? `${Prefix}${K}` | DeepKeys<T[K], `${Prefix}${K}.`>
-        : never
-    }[keyof T]
-  : never
+```tsx
+// components/UserForm.tsx
+'use client'
 
-type UserKeys = DeepKeys<UserFormData>
-// 'name' | 'email' | 'address' | 'address.street' | 'address.city'
+import { useForm } from '@tanstack/react-form'
+import type { UserFormData } from '@/lib/user-schema'
 
-const form = useForm<UserFormData>()
-form.subscribe(userKeys) // Type-safe paths
-```
-
-## DeepValue for Value Extraction
-
-```typescript
-type DeepValue<T, K extends string> = K extends `${infer Head}.${infer Tail}`
-  ? Head extends keyof T
-    ? DeepValue<T[Head], Tail>
-    : never
-  : K extends keyof T
-    ? T[K]
-    : never
-
-type StreetType = DeepValue<UserFormData, 'address.street'>
-// string
-```
-
-## FormApi and FieldApi Types
-
-```typescript
-import { FormApi, FieldApi } from '@tanstack/react-form'
-
-// FormApi<T> - entire form
-const form: FormApi<UserFormData> = useForm<UserFormData>({
-  defaultValues: {
-    name: '',
-    email: '',
-    address: { street: '', city: '' },
-  },
-  onSubmit: async (values: UserFormData) => {
-    await submitUser(values)
-  },
-})
-
-// FieldApi<T, K> - individual field
-const nameField: FieldApi<UserFormData, 'name'> = form.getFieldInstance('name')
-nameField.getValue() // string
-nameField.setValue('John')
-```
-
-## Type-Safe Form Options
-
-```typescript
-interface FormOptions<T> {
-  defaultValues: T
-  validators?: {
-    onChange?: (value: T) => string | undefined
-    onBlur?: (value: T) => string | undefined
-  }
-  onSubmit: (values: T) => Promise<void> | void
+const defaultValues: UserFormData = {
+  name: '',
+  email: '',
+  address: { street: '', city: '' },
 }
 
-// Usage
-const form = useForm<UserFormData>({
-  defaultValues: {
-    name: '',
-    email: '',
-    address: { street: '', city: '' },
-  },
-  validators: {
-    onChange: (data) => {
-      if (!data.email.includes('@')) return 'Invalid email'
+export function UserForm({ onSave }: { onSave: (user: UserFormData) => Promise<void> }) {
+  const form = useForm({
+    defaultValues, // the form value type is UserFormData
+    validators: {
+      onChange: ({ value }) => (value.email.includes('@') ? undefined : 'Invalid email'), // value is typed
     },
-  },
-  onSubmit: async (data) => {
-    // data is typed as UserFormData
-    console.log(data.address.street) // ✅ type-safe
-  },
-})
-```
+    onSubmit: async ({ value }) => {
+      await onSave(value) // value is UserFormData
+      console.log(value.address.street)
+    },
+  })
 
-## Generic Form Components
-
-```typescript
-interface FieldProps<T, K extends DeepKeys<T>> {
-  form: FormApi<T>
-  name: K
-  label: string
-}
-
-function TextField<T, K extends DeepKeys<T>>({
-  form,
-  name,
-  label,
-}: FieldProps<T, K>) {
   return (
-    <form.Field name={name}>
+    <form.Field name="address.street">
       {(field) => (
-        <div>
-          <label>{label}</label>
-          <input
-            value={field.state.value as string}
-            onChange={(e) => field.handleChange(e.target.value)}
-          />
-        </div>
+        // `name` is checked against the paths of UserFormData, `field.state.value` is a string
+        <input
+          value={field.state.value}
+          onChange={(e) => field.handleChange(e.target.value)}
+        />
       )}
     </form.Field>
   )
 }
 ```
+
+A misspelled name (`address.stret`) is a compile error. Array items use brackets: `guests[0].name`.
+
+## DeepKeys and DeepValue
+
+`@tanstack/react-form` exports the helper types used for paths:
+
+```ts
+// lib/form-paths.ts
+import type { DeepKeys, DeepValue } from '@tanstack/react-form'
+import type { UserFormData } from './user-schema'
+
+export type UserKeys = DeepKeys<UserFormData>
+// 'name' | 'email' | 'address' | 'address.street' | 'address.city'
+
+export type StreetType = DeepValue<UserFormData, 'address.street'>
+// string
+```
+
+## Reusable field components
+
+A component that renders any field takes `AnyFieldApi`:
+
+```tsx
+// components/FieldInfo.tsx
+import type { AnyFieldApi } from '@tanstack/react-form'
+
+/**
+ * Shows the validation state of any field.
+ *
+ * @param field - The field render argument of `form.Field`
+ */
+export function FieldInfo({ field }: { field: AnyFieldApi }) {
+  return (
+    <>
+      {field.state.meta.isTouched && !field.state.meta.isValid ? (
+        <em>{field.state.meta.errors.map((error) => (typeof error === 'string' ? error : error?.message)).join(', ')}</em>
+      ) : null}
+      {field.state.meta.isValidating ? 'Validating...' : null}
+    </>
+  )
+}
+```
+
+Use it as `{(field) => <><input ... /><FieldInfo field={field} /></>}`. `AnyFieldApi` and `AnyFormApi` are the loosest types: values are `any`, so keep them for display components only.
+
+## Passing a typed form to a child component
+
+`withForm` keeps full type safety without generics (https://tanstack.com/form/latest/docs/framework/react/guides/form-composition). Create the hooks once:
+
+```tsx
+// lib/forms/app-form.tsx
+import { createFormHook, createFormHookContexts } from '@tanstack/react-form'
+
+export const { fieldContext, formContext, useFieldContext } = createFormHookContexts()
+
+/**
+ * Text input bound to the string field it is rendered in.
+ *
+ * @param label - Visible label
+ */
+export function TextField({ label }: { label: string }) {
+  const field = useFieldContext<string>()
+  return (
+    <label>
+      {label}
+      <input
+        value={field.state.value}
+        onBlur={field.handleBlur}
+        onChange={(e) => field.handleChange(e.target.value)}
+      />
+    </label>
+  )
+}
+
+export const { useAppForm, withForm } = createFormHook({
+  fieldContext,
+  formContext,
+  fieldComponents: { TextField },
+  formComponents: {},
+})
+```
+
+The child and the parent share one `formOptions`: `withForm` requires the form it receives to have exactly these values.
+
+```ts
+// lib/forms/checkout-form.ts
+import { formOptions } from '@tanstack/react-form'
+
+export const checkoutOpts = formOptions({
+  defaultValues: { name: '', address: { street: '', city: '' } },
+})
+```
+
+```tsx
+// components/AddressSection.tsx
+'use client'
+
+import { withForm } from '@/lib/forms/app-form'
+import { checkoutOpts } from '@/lib/forms/checkout-form'
+
+/** Address part of a larger form: `form` is typed from the shared options. */
+export const AddressSection = withForm({
+  ...checkoutOpts, // `defaultValues` here are for type-checking only, not used at runtime
+  props: { title: 'Address' },
+  render: function Render({ form, title }) {
+    return (
+      <fieldset>
+        <legend>{title}</legend>
+        <form.AppField name="address.street">{(field) => <field.TextField label="Street" />}</form.AppField>
+        <form.AppField name="address.city">{(field) => <field.TextField label="City" />}</form.AppField>
+      </fieldset>
+    )
+  },
+})
+```
+
+```tsx
+// components/CheckoutForm.tsx
+'use client'
+
+import { useAppForm } from '@/lib/forms/app-form'
+import { checkoutOpts } from '@/lib/forms/checkout-form'
+import { AddressSection } from './AddressSection'
+
+export function CheckoutForm() {
+  const form = useAppForm({ ...checkoutOpts })
+
+  return <AddressSection form={form} title="Delivery address" />
+}
+```
+
+Name the render function (`render: function Render`) so ESLint treats it as a component.

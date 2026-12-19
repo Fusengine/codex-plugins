@@ -137,10 +137,9 @@ fly logs
 ## Prisma Schema for Fly
 
 ```prisma
+// v7: no `url` / `directUrl` in the schema; `datasource.url` is set in prisma.config.ts
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 model User {

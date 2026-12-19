@@ -60,12 +60,12 @@ tanstackStart({
 
 ## Best Practices
 
-### DO
+### Do
 - Prerender stable, public routes (marketing, blog, docs)
 - Rely on `crawlLinks` to reach dynamic routes linked from static pages
 - Use `pages[].prerender.outputPath` when you need `/page.html` instead of `/page/index.html` (or set `autoSubfolderIndex: false`)
 
-### DON'T
+### Don't
 - Prerender authenticated or per-user routes (they need runtime SSR)
 - Expect `$param` routes to appear without a link + `crawlLinks`, or an explicit `pages[]` entry
 

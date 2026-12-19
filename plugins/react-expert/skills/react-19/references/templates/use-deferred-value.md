@@ -46,7 +46,7 @@ export function SearchResults({ query, items }: SearchResultsProps) {
 
 ```typescript
 // modules/search/components/SearchPage.tsx
-import { useState, useDeferredValue, Suspense } from 'react'
+import { use, useState, useDeferredValue, Suspense } from 'react'
 
 export function SearchPage() {
   const [query, setQuery] = useState('')
@@ -123,7 +123,12 @@ export function ProductFilter({ category, products }: ProductFilterProps) {
 
 ```typescript
 // modules/data/components/DataTable.tsx
-import { useDeferredValue, memo } from 'react'
+import { useDeferredValue, useMemo, memo } from 'react'
+
+interface Row {
+  id: string
+  [column: string]: string | number
+}
 
 interface DataTableProps {
   data: Row[]
@@ -133,23 +138,21 @@ interface DataTableProps {
 
 export function DataTable({ data, sortColumn, sortDirection }: DataTableProps) {
   // Defer sorting to keep UI responsive
-  const deferredSort = useDeferredValue(
-    { column: sortColumn, direction: sortDirection },
-    { column: 'id', direction: 'asc' }
-  )
+  // Defer primitives: an object built here would be new on every render.
+  const deferredColumn = useDeferredValue(sortColumn, 'id')
+  const deferredDirection = useDeferredValue(sortDirection, 'asc')
 
   const sortedData = useMemo(() => {
     return [...data].sort((a, b) => {
-      const aVal = a[deferredSort.column]
-      const bVal = b[deferredSort.column]
+      const aVal = a[deferredColumn]
+      const bVal = b[deferredColumn]
       const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0
-      return deferredSort.direction === 'asc' ? cmp : -cmp
+      return deferredDirection === 'asc' ? cmp : -cmp
     })
-  }, [data, deferredSort])
+  }, [data, deferredColumn, deferredDirection])
 
   const isStale =
-    sortColumn !== deferredSort.column ||
-    sortDirection !== deferredSort.direction
+    sortColumn !== deferredColumn || sortDirection !== deferredDirection
 
   return (
     <table style={{ opacity: isStale ? 0.8 : 1 }}>

@@ -27,8 +27,8 @@ Add `<ClientRouter />` to your base layout `<head>`. Enables client-side navigat
 Pairs elements across pages for morphing animations:
 
 ```astro
-<!-- Page A --> <h2 transition:name={`title-${post.slug}`}>{post.title}</h2>
-<!-- Page B --> <h1 transition:name={`title-${post.slug}`}>{post.title}</h1>
+<!-- Page A --> <h2 transition:name={`title-${post.id}`}>{post.data.title}</h2>
+<!-- Page B --> <h1 transition:name={`title-${post.id}`}>{post.data.title}</h1>
 ```
 
 Names must be unique per page. Matching names trigger shared-element transitions.
@@ -36,17 +36,22 @@ Names must be unique per page. Matching names trigger shared-element transitions
 ## transition:animate Directive
 
 ```astro
-import { fade, slide } from 'astro:transitions';
+---
+import { fade } from 'astro:transitions';
+---
+
 <main transition:animate="slide">...</main>
 <aside transition:animate={fade({ duration: '0.2s' })}>...</aside>
 ```
 
 | Animation | Behavior |
 |-----------|----------|
-| `morph` | Default — morphs matched elements |
-| `fade` | Cross-fade old/new |
-| `slide` | Slide old out left, new in right |
-| `none` | No animation (instant swap) |
+| `fade` | Default — cross-fade old/new |
+| `initial` | Opt out of Astro's crossfade and use the browser's default styling |
+| `slide` | Slide old out left, new in right (reversed on back navigation) |
+| `none` | Disable the browser's default animation; set it on `<html>` to disable the default fade for the whole page |
+
+Source: https://docs.astro.build/en/guides/view-transitions/#built-in-animations
 
 ## transition:persist for Stateful Islands
 
@@ -55,7 +60,7 @@ import { fade, slide } from 'astro:transitions';
 <VideoEmbed client:load transition:persist="media-player" />
 ```
 
-Component is NOT destroyed/recreated — state, event listeners, and DOM persist.
+Component is not destroyed/recreated — state, event listeners, and DOM persist.
 
 ## MPA Mode (Cross-Page Transitions)
 
@@ -101,4 +106,4 @@ Astro auto-reverses slide direction on back navigation. Key lifecycle events:
 
 ### `transition:persist` breaks i18n re-render
 **Symptom:** a persisted island keeps showing the previous locale's text after navigating to a different `/en/`, `/fr/` route.
-**Fix:** persisted components are NOT recreated, so props computed at first render (like translated strings) never update. Drop `transition:persist` on components whose content depends on locale, or re-derive locale-dependent state from the `astro:after-swap` event (read the new URL and re-render) instead of relying on initial props.
+**Fix:** persisted components are not recreated, so props computed at first render (like translated strings) never update. Drop `transition:persist` on components whose content depends on locale, or re-derive locale-dependent state from the `astro:after-swap` event (read the new URL and re-render) instead of relying on initial props.

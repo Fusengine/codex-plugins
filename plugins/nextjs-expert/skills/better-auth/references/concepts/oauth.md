@@ -63,8 +63,8 @@ https://your-domain.com/api/auth/callback/{provider}
 
 ```typescript
 interface Account {
-  provider: string           // "google", "github"
-  providerAccountId: string  // Provider's user ID
+  providerId: string         // "google", "github"
+  accountId: string          // Provider's user ID
   accessToken?: string       // For API calls
   refreshToken?: string      // For token refresh
   accessTokenExpiresAt?: Date
@@ -79,13 +79,11 @@ interface Account {
 await authClient.linkSocial({ provider: "github" })
 
 // List linked accounts
-const accounts = await authClient.listAccounts()
+const { data: accounts } = await authClient.listAccounts()
 
-// Unlink account
-await authClient.unlinkAccount({
-  provider: "github",
-  providerAccountId: "123"
-})
+// Unlink account: pass the id of the account record from listAccounts
+const github = accounts?.find((a) => a.providerId === "github")
+if (github) await authClient.unlinkAccount({ accountId: github.id })
 ```
 
 ## Custom OAuth Provider

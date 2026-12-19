@@ -22,7 +22,7 @@ related: single-responsibility.md, open-closed.md, liskov-substitution.md, inter
 
 ---
 
-## Architecture Rules (Modules MANDATORY)
+## Architecture Rules
 
 ```
 app/
@@ -41,7 +41,7 @@ app/
 └── config/
 ```
 
-**NEVER use flat `app/` structure - always `app/modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
@@ -51,13 +51,13 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per
 
 ---
 
-## Contract Location (CRITICAL)
+## Contract Location (critical)
 
 | Scope | Location |
 |-------|----------|
 | Feature contracts | `app/modules/[feature]/contracts/` |
 | Shared contracts | `app/modules/core/contracts/` |
-| **FORBIDDEN** | Contracts in implementation files |
+| **Forbidden** | Contracts in implementation files |
 
 **Ruby uses duck typing**: Contracts are modules defining expected interface.
 

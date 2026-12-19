@@ -30,7 +30,7 @@ Measurement for this domain: request timings from server logs or APM; query coun
 ### 8. N+1 queries fixed
 - **Check**: queries inside loops; Prisma relations loaded per item instead of `include`/`select`; Eloquent relations accessed in loops without `with()`. Laravel: `Model::preventLazyLoading(! app()->isProduction())` in `AppServiceProvider` surfaces them.
 - **Measure**: query count per request before/after.
-- **Tool**: `/prompts:prisma-optimize` (Prisma N+1 + indexes); `$laravel-expert:laravel-eloquent`.
+- **Tool**: the `prisma-optimize` command file (`ai-pilot/commands/prisma-optimize.md`, reference; Prisma N+1 + indexes); `$laravel-expert:laravel-eloquent`.
 
 ### 10. Redis cache on hot data (proposal)
 - **Check**: expensive reads repeated across requests (config, catalog, aggregates); existing cache layer (`Cache::remember`, Next.js `"use cache"`/`unstable_cache`, CDN).
@@ -50,7 +50,7 @@ Measurement for this domain: request timings from server logs or APM; query coun
 ### 17. DB indexes on filter/sort columns
 - **Check**: columns in `where`/`orderBy`/joins vs `@@index`/`@unique` in `schema.prisma`, `$table->index()` in Laravel migrations; foreign keys without index (MySQL indexes FKs, PostgreSQL does not).
 - **Measure**: `EXPLAIN` / `EXPLAIN ANALYZE` on the slow queries (sequential scan on large tables).
-- **Tool**: `/prompts:prisma-optimize`; `$laravel-expert:laravel-migrations`.
+- **Tool**: the `prisma-optimize` command file (reference); `$laravel-expert:laravel-migrations`.
 - **Nuance**: every index slows writes -- index what is queried, not every column.
 
 ### 24. Only needed columns, no SELECT *

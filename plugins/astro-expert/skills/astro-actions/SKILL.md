@@ -13,9 +13,9 @@ Covers the full action lifecycle from `src/actions/index.ts` structure through e
 
 Type-safe server functions with automatic validation, standardized errors, and progressive enhancement.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing actions in `src/actions/`
 2. **research-expert** - Verify latest Actions docs via Context7/Exa

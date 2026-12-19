@@ -8,7 +8,7 @@ description: Service class template with dependency injection and error handling
 
 ```typescript
 // modules/auth/src/services/auth.service.ts
-import { prisma } from '@/modules/cores/database/prisma'
+import { prisma } from '@/modules/cores/db/prisma'
 import { hashPassword, comparePassword } from '@/modules/cores/lib/crypto'
 import { AuthError } from '@/modules/cores/lib/errors'
 import type {

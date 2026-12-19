@@ -38,7 +38,7 @@ trip, just a hard guard):
 import { createServerOnlyFn } from '@tanstack/react-start'
 
 const getSecret = createServerOnlyFn(() => process.env.DATABASE_URL)
-// Server → returns value. Client → THROWS.
+// Server → returns value. Client → throws.
 ```
 
 ## `createClientOnlyFn` — throws on the server
@@ -94,7 +94,7 @@ Behavior: SSR → `false`; first client render → `false`; after hydration → 
 
 ## `<Hydrate>` — deferred hydration (experimental)
 
-Unlike `<ClientOnly>`, the children ARE server-rendered; `Hydrate` only delays
+Unlike `<ClientOnly>`, the children are server-rendered; `Hydrate` only delays
 their initial-document hydration until a strategy fires (and, by default, splits
 them into a separate chunk). Strategies: `visible()`, `idle()`, `interaction()`,
 `media()`, `condition()`, `never()`.
@@ -154,10 +154,10 @@ default is `error` in production builds and `mock` in dev.
 ## Hydration Mismatch — the classic bug
 
 ```tsx
-// WRONG — server and client render different text
+// Wrong — server and client render different text
 function CurrentTime() { return <div>{new Date().toLocaleString()}</div> }
 
-// CORRECT — render deterministically, fill in after mount
+// Correct — render deterministically, fill in after mount
 function CurrentTime() {
   const [time, setTime] = useState<string>()
   useEffect(() => setTime(new Date().toLocaleString()), [])

@@ -29,6 +29,8 @@ bun add -D @tanstack/router-plugin @tanstack/react-router-devtools
 
 `@tanstack/zod-adapter` (`zodValidator`, `fallback`) is only needed with **Zod v3**.
 
+**Supply-chain advisory (GHSA-g7cv-rxg3-hmpx, CVE-2026-45321):** on 2026-05-11, 84 malicious versions across 42 `@tanstack/*` packages were published and run a credential stealer at install time. Affected versions used by this skill: `@tanstack/react-router` 1.169.5 and 1.169.8 (patched 1.169.9), `@tanstack/react-router-devtools` 1.166.16 and 1.166.19 (patched 1.166.20), `@tanstack/router-plugin` 1.167.38 and 1.167.41 (patched 1.167.42). Install from a committed lockfile (`bun install --frozen-lockfile`); if a lockfile ever resolved one of these versions, rotate every credential reachable from that machine or CI runner. Source: https://github.com/advisories/GHSA-g7cv-rxg3-hmpx
+
 ---
 
 ## Bundler Configuration
@@ -78,7 +80,7 @@ src/
 
 ## Key Points
 
-### Type Registration (MANDATORY)
+### Type Registration (required)
 
 Declare router type to enable TypeScript inference:
 

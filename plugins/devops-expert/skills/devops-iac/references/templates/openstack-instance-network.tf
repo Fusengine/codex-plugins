@@ -1,4 +1,4 @@
-# Project network, router, security group and one instance with the OpenStack provider (3.4.0).
+# Project network, router, security group and one instance with the OpenStack provider (3.5.1).
 # Arguments follow the provider docs: networking_network_v2, subnet_v2, router_v2, router_interface_v2,
 # secgroup_v2, secgroup_rule_v2 and compute_instance_v2 (https://github.com/terraform-provider-openstack/terraform-provider-openstack/tree/main/docs/resources).
 # Auth: clouds.yaml entry via var.cloud (OS_CLOUD). Prefer an application credential scoped to one project.
@@ -8,7 +8,7 @@ terraform {
   required_providers {
     openstack = {
       source  = "terraform-provider-openstack/openstack"
-      version = "~> 3.4"
+      version = "~> 3.5"
     }
   }
 }

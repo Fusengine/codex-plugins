@@ -1,6 +1,6 @@
 ---
 name: context-propagation
-description: context.Context as first parameter, strict propagation, cancellation, deadlines, and what NOT to put in a context
+description: context.Context as first parameter, strict propagation, cancellation, deadlines, and what not to put in a context
 keywords: context, ctx, cancellation, deadline, timeout, WithCancel, propagation
 ---
 
@@ -60,7 +60,7 @@ func worker(ctx context.Context, jobs <-chan Job) error {
 }
 ```
 
-## What NOT to put in a context
+## What not to put in a context
 
 `context.WithValue` is for **request-scoped** data that crosses API boundaries
 (trace/span ids, auth principal) — not for passing optional function parameters

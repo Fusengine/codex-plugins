@@ -21,7 +21,7 @@ Sharing mutable state across tasks has two families of solutions: **guard it wit
 |---------|-------------|
 | **`std::sync::Mutex`** | Blocks the OS thread. Fast. Correct in async code *if* the guard is not held across `.await`. |
 | **`tokio::sync::Mutex`** | Yields to the scheduler; can be held across `.await`. Wraps a sync mutex internally — rarely a throughput win. |
-| **`RwLock`** | Many readers OR one writer. Pays off only when reads dominate. |
+| **`RwLock`** | Many readers or one writer. Pays off only when reads dominate. |
 | **Atomics** | Lock-free for a single integer/bool/pointer. Best for counters/flags. |
 | **Actor task** | One task owns the state; others send messages. Serializes access without a shared lock. |
 
@@ -45,7 +45,7 @@ Reads ≫ writes?      → RwLock
 
 ## The rule: don't hold a std guard across `.await`
 
-A `std::sync::MutexGuard` is **not `Send`**, so a task holding one across an await fails to compile. The fix is to scope the guard so its destructor runs first — an explicit `drop(guard)` is NOT enough, because Send is computed from lexical scope.
+A `std::sync::MutexGuard` is **not `Send`**, so a task holding one across an await fails to compile. The fix is to scope the guard so its destructor runs first — an explicit `drop(guard)` is not enough, because Send is computed from lexical scope.
 
 ```rust
 // COMPILES: guard dropped at block end, before the await
@@ -92,12 +92,12 @@ Wrapping everything in `Arc<Mutex<_>>` hides contention. Before it:
 
 ## Best Practices
 
-### DO
+### Do
 - Default to `std::sync::Mutex` and keep critical sections tiny.
 - Reach for atomics/`RwLock` when the access shape justifies it.
 - Model async-owning-state as an actor task.
 
-### DON'T
+### Don't
 - Use `tokio::sync::Mutex` reflexively — measure first.
 - Rely on `drop(guard)` to satisfy `Send`; use a scope.
 - Beware guards that *are* `Send` (some crates): they compile but can deadlock if held across `.await`.

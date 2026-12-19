@@ -56,7 +56,7 @@ impl EmailService for AwsSesEmailService {
 }
 ```
 
-**Result:** Add SendGrid → trait stays closed. Add AWS SES → NO modifications to SendGrid code.
+**Result:** Add SendGrid → trait stays closed. Add AWS SES → no modifications to SendGrid code.
 
 ---
 

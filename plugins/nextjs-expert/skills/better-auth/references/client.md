@@ -70,12 +70,15 @@ const handleLogin = async (email: string, password: string) => {
 ## Sign Up
 
 ```typescript
-const { data, error } = await authClient.signUp.email({
-  email,
-  password,
-  name,
-  callbackURL: "/dashboard"
-})
+const handleSignUp = async (email: string, password: string, name: string) => {
+  const { data, error } = await authClient.signUp.email({
+    email,
+    password,
+    name,
+    callbackURL: "/dashboard"
+  })
+  if (error) console.error(error.message)
+}
 ```
 
 ## Sign In OAuth
@@ -91,7 +94,7 @@ await authClient.signIn.social({
 
 ```typescript
 await authClient.signOut({
-  fetchOptions: { onSuccess: () => window.location.href = "/" }
+  fetchOptions: { onSuccess: () => { window.location.href = "/" } }
 })
 ```
 

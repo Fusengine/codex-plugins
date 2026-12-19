@@ -17,7 +17,7 @@ A postmortem is a written record of an incident, its impact, the actions taken t
 
 ## When to write one
 
-Define the criteria BEFORE the incident (SRE Book triggers):
+Define the criteria before the incident (SRE Book triggers):
 
 - User-visible downtime or degradation beyond a threshold.
 - Data loss of any kind.

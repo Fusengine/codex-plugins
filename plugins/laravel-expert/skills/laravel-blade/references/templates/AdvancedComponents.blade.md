@@ -197,7 +197,7 @@ class Alert extends Component
 {{-- Renders alert --}}
 <x-alert message="Operation successful!" type="success" />
 
-{{-- Does NOT render (no HTML output at all) --}}
+{{-- Does not render (no HTML output at all) --}}
 <x-alert :message="null" />
 <x-alert message="" />
 ```

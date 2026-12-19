@@ -18,7 +18,7 @@ Load when making architecture or code-review decisions on a Start project.
 | **O**pen/Closed | Extend routes via composition (nested routes, layout routes, `context`), not by editing generated `routeTree.gen.ts` or bloating one route. |
 | **L**iskov Substitution | Any service injected into a `createServerFn` handler must honor its interface contract, so implementations stay swappable (real DB vs in-memory test double). |
 | **I**nterface Segregation | Loader data, server-function payloads, and router `context` each get a focused type — never one fat "everything" interface. |
-| **D**ependency Inversion | Handlers depend on abstractions in `src/interfaces/`, not concrete DB clients; wire the concrete impl at the edge. |
+| **D**ependency Inversion | Handlers depend on abstractions in `src/modules/[feature]/src/interfaces/`, not concrete DB clients; wire the concrete impl at the edge. |
 
 ---
 
@@ -54,7 +54,7 @@ Which side does this run on?      → start-execution-model skill
 ## Non-Negotiables
 
 - Source files within `FUSE_SOLID_MAX_LINES`, split by responsibility.
-- Types only in `src/interfaces/`.
+- Types only in `src/modules/[feature]/src/interfaces/`, shared ones in `src/modules/cores/interfaces/`.
 - JSDoc on every export.
 - Never hand-edit `src/routeTree.gen.ts`.
 - No feature→feature imports (route through `cores/`).

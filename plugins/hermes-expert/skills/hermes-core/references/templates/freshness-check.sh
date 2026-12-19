@@ -4,7 +4,7 @@
 # Requires: hermes on PATH, curl, jq.
 set -euo pipefail
 
-SKILL_VERSION="0.23.0"   # version the skills were written for
+SKILL_VERSION="1.0.7"   # version the skills were written for
 API="https://api.github.com/repos/NousResearch/hermes-agent/releases"
 
 echo "== Installed"
@@ -21,9 +21,12 @@ printf '%s published %s\n' "$latest_tag" "$(printf '%s' "$latest_json" | jq -r '
 if [ "${latest_tag#v}" != "$SKILL_VERSION" ]; then
   echo "!! Latest is $latest_tag, skills target v$SKILL_VERSION."
   echo "!! Read every release note since v$SKILL_VERSION (Upgrade notes first):"
-  curl -fsSL "$API?per_page=30" \
+  # Daily canary pre-releases are skipped. A patch body that only says "full notes ship with the
+  # next minor" is no changelog: compare the tagged sources (hermes-core release-watch.md).
+  curl -fsSL "$API?per_page=100" \
     | jq -r --arg v "v$SKILL_VERSION" \
-      '(map(.tag_name) | index($v)) as $i
-       | (if $i == null then .[] else .[:$i][] end)
+      '[.[] | select(.prerelease | not)] as $stable
+       | ($stable | map(.tag_name) | index($v)) as $i
+       | (if $i == null then $stable[] else $stable[:$i][] end)
        | "  \(.tag_name)  \(.html_url)"'
 fi

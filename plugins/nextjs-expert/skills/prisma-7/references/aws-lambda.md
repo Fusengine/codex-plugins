@@ -14,7 +14,7 @@ related: [vercel, netlify, cloudflare-workers]
 
 ```bash
 npm install -D serverless serverless-offline prisma@7
-npm install @prisma/client@7 @prisma/adapter-pg
+npm install @prisma/client@7 @prisma/adapter-pg@7
 ```
 
 ## Serverless Configuration

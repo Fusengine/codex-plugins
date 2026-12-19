@@ -1,6 +1,6 @@
 ---
 name: tailwindcss-core
-description: "Use when configuring Tailwind CSS-first (no config.js), defining @theme tokens, or creating custom utilities/variants. Do NOT use for v3-to-v4 migration or category utility lookup."
+description: "Use when configuring Tailwind CSS-first (no config.js), defining @theme tokens, or creating custom utilities/variants. Do not use for v3-to-v4 migration or category utility lookup."
 ---
 
 <objective>

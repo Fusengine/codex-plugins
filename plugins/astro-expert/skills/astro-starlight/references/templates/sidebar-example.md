@@ -21,7 +21,7 @@ starlight({
       ],
     },
 
-    // Guides (manual + auto-generate mixed via separate groups)
+    // Guides (hand-written links; an `{ autogenerate }` item can sit in the same items array)
     {
       label: 'Guides',
       items: [
@@ -35,7 +35,7 @@ starlight({
     {
       label: 'API Reference',
       collapsed: true,
-      autogenerate: { directory: 'reference', collapsed: true },
+      items: [{ autogenerate: { directory: 'reference', collapsed: true } }],
     },
 
     // Tutorials (collapsed by default)

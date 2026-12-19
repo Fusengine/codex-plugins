@@ -11,7 +11,7 @@ related: cloud-init-debug.md, libvirt-domains.md, packer-images.md, incus-core.m
 
 **Load when:** a Linux cloud image must configure itself (users, keys, packages, network) at first boot without a cloud API. Proxmox cloud-init drives (`qm set --ide2 ...:cloudinit`) are covered by `devops-proxmox`; OpenStack metadata by `devops-openstack`.
 
-Version verified: cloud-init 26.2 (docs https://docs.cloud-init.io/en/latest/ report "26.2"; release 2026-07-29, https://github.com/canonical/cloud-init/releases/tag/26.2).
+Version verified: cloud-init 26.2.1 (2026-12-10, https://github.com/canonical/cloud-init/releases/tag/26.2.1; **patched minimum**, CVE-2026-122155). The docs cited here report 26.2 (release 2026-07-29, https://github.com/canonical/cloud-init/releases/tag/26.2).
 
 ## The four inputs
 

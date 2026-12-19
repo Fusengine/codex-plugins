@@ -136,7 +136,7 @@ export const handlers = [
 ## Verification Test
 
 ```typescript
-// src/test/setup.test.ts
+// src/test/setup.test.tsx
 import { render, screen } from '@testing-library/react'
 
 test('setup works', () => {

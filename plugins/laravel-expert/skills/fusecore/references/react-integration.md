@@ -25,7 +25,7 @@ FuseCore/{Module}/Resources/React/
 ├── schemas/              # Validation schemas (Zod)
 ├── constants/            # Constants
 ├── utils/                # Utility functions
-└── i18n/locales/         # Translations
+└── i18n/                 # Visible text: <lang>.json, one per language
 ```
 
 ## Technology Stack

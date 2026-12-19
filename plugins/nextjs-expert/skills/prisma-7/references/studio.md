@@ -57,10 +57,7 @@ Install "Prisma" extension for enhanced development experience:
 
 ## Studio in Production
 
-```typescript
-// Embedding Studio (Prisma Postgres only)
-// See Prisma Postgres documentation
-```
+Studio can be embedded in your own application with the `@prisma/studio-core` package: it provides a React `Studio` component that talks to a `/studio` endpoint of your backend, and the backend runs the SQL against your `DATABASE_URL` (PostgreSQL, SQLite or MySQL). Protect that endpoint like any admin route. Official page and demo: https://www.prisma.io/docs/studio/integrations/embedding. In 7.10.1, `prisma studio --url <connection string>` also opens Studio on a database directly (flag verified with `prisma studio --help`).
 
 ---
 

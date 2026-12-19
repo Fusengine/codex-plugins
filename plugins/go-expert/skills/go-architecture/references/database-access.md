@@ -23,6 +23,15 @@ of the **pgx driver**.
 Why this pairing wins: you keep SQL as the source of truth (reviewable, portable,
 uses real DB features), and Go stays type-safe end to end without ORM magic.
 
+Current releases (checked 2026-12-12, from https://proxy.golang.org/<module>/@latest
+and the Go vulnerability database https://vuln.go.dev/index/modules.json):
+
+| Module | Latest | Advisories |
+|--------|--------|------------|
+| `github.com/jackc/pgx/v5` | v5.13.0 (2026-11-11), requires go 1.25+ | Fixed through v5.9.2: use v5.9.2 or newer |
+| `github.com/sqlc-dev/sqlc` | v1.31.1 (2026-04-22) | None listed |
+| `gorm.io/gorm` | v1.31.2 (2026-06-22) | None listed |
+
 ---
 
 ## GORM — the honest nuance
@@ -76,8 +85,7 @@ queries := store.New(pool)          // store = sqlc "package: store"
 user, err := queries.GetUser(ctx, id) // typed method, typed args, typed return
 ```
 
-Wrap `queries` in a repository interface (defined in your `internal/store` or an
-`interfaces` package) so handlers depend on the interface, not on generated code.
+Wrap `queries` in a repository interface (defined in an `interfaces` package) so handlers depend on the interface, not on generated code.
 See [dependency-injection.md](dependency-injection.md).
 
 ---
@@ -85,5 +93,7 @@ See [dependency-injection.md](dependency-injection.md).
 ## Migrations
 
 sqlc does **not** run migrations — it only reads your schema to generate code. Pair
-it with a migration tool: `golang-migrate`, `goose`, `tern` (from the pgx author),
-or Atlas. Keep migration `.sql` files under `db/migrations/`.
+it with a migration tool: `golang-migrate` (`github.com/golang-migrate/migrate/v4`,
+v4.20.1), `goose` (`github.com/pressly/goose/v3`, v3.30.2), `tern`
+(`github.com/jackc/tern/v2`, v2.4.3, from the pgx author), or Atlas. Keep migration
+`.sql` files under `db/migrations/`.

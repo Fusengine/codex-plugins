@@ -18,7 +18,7 @@ the Go 1.26 release notes. Source: https://go.dev/doc/go1.26.
 
 ```go
 func processWorkItems(ws []workItem) ([]workResult, error) {
-    ch := make(chan result) // UNBUFFERED
+    ch := make(chan result) // unbuffered
     for _, w := range ws {
         go func() {
             res, err := processWorkItem(w)
@@ -30,7 +30,7 @@ func processWorkItems(ws []workItem) ([]workResult, error) {
     for range len(ws) {
         r := <-ch
         if r.err != nil {
-            return nil, r.err // EARLY RETURN → un-received senders leak
+            return nil, r.err // early return → un-received senders leak
         }
         results = append(results, r.res)
     }

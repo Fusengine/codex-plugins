@@ -169,4 +169,4 @@ export interface ModalProps {
 - One file per domain (user.interface.ts, auth.interface.ts)
 - JSDoc for all exports
 - Use `type` for unions, `interface` for objects
-- NEVER put interfaces in component files
+- Never put interfaces in component files

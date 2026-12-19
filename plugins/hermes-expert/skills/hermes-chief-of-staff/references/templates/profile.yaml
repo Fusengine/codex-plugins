@@ -3,7 +3,7 @@
 # - the owner never writes it - then read to generate SOUL.md, .hermes.md,
 # config.yaml fragments and cron jobs. Placeholders only: "<...>" = required,
 # "" or [] = optional. Never put secrets here: list .env VARIABLE NAMES only.
-# Hermes baseline: 0.23.0 - run the Freshness check before using it.
+# Hermes baseline: 1.0.7 - run the Freshness check before using it.
 
 schema_version: 1
 
@@ -53,8 +53,8 @@ agents:
         does: "<volume work given to employees>"
         model: "<cheaper model id>"               # -> delegation.model
         provider: ""                              # -> delegation.provider
-        reasoning_effort: "medium"                # -> delegation.reasoning_effort (code-only key)
-        # max_concurrent_children: <n>            # optional; unset = code default 10 (delegate_tool_config.py)
+        reasoning_effort: "medium"                # -> delegation.reasoning_effort (supported at 1.0.2 and 1.0.7, missing from the documented key list: verify)
+        # max_concurrent_children: <n>            # optional; unset = default 10 (delegation docs, 1.0.2 and 1.0.7)
         max_spawn_depth: 1                        # employees are leaves
 
 schedules:

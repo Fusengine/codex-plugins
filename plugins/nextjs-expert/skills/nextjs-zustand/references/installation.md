@@ -18,6 +18,9 @@ bun add zustand
 
 # Optional: Immer for immutable updates
 bun add immer
+
+# Optional: Redux DevTools bridge, needed by the devtools middleware
+bun add @redux-devtools/extension
 ```
 
 ---
@@ -26,7 +29,7 @@ bun add immer
 
 | Dependency | Version |
 |------------|---------|
-| zustand | >= 5.0.0 |
+| zustand | >= 5.0.0 (5.1.0+ for `PromiseLike` persist storage/migrations, `persist.rehydrate()` always returning a native `Promise<void>`, and devtools `actionCreators`) |
 | react | >= 18.0.0 |
 | typescript | >= 4.5.0 |
 
@@ -81,6 +84,7 @@ export function Counter() {
 ## v5 Syntax Change
 
 ```typescript
+// fragment: placeholder bodies show the call shape only
 // v4 (deprecated)
 const useStore = create<State>((set) => ({ ... }))
 

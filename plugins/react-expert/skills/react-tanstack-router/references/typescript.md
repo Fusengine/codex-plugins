@@ -13,7 +13,7 @@ template: templates/basic-setup.md
 
 > **Full code**: See [templates/basic-setup.md](templates/basic-setup.md)
 
-## Type Registration (MANDATORY)
+## Type Registration (required)
 
 **Required** to enable full type safety. Without this, no auto-complete or validation.
 

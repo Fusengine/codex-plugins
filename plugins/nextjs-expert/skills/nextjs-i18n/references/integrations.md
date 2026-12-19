@@ -30,7 +30,8 @@ related: testing.md
 ```json
 // .vscode/settings.json
 {
-  "i18n-ally.localesPaths": ["modules/cores/i18n/messages"],
+  "i18n-ally.localesPaths": ["modules/cores/i18n", "modules/shop/src/i18n"],
+  "i18n-ally.pathMatcher": "{locale}.json",
   "i18n-ally.keystyle": "nested",
   "i18n-ally.sourceLanguage": "en"
 }
@@ -49,8 +50,8 @@ project_id: "your-project-id"
 api_token_env: "CROWDIN_TOKEN"
 
 files:
-  - source: /modules/cores/i18n/messages/en.json
-    translation: /modules/cores/i18n/messages/%locale%.json
+  - source: /modules/**/en.json              # every module's reference file
+    translation: /%original_path%/%two_letters_code%.json
 ```
 
 ```bash
@@ -63,7 +64,9 @@ crowdin pull   # Pull translations
 ```typescript
 // .storybook/preview.tsx
 import { NextIntlClientProvider } from 'next-intl'
-import messages from '../modules/cores/i18n/messages/en.json'
+import { loadMessages } from '../modules/cores/i18n/src/services/load-messages'
+
+const messages = await loadMessages('en') // merged files of every module
 
 export const decorators = [
   (Story) => (

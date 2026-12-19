@@ -63,8 +63,8 @@ import type { Prisma } from '../generated/prisma/client'
  */
 const findUsers = () => prisma.user.findMany({
   where: {
-    // Exact match
-    email: 'alice@example.com',
+    // Exact match (one key per field: a second `email:` would overwrite this one)
+    id: 'user-id-123',
 
     // Operators: gt (greater), lte (less than equal), contains, startsWith, endsWith
     age: { gt: 18, lte: 65 },
@@ -250,6 +250,6 @@ const findUsersWithoutPassword = () =>
 | `$connect()` | Open connection |
 | `$disconnect()` | Close connection |
 | `$on()` | Event listener |
-| `$use()` | Middleware (deprecated) |
+| `$use()` | Removed in v7: use `$extends()` query extensions |
 | `$extends()` | Add extensions |
 | `$transaction()` | Run transaction |

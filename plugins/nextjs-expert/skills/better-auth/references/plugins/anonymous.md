@@ -17,17 +17,8 @@ related: plugins/overview.md
 - Progressive user onboarding
 - Data collection before account creation
 
-## Why Anonymous Auth
-
-| Force signup | Anonymous first |
-|--------------|-----------------|
-| High friction | Zero friction |
-| Lost conversions | Try → convert |
-| No data until signup | Data preserved |
-| User abandonment | Gradual commitment |
-
 ## Overview
-Allow users to use your app without creating an account, then link to a real account later.
+Allow users to use your app without creating an account, then link to a real account later. Anyone can create an anonymous session without proving anything: rate limit `/sign-in/anonymous` (`rate-limiting.md`) and clean up stale anonymous users.
 
 ## Installation
 
@@ -63,36 +54,41 @@ await signIn.anonymous()
 
 ### Check if Anonymous
 ```typescript
-const session = await authClient.getSession()
+const { data: session } = await authClient.getSession()
 if (session?.user.isAnonymous) {
   // Show "Create Account" prompt
 }
 ```
 
 ### Link to Real Account
+There is no `linkAccount` method. The user links by signing in or signing up normally while the anonymous session is active; the plugin then runs `onLinkAccount` and deletes the anonymous user.
+
 ```typescript
-// Link via email/password
-await authClient.linkAccount({
-  provider: "credential",
+// Link via email/password (sign up or sign in)
+await authClient.signUp.email({
   email: "user@example.com",
-  password: "password123"
+  password: "password123",
+  name: "Jane"
 })
 
 // Link via OAuth
-await authClient.linkAccount({
+await authClient.signIn.social({
   provider: "google"
 })
 ```
+
+The hook also runs after magic link, email OTP, passkey and phone number verification.
 
 ## Configuration
 
 ```typescript
 anonymous({
-  emailDomain: "anonymous.yourapp.com",  // Generated email domain
+  emailDomainName: "anonymous.yourapp.com",  // Domain of the generated temp email
   onLinkAccount: async ({ anonymousUser, newUser }) => {
     // Migrate anonymous user data
-    await migrateUserData(anonymousUser.id, newUser.id)
-  }
+    await migrateUserData(anonymousUser.user.id, newUser.user.id)
+  },
+  disableDeleteAnonymousUser: false  // true keeps the anonymous user after linking
 })
 ```
 
@@ -103,17 +99,19 @@ anonymous({
   onLinkAccount: async ({ anonymousUser, newUser }) => {
     // Move cart items
     await db.cart.updateMany({
-      where: { userId: anonymousUser.id },
-      data: { userId: newUser.id }
+      where: { userId: anonymousUser.user.id },
+      data: { userId: newUser.user.id }
     })
     // Move saved preferences
     await db.preferences.updateMany({
-      where: { userId: anonymousUser.id },
-      data: { userId: newUser.id }
+      where: { userId: anonymousUser.user.id },
+      data: { userId: newUser.user.id }
     })
   }
 })
 ```
+
+Both arguments are `{ user, session }` pairs, so read the id from `.user.id`.
 
 ## Use Cases
 - Guest checkout in e-commerce

@@ -21,7 +21,7 @@ client phase and input validation.
 
 | Need | Type |
 |------|------|
-| Logic on ALL requests (SSR, routes, functions) | `createMiddleware()` (request) |
+| Logic on all requests (SSR, routes, functions) | `createMiddleware()` (request) |
 | Logic for server functions only | `createMiddleware({ type: 'function' })` |
 | Validate function input in middleware | Server function middleware (`.validator()`) |
 | Run code on the client before/after the RPC | Server function middleware (`.client()`) |
@@ -47,15 +47,15 @@ Any other order is a compile error. Request middleware only exposes
 ```tsx
 const auth = createMiddleware({ type: 'function' })
   .client(async ({ next }) => {
-    // runs on client BEFORE the RPC
+    // runs on client before the RPC
     const result = await next()
-    // runs on client AFTER the response
+    // runs on client after the response
     return result
   })
   .server(async ({ next, context }) => {
-    // runs on server BEFORE the handler
+    // runs on server before the handler
     const result = await next()
-    // runs on server AFTER the handler
+    // runs on server after the handler
     return result
   })
 ```
@@ -91,12 +91,12 @@ const auth = createMiddleware()
 
 ## Best Practices
 
-### DO
+### Do
 - Default to request middleware for logging/observability across all requests
 - Use function middleware when you need `.client()` or `.validator()`
 - Keep the chain order `middleware → validator → client → server`
 
-### DON'T
+### Don't
 - Depend on a function middleware from a request middleware
 - Forget to call `next()` (silently short-circuits the chain)
 

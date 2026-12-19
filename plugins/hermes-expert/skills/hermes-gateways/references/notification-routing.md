@@ -10,12 +10,12 @@ background results). Only the second kind needs routing.
 |-----------|--------------|--------|
 | Home channel | Default target for a platform's proactive output | `SLACK_HOME_CHANNEL`, `TELEGRAM_HOME_CHANNEL`, `DISCORD_HOME_CHANNEL`, `EMAIL_HOME_ADDRESS` in the profile `.env`; or `/sethome` inside the chat |
 | Cron `deliver` | Where a job's result goes | `origin`, `local`, `slack`, `slack:C0123456789`, `slack:U0123456789` (DM), `telegram:<chat_id>[:<thread_id>]`, `discord:#channel`, `email` |
-| Cron failure destination | Where failure notices go | `--failure-deliver` flag on `hermes cron create` / `hermes cron edit` (stored as the `failure_deliver` job field): present in code (hermes_cli/subcommands/cron.py L49, L126; cron/jobs.py L1715, L1830; hermes_cli/cron.py L776 at v0.23.0), **undocumented** on the official cron page - verify on your version |
+| Cron failure destination | Where failure notices go | `--failure-deliver` flag on `hermes cron create` / `hermes cron edit` (stored as the `failure_deliver` job field): present in code at 1.0.2 and 1.0.7 (`hermes_cli/subcommands/cron.py`: "Override target for FAILURE notices only", same grammar as `--deliver`, `local` suppresses failure notices entirely); the cron page mentions the `failure_deliver` job field (a delivery-failure notice goes there when set, else to the home channel of the platform that refused) but documents no flag - confirm with `hermes cron create --help` |
 | `hermes send` | One-shot message from any script, no agent | `hermes send --to slack:C0123456789 "text"`, `--file`, `--subject`, `--list` |
-| `send_message` | Documented on the Slack page, but **not registered as an agent-callable tool at v0.23.0** (tools/send_message_tool.py L28-30; toolsets.py L186-187). Its helpers serve cron delivery, `hermes send` and the Kanban notifier | same target shapes; check `hermes tools list` before relying on it |
+| `send_message` | Documented on the Slack page, but **not registered as an agent-callable tool at v1.0.2 or v1.0.7** (tools/toolsets.py: "deliberately no agent-callable send_message tool"). Its helpers serve cron delivery, `hermes send` and the Kanban notifier | same target shapes; check `hermes tools list` before relying on it |
 | `/bg <prompt>` | Background task; result returns to the same chat | - |
 | Restart notices | "Agent is back / was interrupted" to each platform's home channel | `gateway.platforms.<platform>.gateway_restart_notification: false` to mute |
-| Circuit-breaker alert | Paused adapter reported to the home channel of another live platform | automatic; resume with `/platform resume <name>` |
+| Circuit-breaker alert | Paused adapter reported to the home channel of another live platform | automatic; resume with `/platforms resume <name>` |
 
 `hermes send` needs no running gateway for bot-token platforms (Telegram,
 Discord, Slack, Signal, SMS, WhatsApp Cloud API); exit codes `0` ok, `1`
@@ -64,9 +64,9 @@ Hermes has no notion of a decisions channel; build it from the primitives:
    `hermes send --to slack:<decisions id> --subject "[DECISION]" --file <draft>`
    (run by a script or timer, not by the agent), and a cron "pilot check"
    whose delivery is that channel and whose prompt lists the pending decisions.
-   The agent has no send tool for this at v0.23.0.
-5. Keep failures elsewhere: point the home channel (and, if you accept an
-   undocumented flag, the job's `--failure-deliver`) at an ops channel so
+   The agent has no send tool for this at v1.0.7.
+5. Keep failures elsewhere: point the home channel (and the job's
+   `--failure-deliver`, supported but not on the cron page) at an ops channel so
    decisions are never buried under alerts.
 6. Approval prompts for dangerous commands are not routed by this: they appear
    in the chat where the session runs. Moving them to another UI requires an
@@ -79,4 +79,6 @@ Hermes has no notion of a decisions channel; build it from the primitives:
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron (Delivery options, no-agent mode)
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes send`)
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins (approval transports)
-- https://github.com/NousResearch/hermes-agent/blob/v0.23.0/tools/send_message_tool.py (L28-30), toolsets.py (L186-187), cron/jobs.py (L1715, L1830), hermes_cli/cron.py (L776), hermes_cli/subcommands/cron.py (L49, L126: `--failure-deliver`)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/tools/toolsets.py (no agent-callable `send_message`)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/user-guide/features/cron.md (`failure_deliver`, Delivery failures are a distinct status)
+- https://github.com/NousResearch/hermes-agent/blob/v0.23.0/hermes_cli/cron.py (L776), hermes_cli/subcommands/cron.py (L49, L126: `--failure-deliver`)

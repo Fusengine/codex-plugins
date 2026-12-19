@@ -1,5 +1,5 @@
 # extend-config.yaml - merge into one profile's config.yaml (hermes -p <profile> config edit).
-# Hermes Agent 0.23.0. Placeholders in <angle brackets>; secrets go in .env, referenced as ${VAR}.
+# Hermes Agent 1.0.7. Placeholders in <angle brackets>; secrets go in .env, referenced as ${VAR}.
 
 skills:
   write_approval: true              # stage every agent skill write for /skills approve
@@ -8,16 +8,17 @@ skills:
   # external_dirs: [<absolute shared skills dir>]   # writable dirs are NOT write-protected
   # create_dir: <absolute dir for new agent-created skills>
   # project_discovery: false
+  # index_desc_limit: 200           # 60-1024, default 60: description length the model sees per skill
 
 memory:
   write_approval: false             # true = stage memory writes (/memory pending|approve)
   # provider: <retaindb|byterover|honcho|hindsight|supermemory|mem0|openviking|holographic>
-  #           catalog providers: hermes plugins install <name> first
+  #           every external provider is a catalog plugin since v1.0.0: hermes plugins install <name> first
 
 plugins:
   enabled: []                       # general plugins are opt-in
   disabled: []
-  auto_apply: false                 # opt-in plugin auto-update
+  auto_apply: false                 # explicit: no unattended plugin updates (the 1.0.7 default is true, it was false at 1.0.2)
 
 mcp_servers:
   <server-name>:

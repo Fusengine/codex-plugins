@@ -18,7 +18,7 @@ rust-web-backend; sync-only ownership and borrowing questions belong to rust-cor
 
 # Rust Async & Concurrency
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before writing async code, spawn in parallel:
 
@@ -35,20 +35,24 @@ After writing, run **sniper**.
 | Runtime | Reality |
 |---------|---------|
 | **tokio** | The de-facto standard. Almost every async crate (axum, sqlx, reqwest, tonic) targets it. Default choice. |
-| **async-std** | Niche, effectively in maintenance mode. Do not pick for new work. |
-| **smol** | Niche, small/embeddable. Only for constrained or embedded contexts. |
+| **async-std** | Discontinued (RUSTSEC-2025-0052, which points to smol). Do not pick for new work. |
+| **smol** | Niche, small/embeddable. Use it only for constrained or embedded contexts. |
 
 Default to tokio unless a hard constraint says otherwise.
+
+**Dependency floor:** tokio >= 1.54.1. Version 1.54.0 is yanked: a race between `Interval::poll_tick` and the
+time driver on the multi-threaded runtime can cause a use-after-free (RUSTSEC-2026-0384). The `AsyncFd`
+constructors were unsound (fixed in 1.51.6 and 1.53.3+, RUSTSEC-2026-0386). Check a lockfile with `cargo audit`.
 
 ---
 
 ## Critical Rules
 
-1. **`std::sync::Mutex` first** — it is faster. Reach for `tokio::sync::Mutex` ONLY when the guard must be held across an `.await`. Otherwise scope the guard so its destructor runs before the await.
+1. **`std::sync::Mutex` first** — it is faster. Reach for `tokio::sync::Mutex` only when the guard must be held across an `.await`. Otherwise scope the guard so its destructor runs before the await.
 2. **`Arc<Mutex<T>>` is not the default** — analyze contention first. Read-dominated → `RwLock`; a simple counter → atomics; work that is itself async → a task + message passing.
 3. **Never drop a `JoinHandle` you care about** — a dropped `tokio::spawn` handle silently swallows the task's panic/error. `.await` it, or use `JoinSet`/`tracing` to surface failures.
 4. **`spawn_blocking` for heavy sync work** — CPU-bound loops or blocking I/O (std file, blocking DB driver) starve the runtime if run on an async worker. Offload them.
-5. **`Send` across `.await`** — everything held across an await point must be `Send` for `tokio::spawn`. A `std::sync::MutexGuard` is NOT `Send`; holding one across an await is a compile error (and async-mutex guards that *are* `Send` deadlock instead).
+5. **`Send` across `.await`** — everything held across an await point must be `Send` for `tokio::spawn`. A `std::sync::MutexGuard` is not `Send`; holding one across an await is a compile error (and async-mutex guards that *are* `Send` deadlock instead).
 
 ---
 
@@ -102,12 +106,12 @@ do_async_work().await;
 
 ## Best Practices
 
-### DO
+### Do
 - Measure contention before choosing a lock; prefer the cheapest primitive that fits.
 - Surface task failures: `.await` handles, or collect them with `JoinSet`.
 - Move heavy synchronous work to `spawn_blocking`.
 
-### DON'T
+### Don't
 - Reach for `tokio::sync::Mutex` by reflex — it wraps a sync mutex internally and rarely helps throughput.
 - Fire-and-forget a `tokio::spawn` whose result or panic matters.
 - Assume `async fn` in traits gives you `Send` futures — it does not (see async-traits.md).
@@ -118,4 +122,5 @@ do_async_work().await;
 
 - tokio.rs/tokio/tutorial — shared-state, spawning, channels (fetched 2026-07-05)
 - rust-lang.github.io/async-fundamentals-initiative/roadmap.html — AFIT status
-- crates.io — tokio 1.54.1 (current at fetch 2026-11-08)
+- crates.io — tokio 1.54.2 (current at fetch 2026-12-12)
+- rustsec/advisory-db — RUSTSEC-2026-0384, RUSTSEC-2026-0386 (tokio), RUSTSEC-2025-0052 (async-std) (read 2026-12-12)

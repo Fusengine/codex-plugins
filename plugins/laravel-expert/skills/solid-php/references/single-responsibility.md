@@ -20,7 +20,7 @@ related: decision-guide.md, templates/code-templates.md, templates/controller-te
 
 1. **Class approaches `FUSE_SOLID_MAX_LINES`** -> Split by responsibility
 2. **Controller has business logic** -> Extract to Service
-3. **Model has queries AND business logic** -> Split
+3. **Model has queries and business logic** -> Split
 4. **Service handles validation + logic + notifications** -> Extract each
 
 ### Size Ceiling
@@ -29,13 +29,13 @@ All file types (Controller, FormRequest, Action, Service, Repository, Model, DTO
 
 ---
 
-## How to Split? - MODULAR PATHS (FuseCore MANDATORY)
+## How to Split? - Modular paths (FuseCore; plain Laravel: the same folders under `app/`)
 
 When a file mixes responsibilities, split using FuseCore modular structure:
 
 ```
 FuseCore/[Module]/App/
-|- Contracts/               # Module interfaces ONLY
+|- Contracts/               # Module interfaces only
 |  \- UserRepositoryInterface.php
 |- Services/                # Module business logic
 |  \- UserService.php
@@ -111,6 +111,6 @@ Events/UserCreated.php                 -> Domain event
 - [ ] Services: logic only
 - [ ] Repositories: queries only
 - [ ] Models: relations + casts only
-- [ ] Interfaces in `FuseCore/[Module]/App/Contracts/` only
+- [ ] Interfaces in `Contracts/` only, shared ones in `FuseCore/Core/App/Contracts/`
 - [ ] Validation in FormRequests only
 - [ ] No business logic in Controllers

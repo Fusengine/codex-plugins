@@ -14,12 +14,12 @@ Professional git commits following [Conventional Commits](https://www.convention
 ## Installation
 
 ```bash
-# From marketplace
-/plugin marketplace add brunoazoulay/commit-pro
-/plugin install commit-pro
+# All the plugins, with their agents and hooks (recommended)
+codex plugin marketplace add https://github.com/fusengine/codex.git
+~/.codex/.tmp/marketplaces/fusengine-codex/setup.sh
 
-# Or local testing
-claude --plugin-dir ./commit-pro
+# Or this plugin alone, once the marketplace is added
+codex plugin add commit-pro@fusengine-codex
 ```
 
 ## Commands

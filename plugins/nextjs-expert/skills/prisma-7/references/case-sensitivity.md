@@ -256,7 +256,7 @@ const users = await prisma.user.findMany({
 ## Database Collation
 
 ### PostgreSQL Collation
-```typescript
+```prisma
 // In schema.prisma
 model User {
   id    Int     @id @default(autoincrement())
@@ -265,7 +265,9 @@ model User {
 
   @@map("user")
 }
+```
 
+```typescript
 // Use specific collation in queries
 async function searchUsers(query: string) {
   return prisma.$queryRaw`
@@ -276,7 +278,7 @@ async function searchUsers(query: string) {
 ```
 
 ### MySQL Collation
-```typescript
+```prisma
 // In schema.prisma - case insensitive by default
 model Product {
   id   Int     @id @default(autoincrement())
@@ -463,7 +465,7 @@ async function globalSearch(query: string): Promise<GlobalSearchResults> {
 ## Performance Considerations
 
 ### Index Strategy
-```typescript
+```prisma
 // In schema.prisma
 model User {
   id    Int     @id @default(autoincrement())

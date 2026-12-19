@@ -37,9 +37,6 @@ Bus::chain([
 ->catch(function (\Throwable $e) {
     Log::error('Order chain failed', ['error' => $e->getMessage()]);
 })
-->finally(function () {
-    // Always runs
-})
 ->dispatch();
 ```
 

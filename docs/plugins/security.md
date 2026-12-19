@@ -25,9 +25,9 @@ Security audit plugin that detects vulnerabilities, scans dependencies, checks O
 
 ## Commands (1)
 
-| Command | Description |
+| Command file | Description |
 |---------|-------------|
-| `/prompts:scan` | Security audit — whole repository (default) or `--diff [base]` for a change vs its merge base ([command](../../plugins/security-expert/commands/scan.md)) |
+| `scan` | Reference workflow (custom prompts are no longer run by Codex; ask for a security audit in plain words or name `$security-expert:security-scan`). Security audit — whole repository (default) or `--diff [base]` for a change vs its merge base ([command](../../plugins/security-expert/commands/scan.md)) |
 
 ## Workflow
 
@@ -44,7 +44,7 @@ Severity scale, noise policy and report format: [security-rules.md](../../plugin
 
 ## Scanner Coverage
 
-The harness scanner (`bun ${PLUGIN_ROOT}/../node_modules/@fusengine/harness/dist/cli/bin.mjs scan <dir>`) is a first-pass pattern scanner whose coverage is narrower than the skill's patterns and is being extended; an empty result is not a clean result. The agent always completes it with the manual patterns of the `security-scan` skill for every language and file type in scope. External scanners are optional: checked with `command -v`, never installed, reported "not run" when absent.
+The harness scanner (`bun "${CODEX_HOME:-$HOME/.codex}/node_modules/@fusengine/harness/dist/cli/bin.mjs" scan <dir>`) is a first-pass pattern scanner whose coverage is narrower than the skill's patterns; an empty result is not a clean result. Since harness 0.1.115 its JSON report ends with a `coverage` block (languages and files scanned, skipped, unsupported). The agent always completes it with the manual patterns of the `security-scan` skill for every language, file type and vulnerability class it does not cover. External scanners are optional: checked with `command -v`, never installed, reported "not run" when absent.
 
 ## Supported Languages
 

@@ -6,7 +6,7 @@ Complete examples of plural forms and variable interpolation.
 
 ## Translation Files
 
-### public/locales/en/common.json
+### src/modules/cores/i18n/en.json
 
 ```json
 {
@@ -64,7 +64,7 @@ Complete examples of plural forms and variable interpolation.
 }
 ```
 
-### public/locales/es/common.json
+### src/modules/cores/i18n/es.json
 
 ```json
 {

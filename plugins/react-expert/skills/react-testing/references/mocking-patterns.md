@@ -58,7 +58,7 @@ related: msw-setup.md, hooks-testing.md
 - Environment-specific code
 - Heavy dependencies
 
-### When NOT to Use
+### When Not to Use
 
 - API calls → Use MSW instead
 - Simple functions → Test real code

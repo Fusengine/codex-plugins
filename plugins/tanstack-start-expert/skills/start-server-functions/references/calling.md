@@ -29,14 +29,14 @@ determines whether you need the `useServerFn` hook.
 
 ---
 
-## The useServerFn Rule (CRITICAL)
+## The useServerFn Rule (critical)
 
 `useServerFn` wires router-level throws into navigation. It is **mandatory**
 when the function does `throw redirect()` or `throw notFound()`; otherwise the
 throw is swallowed and no navigation happens.
 
 ```tsx
-// Throws redirect → MUST wrap
+// Throws redirect → must wrap
 const signupFn = useServerFn(signup)
 <button onClick={() => signupFn({ data: form })}>Sign up</button>
 
@@ -83,12 +83,12 @@ handled automatically (navigation / error boundary / not-found component).
 
 ## Best Practices
 
-### DO
+### Do
 - Use `useServerFn` for any redirect/notFound-throwing function in components
 - Call functions directly inside loaders for data fetching
 - Pass validated data as `{ data: ... }`
 
-### DON'T
+### Don't
 - Call a redirect-throwing function directly in an `onClick` handler
 - Forget the `()` — the function is not a Promise until invoked
 

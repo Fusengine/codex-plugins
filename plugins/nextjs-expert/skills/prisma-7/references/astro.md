@@ -63,7 +63,10 @@ if (process.env.NODE_ENV !== 'production') {
 export interface PostPageProps {
   id: string
 }
+```
 
+```astro
+---
 // src/pages/posts/[id].astro
 import type { PostPageProps } from '../interfaces/post'
 import { prisma } from '@/lib/prisma'

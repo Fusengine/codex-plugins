@@ -24,7 +24,7 @@ standard library and small, composable libraries over heavy frameworks.
 - Wiring dependencies (constructors, DI without a framework)
 - Reviewing an existing Go service for structural / architectural issues
 
-**Do NOT use for:**
+**Do not use for:**
 - Writing tests, benchmarks, fuzzing, coverage — use `go-testing-quality`
 - SOLID line-limit / interface-placement enforcement — use `solid-go`
 - Non-Go backends (Laravel, Next.js, Rust) — use the matching expert

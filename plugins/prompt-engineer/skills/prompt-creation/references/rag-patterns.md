@@ -33,7 +33,7 @@ priority: high
 
 ```markdown
 # System Prompt
-You answer questions using ONLY the provided context.
+You answer questions using only the provided context.
 
 # Retrieved Context (ordered by relevance)
 <context>
@@ -68,7 +68,7 @@ The callback endpoint exchanges the code for a token [Source 1].
 
 ## Hallucination Prevention
 
-1. **Explicit grounding instruction**: "Answer ONLY from provided context"
+1. **Explicit grounding instruction**: "Answer only from provided context"
 2. **Confidence signal**: "If unsure, say 'The provided documents do not cover this'"
 3. **Quote extraction**: Ask model to quote relevant passages before answering
 4. **Verification step**: "First list which sources are relevant, then answer"

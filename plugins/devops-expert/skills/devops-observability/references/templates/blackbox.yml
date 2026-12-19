@@ -1,4 +1,4 @@
-# blackbox_exporter modules (fields checked in CONFIGURATION.md of v0.29.1).
+# blackbox_exporter modules (fields checked in CONFIGURATION.md of v0.30.0, identical to v0.29.1).
 # Try a module by hand: curl "http://blackbox:9115/probe?target=https://example.com&module=http_2xx&debug=true"
 # Probe timeout must stay below the scrape_timeout of the Prometheus job that calls it.
 modules:

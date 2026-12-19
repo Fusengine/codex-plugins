@@ -35,9 +35,7 @@ func Run(ctx context.Context, workers int, jobs []Job,
 
 	var wg sync.WaitGroup
 	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() { // Go 1.25+: Add(1) + go + deferred Done in one call
 			for {
 				select {
 				case <-ctx.Done():
@@ -49,7 +47,7 @@ func Run(ctx context.Context, workers int, jobs []Job,
 					results <- Result{ID: job.ID, Err: do(ctx, job)}
 				}
 			}
-		}()
+		})
 	}
 
 	// Feeder: push jobs, then close so workers drain and exit.

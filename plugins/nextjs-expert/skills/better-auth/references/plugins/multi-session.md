@@ -12,19 +12,21 @@ related: session.md, concepts/sessions.md
 
 ## When to Use
 
-- Users accessing from multiple devices
-- Session management security features
-- "Sign out of all devices" functionality
-- Account security dashboards
+- Several accounts signed in at once in the same browser (work and personal)
+- Account switcher menus
+- Shared devices where people alternate
+- Per-account sign-out from a session list
 
 ## Why Multi-Session
 
 | Single session | Multi-session |
 |----------------|---------------|
-| One device only | Any device |
-| No visibility | Session list |
-| No remote logout | Revoke anywhere |
-| Shared credentials | Device isolation |
+| One account per browser | Several accounts per browser |
+| Sign out to switch | Switch with one call |
+| No list of signed-in accounts | Session list |
+| Shared credentials | Account isolation |
+
+The plugin keeps one session cookie per account; `setActive` picks which one is current. To list and revoke the sessions of a single user across devices, use `authClient.listSessions()` and `authClient.revokeSession({ token })` from the core client.
 
 ## Installation
 
@@ -52,49 +54,48 @@ export const authClient = createAuthClient({
 ## Usage
 
 ```typescript
-const { multiSession } = authClient
+// List the sessions signed in on this browser
+const { data: sessions } = await authClient.multiSession.listDeviceSessions()
+// [{ session: { token, userId, expiresAt, ... }, user: { id, name, email, ... } }]
 
-// List all sessions
-const sessions = await multiSession.listDeviceSessions()
-// [{ id, userAgent, ipAddress, lastActiveAt, isCurrent }]
+// Switch to another signed-in account
+await authClient.multiSession.setActive({ sessionToken: "session_token" })
 
-// Switch session
-await multiSession.setActive({ sessionId: "session_123" })
-
-// Revoke session
-await multiSession.revoke({ sessionId: "session_123" })
-
-// Revoke all except current
-await multiSession.revokeOthers()
-
-// Revoke all
-await multiSession.revokeAll()
+// Sign one account out
+await authClient.multiSession.revoke({ sessionToken: "session_token" })
 ```
 
 ## Configuration
 
 ```typescript
 multiSession({
-  maximumSessions: 5,                  // Default: 5
-  sessionTimeout: 30 * 24 * 60 * 60,   // 30 days
-  revokeOldestOnMax: true              // Auto-revoke oldest
+  maximumSessions: 5  // Default: 5; the only option
 })
 ```
 
 ## Session UI Example
 
 ```typescript
-function SessionsManager() {
-  const { data: sessions } = authClient.useListDeviceSessions()
+import { useQuery } from "@tanstack/react-query"
+
+function AccountSwitcher() {
+  const { data: sessions = [] } = useQuery({
+    queryKey: ["device-sessions"],
+    queryFn: async () => (await authClient.multiSession.listDeviceSessions()).data ?? []
+  })
+
   return (
     <ul>
-      {sessions?.map(s => (
-        <li key={s.id}>
-          {s.userAgent} {s.isCurrent && "(current)"}
-          <button onClick={() => multiSession.revoke({ sessionId: s.id })}>Revoke</button>
+      {sessions.map(({ session, user }) => (
+        <li key={session.token}>
+          {user.email}
+          <button onClick={() => authClient.multiSession.setActive({ sessionToken: session.token })}>Switch</button>
+          <button onClick={() => authClient.multiSession.revoke({ sessionToken: session.token })}>Sign out</button>
         </li>
       ))}
     </ul>
   )
 }
 ```
+
+The client has no `useListDeviceSessions` hook; wrap `listDeviceSessions` in your query library as shown.

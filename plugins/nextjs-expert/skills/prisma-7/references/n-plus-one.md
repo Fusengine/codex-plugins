@@ -11,12 +11,12 @@ keywords: [n-plus-one, query, performance, relations, include]
 ### Classic N+1 Anti-Pattern
 
 ```typescript
-// lib/examples/n-plus-one-antipattern.ts - NEVER DO THIS!
+// lib/examples/n-plus-one-antipattern.ts - never do this!
 
 /**
  * @deprecated This demonstrates an N+1 problem antipattern
  * @description Fetches 1 user + N posts queries = O(N) complexity
- * @returns Promise<User[]> Users with posts (INEFFICIENT)
+ * @returns Promise<User[]> Users with posts (inefficient)
  */
 export async function getNPlusOneAntipattern(): Promise<any[]> {
   // ❌ BAD: Fetches user once, then post per user
@@ -210,12 +210,13 @@ const queryLog = new Map<string, QueryLog>()
 
 /**
  * @description Enables N+1 detection logging
- * @param prisma PrismaClient instance
+ * @param prisma PrismaClient created with `log: [{ level: 'query', emit: 'event' }]`
+ *   (`$on` exists only on a `PrismaClient<'query'>`)
  * @returns void
  * @example
  * enableNPlusOneDetection(prisma)
  */
-export function enableNPlusOneDetection(prisma: PrismaClient): void {
+export function enableNPlusOneDetection(prisma: PrismaClient<'query'>): void {
   prisma.$on('query', (e) => {
     const normalized = e.query
       .replace(/\$\d+/g, '$X') // Normalize parameter numbers

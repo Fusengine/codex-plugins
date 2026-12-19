@@ -33,7 +33,7 @@ Symptom-based (SLO burn) alerts page; cause-based alerts (disk 80%, one node dow
 - **Compensation**: out-of-hours work should be compensated (time off in lieu or pay); the cap doubles as a limit on how much on-call any one person takes.
 - **Psychological safety**: on-call engineers get procedures and escalation paths; the goal is never reliability at the expense of the on-call engineer's health.
 
-Small teams and home labs: the sources say the concepts apply at any size; with fewer people, reduce the paging surface instead (fewer, SLO-based pages; automatic recovery; clear "business hours only" tiers) and agree explicitly on what is NOT covered out of hours.
+Small teams and home labs: the sources say the concepts apply at any size; with fewer people, reduce the paging surface instead (fewer, SLO-based pages; automatic recovery; clear "business hours only" tiers) and agree explicitly on what is not covered out of hours.
 
 ## Escalation
 

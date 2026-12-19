@@ -22,7 +22,7 @@ related: installation.md, adapters/prisma.md, adapters/drizzle.md
 | Task | Command |
 |------|---------|
 | Initial setup | `generate` |
-| Schema changes | `migrate` |
+| Schema changes | `generate` (any ORM) or `migrate` (built-in Kysely adapter) |
 | New secret | `secret` |
 
 ## Commands
@@ -39,8 +39,8 @@ bunx auth@latest generate
 
 Options:
 ```bash
---config <path>    # Path to auth config (default: auto-detect)
---output <path>    # Output directory for schema
+--config <path>    # Path to auth config (default: search for auth.ts, see Config Auto-Detection)
+--output <path>    # File to write the schema to, or a folder (a default file name is used inside it)
 --adapter <name>   # Schema generator: prisma | drizzle | kysely (default: from config)
 --dialect <type>   # Database dialect (postgresql, mysql, sqlite) — required with --adapter drizzle
 ```
@@ -50,6 +50,8 @@ Options:
 ```bash
 bunx auth@latest migrate
 ```
+
+`migrate` applies the schema directly and only works with the built-in Kysely adapter (a `pg`, `mysql2` or SQLite database passed to `betterAuth`). With Prisma or Drizzle, run `generate` and apply the result with your ORM's migration tool.
 
 ### Generate Secret
 
@@ -84,13 +86,9 @@ bunx drizzle-kit push
 
 ## Config Auto-Detection
 
-The CLI auto-detects your auth config from:
-- `auth.ts`
-- `src/auth.ts`
-- `lib/auth.ts`
-- `modules/auth/src/services/auth.ts`
+The CLI looks for `auth.ts` (also `.tsx`, `.js`, `.jsx`, `auth.server.ts`, `auth/index.ts`) in `./`, `./utils`, `./lib`, `./lib/server`, `./server`, `./server/auth` and `./auth`, and in the same folders under `src/` and `app/`.
 
-Or specify manually:
+A module layout such as `modules/auth/src/services/auth.ts` is not searched; pass it explicitly:
 ```bash
 bunx auth@latest generate --config ./modules/auth/src/services/auth.ts
 ```

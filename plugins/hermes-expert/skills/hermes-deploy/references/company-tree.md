@@ -4,7 +4,7 @@ What the dry run generates is not a pile of files pushed one by one: it is one
 versionable tree that lives **under the Hermes home** and is re-applied by one
 idempotent script. Every profile is a Hermes **distribution** installed with
 `hermes profile install`, never hand-built with `profile create`. Measured on a
-production install (Hermes 0.23.0, 13 profiles) that runs this way.
+production install (measured on Hermes 0.23.0, 13 profiles) that runs this way.
 
 ## Where it lives
 
@@ -34,10 +34,10 @@ knowledge, dossiers), the company tree holds agent definitions.
 ```
 
 `A-COMPLETER.md` keeps its name on purpose ("to complete"): the owner reads it
-in his language; rename it to the owner's language if he prefers, but keep ONE
+in his language; rename it to the owner's language if he prefers, but keep one
 name across profiles so `deploy.sh` can collect them.
 
-## Install flow (flags verified with `--help` on 0.23.0)
+## Install flow (flags verified with `--help` on 0.23.0; still valid at 1.0.2 and 1.0.7: `hermes_cli/subcommands/profile.py` defines `install ... -y/--yes`, `update ... -y/--yes`, `describe`; the CLI reference page lists `-y` and `info <name>`)
 
 ```bash
 # per business profile, from a staging copy (profile dir + shared skills + brand)
@@ -92,5 +92,6 @@ exact commands, created paused after the go (apply-verify-rollback.md).
 
 - `hermes profile install --help`, `hermes profile update --help`, `hermes profile describe --help` on 0.23.0
 - `hermes_cli/profile_distribution.py` (`DistributionManifest`, `EnvRequirement`) v0.23.0
+- https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes profile`, checked at 1.0.7: `install`, `update`, `info`)
 - https://hermes-agent.nousresearch.com/docs/user-guide/profiles
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron (scripts under `$HERMES_HOME/scripts/`)

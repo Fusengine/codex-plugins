@@ -55,7 +55,7 @@ keywords: validation, rules, reference, api
 
 | Rule | Description |
 |------|-------------|
-| `email` | Valid email format |
+| `email` | Valid email format (addresses longer than 254 characters, the RFC 5321 limit, are rejected since 13.43 / 12.72) |
 | `url` | Valid URL format |
 | `uuid` | Valid UUID |
 | `ulid` | Valid ULID |
@@ -100,7 +100,7 @@ keywords: validation, rules, reference, api
 | `mimes:jpg,png,pdf` | Allowed MIME types |
 | `mimetypes:image/jpeg` | Specific MIME types |
 | `max:1024` | Max file size in KB |
-| `dimensions:min_width=100` | Image dimensions |
+| `dimensions:min_width=100` | Image dimensions (SVG must be explicitly allowed since 13.46) |
 
 ## Array Rules
 
@@ -110,7 +110,7 @@ keywords: validation, rules, reference, api
 | `array:key1,key2` | Only specified keys allowed |
 | `in:foo,bar,baz` | Value must be in list |
 | `not_in:foo,bar` | Value must not be in list |
-| `distinct` | No duplicate values in array |
+| `distinct` | No duplicate values in array (DoS and bypass fixes with empty or invalid UTF-8 keys: use `laravel/framework` `^13.45` / `^12.75` or later) |
 | `*.field` | Validate field in each array item |
 
 ## Comparison Rules

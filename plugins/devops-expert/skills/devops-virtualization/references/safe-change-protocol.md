@@ -1,7 +1,7 @@
 ---
 name: safe-change-protocol
 description: How to work on a live hypervisor host - read-only discovery, dry run, one go, safety net, change, verify, rollback - and the catalogue of destructive libvirt, qemu-img, libguestfs, Incus, Packer and cloud-init commands with their exact effect
-when-to-use: Before ANY write on a KVM, libvirt, Incus or image-build host, and whenever a destroy, undefine, delete, revert, in-place image edit or migration is on the table
+when-to-use: Before any write on a KVM, libvirt, Incus or image-build host, and whenever a destroy, undefine, delete, revert, in-place image edit or migration is on the table
 keywords: virsh destroy, undefine, remove-all-storage, vol-delete, pool-delete, snapshot-revert, blockcommit, qemu-img resize shrink, incus delete force, lxd-to-incus, packer -force, cloud-init clean, go, rollback
 priority: critical
 related: libvirt-domains.md, libvirt-storage-networks.md, snapshots-migration.md, qemu-img-formats.md, incus-core.md

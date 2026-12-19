@@ -17,7 +17,7 @@ related: state-backends-encryption.md, modules-variables.md, plan-apply-protocol
 |----------|----------|-----------|
 | **Directories** (`live/<env>/<stack>/`, each with its own backend key and tfvars) | Default. Environments differ in size, endpoints, guards; prod needs its own credentials and review | Dozens of near-identical stacks (copy drift) |
 | **Workspaces** (`tofu workspace`) | Short-lived copies of one stack in the same account (feature branches, tests) | Prod vs non-prod: same code, same backend credentials, and the current workspace is invisible state - a wrong `workspace select` targets production |
-| **Terragrunt** (v1.2.1) | Many stacks per environment, dependencies between them, shared backend/provider boilerplate | A handful of stacks; the extra tool is a second thing to learn and pin |
+| **Terragrunt** (v1.2.4) | Many stacks per environment, dependencies between them, shared backend/provider boilerplate | A handful of stacks; the extra tool is a second thing to learn and pin |
 
 Rule: **prod credentials are separate from non-prod credentials** whatever the layout, so a mistaken command cannot reach prod.
 
@@ -77,7 +77,7 @@ terragrunt run --all --filter-affected -- plan     # only intended units appear
 ## Sources
 
 - https://docs.terragrunt.com/getting-started/quick-start/ , https://docs.terragrunt.com/reference/cli/commands/run/ , https://docs.terragrunt.com/reference/hcl/blocks/
-- https://github.com/gruntwork-io/terragrunt/releases (v1.2.1)
+- https://github.com/gruntwork-io/terragrunt/releases (v1.2.4)
 - https://opentofu.org/docs/cli/commands/workspace/delete/ , https://opentofu.org/docs/language/settings/backends/s3/
 
 ## Not verified

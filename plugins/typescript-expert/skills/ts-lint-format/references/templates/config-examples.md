@@ -6,7 +6,7 @@ keywords: template, biome.json, eslint.config.mjs, prettier, package.json, ci
 
 # Template: Lint/Format Configs (Both Stacks)
 
-Pick ONE stack. Do not run Biome and Prettier on the same files.
+Pick one stack. Do not run Biome and Prettier on the same files.
 
 ---
 
@@ -113,14 +113,16 @@ export default defineConfig([
     "@eslint/js": "^10.0.0",
     "typescript-eslint": "^8.0.0",
     "prettier": "^3.0.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
 ```
 
 `typescript` is aliased to the TS 6.0 API because typescript-eslint 8.x peers on
-`typescript <6.1.0`; `npx tsc` still runs TS 7.0 via the `@typescript/native` alias.
+`typescript <6.1.0` and has not adopted the 7.1 API; `npx tsc` still runs TS 7.1 via the
+`@typescript/native` alias (an alias name, not a registry package). Pin `"target": "es2025"`:
+the 6.0 side rejects `es2026`.
 
 ### CI step
 

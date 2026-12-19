@@ -15,9 +15,9 @@ Visual specs come from the design-ios handoff when one exists; this skill implem
 
 SwiftUI fundamentals shared across all Apple platforms.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Analyze existing SwiftUI patterns
 2. **research-expert** - Verify latest SwiftUI docs via Context7/Exa
@@ -51,7 +51,7 @@ After implementation, run **sniper** for validation.
 ## Key Concepts
 
 ### Views & Modifiers
-Composable UI building blocks. Extract subviews at 30+ lines.
+Composable UI building blocks. Extract subviews when a view mixes concerns.
 
 ### Navigation
 NavigationStack for stack-based, NavigationSplitView for multi-column.
@@ -93,7 +93,7 @@ Modern persistence with @Model. Replaces Core Data for most use cases.
 
 ## Best Practices
 
-1. **Small views** - Extract at 30+ lines
+1. **Small views** - Extract when a view mixes concerns
 2. **Composition** - Use ViewBuilder and modifiers
 3. **Preview-driven** - Always include #Preview
 4. **System colors** - Custom colors ship light, dark and increased-contrast variants ([HIG color](https://developer.apple.com/design/human-interface-guidelines/color))

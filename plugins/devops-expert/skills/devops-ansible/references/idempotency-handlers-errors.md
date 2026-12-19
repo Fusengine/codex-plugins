@@ -59,7 +59,7 @@ A play is idempotent when a second run reports `changed=0`. Molecule checks exac
 | `meta: clear_host_errors` | re-activate hosts marked unreachable | |
 | `failed_when` | redefine failure | preferred to `ignore_errors` |
 | `any_errors_fatal: true` | one failure stops the play on all hosts, after finishing that task in the current batch | play or block level; recoverable with `rescue` |
-| `max_fail_percentage: N` | abort when MORE than N% of a batch fail | per `serial` batch; "exceeded, not equaled" (serial 4, stop at 2 failures -> 49) |
+| `max_fail_percentage: N` | abort when more than N% of a batch fail | per `serial` batch; "exceeded, not equaled" (serial 4, stop at 2 failures -> 49) |
 
 ### block / rescue / always
 

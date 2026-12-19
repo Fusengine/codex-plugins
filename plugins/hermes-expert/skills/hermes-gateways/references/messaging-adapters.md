@@ -5,8 +5,7 @@
 Every messaging adapter now ships as a **bundled platform plugin** under
 `plugins/platforms/<name>/` in the Hermes tree (slack, telegram, discord,
 email, signal, whatsapp, whatsapp_cloud, matrix, mattermost, teams,
-google_chat, sms, irc, line, feishu, dingtalk, wecom, weixin, qqbot,
-bluebubbles, ...). "Nothing changes for users":
+google_chat, sms, irc, line, bluebubbles, ...). "Nothing changes for users":
 
 - Bundled platform plugins are **auto-loaded**; `plugins.enabled` does not gate
   them. A channel starts when its credentials are present, or explicitly via
@@ -18,6 +17,16 @@ bluebubbles, ...). "Nothing changes for users":
 - Some pages write the block as `gateway.platforms.<name>`; the messaging pages
   and the loader (`gateway/config.py`) use top-level `platforms:`. Use the
   top-level form and confirm with `hermes config get platforms.<name>`.
+
+**Six platforms left core in v1.0.0** and are now plugins: Feishu/Lark, Weixin
+and QQ Bot (official plugins) and DingTalk, WeCom and Yuanbao (Hermes Labs
+plugins, unsupported). A home that already used one gets the plugin installed
+automatically with the same settings; a home that only set DingTalk, WeCom or
+Yuanbao up in `.env` gets a one-line notice and runs
+`hermes plugins install dingtalk` (or `wecom`). New users install with
+`hermes plugins install feishu` (and the matching name). Google Meet and the
+Teams meeting pipeline are opt-in official plugins. A channel can be turned on
+while the gateway runs (see multiplex-gateway.md, "Gateway lifecycle").
 
 Setup wizard for any platform: `hermes gateway setup` (or `hermes setup gateway`).
 
@@ -128,3 +137,4 @@ see hermes-mail-triage.
 - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/email
 - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/email/email-himalaya
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Upgrade notes: "Messaging platforms that left core"; Plugin catalog: "Six messaging platforms leave core")

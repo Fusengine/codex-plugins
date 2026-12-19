@@ -1,4 +1,4 @@
-# Hermes Agent 0.23.0 - core config.yaml fragment for one profile.
+# Hermes Agent 1.0.7 - core config.yaml fragment for one profile.
 # Path: ~/.hermes/config.yaml (default profile) or ~/.hermes/profiles/<PROFILE>/config.yaml
 # Every key below is in cli-config.yaml.example or user-guide/configuration.md, except
 # platform_toolsets (source cited inline).
@@ -16,6 +16,7 @@ fallback_providers:                   # optional LLM fallback chain, tried in or
 
 agent:
   reasoning_effort: "medium"          # none | minimal | low | medium | high | xhigh | max | ultra
+  # max_turns: 500                    # unlimited by default; a positive integer caps tool-calling iterations per turn
 
 timezone: "<Area/City>"               # IANA zone; cron expressions use it
 
@@ -28,10 +29,12 @@ memory:
   memory_enabled: true
   user_profile_enabled: true
 
-# Toolsets PER PLATFORM - what this profile may call on each surface (written by the setup wizard,
-# checked by validate_platform_toolsets, hermes_cli/config.py, 0.23.0). Kanban workers run as `cli`.
-# Every profile (chief, managers, workers) also sets the root list below: kanban_* tools outside a
-# worker run (e.g. a manager chatting on a platform) read it (tools/kanban_tools.py, 0.23.0).
+# Toolsets PER PLATFORM - what this profile may call on each surface (written by the setup wizard;
+# `hermes -p <profile> tools enable kanban [--platform <p>]` edits it). Kanban workers run as `cli`.
+# At 1.0.7 the per-platform list is the Kanban opt-in (features/kanban.md); a top-level `toolsets: [kanban]`
+# is honoured only as a legacy fallback when no platform selection was saved, so the root line is kept
+# for profiles that predate the per-platform lists (0.23.0 reads it in tools/kanban_tools.py).
+# Start a new chat after changing it: existing conversations keep their tool schemas.
 toolsets: [hermes-cli, kanban]
 platform_toolsets:
   cli: [clarify, file, kanban, memory, session_search, skills, terminal, todo, web]   # + delegation on managers with employees
@@ -39,8 +42,14 @@ platform_toolsets:
   # a2a: [a2a, ...]                   # only with the a2a platform (hermes-gateways)
 
 sessions:
-  auto_prune: false                   # explicit on purpose: default changed between v0.22.0 and v0.23.0
+  auto_prune: false                   # explicit on purpose: the default has flipped before (v0.22.0 on, v0.23.0 off)
   retention_days: 90
+
+# Prompt cache and idle compaction (both optional; uncomment as a whole block):
+# prompt_caching:
+#   cache_ttl: auto                   # default; "5m" / "1h" pin a tier, "off" disables caching
+# compression:
+#   idle_compact_after_seconds: 0     # 0 = off; e.g. 21600 compacts a chat idle for 6 h before its next reply
 
 security:
   redact_secrets: true

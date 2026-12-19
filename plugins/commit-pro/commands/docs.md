@@ -19,7 +19,7 @@ Before any write action, ask explicit user confirmation. This includes `git add`
 
 Create a documentation commit.
 
-1. Stage only documentation files:
+1. Branch check first (`commit` command Step 0), then stage only documentation files:
    - `*.md` files
    - `*.txt`, `*.rst` files
    - Files with only comment/JSDoc changes

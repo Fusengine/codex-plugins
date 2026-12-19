@@ -47,18 +47,18 @@ CRITICAL and HIGH findings are flagged in the handoff as blocking for the caller
 
 ## Not Reported (noise policy)
 
-This plugin's own policy, inspired by the exclusion list of the security-review command above. The following are NOT reported as vulnerabilities unless a concrete attack path is shown:
+This plugin's own policy, inspired by the exclusion list of the security-review command above. The following are not reported as vulnerabilities unless a concrete attack path is shown:
 - Missing hardening alone (no exploitable consequence) — e.g. an absent security header; listed under "Hardening notes" (no severity), not as a finding
 - Theoretical race conditions or timing attacks
-- Denial of service and resource exhaustion without a shown attack path. Exceptions that ARE findings (the reachable endpoint is the attack path; severity by the single scale above): a missing rate limit on an authentication, password-reset, OTP or other abuse-prone endpoint, and a GraphQL endpoint without depth/cost limits that is reachable without authentication. The same gaps without a shown path are never silently dropped: they go to "Hardening notes"
+- Denial of service and resource exhaustion without a shown attack path. Exceptions that are findings (the reachable endpoint is the attack path; severity by the single scale above): a missing rate limit on an authentication, password-reset, OTP or other abuse-prone endpoint, and a GraphQL endpoint without depth/cost limits that is reachable without authentication. The same gaps without a shown path are never silently dropped: they go to "Hardening notes"
 - Code only in test files or only used to run tests
-- Documentation files (Markdown) — EXCEPT agent-configuration files (`CLAUDE.md`, `AGENTS.md`, rule, memory, skill, agent and command files), which skill `agentic-security` audits as executable instructions
+- Documentation files (Markdown) — except agent-configuration files (`CLAUDE.md`, `AGENTS.md`, rule, memory, skill, agent and command files), which skill `agentic-security` audits as executable instructions
 - Outdated libraries — handled by skill `dependency-audit`, not as code findings
 
 ## Secrets
 
 - Detection patterns: single source `skills/security-scan/references/secrets-patterns.md` (not repeated here).
-- A secret value is NEVER printed in a report, log or message: file:line and secret type only.
+- A secret value is never printed in a report, log or message: file:line and secret type only.
 
 ## Dependencies
 

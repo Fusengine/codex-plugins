@@ -8,7 +8,7 @@ Take an owner from "here is how my company works, here is the server" to a
 verified Hermes Agent install without the owner running a single command or
 writing a single line of YAML. The agent reads the document, derives the
 profile (an internal artifact), discovers the server read-only, prepares a
-complete dry run with a diff, asks for ONE go, then backs up, applies,
+complete dry run with a diff, asks for one go, then backs up, applies,
 verifies and keeps the rollback ready.
 </objective>
 
@@ -19,9 +19,11 @@ verifies and keeps the rollback ready.
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources (hermes-core
+`release-watch.md`). Never apply guidance from this skill to a newer version
+without that check.
 
 Here both commands run **on the target server over SSH** (Phase A); the
 local machine usually has no `hermes` binary.
@@ -40,7 +42,7 @@ question, and says "go" once.
 | 2 | SSH discovery (Phase A) | nothing, anywhere | [ssh-discovery.md](references/ssh-discovery.md) |
 | 3 | Derive `profile.yaml` + one grouped owner question (only if needed) | local staging only | [doc-to-profile.md](references/doc-to-profile.md) |
 | 4 | Dry run (Phase B): validate, generate the company tree, self-checks, `CHECKLIST.md`, diff vs live | local staging only | [dry-run.md](references/dry-run.md), [company-tree.md](references/company-tree.md) |
-| 5 | STOP - show checklist + diff, wait for the ONE go | nothing | [dry-run.md](references/dry-run.md) |
+| 5 | Stop - show checklist + diff, wait for the one go | nothing | [dry-run.md](references/dry-run.md) |
 | 6 | Apply (Phase C): backup first, checklist order, verify, rollback ready | server, after the go | [apply-verify-rollback.md](references/apply-verify-rollback.md) |
 | 7 | Report: what was decided, what was applied, proofs, what is pending | nothing | [apply-verify-rollback.md](references/apply-verify-rollback.md) |
 
@@ -88,7 +90,7 @@ into the plugin's skills. Giving any profile a send credential.
 
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes profile`, `hermes config`, `hermes doctor`, `hermes cron`, `hermes backup`, `hermes import`, `hermes gateway`)
 - https://hermes-agent.nousresearch.com/docs/user-guide/profiles
-- `hermes profile install --help`, `hermes profile update --help` on 0.23.0 (`--force-config` is an `update` flag only)
+- `hermes profile install --help`, `hermes profile update --help` on 0.23.0 (`--force-config` is an `update` flag only; same in the 1.0.2 and 1.0.7 CLI reference and parser)
 - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0

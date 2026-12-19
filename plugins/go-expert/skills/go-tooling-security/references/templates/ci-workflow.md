@@ -59,8 +59,13 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27"
+          go-version: "1.27"   # with check-latest, the newest 1.27.x patch (1.27.5 or newer is patched)
           check-latest: true
+          # Alternative for a single module: `go-version-file: go.mod` makes the action install the
+          # `toolchain` directive's version (else the `go` line), so CI builds with the pinned patched minimum.
+          # setup-go exports GOTOOLCHAIN=local, so the directive never switches toolchains inside CI:
+          # a `go-version` older than the `toolchain` line silently builds with the older release.
+          # https://github.com/actions/setup-go (README, "Go toolchain"; src/main.ts)
 
       # Do not let a committed go.work force unexpected versions in CI.
       - name: Disable workspace in CI
@@ -76,7 +81,7 @@ jobs:
       - name: Lint (golangci-lint v2)
         uses: golangci/golangci-lint-action@v9  # action v7+ is required for golangci-lint v2
         with:
-          version: v2.14  # pin a v2 release (v2.13+ supports Go 1.27)
+          version: v2.16  # pin a v2 release (v2.13+ supports Go 1.27; latest is v2.16.0, 2026-12-09)
 
       - name: Vulnerability scan (reachability)
         run: |
@@ -95,7 +100,11 @@ jobs:
       # Replace the single steps above with a per-module loop.
       - name: Gate each module
         run: |
-          for dir in $(go work edit -json | jq -r '.Use[].DiskPath'); do
+          set -euo pipefail
+          # Pass go.work explicitly: with GOWORK=off, `go work edit` finds no workspace file,
+          # and a failure inside a `for ... in $(...)` list would not fail the step.
+          dirs=$(go work edit -json go.work | jq -r '.Use[].DiskPath')
+          for dir in $dirs; do
             echo "== $dir =="
             ( cd "$dir" && go vet ./... && golangci-lint run ./... \
               && govulncheck ./... && go test -race ./... )

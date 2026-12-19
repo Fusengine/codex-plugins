@@ -9,7 +9,7 @@ description: AI-generated content guidelines
 
 ## Google's Position
 
-✅ **AI content is acceptable** IF it provides value
+✅ **AI content is acceptable** if it provides value
 ❌ **Scaled content abuse** is penalized
 
 ---

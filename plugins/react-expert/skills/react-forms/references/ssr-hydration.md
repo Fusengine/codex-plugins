@@ -1,81 +1,28 @@
 ---
 name: ssr-hydration
-description: TanStack Form SSR & Hydration patterns - Server state merging, validation, and hydration with Next.js
-when-to-use: server-side form rendering, form state reuse, initial data hydration, form validation
-keywords: SSR, hydration, TanStack Form, form state, server validation, Next.js, TanStack Start
+description: TanStack Form SSR & Hydration patterns - formOptions, createServerValidate, mergeForm and useTransform with Next.js (react-form-nextjs) and TanStack Start (react-form-start)
+when-to-use: server-validated forms, merging a Server Action result into the client form, shared client/server form options
+keywords: SSR, hydration, TanStack Form, server validation, createServerValidate, mergeForm, useTransform, initialFormState, Next.js, TanStack Start
 priority: medium
 related: templates/ssr-form.md
 ---
 
 # TanStack Form SSR & Hydration
 
-## formOptions() for SSR Configuration
+Official guide: `guides/ssr` on tanstack.com/form. Packages: `@tanstack/react-form-nextjs` (Next.js App Router) and `@tanstack/react-form-start` (TanStack Start). Both re-export `@tanstack/react-form`.
 
-**Define form with server-aware configuration.**
+## formOptions() for Shared Configuration
 
-### Purpose
-- Configure forms to work across server and client
-- Set default values from server-rendered state
-- Handle serialization for hydration
-
-### When to Use
-- Initial form state comes from server
-- Pre-filling forms with database values
-- Server-rendered forms that need client interaction
-
-### Key Points
-- `formOptions` accepts `initialFormState` parameter
-- State must be serializable (JSON-compatible)
-- Server data flows into client form seamlessly
-- Used as base configuration before client hydration
-
-→ See `templates/ssr-form.md` for code examples
-
----
-
-## mergeForm() for Client/Server State Merge
-
-**Intelligently merge server and client form state.**
+**Share the form shape between server and client.**
 
 ### Purpose
-- Combine server-rendered initial state with client updates
-- Prevent state duplication
-- Handle partial updates gracefully
-
-### When to Use
-- Form starts with server data
-- Need to update only changed fields
-- Avoiding full state re-initialization
+- One `defaultValues` object for the client form and the server validator
+- Type inference on both sides
 
 ### Key Points
-- Merges without losing client-side edits
-- Preserves field touched/dirty status
-- Works with complex nested objects
-- Validates merged state before applying
-
-→ See `templates/ssr-form.md` for code examples
-
----
-
-## useTransform() for Hydration
-
-**Transform server data during client hydration.**
-
-### Purpose
-- Normalize server-sent data to form shape
-- Convert dates, numbers, or custom types
-- Ensure type consistency
-
-### When to Use
-- Server sends non-serializable types
-- Data format differs from form expectations
-- Need to apply transformations during hydration
-
-### Key Points
-- Runs during hydration phase
-- Transforms data before setting in form
-- Prevents type mismatches
-- Handles null/undefined gracefully
+- Import `formOptions` from the framework package (`@tanstack/react-form-nextjs`), also in files the Server Action imports
+- It takes the usual form options (`defaultValues`, validators); there is no `initialFormState` option
+- Spread it in `useForm({ ...formOpts })` and in `createServerValidate({ ...formOpts, onServerValidate })`
 
 → See `templates/ssr-form.md` for code examples
 
@@ -83,95 +30,71 @@ related: templates/ssr-form.md
 
 ## createServerValidate() for Server Validation
 
-**Define validation rules that run on both server and client.**
+**Build the validator that runs inside the Server Action.**
 
 ### Purpose
-- Single source of truth for validation
-- Validate server-side before client hydration
-- Prevent invalid state from hydrating
-
-### When to Use
-- Validation logic used in Server Actions
-- Complex rules needing server execution
-- Database-dependent validation (unique checks)
+- Parse the submitted `FormData` back into typed values
+- Run server-only checks (database lookups, rules that must not live in the client)
 
 ### Key Points
-- Runs on server during form submission
-- Results hydrate into client form
-- Errors display immediately after hydration
-- Can access databases, APIs, external services
+- Signature: `createServerValidate({ ...formOpts, onServerValidate: ({ value }) => ... })`
+- `onServerValidate` returns a string (form error), `{ fields: { name: message } }`, or nothing
+- It is the only validator that runs on the server: repeat any client schema check there
+- The returned function takes `(formData, info?)`; `info` (`numbers`, `booleans`, `dates`, `arrays`, `files`) tells the parser how to convert string values
+- On error it throws `ServerValidateError`; return `e.formState` from the action
 
 → See `templates/ssr-form.md` for code examples
 
 ---
 
-## getFormData() for Server-Side Data
+## initialFormState and useActionState
 
-**Extract form data on server before hydration.**
-
-### Purpose
-- Serialize form state to send to client
-- Prepare data for transmission
-- Ensure complete hydration payload
-
-### When to Use
-- Building initial state in Server Components
-- Fetching form data in getServerSideProps
-- Server Actions preprocessing
+**Initial state of the action.**
 
 ### Key Points
-- Returns serializable form state object
-- Strips internal form metadata
-- Safe for JSON stringification
-- Client receives clean, ready-to-use data
+- `initialFormState` is a constant exported by `@tanstack/react-form-nextjs`
+- Pass it to `useActionState(action, initialFormState)`
+- The action returns `e.formState` on validation errors and nothing on success
 
 → See `templates/ssr-form.md` for code examples
 
 ---
 
-## initialFormState for Hydration
+## mergeForm() and useTransform() for Hydration
 
-**Provide server-rendered initial state to client.**
+**Merge the server result into the client form.**
 
 ### Purpose
-- Pass server data directly into form
-- Skip duplicate server calls on client
-- Reduce time-to-interactive
-
-### When to Use
-- Always when form has pre-populated data
-- Avoiding N+1 queries (server fetch + client fetch)
-- Multi-step forms with persisted progress
+- Show server errors (form-level and field-level) in the client form
+- Keep what the user typed
 
 ### Key Points
-- Passed via `formOptions.initialFormState`
-- Must match form field structure exactly
-- Hydrates before any user interaction
-- Sets field values, touched, dirty states
+- Use both inside `useForm`: `transform: useTransform((baseForm) => mergeForm(baseForm, state!), [state])`
+- `useTransform(fn, deps)` is a real hook of the framework package; it is not a value formatter
+- `state` comes from `useActionState`
+- Every input needs `name={field.name}`: it is the key in the POST body
 
 → See `templates/ssr-form.md` for code examples
+
+---
+
+## getFormData() (TanStack Start only)
+
+**Read the server result in a route loader.**
+
+### Key Points
+- Exported by `@tanstack/react-form-start`, not by the Next.js package
+- Call it inside a server function, return the result from the route `loader`, then merge it with `mergeForm` as above
+- Next.js does not need it: the Server Action result arrives through `useActionState`
+
+→ See the TanStack Start section of the official SSR guide
 
 ---
 
 ## Next.js App Router Integration
 
-**Seamless SSR/hydration with Next.js 16 patterns.**
-
-### Purpose
-- Leverage Server Components for form setup
-- Use Server Actions for validation and submission
-- Maintain type safety across boundary
-
-### When to Use
-- All new Next.js 16+ projects
-- Server Components rendering forms
-- Server Actions handling submissions
-
 ### Key Points
-- Server Components fetch initial data
-- Pass data to Client Component via props
-- Client Component uses `initialFormState`
-- Server Action validates and processes
-- Type-safe props bridge server/client
-
-→ See `templates/ssr-form.md` for code examples
+- The form is a Client Component; the Server Action lives in a `'use server'` file
+- `<form action={action as never} onSubmit={() => form.handleSubmit()}>` is the official wiring: the form `action` posts to the Server Action, `handleSubmit()` updates the client form state
+- Server errors are not written with `setFieldMeta` (recomputed on validation, so lost): return them from `onServerValidate`
+- Return nothing from the action on success; redirect from the page or a client effect

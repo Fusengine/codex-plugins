@@ -1,4 +1,4 @@
-# Velero Schedule (velero.io/v1, Velero 1.18). Replace: names, namespaces, storage location.
+# Velero Schedule (velero.io/v1, written against the Velero 1.18 docs; the Backup fields are unchanged in 1.19). Replace: names, namespaces, storage location.
 # Apply with: kubectl diff -f velero-schedule.yaml ; kubectl apply --dry-run=server -f velero-schedule.yaml
 # The BackupStorageLocation "offsite" must already exist in the velero namespace.
 # snapshotMoveData needs CSI snapshots plus the data-mover components installed;

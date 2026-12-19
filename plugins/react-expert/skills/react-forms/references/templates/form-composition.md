@@ -1,11 +1,11 @@
 ---
 name: "Form Composition Template"
-description: "Reusable form components with createFormHook pattern for scalable forms"
+description: "Reusable form components with a schema-bound hook factory, plus the official createFormHook API"
 tags: ["forms", "composition", "reusable-components", "tanstack-form", "typescript", "patterns"]
 difficulty: "intermediate"
 ---
 
-# Form Composition: Reusable Components with createFormHook
+# Form Composition: Reusable Field Components
 
 Advanced pattern for building scalable, maintainable forms using composable field components and custom hooks.
 
@@ -20,9 +20,9 @@ npm install --save-dev @types/react
 
 This pattern provides:
 - **Custom field components** (TextField, NumberField, SelectField)
-- **createFormHook factory** for form-specific state management
-- **AppField wrapper** for consistent field rendering
-- **useAppForm hook** for form orchestration
+- **createSchemaForm factory** (local helper, not a TanStack API) for schema-bound form state
+- **AppField wrapper** (local component taking a `field`, not the official `form.AppField`) for consistent field rendering
+- **Official alternative**: `createFormHook` + `useAppForm` + `useFieldContext` (section 5)
 
 ---
 
@@ -36,7 +36,7 @@ Create a factory function to generate form-specific hooks with type safety.
  *
  * @example
  * ```tsx
- * const useLoginForm = createFormHook(loginSchema, async (data) => {
+ * const useLoginForm = createSchemaForm(loginSchema, async (data) => {
  *   await authService.login(data)
  * })
  *
@@ -59,25 +59,27 @@ type FormValues = Record<string, unknown>
  * @param onSubmit - Async submission handler
  * @returns Custom hook for managing form state
  */
-export function createFormHook<T extends FormValues>(
-  schema: z.ZodType<T>,
+export function createSchemaForm<T extends FormValues>(
+  schema: z.ZodType<T, T>,
   onSubmit: (data: T) => Promise<void>
 ) {
   return function useFormHook(initialValues?: Partial<T>) {
     const [serverError, setServerError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
 
-    const form = useFormCore<T>({
-      defaultValues: (initialValues || {}) as T,
-      onSubmit: async (values) => {
+    const form = useFormCore({
+      defaultValues: (initialValues ?? {}) as T,
+      onSubmit: async ({ value }) => {
         try {
           setIsSubmitting(true)
           setServerError(null)
-          await onSubmit(values.value as T)
+          await onSubmit(value)
         } catch (error) {
           setServerError(
             error instanceof Error ? error.message : 'An error occurred'
           )
+          // Re-throw so form.state.isSubmitSuccessful stays false
+          throw error
         } finally {
           setIsSubmitting(false)
         }
@@ -158,7 +160,7 @@ interface TextFieldProps {
  *   value={field.state.value}
  *   onChange={field.handleChange}
  *   onBlur={field.handleBlur}
- *   errors={field.state.meta.errors}
+ *   errors={toErrorMessages(field.state.meta.errors)}
  *   helperText="We'll never share your email"
  * />
  * ```
@@ -254,7 +256,7 @@ interface NumberFieldProps {
  *   value={field.state.value}
  *   onChange={field.handleChange}
  *   onBlur={field.handleBlur}
- *   errors={field.state.meta.errors}
+ *   errors={toErrorMessages(field.state.meta.errors)}
  *   min={0}
  *   max={120}
  * />
@@ -348,7 +350,7 @@ interface SelectFieldProps {
  *   value={field.state.value}
  *   onChange={field.handleChange}
  *   onBlur={field.handleBlur}
- *   errors={field.state.meta.errors}
+ *   errors={toErrorMessages(field.state.meta.errors)}
  *   options={countries}
  *   placeholder="Select a country"
  * />
@@ -415,11 +417,28 @@ Create a universal field wrapper that works with TanStack Form.
  * Universal field wrapper that connects TanStack Form field to UI components
  * Reduces boilerplate when working with custom field components
  */
-import { FieldApi } from '@tanstack/react-form'
+import type { AnyFieldApi } from '@tanstack/react-form'
 
-interface AppFieldProps<T> {
+/**
+ * Normalize TanStack Form errors to plain messages.
+ * Validators return strings; Standard Schema validators (Zod, Valibot) return issue objects.
+ *
+ * @param errors - `field.state.meta.errors`
+ * @returns One message per error
+ */
+export function toErrorMessages(errors: ReadonlyArray<unknown>): string[] {
+  return errors.flatMap((error) => {
+    if (typeof error === 'string') return [error]
+    if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string') {
+      return [error.message]
+    }
+    return []
+  })
+}
+
+interface AppFieldProps {
   /** TanStack Form field instance */
-  field: FieldApi<any, any, any, any>
+  field: AnyFieldApi
   /** Field type: text, number, select, etc. */
   type: 'text' | 'number' | 'select'
   /** Field label */
@@ -466,7 +485,7 @@ interface AppFieldProps<T> {
  * </form.Field>
  * ```
  */
-export function AppField<T extends FormValues>({
+export function AppField({
   field,
   type,
   label,
@@ -476,10 +495,8 @@ export function AppField<T extends FormValues>({
   helperText,
   min,
   max,
-}: AppFieldProps<T>) {
-  const fieldErrors = (field.state.meta.errors || []).map((e) =>
-    e?.toString() || ''
-  )
+}: AppFieldProps) {
+  const fieldErrors = toErrorMessages(field.state.meta.errors)
 
   const commonProps = {
     id: field.name,
@@ -579,7 +596,7 @@ const countryOptions = [
 /**
  * Create form-specific hook for registration
  */
-const useRegistrationForm = createFormHook(
+const useRegistrationForm = createSchemaForm(
   registrationSchema,
   async (data: RegistrationData) => {
     const response = await fetch('/api/auth/register', {
@@ -632,8 +649,9 @@ export function RegistrationForm({ onSuccess }: RegistrationFormProps) {
 
   const handleSubmit = async () => {
     try {
+      // handleSubmit() resolves even when validation fails: check the outcome
       await form.handleSubmit()
-      onSuccess?.()
+      if (form.state.isSubmitSuccessful) onSuccess?.()
     } catch (error) {
       console.error('Form submission error:', error)
     }
@@ -821,7 +839,7 @@ export default function SignupPage() {
 ### Composition
 - **Reusable Components**: TextField, NumberField, SelectField used across forms
 - **AppField Wrapper**: Eliminates boilerplate when connecting TanStack Form to UI
-- **createFormHook Factory**: Generate form-specific hooks from any schema
+- **createSchemaForm Factory**: Generate form-specific hooks from any schema
 
 ### Type Safety
 - **Zod Inference**: Full TypeScript types from schema
@@ -889,12 +907,94 @@ export function CheckboxField({
 /**
  * Reuse form hooks and components across different forms
  */
-const useLoginForm = createFormHook(loginSchema, authService.login)
-const useSignupForm = createFormHook(signupSchema, authService.signup)
-const useProfileForm = createFormHook(profileSchema, userService.updateProfile)
+const useLoginForm = createSchemaForm(loginSchema, authService.login)
+const useSignupForm = createSchemaForm(signupSchema, authService.signup)
+const useProfileForm = createSchemaForm(profileSchema, userService.updateProfile)
 
 // All use the same TextField, NumberField, AppField components
 ```
+
+---
+
+## 5. Official API: createFormHook
+
+TanStack Form ships its own composition API. Register field and form components once, then use them with `form.AppField` and `form.AppForm` (docs: `guides/form-composition`).
+
+```tsx
+import {
+  createFormHook,
+  createFormHookContexts,
+  useSelector,
+} from '@tanstack/react-form'
+
+export const { fieldContext, formContext, useFieldContext, useFormContext } =
+  createFormHookContexts()
+
+function TextField({ label }: { label: string }) {
+  const field = useFieldContext<string>()
+  const errors = useSelector(field.store, (state) => state.meta.errors)
+  return (
+    <label>
+      <span>{label}</span>
+      <input
+        value={field.state.value}
+        onChange={(e) => field.handleChange(e.target.value)}
+        onBlur={field.handleBlur}
+      />
+      {errors.length > 0 && (
+        <em role="alert">{toErrorMessages(errors).join(', ')}</em>
+      )}
+    </label>
+  )
+}
+
+function SubscribeButton({ label }: { label: string }) {
+  const form = useFormContext()
+  return (
+    <form.Subscribe selector={(state) => state.isSubmitting}>
+      {(isSubmitting) => (
+        <button type="submit" disabled={isSubmitting}>
+          {label}
+        </button>
+      )}
+    </form.Subscribe>
+  )
+}
+
+export const { useAppForm, withForm } = createFormHook({
+  fieldContext,
+  formContext,
+  fieldComponents: { TextField },
+  formComponents: { SubscribeButton },
+})
+
+export function ProfileForm() {
+  const form = useAppForm({
+    defaultValues: { firstName: '' },
+    onSubmit: async ({ value }) => {
+      console.log(value)
+    },
+  })
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        form.handleSubmit()
+      }}
+    >
+      <form.AppField name="firstName">
+        {(field) => <field.TextField label="First name" />}
+      </form.AppField>
+      <form.AppForm>
+        <form.SubscribeButton label="Save" />
+      </form.AppForm>
+    </form>
+  )
+}
+```
+
+`toErrorMessages` is the helper from section 3. To split a large form across files, type the sub-form with `withForm` (from the same `createFormHook` call) instead of passing `form` as a prop.
 
 ---
 

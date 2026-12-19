@@ -6,22 +6,29 @@ description: Factory pattern template for dependency injection
 
 # Factory Pattern
 
+A factory sits next to the implementations it builds: `modules/[feature]/src/factories/` for one module, `modules/cores/lib/factories/` when they all live in `cores/`, as here. `cores/` never imports a feature module.
+
 ```typescript
-// modules/cores/lib/factories/service.factory.ts
-import type { Database } from '../interfaces/database.interface'
-import type { PaymentProvider } from '../interfaces/payment.interface'
-import { PostgresDatabase } from '../database/postgres.db'
-import { MongoDatabase } from '../database/mongo.db'
-import { StripePayment } from '../payments/stripe.payment'
-import { PayPalPayment } from '../payments/paypal.payment'
+// modules/cores/interfaces/service-config.interface.ts
 
 /**
  * Service configuration
  */
-interface ServiceConfig {
+export interface ServiceConfig {
   database: 'postgres' | 'mongo'
   payment: 'stripe' | 'paypal'
 }
+```
+
+```typescript
+// modules/cores/lib/factories/service.factory.ts
+import type { Database } from '../../interfaces/database.interface'
+import type { PaymentProvider } from '../../interfaces/payment.interface'
+import type { ServiceConfig } from '../../interfaces/service-config.interface'
+import { PostgresDatabase } from '../../database/postgres.db'
+import { MongoDatabase } from '../../database/mongo.db'
+import { StripePayment } from '../../payments/stripe.payment'
+import { PayPalPayment } from '../../payments/paypal.payment'
 
 /**
  * Service factory for dependency injection

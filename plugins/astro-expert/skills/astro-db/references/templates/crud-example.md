@@ -34,7 +34,7 @@ export const server = {
       return db
         .update(Comment)
         .set({ approved: true })
-        .where(eq(Comment.columns.id, id))
+        .where(eq(Comment.id, id))
         .returning();
     },
   }),
@@ -43,7 +43,7 @@ export const server = {
   deleteComment: defineAction({
     input: z.object({ id: z.number() }),
     handler: async ({ id }) => {
-      await db.delete(Comment).where(eq(Comment.columns.id, id));
+      await db.delete(Comment).where(eq(Comment.id, id));
       return { success: true };
     },
   }),
@@ -58,14 +58,14 @@ import { db, Comment, Post, eq, desc } from 'astro:db';
 import { actions } from 'astro:actions';
 
 const { slug } = Astro.params;
-const [post] = await db.select().from(Post).where(eq(Post.columns.slug, slug));
+const [post] = await db.select().from(Post).where(eq(Post.slug, slug));
 if (!post) return Astro.redirect('/404');
 
 const comments = await db
   .select()
   .from(Comment)
-  .where(eq(Comment.columns.postId, post.id))
-  .orderBy(desc(Comment.columns.createdAt));
+  .where(eq(Comment.postId, post.id))
+  .orderBy(desc(Comment.createdAt));
 
 const result = Astro.getActionResult(actions.addComment);
 ---

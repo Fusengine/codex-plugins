@@ -50,7 +50,7 @@ Component type?
 |-----------|---------|
 | `public $name` | Synced with frontend |
 | `#[Locked]` | Cannot modify from client |
-| `#[Sensitive]` | Hidden in snapshots |
+| `protected $secret` | Not sent to the browser (server-side only) |
 | `#[Computed]` | Cached calculated value |
 | `#[Computed(persist: true)]` | Cached between requests |
 

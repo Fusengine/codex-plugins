@@ -151,7 +151,7 @@ trait HasPlanFeatures
 
     public function purgeFeatureCache(): void
     {
-        Feature::for($this)->purge();
+        Feature::for($this)->forget(Feature::defined());
     }
 }
 ```
@@ -309,7 +309,7 @@ class PurgeFeatureCacheOnPlanChange
         $user = \App\Models\User::where('stripe_id', $customerId)->first();
 
         if ($user) {
-            Feature::for($user)->purge();
+            Feature::for($user)->forget(Feature::defined());
         }
     }
 }

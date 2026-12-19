@@ -25,13 +25,13 @@ related: open-closed.md, interface-segregation.md, templates/service.md, templat
 
 ---
 
-## Protocol Location (Features Modular MANDATORY)
+## Protocol Location
 
 | Scope | Location |
 |-------|----------|
 | Feature protocols | `Features/[Feature]/Protocols/` |
 | Shared protocols | `Core/Protocols/` |
-| **FORBIDDEN** | Protocols in implementation files |
+| **Forbidden** | Protocols in implementation files |
 
 ```
 Features/User/

@@ -33,8 +33,8 @@ The most consequential case. A route `loader`:
 ```tsx
 export const Route = createFileRoute('/posts')({
   loader: async () => {
-    // Runs on the server (SSR) AND on the client (navigation).
-    // Anything here is present in the CLIENT bundle.
+    // Runs on the server (SSR) and on the client (navigation).
+    // Anything here is present in the client bundle.
     return getPosts() // ✅ if getPosts is a createServerFn, the client call is a fetch
   },
 })
@@ -56,7 +56,7 @@ isomorphic scope):
 
 ## The Fix Is Always a Boundary
 
-When code must NOT be isomorphic, pick an explicit boundary (full catalogue in
+When code must not be isomorphic, pick an explicit boundary (full catalogue in
 `environment-boundaries.md`):
 
 ```tsx
@@ -72,7 +72,7 @@ const save = createClientOnlyFn((v: string) => localStorage.setItem('k', v))
 
 ## Isomorphic Is Good — Use It
 
-Most code SHOULD stay isomorphic: formatting, validation schemas, pure business
+Most code should stay isomorphic: formatting, validation schemas, pure business
 logic, and loaders that orchestrate server-function calls. Isomorphism is what
 gives Start seamless SSR + client navigation with one codebase.
 

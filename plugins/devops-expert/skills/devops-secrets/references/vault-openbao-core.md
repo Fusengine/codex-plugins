@@ -15,7 +15,7 @@ related: vault-openbao-access.md, destructive-secret-ops.md, rotation-lifecycle.
 
 | | Vault | OpenBao |
 |---|-------|---------|
-| Latest release | v2.2.1 (GitHub `releases/latest`) | v2.7.2 (GitHub `releases/latest`; docs "Version 2.7.x") |
+| Latest release | v2.2.2 (2026-11-12, GitHub `releases/latest`) | v2.7.3 (2026-11-19, GitHub `releases/latest`; docs "Version 2.7.x"; fixes two security advisories, so 2.7.3 is the minimum) |
 | Licence | Business Source License 1.1, licensor IBM, Vault 1.15.0 or later; change date four years after each version's publication, change licence MPL 2.0 | Not read; project hosted as "OpenBao a Series of LF Projects, LLC" |
 | Use grant | Production use allowed unless offering the work to third parties on a hosted/embedded basis in competition with IBM's paid versions; internal use inside your organisation (affiliates under common control included) is not a competitive offering | - |
 | CLI binary | `vault` | `bao` (same command shapes in the pages read, for example `bao auth enable kubernetes`) |
@@ -74,7 +74,7 @@ vault audit enable file file_path=/var/log/vault_audit.log     # example from th
 
 ## Sources (read 2026-11-10)
 
-- https://github.com/hashicorp/vault/releases/latest (redirect to tag v2.2.1) ; https://github.com/openbao/openbao/releases/latest (tag v2.7.2)
+- https://github.com/hashicorp/vault/releases/latest (redirect to tag v2.2.2) ; https://github.com/openbao/openbao/releases/latest (tag v2.7.3; list read 2026-12-12 also shows v2.6.6 the same day)
 - https://raw.githubusercontent.com/hashicorp/vault/main/LICENSE
 - https://openbao.org/docs/what-is-openbao/ ; https://openbao.org/docs/concepts/seal/ ; https://openbao.org/docs/configuration/seal/ ; https://openbao.org/docs/auth/kubernetes/
 - https://developer.hashicorp.com/vault/docs/concepts/seal ; /vault/docs/configuration/seal/transit ; /vault/docs/commands/operator/raft ; /vault/docs/sysadmin/snapshots/restore (via Context7) ; /vault/docs/audit

@@ -34,7 +34,7 @@ Beyond sessions, credential and OAuth endpoints need explicit hardening: CSRF/or
 Non-GET RPC?
 ├── Cross-site top-level POST → SameSite=Lax already blocks it
 ├── GET that mutates          → never do this; use POST/PUT/DELETE
-└── POST from sibling subdomain → SameSite=Lax does NOT block → verify Origin header
+└── POST from sibling subdomain → SameSite=Lax does not block → verify Origin header
 ```
 
 Compare the **full** origin (scheme + host + port), not host alone.
@@ -57,12 +57,12 @@ export const startInstance = createStart(() => ({ requestMiddleware: [csrf] }))
 
 ## Best Practices
 
-### DO
+### Do
 - Rate-limit `login`/`register`/`reset` per IP (Redis-backed in production)
 - For OAuth: verify cookie-`state` equals callback `state`, send `code_verifier` on token exchange
 - Password reset: same 200 + same body whether or not the email exists, and still do the work
 
-### DON'T
+### Don't
 - Return 200-if-exists / 404-if-not on reset (enumeration)
 - Vary copy ("link sent" vs "no account") or skip work for unknown users (timing)
 - Trust host-only origin comparison

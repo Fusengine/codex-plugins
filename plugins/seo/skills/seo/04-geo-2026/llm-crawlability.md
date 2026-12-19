@@ -12,7 +12,7 @@ description: LLM crawlability and technical SEO
 | Crawler | User-Agent | Platform |
 |---------|------------|----------|
 | **GPTBot** | `GPTBot/1.0` | OpenAI (ChatGPT) |
-| **Google-Extended** | `Google-Extended` | Google (Bard/Gemini training) |
+| **Google-Extended** | `Google-Extended` (robots.txt token) | Google (limits training and grounding of certain generative AI products such as the Gemini app; not a ranking signal; does not affect inclusion or ranking in Search, nor grounding in Search generative AI features) |
 | **CCBot** | `CCBot/2.0` | Common Crawl (research) |
 | **ClaudeBot** | `ClaudeBot/1.0` | Anthropic (Claude) |
 
@@ -42,6 +42,17 @@ Disallow: /
 
 **Best Practice 2026**: Allow AI crawlers unless sensitive content.
 
+### Google controls (read 2026-12-12)
+
+Google manages Search generative AI features (AI Overviews, AI Mode, generative AI features in Discover), model training and other grounding independently. Sources: https://developers.google.com/search/docs/fundamentals/gen-ai-controls, https://support.google.com/webmasters/answer/16908024
+
+| Goal | Control |
+|------|---------|
+| Opt out of Search generative AI features only | Search generative AI control in Search Console settings (does not affect training) |
+| Limit training and grounding on other Google generative AI products | Disallow `Google-Extended` in robots.txt (no effect on Search inclusion or ranking) |
+| Limit snippets or exclude a passage from AI Overviews and AI Mode | `nosnippet`, `max-snippet`, `data-nosnippet` |
+| Keep a page out of Search entirely, including generative AI features | `noindex` |
+
 ---
 
 ## Technical SEO for LLMs
@@ -49,13 +60,13 @@ Disallow: /
 ### 1. Core Web Vitals (Still Critical)
 
 ```bash
-# AI crawlers respect page speed
+# Google: good Core Web Vitals align with what its ranking systems reward
 - LCP < 2.5s
 - INP < 200ms
 - CLS < 0.1
 ```
 
-Fast sites = better crawl budget.
+Source: https://developers.google.com/search/docs/appearance/core-web-vitals (read 2026-12-12). Google's generative AI features in Search are rooted in its core ranking and quality systems (https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 
 ---
 
@@ -104,7 +115,7 @@ Fast sites = better crawl budget.
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 ```
 
-Google's mobile-first index affects AI training data.
+Google indexes mobile-first, and its Search generative AI features retrieve pages from that Search index (grounding), so the mobile version is what they can use. Sources: https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing, https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 
 ---
 
@@ -116,13 +127,11 @@ Google's mobile-first index affects AI training data.
   <url>
     <loc>https://example.com/blog/seo-guide-2026</loc>
     <lastmod>2026-01-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
   </url>
 </urlset>
 ```
 
-Include `<lastmod>` for content freshness signals.
+Include an accurate `<lastmod>` (Google ignores `<priority>` and `<changefreq>`; see `skills/seo-sitemap/SKILL.md` for the date format).
 
 ---
 

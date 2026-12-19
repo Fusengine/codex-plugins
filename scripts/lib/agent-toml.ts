@@ -5,7 +5,7 @@ import { skillConfigLines, tomlArray, tomlMultiline, tomlString } from "./agent-
 import type { AgentTomlOptions } from "./agent.types.ts";
 
 /** Codex model ids the fleet may use. The `ultra` effort is deliberately not representable. */
-export type AgentModel = "gpt-6.2-sol" | "gpt-6.1-terra";
+export type AgentModel = "gpt-6.2-sol" | "gpt-6.3-astra" | "gpt-6.1-terra";
 
 /** Reasoning efforts the fleet may use (`max` retired fleet-wide 2026-12-06, `ultra` excluded). */
 export type AgentEffort = "medium" | "high";
@@ -29,27 +29,38 @@ export type AgentTier = "DEFAULT" | "JUDGE" | "DESIGN" | "NON_CORE" | "SECURITY"
  * (6: `sniper`, `challenger`, `brainstorming`, `prompt-engineer`,
  * `skill-creator`, `solid-orchestrator`), `DESIGN` (1: `design-expert`, see
  * below), `NON_CORE` (7: utility agents such as
- * `websearch` and `sniper-faster`) and `SECURITY` (1: `security-expert`, a
- * capability exception that stays on the Terra model). 2026-11-19 "design-expert
+ * `websearch` and `sniper-faster`) and `SECURITY` (1: `security-expert`, then a
+ * capability exception on the Terra model). 2026-11-19 "design-expert
  * max" (owner « Oui, en max », docs/decisions.md): `design-expert` moved from
  * `JUDGE` (Sol/high) to `DESIGN` (Sol/max), a named exception. 2026-12-06
  * "design-expert high" (owner « Oui, high », docs/decisions.md) supersedes it:
  * `DESIGN` is Sol/high, so `max` is retired for every agent (no `max` anywhere).
- * Superseded policies and their rationale live only in docs/workflow/agents.md
+ * 2026-12-19 "design-expert astra medium" (owner « design-expert je dirait
+ * astra medium il est bon », docs/decisions.md) supersedes the 2026-12-06 and
+ * 2026-12-08 decisions for this agent only: `DESIGN` is the Astra 6.3 model
+ * (`gpt-6.3-astra`) at `medium`, the one tier on that model; every other
+ * agent is unchanged. 2026-12-19 "security-expert sol high" (owner « Terra 6.1
+ * high security-expert je dirai sol high », docs/decisions.md): `SECURITY` is
+ * the Sol 6.2 model at `high`, the Terra exception ends; the tier keeps its own
+ * name (single agent). Superseded policies and their rationale live only in docs/workflow/agents.md
  * § Model Policy.
  */
 export const TIER_PROFILES: Record<AgentTier, ModelProfile> = {
 	DEFAULT: { model: "gpt-6.2-sol", effort: "medium" },
 	JUDGE: { model: "gpt-6.2-sol", effort: "high" },
-	DESIGN: { model: "gpt-6.2-sol", effort: "high" },
+	DESIGN: { model: "gpt-6.3-astra", effort: "medium" },
 	NON_CORE: { model: "gpt-6.1-terra", effort: "medium" },
-	SECURITY: { model: "gpt-6.1-terra", effort: "high" },
+	SECURITY: { model: "gpt-6.2-sol", effort: "high" },
 };
 
 /**
- * Shipped-agent classification (40 agents: 25 DEFAULT, 6 JUDGE, 1 DESIGN,
- * 7 NON_CORE, 1 SECURITY; owner decisions 2026-11-18 and 2026-11-19, docs/decisions.md). Counts live in
- * the contract tests too, which keep their own literal tables.
+ * Shipped-agent classification (46 agents: 29 DEFAULT, 7 JUDGE, 1 DESIGN,
+ * 8 NON_CORE, 1 SECURITY; owner decisions 2026-11-18 and 2026-11-19, docs/decisions.md).
+ * The 1.40.21 port (2026-12-19) added six agents to EXISTING tiers only, no new
+ * tier, model or effort: `math-physics-expert`, `data-scientist`,
+ * `marketing-expert`, `motion-expert` to DEFAULT, `motion-critic` to JUDGE and
+ * `cleaner` to NON_CORE. Counts live in the contract tests too, which keep
+ * their own literal name lists; every total there is derived from those lists.
  */
 export const AGENT_TIERS: Record<string, AgentTier> = {
 	"astro-expert": "DEFAULT",
@@ -77,6 +88,11 @@ export const AGENT_TIERS: Record<string, AgentTier> = {
 	"tailwindcss-expert": "DEFAULT",
 	"tanstack-start-expert": "DEFAULT",
 	"typescript-expert": "DEFAULT",
+	"math-physics-expert": "DEFAULT",
+	"data-scientist": "DEFAULT",
+	"marketing-expert": "DEFAULT",
+	"motion-expert": "DEFAULT",
+	"motion-critic": "JUDGE",
 	sniper: "JUDGE",
 	challenger: "JUDGE",
 	brainstorming: "JUDGE",
@@ -91,6 +107,7 @@ export const AGENT_TIERS: Record<string, AgentTier> = {
 	"sniper-faster": "NON_CORE",
 	websearch: "NON_CORE",
 	"changelog-watcher": "NON_CORE",
+	cleaner: "NON_CORE",
 	"security-expert": "SECURITY",
 };
 

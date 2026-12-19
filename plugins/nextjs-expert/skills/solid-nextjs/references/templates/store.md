@@ -10,22 +10,29 @@ related: hook.md, client-component.md
 
 # Zustand Store
 
+The state type lives in `interfaces/`, the store in `stores/`.
+
 ```typescript
-// modules/auth/src/stores/auth.store.ts
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import type { User } from '../interfaces/user.interface'
+// modules/auth/src/interfaces/auth-state.interface.ts
+import type { User } from './user.interface'
 
 /**
  * Auth store state
  */
-interface AuthState {
+export interface AuthState {
   user: User | null
   token: string | null
   setUser: (user: User) => void
   setToken: (token: string) => void
   clearUser: () => void
 }
+```
+
+```typescript
+// modules/auth/src/stores/auth.store.ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { AuthState } from '../interfaces/auth-state.interface'
 
 /**
  * Authentication store with persistence
@@ -51,15 +58,24 @@ export const useAuthStore = create<AuthState>()(
 ## Simple Store (No Persistence)
 
 ```typescript
-// modules/ui/src/stores/modal.store.ts
-import { create } from 'zustand'
+// modules/cores/interfaces/modal-state.interface.ts
+import type { ReactNode } from 'react'
 
-interface ModalState {
+/**
+ * Modal store state
+ */
+export interface ModalState {
   isOpen: boolean
-  content: React.ReactNode | null
-  open: (content: React.ReactNode) => void
+  content: ReactNode
+  open: (content: ReactNode) => void
   close: () => void
 }
+```
+
+```typescript
+// modules/cores/stores/modal.store.ts
+import { create } from 'zustand'
+import type { ModalState } from '../interfaces/modal-state.interface'
 
 /**
  * Modal state store
@@ -75,11 +91,13 @@ export const useModalStore = create<ModalState>((set) => ({
 ## Store with Computed Values
 
 ```typescript
-// modules/cart/src/stores/cart.store.ts
-import { create } from 'zustand'
-import type { CartItem } from '../interfaces/cart.interface'
+// modules/cart/src/interfaces/cart-state.interface.ts
+import type { CartItem } from './cart.interface'
 
-interface CartState {
+/**
+ * Cart store state
+ */
+export interface CartState {
   items: CartItem[]
   addItem: (item: CartItem) => void
   removeItem: (id: string) => void
@@ -87,7 +105,16 @@ interface CartState {
   getTotal: () => number
   getCount: () => number
 }
+```
 
+```typescript
+// modules/cart/src/stores/cart.store.ts
+import { create } from 'zustand'
+import type { CartState } from '../interfaces/cart-state.interface'
+
+/**
+ * Cart store with computed totals
+ */
 export const useCartStore = create<CartState>((set, get) => ({
   items: [],
 

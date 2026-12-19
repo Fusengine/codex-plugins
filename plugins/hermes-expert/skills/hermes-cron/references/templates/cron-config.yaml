@@ -1,4 +1,4 @@
-# Hermes Agent 0.23.0 - cron block + timezone for config.yaml. Replace <PLACEHOLDERS>.
+# Hermes Agent 1.0.7 - cron block + timezone for config.yaml. Replace <PLACEHOLDERS>.
 # Verify: hermes config get cron.<key> ; hermes doctor ; hermes cron status
 
 timezone: "<Area/City>"              # IANA; every cron expression without --timezone uses it
@@ -10,5 +10,6 @@ cron:
   catch_up_missed: true              # false = skip past-grace misses after planned downtime
   max_parallel_jobs: <N>             # optional cap on concurrent cron runs; remove the line to leave unset
   failure_repeat_alert_hours: 6      # reminder for a still-broken job; 0 = alert on every failing run
+  # wrap_response: false             # true (default) = "Cronjob Response" header/footer on deliveries; per job: --no-wrap-response
 
 # Approval behavior for unattended cron runs lives under approvals.* (see hermes-security).

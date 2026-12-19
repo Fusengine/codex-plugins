@@ -228,6 +228,7 @@ export function ScrollableTableExample() {
 ### Custom Scrollbar Styles
 
 ```tsx
+// fragment: usage excerpt: sibling elements shown side by side, not one component
 // Hide scrollbar until hover
 <ScrollArea className="hover:[&>div>div]:block">
   {/* content */}

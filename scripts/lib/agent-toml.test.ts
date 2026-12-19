@@ -5,24 +5,23 @@ import { parse } from "smol-toml";
 import { buildAgentToml } from "./agent-toml";
 import { agentRoleViolations } from "./agent-role-validation";
 
-/** Literal expected matrix, written out here on purpose: independent of `agent-toml.ts`. */
-const DEFAULT_TIER = [
-	"astro-expert", "commit", "devops-expert", "explore-codebase", "go-expert", "hermes-expert", "laravel-expert",
-	"lessons-compactor", "nextjs-expert", "php-expert", "react-expert", "research-expert", "rust-expert",
-	"seo-cluster", "seo-content", "seo-expert", "seo-geo", "seo-local", "seo-schema", "seo-technical",
-	"shadcn-ui-expert", "swift-expert", "tailwindcss-expert", "tanstack-start-expert", "typescript-expert",
-];
-const JUDGE_TIER = ["sniper", "challenger", "brainstorming", "prompt-engineer", "skill-creator", "solid-orchestrator"];
-const DESIGN_TIER = ["design-expert"];
-const NON_CORE_TIER = ["commit-detector", "cartographer", "seo-images", "seo-sitemap", "sniper-faster", "websearch", "changelog-watcher"];
-const SECURITY_TIER = ["security-expert"];
+import {
+	DEFAULT_NAMES as DEFAULT_TIER,
+	DESIGN_NAMES as DESIGN_TIER,
+	EXPECTED_AGENT_TOTAL,
+	JUDGE_NAMES as JUDGE_TIER,
+	NON_CORE_NAMES as NON_CORE_TIER,
+	SECURITY_NAMES as SECURITY_TIER,
+} from "./agent-tier-fixture";
+
+// Literal expected matrix: the name lists live in `agent-tier-fixture.ts`, independent of `agent-toml.ts`.
 
 const EXPECTED_PROFILES: Record<string, readonly [string, string]> = Object.fromEntries([
 	...DEFAULT_TIER.map((name) => [name, ["gpt-6.2-sol", "medium"]]),
 	...JUDGE_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
-	...DESIGN_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
+	...DESIGN_TIER.map((name) => [name, ["gpt-6.3-astra", "medium"]]),
 	...NON_CORE_TIER.map((name) => [name, ["gpt-6.1-terra", "medium"]]),
-	...SECURITY_TIER.map((name) => [name, ["gpt-6.1-terra", "high"]]),
+	...SECURITY_TIER.map((name) => [name, ["gpt-6.2-sol", "high"]]),
 ]);
 
 function agentSource(name: string, model?: string): string {
@@ -33,10 +32,10 @@ function agentSource(name: string, model?: string): string {
 
 test("selects name-specific profiles over Claude source model tiers", () => {
 	const scenarios = [
-		{ name: "design-expert", input: "sonnet", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
+		{ name: "design-expert", input: "sonnet", expectedModel: "gpt-6.3-astra", expectedEffort: "medium" },
 		{ name: "challenger", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "sniper", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
-		{ name: "security-expert", input: "opus", expectedModel: "gpt-6.1-terra", expectedEffort: "high" },
+		{ name: "security-expert", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "high" },
 		{ name: "commit", input: "opus", expectedModel: "gpt-6.2-sol", expectedEffort: "medium" },
 		{ name: "sniper-faster", input: "haiku", expectedModel: "gpt-6.1-terra", expectedEffort: "medium" },
 		{ name: "typescript-expert", input: "sonnet", expectedModel: "gpt-6.2-sol", expectedEffort: "medium" },
@@ -65,26 +64,25 @@ function shippedAgentConfigs(): Map<string, Record<string, unknown>> {
 	return configs;
 }
 
-test("ships the exact 40-agent (25 default / 6 judge / 1 design / 7 non-core / 1 security) model and reasoning-effort matrix", () => {
+test("ships the exact per-tier agent set (see agent-tier-fixture.ts) with its model and reasoning-effort matrix", () => {
 	const configs = shippedAgentConfigs();
 
-	expect(configs.size).toBe(40);
+	expect(configs.size).toBe(EXPECTED_AGENT_TOTAL);
 	expect([...configs.keys()].sort()).toEqual(Object.keys(EXPECTED_PROFILES).sort());
 	for (const [name, [model, effort]] of Object.entries(EXPECTED_PROFILES)) {
 		expect(configs.get(name)?.model).toBe(model);
 		expect(configs.get(name)?.model_reasoning_effort).toBe(effort);
 	}
 
-	expect(DEFAULT_TIER).toHaveLength(25);
-	expect(new Set(DEFAULT_TIER).size).toBe(25);
-	expect(JUDGE_TIER).toHaveLength(6);
+	const listed = [...DEFAULT_TIER, ...JUDGE_TIER, ...DESIGN_TIER, ...NON_CORE_TIER, ...SECURITY_TIER];
+	expect(listed).toHaveLength(EXPECTED_AGENT_TOTAL);
+	expect(new Set(listed).size).toBe(EXPECTED_AGENT_TOTAL);
 	expect(DESIGN_TIER).toHaveLength(1);
-	expect(NON_CORE_TIER).toHaveLength(7);
 	expect(SECURITY_TIER).toHaveLength(1);
-	expect([...configs.values()].filter((config) => !["gpt-6.2-sol", "gpt-6.1-terra"].includes(String(config.model)))).toEqual([]);
+	expect([...configs.values()].filter((config) => !["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6.1-terra"].includes(String(config.model)))).toEqual([]);
 	expect([...configs.values()].filter((config) => !["medium", "high"].includes(String(config.model_reasoning_effort)))).toEqual([]);
 	expect([...configs.values()].filter((config) => String(config.model_reasoning_effort) === "ultra")).toEqual([]);
-	// `max` retired for every agent (owner decision 2026-12-06 « Oui, high »: design-expert max → high).
+	// `max` retired for every agent (owner decision 2026-12-06); design-expert is Astra 6.3/medium (owner decision 2026-12-19).
 	expect([...configs].filter(([, config]) => String(config.model_reasoning_effort) === "max").map(([name]) => name)).toEqual([]);
 });
 

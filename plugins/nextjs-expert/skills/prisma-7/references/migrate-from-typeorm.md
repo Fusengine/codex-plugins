@@ -13,10 +13,10 @@ related: ["migrate-from-sequelize", "migrate-from-drizzle"]
 ## Step 1: Setup
 
 ```bash
-npm install @prisma/client@7 @prisma/adapter-pg dotenv   # MySQL: @prisma/adapter-mariadb
+npm install @prisma/client@7 @prisma/adapter-pg@7 dotenv   # MySQL: @prisma/adapter-mariadb
 npm install -D prisma@7
-npx prisma init   # creates a `prisma-client` generator with `output` + the config file:
-                  # 7.10+ → prisma7.config.ts (7.0–7.9 → prisma.config.ts) — edit THAT file
+npx prisma@7 init   # creates a `prisma-client` generator with `output` + the config file:
+                  # 7.10+ → prisma7.config.ts (7.0–7.9 → prisma.config.ts) — edit that file
 ```
 
 ## Step 2: Introspect Existing Database
@@ -74,6 +74,7 @@ model User {
 
 ### TypeORM Relations
 ```typescript
+// fragment: TypeORM relation decorators as written inside an entity class
 // One-to-Many
 @OneToMany(() => Post, post => post.user)
 posts: Post[];
@@ -206,7 +207,7 @@ await prisma.user.delete({ where: { id: 1 } });
 ```typescript
 // Module: src/services/transaction.service.ts
 // Purpose: Database transaction handling (SOLID: SRP - transactional operations)
-import type { Prisma } from "../generated/prisma/client"; // v7: generated path
+import type { Prisma, PrismaClient } from "../generated/prisma/client"; // v7: generated path
 
 /**
  * TypeORM: Manual transaction management
@@ -232,7 +233,7 @@ async function typeormTransaction(repository: Repository<User>) {
  * SOLID: DIP - Prisma handles transaction abstraction
  */
 async function prismaTransaction(
-  prisma: Prisma.PrismaClient,
+  prisma: PrismaClient,
   userData: Prisma.UserCreateInput,
   postData: Prisma.PostCreateInput
 ) {

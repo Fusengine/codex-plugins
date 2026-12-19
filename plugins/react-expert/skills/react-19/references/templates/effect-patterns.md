@@ -623,7 +623,7 @@ export function OnlineStatus({ onStatusChange }: OnlineStatusProps) {
 
 ---
 
-## When NOT to use useEffect
+## When not to use useEffect
 
 ```typescript
 // ❌ BAD - Data fetching with useEffect (use React 19's use() or TanStack Query)

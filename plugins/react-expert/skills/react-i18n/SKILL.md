@@ -11,9 +11,9 @@ Also covers React 19 Suspense integration, the `Trans` component for JSX inside 
 
 # react-i18next for React 19
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing i18n setup and translation patterns
 2. **research-expert** - Verify latest react-i18next/i18next docs via Context7/Exa
@@ -23,9 +23,9 @@ After implementation, run **sniper** for validation.
 
 ---
 
-## MANDATORY: SOLID Principles
+## SOLID Principles (mandatory)
 
-**ALWAYS apply SOLID principles from `solid-react` skill.**
+**Apply the SOLID principles from the `solid-react` skill.**
 
 → See `../solid-react/SKILL.md` for complete rules
 
@@ -55,8 +55,12 @@ After implementation, run **sniper** for validation.
 |---------|---------|------|
 | `i18next` | Core library | ~40KB |
 | `react-i18next` | React bindings | ~12KB |
-| `i18next-http-backend` | Lazy loading | ~5KB |
+| `i18next-resources-to-backend` | Lazy loading of the bundled JSON files (Vite `import.meta.glob`) | ~1KB |
 | `i18next-browser-languagedetector` | Auto-detection | ~8KB |
+
+Current majors (verified 2026-12-12): `i18next` 27.x and `react-i18next` 18.x (peer `i18next >= 27.0.1`, React >= 18, Node >= 22). Keep `i18next >= 26.3.4` at minimum: earlier versions are affected by GHSA-6jcc-5g8w-32mx (`addResourceBundle` with `overwrite: true` can corrupt built-in objects, denial of service).
+
+i18next 27 breaking changes to check when upgrading (migration guide: https://www.i18next.com/misc/migration-guide): `fallbackLng` now defaults to `false` (always set it), `returnEmptyString` defaults to `false`, `strictInterpolationChecks` is `true` for typed resources (`t()` needs its options for `{{variables}}`), `compatibilityJSON` is removed.
 
 ---
 
@@ -126,27 +130,29 @@ Handle missing keys gracefully.
 
 ## Modular Architecture (SOLID)
 
+Visible text never sits in the code: one JSON file per language in each module, same keys in every
+language, shared text in the shared module. The languages are the project's (`en`, `es` below). An
+existing project that keeps `public/locales/<lang>/<ns>.json` keeps it until its owner asks otherwise.
+
 ```text
 src/
-├── modules/cores/i18n/
-│   ├── src/
-│   │   ├── interfaces/
-│   │   │   └── i18n.interface.ts
-│   │   ├── services/
-│   │   │   └── i18n.service.ts
-│   │   ├── hooks/
-│   │   │   └── useLanguage.ts
-│   │   └── config/
-│   │       └── i18n.config.ts
-│   ├── components/
-│   │   └── LanguageSwitcher.tsx
-│   └── locales/
-│       ├── en/
-│       │   └── translation.json
-│       └── es/
-│           └── translation.json
-└── main.tsx
+├── i18next.d.ts                     # typed keys, one entry per module
+├── main.tsx
+└── modules/
+    ├── cores/i18n/
+    │   ├── en.json, es.json         # shared text -> namespace "common"
+    │   ├── src/
+    │   │   ├── interfaces/i18n.interface.ts
+    │   │   ├── hooks/useLanguage.ts
+    │   │   └── config/i18n.ts       # glob + i18next-resources-to-backend (templates/basic-setup.md)
+    │   └── components/LanguageSwitcher.tsx
+    └── shop/src/i18n/               # one folder per module: <lang>.json
+        ├── en.json
+        └── es.json
 ```
+
+Namespace = module name. Check that every language holds the same keys with
+`scripts/check/i18n-keys.ts` (`references/namespaces.md`).
 
 ---
 
@@ -157,15 +163,15 @@ src/
 3. **TypeScript**: Use Selector API for type-safe keys
 4. **Lazy Loading**: Load namespaces on-demand
 5. **Detection**: Configure language detection order
-6. **Fallback**: Always set `fallbackLng`
+6. **Fallback**: a function that returns `[]` for a planned language and the default language otherwise (`templates/basic-setup.md`): one language downloaded, no raw keys for an unplanned browser language. Run the key check
 
 ---
 
 ## Forbidden (Anti-Patterns)
 
-- ❌ Hardcoded strings → use `t('key')`
+- ❌ Hardcoded strings (visible text in the code, `.ts`/`.tsx` catalogues) → `t('key')` with the module's JSON files
 - ❌ No Suspense → causes loading flicker
-- ❌ All translations in one file → use namespaces
-- ❌ No fallback language → broken UI
+- ❌ All translations in one file → one JSON file per language in each module
+- ❌ No fallback decision → set `fallbackLng` explicitly
 - ❌ String concatenation → use interpolation `{{var}}`
 - ❌ Manual language state → use `i18n.changeLanguage()`

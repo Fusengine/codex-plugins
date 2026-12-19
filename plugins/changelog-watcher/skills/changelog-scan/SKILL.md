@@ -4,7 +4,7 @@ description: "Use when checking for new Codex versions, features, or changes sin
 ---
 
 <objective>
-Fetches the official Codex changelog via the harness CLI's `changelog` command (ported from the old `fetch-changelog`, WebFetch on `code.claude.com/docs/en/changelog.md` as manual fallback), parses version headers and per-version changes (features/fixes/breaking), compares against the last known version recorded in the state file (`~/.codex/logs/00-changelog/<date>-state.json`), and generates a structured update report using `references/templates/changelog-report.md`.
+Reads the Codex releases from GitHub (`openai/codex`; `learn.chatgpt.com/docs/changelog` as fallback), parses version tags and per-version changes (features/fixes/breaking), compares against the last known version recorded in the state file (`~/.codex/fusengine/logs/00-changelog/<date>-state.json`), and generates a structured update report using `references/templates/changelog-report.md`.
 </objective>
 
 # Changelog Scan Skill
@@ -17,33 +17,34 @@ Fetches and analyzes the official Codex changelog to detect new versions and cha
 
 | Source | URL | Method |
 |--------|-----|--------|
-| Changelog | code.claude.com/docs/en/changelog.md | WebFetch |
-| Docs Index | code.claude.com/docs/llms.txt | WebFetch |
-| Hooks Ref | code.claude.com/docs/en/hooks.md | WebFetch |
-| Plugins Ref | code.claude.com/docs/en/plugins-reference.md | WebFetch |
-| CLI Ref | code.claude.com/docs/en/cli-reference.md | WebFetch |
+| Releases | github.com/openai/codex/releases | `gh api`, then the changelog page |
+| Changelog | learn.chatgpt.com/docs/changelog (no `.md` twin) | browser_fetch |
+| Docs Index | learn.chatgpt.com/docs/llms.txt | browser_fetch |
+| Hooks Ref | learn.chatgpt.com/docs/hooks.md | browser_fetch |
+| Plugins Ref | learn.chatgpt.com/docs/build-plugins.md | browser_fetch |
+| CLI Ref | learn.chatgpt.com/docs/codex/cli.md | browser_fetch |
 
 ## Workflow
 
-1. **Fetch** changelog via the harness CLI (ported from the old `fetch-changelog` into `@fusengine/harness`):
-   `bun ${PLUGIN_ROOT}/../node_modules/@fusengine/harness/dist/cli/bin.mjs changelog`
-   It fetches `code.claude.com/docs/en/changelog.md`, parses versions (current MDX `<Update label="X.Y.Z">` format + legacy `## vX.Y.Z` fallback), writes state to `~/.codex/logs/00-changelog/<date>-state.json`, and prints JSON `{latest, new_since_last_check, recent_versions}`. WebFetch on the same URL is the manual fallback.
+1. **Fetch** the last 10 stable releases, newest first:
+   `gh api 'repos/openai/codex/releases?per_page=100' --jq '[.[] | select(.prerelease | not)][0:10][] | {tag_name, published_at, body}'`
+   Alpha tags are pre-releases and are filtered out. Without `gh`, read `https://learn.chatgpt.com/docs/changelog` with `browser_fetch`. Never use the harness `changelog` command here: it reads another product's changelog.
 2. **Parse** version numbers and release dates
 3. **Extract** changes per version (features, fixes, breaking)
-4. **Compare** with last known version from state file
+4. **Compare** with the last known version: the one the caller gives (`--since`), else the most recent state file, else the installed `codex --version`
 5. **Generate** report using templates/changelog-report.md
 
 ## Version Detection
 
 Parse patterns from changelog:
-- `## vX.Y.Z` or `## X.Y.Z` - Version headers
-- `### Breaking Changes` - Breaking section
-- `### New Features` - Features section
-- `### Bug Fixes` - Fixes section
+- `rust-vX.Y.Z` - Release tag (`### Codex CLI X.Y.Z` on the changelog page)
+- `## New Features` - Features section
+- `## Bug Fixes` - Fixes section
+- No dedicated breaking section is guaranteed: look for removed, renamed or deprecated items in every section
 
 ## State File
 
-Location: `~/.codex/logs/00-changelog/{date}-state.json`
+Location: `~/.codex/fusengine/logs/00-changelog/{date}-state.json` (same path as `rules/watcher-rules.md`)
 
 ## References
 

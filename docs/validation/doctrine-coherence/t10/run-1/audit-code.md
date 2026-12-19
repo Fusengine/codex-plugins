@@ -1,6 +1,6 @@
 # T10 run-1 — Code audit (Atlas DNS)
 
-Scope: `/Users/brunoazoulay/Downloads/dossier sans titre/run-1/` (index.html 79 lines, app.js 198, styles.css 129). Read-only. Proof scripts live in the session scratchpad (`.../scratchpad/t10/{api,dom,timeout}.mjs`), never in the site.
+Scope: `~/Downloads/dossier sans titre/run-1/` (index.html 79 lines, app.js 198, styles.css 129). Read-only. Proof scripts live in the session scratchpad (`.../scratchpad/t10/{api,dom,timeout}.mjs`), never in the site.
 Method: `node --check` (OK), live Globalping calls from Node (A, AAAA, MX, TXT, SRV, NXDOMAIN, invalid type, CORS preflight with `Origin: null`), jsdom harness running the real `app.js` against the real `index.html` with injected `fetch` (validation table, malformed payloads, XSS payloads, HTTP faults, stuck measurement, double submit), WCAG contrast computation.
 
 ## What is solid (verified, so not findings)

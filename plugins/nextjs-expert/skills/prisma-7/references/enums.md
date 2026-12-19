@@ -16,20 +16,16 @@ Type definitions in `/references/interfaces/enums.types.md`.
 ## Basic Enums
 
 ```prisma
-/**
- * Status enum for post workflow states.
- * See EnumDefinition in /interfaces/enums.types.md
- */
+/// Status enum for post workflow states.
+/// See EnumDefinition in /interfaces/enums.types.md
 enum Status {
   DRAFT
   PUBLISHED
   ARCHIVED
 }
 
-/**
- * Role enum for access control.
- * See EnumValue in /interfaces/enums.types.md
- */
+/// Role enum for access control.
+/// See EnumValue in /interfaces/enums.types.md
 enum Role {
   ADMIN
   MODERATOR
@@ -37,20 +33,16 @@ enum Role {
   GUEST
 }
 
-/**
- * Post model with status enum.
- * Defaults to DRAFT on creation.
- */
+/// Post model with status enum.
+/// Defaults to DRAFT on creation.
 model Post {
   id     Int     @id @default(autoincrement())
   title  String
   status Status  @default(DRAFT)
 }
 
-/**
- * User model with role enum.
- * Defaults to USER on creation.
- */
+/// User model with role enum.
+/// Defaults to USER on creation.
 model User {
   id   Int   @id @default(autoincrement())
   role Role  @default(USER)
@@ -60,35 +52,28 @@ model User {
 ## Native Database Enums
 
 ```prisma
-/**
- * Native PostgreSQL enum for priority levels.
- * @db.Enum creates database enum type.
- * See NativeDatabaseEnum in /interfaces/enums.types.md
- * Performance: Type-safe at database level.
- */
-enum Priority @db.Enum
-{
+/// Native PostgreSQL enum for priority levels.
+/// A Prisma `enum` is a native database enum on PostgreSQL and MySQL
+/// (there is no `@db.Enum` attribute on an enum block).
+/// See NativeDatabaseEnum in /interfaces/enums.types.md
+/// Performance: Type-safe at database level.
+enum Priority {
   LOW
   MEDIUM
   HIGH
   CRITICAL
 }
 
-/**
- * Native PostgreSQL enum for deployment environments.
- * Smaller storage and faster comparisons than string storage.
- */
-enum Environment @db.Enum
-{
+/// Native PostgreSQL enum for deployment environments.
+/// Smaller storage and faster comparisons than string storage.
+enum Environment {
   DEV
   STAGING
   PRODUCTION
 }
 
-/**
- * Task model using native enums.
- * Database enforces enum values.
- */
+/// Task model using native enums.
+/// Database enforces enum values.
 model Task {
   id       Int        @id @default(autoincrement())
   priority Priority
@@ -149,7 +134,7 @@ const active = await prisma.user.findMany({
  * Generated TypeScript enum from Prisma schema.
  * Prisma automatically creates TS enums.
  * See EnumType in /interfaces/enums.types.md
- * Located in: src/generated/prisma/index.d.ts
+ * Located in: src/generated/prisma/enums.ts (exported through client.ts)
  */
 enum Role {
   ADMIN = "ADMIN",
@@ -176,11 +161,9 @@ const isAdmin = (role: Role) => role === Role.ADMIN
 ## Discriminator Enums
 
 ```prisma
-/**
- * Discriminator enum for notification variants.
- * Distinguishes different record types in single table.
- * See DiscriminatorEnum in /interfaces/enums.types.md
- */
+/// Discriminator enum for notification variants.
+/// Distinguishes different record types in single table.
+/// See DiscriminatorEnum in /interfaces/enums.types.md
 enum NotificationType {
   EMAIL
   SMS
@@ -188,13 +171,11 @@ enum NotificationType {
   WEBHOOK
 }
 
-/**
- * Single-table inheritance using discriminator enum.
- * Type field determines which optional fields apply.
- * EMAIL: uses email field
- * SMS: uses phone field
- * WEBHOOK: uses url field
- */
+/// Single-table inheritance using discriminator enum.
+/// Type field determines which optional fields apply.
+/// EMAIL: uses email field
+/// SMS: uses phone field
+/// WEBHOOK: uses url field
 model Notification {
   id    Int              @id @default(autoincrement())
   type  NotificationType
@@ -203,10 +184,8 @@ model Notification {
   url   String?          // Only for WEBHOOK type
 }
 
-/**
- * Query notifications by type.
- * @returns {Promise<Notification[]>} Email notifications only
- */
+/// Query notifications by type.
+/// @returns {Promise<Notification[]>} Email notifications only
 const emails = await prisma.notification.findMany({
   where: { type: "EMAIL" }
 })

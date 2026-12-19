@@ -126,11 +126,11 @@ it('uploads file', async () => {
   render(<UploadForm onUpload={onUpload} />)
 
   const file = new File(['content'], 'test.png', { type: 'image/png' })
-  const input = screen.getByLabelText(/upload/i)
+  const input = screen.getByLabelText<HTMLInputElement>(/upload/i)
 
   await user.upload(input, file)
 
-  expect(input.files[0]).toBe(file)
+  expect(input.files?.[0]).toBe(file)
   expect(screen.getByText('test.png')).toBeInTheDocument()
 })
 ```

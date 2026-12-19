@@ -32,7 +32,7 @@ images:
     name: docker.io/redhat/ubi9:latest      # RPM-based images only (dnf); Debian/Ubuntu/Alpine are not supported
 dependencies:
   ansible_core:
-    package_pip: ansible-core==2.21.6        # pin the line you validated
+    package_pip: ansible-core==2.21.7        # pin the line you validated
   ansible_runner:
     package_pip: ansible-runner
   galaxy: requirements.yml                   # collections
@@ -45,7 +45,7 @@ dependencies:
 - `options.package_manager_path` is for RHEL-based images that use `microdnf`.
 - Building produces a `Containerfile`/`Dockerfile` and an image with the container engine; the exact `ansible-builder` subcommands are in its CLI help (not read here).
 
-## ansible-navigator (26.11.0)
+## ansible-navigator (26.11.1)
 
 A CLI/TUI to run and inspect playbooks, inventories, collections and EE images. Settings come from CLI flags, environment variables or a settings file; first match wins:
 

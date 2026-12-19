@@ -25,7 +25,7 @@ criterion = "0.8"
 
 [[bench]]
 name = "throughput"     # matches benches/throughput.rs
-harness = false          # REQUIRED: disable the built-in bench harness
+harness = false          # required: disable the built-in bench harness
 ```
 
 ---

@@ -15,7 +15,7 @@ related: state-surgery.md, layout-providers-lock.md, modules-variables.md
 
 | Provider | Latest at registry | Maintainer / status | Verdict |
 |----------|--------------------|---------------------|---------|
-| `bpg/proxmox` | 0.121.0, published 2026-11-09 | BPG Labs (individual-run, not affiliated with Proxmox Server Solutions); targets PVE 9.x, PVE 8.x supported with limits, 7.x unsupported; Terraform and OpenTofu both documented | **Use this.** Still 0.x: minors may break |
+| `bpg/proxmox` | 0.125.2, published 2026-12-09 (GitHub releases) | BPG Labs (individual-run, not affiliated with Proxmox Server Solutions); targets PVE 9.x, PVE 8.x supported with limits, 7.x unsupported; Terraform and OpenTofu both documented | **Use this.** Still 0.x: minors may break |
 | `Telmate/proxmox` | 3.0.2-rc10 (2026-08-30); last non-RC listed 2.9.14 | Community (registry owner ggongaware); all 3.x entries are release candidates; README lists known limitations (disk size mismatch, failed-task noise on update, LXC needs `rootfs`) | Existing stacks only; plan a migration |
 | `danitso/proxmox` | registry entry exists | bpg's README says upstream maintenance stopped in 2021 and bpg forked it | Do not use |
 
@@ -84,4 +84,4 @@ pvesh get /nodes/<node>/qemu/<vmid>/config      # platform side (devops-proxmox)
 - The `import` ID format for `proxmox_virtual_environment_vm` (read the resource page's Import section; commonly `node/vmid` but unconfirmed).
 - Environment variable name for the API token; exact minimal privilege set per resource.
 - Whether `danitso/proxmox` and the other forks are abandoned today (only bpg's README statement is quoted).
-- Context7 indexes provider v0.118.1; the registry shows 0.121.0.
+- Context7 indexes provider v0.118.1; the latest release is 0.125.2. The VM arguments used in the template were read at 0.121.0; the release notes of 0.122.0 to 0.125.2 list breaking changes only for LXC (`rootfs` replicate default, `cpu.cores` unset, mount point volume change) and, since 0.124.0, a VM or container create or clone that now fails on a taken VM ID (set a free `vm_id` or leave it unset).

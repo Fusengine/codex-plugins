@@ -48,7 +48,7 @@ func (r *Repository) Get(ctx context.Context, id string) (*User, error) {
 }
 
 // Client code
-user, err := repo.Get(ctx, "123")
+_, err := repo.Get(ctx, "123")
 if err != nil {
 	if errors.Is(err, models.ErrNotFound) {
 		// Handle not found
@@ -201,7 +201,7 @@ func (s *UserService) CreateUser(ctx context.Context, email string) (*User, erro
 // Client code
 _, err := service.CreateUser(ctx, "test@example.com")
 if err != nil {
-	var domErr *DomainError
+	var domErr *models.DomainError
 	if errors.As(err, &domErr) {
 		switch domErr.Code {
 		case models.ErrorCodeNotFound:
@@ -251,7 +251,7 @@ func (r *Repository) Get(ctx context.Context, id string) (*User, error) {
 }
 
 // Client code
-user, err := repo.Get(ctx, "123")
+_, err := repo.Get(ctx, "123")
 if err != nil {
 	if errors.Is(err, models.ErrNotFound) {
 		// Handle not found
@@ -265,8 +265,6 @@ if err != nil {
 
 ```go
 package models
-
-import "fmt"
 
 // LoggableError wraps an error with logging fields.
 type LoggableError struct {
@@ -309,6 +307,8 @@ func (s *UserService) CreateUser(ctx context.Context, email string) (*User, erro
 package repositories
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"myapp/internal/modules/users/models"
 )

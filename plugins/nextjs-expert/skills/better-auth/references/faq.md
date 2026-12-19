@@ -42,11 +42,13 @@ A: Yes, works with plain Node.js, Express, Fastify, etc.
 
 **Q: How do I add custom user fields?**
 ```typescript
-user: { additionalFields: { role: { type: "string", defaultValue: "user" } } }
+user: { additionalFields: { role: { type: "string", defaultValue: "user", input: false } } }
 ```
 
+Fields that grant privileges (`role`, `plan`) need `input: false`; otherwise a client can send them in the sign-up body.
+
 **Q: How do I protect routes?**
-A: Use `proxy.ts` (Next.js 16) or middleware to check session.
+A: Check the session on the server in every protected page, Server Action and route handler with `auth.api.getSession`. `proxy.ts` (Next.js 16) is only an early redirect: a cookie check there proves nothing (see `middleware.md`).
 
 **Q: Can users have multiple OAuth accounts?**
 A: Yes, use `authClient.linkSocial({ provider: "github" })`.
@@ -58,7 +60,11 @@ A: Default 7 days, configurable via `session.expiresIn`.
 
 **Q: How do I invalidate all sessions?**
 ```typescript
-await auth.api.revokeAllSessions({ userId: "..." })
+// The signed-in user's own sessions
+await auth.api.revokeSessions({ headers: await headers() })
+
+// Another user's sessions (admin plugin)
+await auth.api.revokeUserSessions({ body: { userId: "user_123" }, headers: await headers() })
 ```
 
 ## Security
@@ -67,7 +73,7 @@ await auth.api.revokeAllSessions({ userId: "..." })
 A: Yes, used by thousands of applications.
 
 **Q: How are passwords stored?**
-A: Bcrypt hashed by default, Argon2 configurable.
+A: Hashed with scrypt by default; plug in Argon2 or bcrypt through `emailAndPassword.password.hash` and `verify`.
 
 **Q: Is CSRF protection included?**
 A: Yes, automatic for mutations.

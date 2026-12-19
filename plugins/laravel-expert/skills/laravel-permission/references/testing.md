@@ -96,7 +96,7 @@ Both work equally well with Spatie Permission.
 
 1. **Always reset cache** - In setUp() or beforeEach()
 2. **Use factories** - Define permission states
-3. **Test both paths** - Authorized AND unauthorized
+3. **Test both paths** - Authorized and unauthorized
 4. **Isolate tests** - Don't depend on previous test state
 5. **Test real scenarios** - Middleware, policies, not just methods
 

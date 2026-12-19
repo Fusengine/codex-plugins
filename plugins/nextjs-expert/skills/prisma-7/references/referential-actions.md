@@ -16,21 +16,17 @@ Type definitions in `/references/interfaces/relations.types.md`.
 ## Cascade Delete
 
 ```prisma
-/**
- * Author model with cascading posts.
- * See ReferentialAction.Cascade in /interfaces/relations.types.md
- */
+/// Author model with cascading posts.
+/// See ReferentialAction.Cascade in /interfaces/relations.types.md
 model Author {
   id    Int     @id @default(autoincrement())
   name  String
   posts Post[]
 }
 
-/**
- * Post model with cascade delete on author.
- * Deleting author automatically deletes posts.
- * See ForeignKeyConstraint in /interfaces/relations.types.md
- */
+/// Post model with cascade delete on author.
+/// Deleting author automatically deletes posts.
+/// See ForeignKeyConstraint in /interfaces/relations.types.md
 model Post {
   id       Int     @id @default(autoincrement())
   title    String
@@ -38,10 +34,8 @@ model Post {
   author   Author  @relation(fields: [authorId], references: [id], onDelete: Cascade)
 }
 
-/**
- * Cascade delete example.
- * Deletes Author AND all related Posts.
- */
+/// Cascade delete example.
+/// Deletes Author and all related Posts.
 await prisma.author.delete({ where: { id: 1 } })
 // Result: Author deleted + all related Posts deleted
 ```
@@ -49,20 +43,16 @@ await prisma.author.delete({ where: { id: 1 } })
 ## Set Null on Delete
 
 ```prisma
-/**
- * User model with optional comments.
- */
+/// User model with optional comments.
 model User {
   id       Int     @id @default(autoincrement())
   email    String
   comments Comment[]
 }
 
-/**
- * Comment model with optional user reference.
- * onDelete: SetNull orphans comments but preserves them.
- * See ReferentialAction.SetNull in /interfaces/relations.types.md
- */
+/// Comment model with optional user reference.
+/// onDelete: SetNull orphans comments but preserves them.
+/// See ReferentialAction.SetNull in /interfaces/relations.types.md
 model Comment {
   id     Int    @id @default(autoincrement())
   text   String
@@ -70,10 +60,8 @@ model Comment {
   user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
 }
 
-/**
- * Set null example.
- * Deletes User but Comments remain with userId = null.
- */
+/// Set null example.
+/// Deletes User but Comments remain with userId = null.
 await prisma.user.delete({ where: { id: 1 } })
 // Result: Comments orphaned but preserved
 ```
@@ -81,20 +69,16 @@ await prisma.user.delete({ where: { id: 1 } })
 ## Restrict Delete
 
 ```prisma
-/**
- * Account model with restricted deletion.
- */
+/// Account model with restricted deletion.
 model Account {
   id       Int     @id @default(autoincrement())
   name     String
   orders   Order[]
 }
 
-/**
- * Order model with restrict action.
- * onDelete: Restrict prevents account deletion if orders exist.
- * See ReferentialAction.Restrict in /interfaces/relations.types.md
- */
+/// Order model with restrict action.
+/// onDelete: Restrict prevents account deletion if orders exist.
+/// See ReferentialAction.Restrict in /interfaces/relations.types.md
 model Order {
   id        Int     @id @default(autoincrement())
   total     Float
@@ -102,20 +86,16 @@ model Order {
   account   Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
 }
 
-/**
- * Restrict example: prevents orphaned orders.
- * Throws error if account has dependent orders.
- */
+/// Restrict example: prevents orphaned orders.
+/// Throws error if account has dependent orders.
 try {
   await prisma.account.delete({ where: { id: 1 } })
 } catch (e) {
   // Error: Cannot delete account with dependent orders
 }
 
-/**
- * Must delete orders before account.
- * Maintains referential integrity.
- */
+/// Must delete orders before account.
+/// Maintains referential integrity.
 await prisma.order.deleteMany({ where: { accountId: 1 } })
 await prisma.account.delete({ where: { id: 1 } })
 ```

@@ -18,7 +18,7 @@ SQLite for local development and embedded applications.
 
 ```bash
 # v7: driver adapter required (bundles better-sqlite3)
-npm install @prisma/adapter-better-sqlite3
+npm install @prisma/adapter-better-sqlite3@7
 ```
 
 ```prisma
@@ -28,7 +28,7 @@ datasource db {
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma" // REQUIRED in v7
+  output   = "../src/generated/prisma" // required in v7
 }
 ```
 

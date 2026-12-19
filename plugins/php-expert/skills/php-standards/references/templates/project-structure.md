@@ -25,7 +25,7 @@ my-package/
 ├── bin/                    # CLI entry points (declared in composer "bin")
 │   └── console
 ├── src/                    # Vendor\Package\  → PSR-4 root (autoload)
-│   ├── Contract/           # interfaces
+│   ├── Contracts/          # interfaces
 │   ├── Service/
 │   └── ValueObject/
 └── tests/                  # Vendor\Package\Tests\ → PSR-4 (autoload-dev)
@@ -44,7 +44,7 @@ my-package/
 | `bin/` | — (scripts) | `bin` |
 
 - One class per file; filename matches class name (PSR-4).
-- Interfaces separated (e.g. `src/Contract/`) — supports dependency inversion.
+- Interfaces separated (`src/Contracts/`) — supports dependency inversion.
 - Never map `tests/` under `autoload` — keep test classes out of consumers' autoloader.
 
 ---

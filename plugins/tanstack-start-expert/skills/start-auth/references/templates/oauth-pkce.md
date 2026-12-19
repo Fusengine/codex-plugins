@@ -26,7 +26,7 @@ A DIY OAuth authorization-code flow using Start server functions. It generates a
 ```ts
 /**
  * Start the OAuth flow. state defeats callback CSRF; PKCE defeats code interception.
- * Both are stored in a short-lived signed cookie keyed to THIS attempt.
+ * Both are stored in a short-lived signed cookie keyed to this attempt.
  * All env reads happen inside the handler (never at module scope).
  */
 import { createServerFn } from '@tanstack/react-start'
@@ -72,7 +72,7 @@ export const startOAuth = createServerFn({ method: 'GET' }).handler(async () => 
 /**
  * Callback: verify the signed cookie, match state, exchange the code (sending the
  * PKCE verifier), find/create the user, issue a rotated session, clear the cookie.
- * Any failed check means the request did NOT originate from startOAuth → reject.
+ * Any failed check means the request did not originate from startOAuth → reject.
  */
 import { createServerFn } from '@tanstack/react-start'
 import { redirect } from '@tanstack/react-router'
@@ -137,7 +137,7 @@ export const oauthCallback = createServerFn({ method: 'GET' })
 
 ## Notes
 
-- The callback rejects unless the cookie signature is valid AND cookie-`state` equals query `state`.
+- The callback rejects unless the cookie signature is valid and cookie-`state` equals query `state`.
 - PKCE (`code_challenge_method=S256`) is sent on authorize and the `code_verifier` on token exchange.
 - The `__Host-oauth` cookie has `Max-Age=600` (10 min) — a bounded attempt window.
 - Session is rotated after login (revoke all + issue fresh) to neutralize fixation.

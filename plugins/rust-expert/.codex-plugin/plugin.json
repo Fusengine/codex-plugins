@@ -1,7 +1,7 @@
 {
   "name": "rust-expert",
-  "version": "1.0.25",
-  "description": "Expert Rust 1.99+ with 2024 edition, ownership, error handling, async/tokio, axum backends, cargo tooling, and SOLID principles.",
+  "version": "1.0.26",
+  "description": "Expert Rust (2024 edition) with ownership, error handling, async/tokio, axum backends, cargo tooling, and SOLID principles.",
   "author": {
     "name": "Fusengine",
     "email": "hello@fusengine.ch",
@@ -26,7 +26,7 @@
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Rust Expert",
-    "shortDescription": "Rust 1.99, async, axum, cargo, testing, and SOLID specialist",
+    "shortDescription": "Rust 2024 edition, async, axum, cargo, testing, and SOLID specialist",
     "developerName": "Fusengine"
   }
 }

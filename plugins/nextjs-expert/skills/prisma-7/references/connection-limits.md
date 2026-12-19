@@ -15,7 +15,7 @@ Connection pool management with SOLID Next.js principles.
 ```bash
 # .env or .env.local
 # v7: the pool belongs to the driver adapter — URL params like
-# connection_limit / pool_timeout / connect_timeout are NOT read by Prisma anymore.
+# connection_limit / pool_timeout / connect_timeout are not read by Prisma anymore.
 # `pg` adapter defaults: max = 10, connectionTimeoutMillis = 0, idleTimeoutMillis = 10s
 
 # Runtime (pooled) connection, used by the driver adapter

@@ -11,7 +11,7 @@ related: ../SKILL.md
 
 ## Overview
 
-The `components.json` file configures shadcn/ui for the project. It defines the style (Base UI, Radix or React Aria), paths, and Tailwind integration. It is only required when using the CLI.
+The `components.json` file configures shadcn/ui for the project. It defines the style (Base UI, Radix, React Aria or UI SDK), paths, and Tailwind integration. It is only required when using the CLI.
 
 ---
 
@@ -19,7 +19,7 @@ The `components.json` file configures shadcn/ui for the project. It defines the 
 
 | Concept | Description |
 |---------|-------------|
-| **Style** | `base-*` = Base UI (default), `radix-*` (legacy `new-york`) = Radix, `aria-*` = React Aria |
+| **Style** | `base-*` = Base UI (default), `radix-*` (legacy `new-york`) = Radix, `aria-*` = React Aria, `ui-sdk-*` = UI SDK (beta, CLI 4.24.0+) |
 | **Registry URL** | Source for component downloads |
 | **Aliases** | Path aliases for components, utils, hooks |
 | **{runner}** | Detected PM runner (bunx/npx/pnpm dlx/yarn dlx) |
@@ -90,10 +90,11 @@ Then in components.json: `"aliases": { "components": "#components", "ui": "#comp
 | `radix-{vega,nova,maia,lyra,mira,luma,sera,rhea}` | Radix UI | Current Radix styles |
 | `base-{vega,nova,maia,lyra,mira,luma,sera,rhea}` | Base UI | Current Base UI styles (`base-nova` = `init --defaults`) |
 | `aria-{vega,nova,maia,lyra,mira,luma,sera,rhea}` | React Aria | Current React Aria styles |
+| `ui-sdk-{vega,nova,maia,lyra,mira,luma,sera,rhea}` | UI SDK (beta) | Added in CLI 4.24.0 (2026-12-03); `init` writes `@layer ui-sdk;` as the first line of the global CSS (source: https://github.com/shadcn-ui/ui/pull/12942) |
 
 Style suffixes: Vega (classic), Nova (compact padding), Maia (soft, rounded), Lyra (boxy, sharp), Mira (dense) — Dec 2025; Luma (rounded, soft elevation) — Mar 2026; Sera (editorial, serif headings, underline controls) — Apr 2026; Rhea (compact Luma) — May 2026.
 
-`init --defaults` precisely: CLI 4.23.0 sets `template=next`, `base=base` (unless `-b` is given) and applies the built-in `nova` preset on that base, so the result is `base-nova`; `-d -b radix` gives `radix-nova`. The docs wording `--preset=nova` and the `--help` wording `--preset=base-nova` describe the same behavior (source verified on 4.21.0, `--help` wording re-checked on 4.23.0).
+`init --defaults` precisely: CLI 4.24.1 sets `template=next`, `base=base` (unless `-b` is given) and applies the built-in `nova` preset on that base, so the result is `base-nova`; `-d -b radix` gives `radix-nova`, and `-d -b ui-sdk` gives `ui-sdk-nova` (run 2026-12-12 with `-t vite`). The docs wording `--preset=nova` and the `--help` wording `--preset=base-nova` describe the same behavior (source verified on 4.21.0, `--help` wording re-checked on 4.24.1).
 
 ## Registry URLs
 
@@ -124,7 +125,7 @@ Style suffixes: Vega (classic), Nova (compact padding), Maia (soft, rounded), Ly
 
 ```bash
 {runner} shadcn@latest init                          # Init (alias: create), default base = base
-{runner} shadcn@latest init --base radix             # Pick base: base | radix | aria
+{runner} shadcn@latest init --base radix             # Pick base: base | radix | aria | ui-sdk (beta)
 {runner} shadcn@latest init --defaults               # Non-interactive: next template + nova preset -> base-nova
 {runner} shadcn@latest add button                    # Single component
 {runner} shadcn@latest add button card dialog        # Multiple
@@ -155,6 +156,8 @@ For Tailwind v4, leave `tailwind.config` blank (`""`) in components.json. `init`
 ```
 
 `shadcn/tailwind.css` provides the shared variants (`data-open:`, `data-closed:`, `data-checked:`...), accordion keyframes and utilities such as `no-scrollbar`, `scroll-fade`, `shimmer`. `{runner} shadcn@latest eject` inlines it and removes the `shadcn` dependency (irreversible).
+
+UI SDK projects (beta) start the same file with `@layer ui-sdk;` above the imports, so UI SDK's runtime styles rank below utility classes: keep that line first.
 
 For Tailwind v3, standard config applies (and keep `tailwind-merge` v2: the `cn` package targets Tailwind v4).
 

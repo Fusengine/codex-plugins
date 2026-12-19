@@ -6,7 +6,10 @@ Translated form error messages using TanStack Form and Zod.
 
 ## Translation File
 
-### public/locales/en/validation.json
+The `validation` namespace is a module of its own (`src/modules/validation/`), used by every form;
+the other namespaces are the modules of the forms. One JSON file per language, same keys.
+
+### src/modules/validation/src/i18n/en.json
 
 ```json
 {
@@ -43,7 +46,7 @@ Translated form error messages using TanStack Form and Zod.
 }
 ```
 
-### public/locales/es/validation.json
+### src/modules/validation/src/i18n/es.json
 
 ```json
 {
@@ -204,7 +207,7 @@ export function RegistrationForm() {
             />
             {field.state.meta.errors.length > 0 && (
               <p className="mt-1 text-sm text-red-600">
-                {field.state.meta.errors[0]}
+                {field.state.meta.errors[0]?.message}
               </p>
             )}
           </div>
@@ -232,7 +235,7 @@ export function RegistrationForm() {
             />
             {field.state.meta.errors.length > 0 && (
               <p className="mt-1 text-sm text-red-600">
-                {field.state.meta.errors[0]}
+                {field.state.meta.errors[0]?.message}
               </p>
             )}
           </div>
@@ -260,7 +263,7 @@ export function RegistrationForm() {
             />
             {field.state.meta.errors.length > 0 && (
               <p className="mt-1 text-sm text-red-600">
-                {field.state.meta.errors[0]}
+                {field.state.meta.errors[0]?.message}
               </p>
             )}
           </div>
@@ -288,7 +291,7 @@ export function RegistrationForm() {
             />
             {field.state.meta.errors.length > 0 && (
               <p className="mt-1 text-sm text-red-600">
-                {field.state.meta.errors[0]}
+                {field.state.meta.errors[0]?.message}
               </p>
             )}
           </div>

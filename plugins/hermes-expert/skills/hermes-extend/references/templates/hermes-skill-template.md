@@ -1,6 +1,6 @@
 ---
 name: <skill-name>
-description: <One sentence: what it does and when the agent should load it.>
+description: "<One sentence: what it does and when the agent should load it.>"
 version: 1.0.0
 # platforms: [linux, macos]
 metadata:

@@ -60,12 +60,16 @@ Animates a specific element with a matching element on the next page:
 ## Built-in Animations
 
 ```astro
-import { fade, slide, none } from 'astro:transitions';
+---
+import { fade, slide } from 'astro:transitions';
+---
 
 <div transition:animate={fade({ duration: '0.3s' })}>...</div>
 <aside transition:animate={slide({ duration: '0.2s' })}>...</aside>
-<div transition:animate={none()}>...</div>
+<div transition:animate="none">...</div>
 ```
+
+`astro:transitions` exports `fade()` and `slide()` only. `none` and `initial` are string values of `transition:animate`, not functions.
 
 ## Lifecycle Events
 
@@ -88,4 +92,4 @@ document.addEventListener('astro:page-load', () => {
 
 ### `transition:persist` breaks i18n re-render
 **Symptom:** a persisted island keeps showing the previous locale's text after navigating to a different `/en/`, `/fr/` route.
-**Fix:** persisted components are NOT recreated, so props computed at first render (like translated strings) never update. Drop `transition:persist` on components whose content depends on locale, or re-derive locale-dependent state from the `astro:after-swap` event (read the new URL and re-render) instead of relying on initial props.
+**Fix:** persisted components are not recreated, so props computed at first render (like translated strings) never update. Drop `transition:persist` on components whose content depends on locale, or re-derive locale-dependent state from the `astro:after-swap` event (read the new URL and re-render) instead of relying on initial props.

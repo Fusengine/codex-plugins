@@ -13,9 +13,9 @@ inclusion, links), see laravel-jsonapi instead.
 
 # Laravel API Development
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing API patterns
 2. **research-expert** - Verify Laravel API docs via Context7
@@ -200,7 +200,7 @@ For JSON:API APIs (sparse fieldsets, includes, links), see [[laravel-jsonapi]], 
 ### DO
 - Use API Resources (`JsonResource`) for every public JSON response
 - Version via URL (`/api/v1`) rather than via header (readable, cacheable)
-- Rate-limit per user AND per IP (`throttle:60,1` + custom limiter)
+- Rate-limit per user and per IP (`throttle:60,1` + custom limiter)
 - Document via OpenAPI/Scribe before coding the endpoint
 - Prefer `cursor()` pagination for large lists (stable, performant)
 

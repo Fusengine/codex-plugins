@@ -79,9 +79,9 @@ Callback URL: `${baseURL}/api/auth/callback/:providerId`.
 |--------|----------|-------------|
 | `providerId` | Yes | Unique provider ID |
 | `clientId` | Yes | OAuth Client ID |
-| `clientSecret` | Yes | Client Secret |
-| `authorizationUrl` | Yes | Authorization URL |
-| `tokenUrl` | Yes | Token URL |
+| `clientSecret` | No | Client Secret (omit for public clients or signed-key authentication) |
+| `authorizationUrl` | No | Authorization URL (required unless `discoveryUrl` is set) |
+| `tokenUrl` | No | Token URL (required unless `discoveryUrl` is set) |
 | `userInfoUrl` | No | User info URL |
 | `scopes` | No | Requested scopes |
 | `pkce` | No | PKCE (default `true` since 1.7; set `false` if the provider rejects it) |
@@ -92,13 +92,19 @@ Callback URL: `${baseURL}/api/auth/callback/:providerId`.
 ```typescript
 genericOAuth({
   config: [{
-    // ...
+    providerId: "custom-provider",
+    clientId: process.env.CUSTOM_CLIENT_ID!,
+    clientSecret: process.env.CUSTOM_CLIENT_SECRET!,
+    authorizationUrl: "https://provider.com/oauth/authorize",
+    tokenUrl: "https://provider.com/oauth/token",
+    userInfoUrl: "https://provider.com/api/user",
     mapProfileToUser: (userInfo) => ({
-      id: userInfo.sub,
       email: userInfo.email,
       name: userInfo.name,
-      image: userInfo.picture
+      image: typeof userInfo.picture === "string" ? userInfo.picture : undefined
     })
   }]
 })
 ```
+
+`mapProfileToUser` returns local user fields (`name`, `email`, `image`, `emailVerified` and your additional fields); it cannot set `id`, because the provider identity comes from the profile's `sub` (or the `accountSubject` option).
