@@ -74,10 +74,23 @@ Quality presets: `low`, `mid`, `high`, `max` or number 0-100.
 | `priority` | boolean | false | Eager + high fetch |
 | `inferSize` | boolean | false | Auto-detect remote dims |
 
-## Install @astrojs/sharp (Recommended)
+## Install sharp (Recommended)
 
 ```bash
 npx astro add sharp
 ```
 
 Provides better image processing than the default service.
+
+## Alternative: @astrojs/image-napi (Astro 7.5)
+
+A Rust image service (`@napi-rs/image`) that can replace Sharp. Limitations compared with Sharp: GIFs (including animated) are used unoptimized with a build warning, and `position` accepts keywords only (percentages are treated as `center`). Source: https://docs.astro.build/en/reference/image-services/napi-rs-image/
+
+```js
+import { defineConfig } from 'astro/config';
+import { napiImageService } from '@astrojs/image-napi';
+
+export default defineConfig({
+  image: { service: napiImageService() },
+});
+```

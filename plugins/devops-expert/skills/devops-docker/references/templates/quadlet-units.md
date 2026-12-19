@@ -8,7 +8,7 @@ keywords: quadlet, .container, .network, .volume, Notify=healthy, HealthOnFailur
 
 ## Usage
 
-Runs an app and PostgreSQL as a dedicated unprivileged user, as plain systemd user services: the database unit becomes "started" only when healthy, the app starts after it, an unhealthy container is killed and restarted by systemd, and images auto-update from the registry. All keys come from `podman-systemd.unit.5.md` and `options/secret.md` at Podman **v6.1.4** (read 2026-11-10, https://github.com/podman-container-tools/podman/tree/v6.1.4/docs/source/markdown).
+Runs an app and PostgreSQL as a dedicated unprivileged user, as plain systemd user services: the database unit becomes "started" only when healthy, the app starts after it, an unhealthy container is killed and restarted by systemd, and images auto-update from the registry. All keys come from `podman-systemd.unit.5.md` and `options/secret.md` at Podman **v6.2.1** (read 2026-12-12 and compared with v6.1.4: both files are identical, https://github.com/podman-container-tools/podman/tree/v6.2.1/docs/source/markdown).
 
 Requirements: cgroup v2, Podman 6.x, a user with subordinate UIDs/GIDs.
 

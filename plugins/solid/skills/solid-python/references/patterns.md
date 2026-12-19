@@ -10,16 +10,17 @@ related: principles.md
 
 # Python Patterns & Structure
 
-## Directory Structure (Modules MANDATORY)
+## Directory Structure
 
 ```
-src/modules/
-├── users/
-│   ├── routes/            # HTTP handlers
-│   ├── services/          # Business logic
-│   ├── repositories/      # Data access
-│   ├── interfaces/        # Protocols
-│   └── models/            # Domain models
+src/
+├── modules/
+│   └── users/
+│       ├── routes/        # HTTP handlers
+│       ├── services/      # Business logic
+│       ├── repositories/  # Data access
+│       ├── interfaces/    # Protocols
+│       └── models/        # Domain models
 └── core/                  # Shared across features
     ├── services/
     ├── interfaces/

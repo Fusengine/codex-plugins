@@ -2,6 +2,7 @@
 
 **Load when:** setting a crate's `edition`, using let chains or async closures, or
 deciding whether a language feature is safe to use on stable.
+The 1.99 and 1.100 additions are in [rust-1-100.md](rust-1-100.md).
 
 Editions are opt-in, per-crate language epochs that let breaking syntax changes ship
 without splitting the ecosystem. Edition 2024 is the largest to date and is required
@@ -19,7 +20,7 @@ Migrate an existing crate with `cargo fix --edition` then bump the field.
 
 ## Features gated on edition 2024
 
-### Let chains — stable since 1.88.0 (2024 edition ONLY)
+### Let chains — stable since 1.88.0 (2024 edition only)
 
 Chain `let` bindings with `&&` inside `if`/`while`, intermixed with boolean tests.
 Bindings are visible in later links and in the body:
@@ -34,7 +35,7 @@ if let Channel::Stable(v) = release_info()
 }
 ```
 
-This depends on the edition-2024 `if let` temporary-scope change; it will NOT compile
+This depends on the edition-2024 `if let` temporary-scope change; it will not compile
 on the 2021 edition. Do not claim otherwise.
 
 ### Async closures — stable since 1.85.0
@@ -61,7 +62,7 @@ editions often trips them:
 - `unsafe_op_in_unsafe_fn` warns by default: unsafe operations inside an `unsafe fn`
   still need an explicit `unsafe {}` block.
 
-## Do NOT use on stable
+## Do not use on stable
 
 `gen` blocks / `gen fn` are **unstable** (feature gate `#![feature(gen_blocks)]`,
 tracking issue rust-lang/rust#117078, RFC #3513). The generated iterators are not yet

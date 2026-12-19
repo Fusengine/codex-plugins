@@ -15,13 +15,13 @@ Best practices: support keyboard shortcuts for power users, use MenuBarExtra for
 
 macOS-specific development with window management and distribution tools.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Analyze existing macOS patterns
 2. **research-expert** - Verify latest macOS 27.2 docs via Context7/Exa
-3. **mcp__XcodeBuildMCP__build_macos** - Build for macOS validation
+3. **mcp__XcodeBuildMCP__build_macos** - Baseline build before you change code; build again after implementation
 
 After implementation, run **sniper** for validation.
 
@@ -93,4 +93,5 @@ API table and rules live in [liquid-glass.md](../swiftui-core/references/liquid-
 4. **Settings window** - Use Settings scene
 5. **Notarization** - Required for distribution
 6. **Sandbox** - Enable for App Store
-7. **Touch is secondary** - Macs with a touch display and Sidecar iPads send touch: use standard controls and gesture recognizers, enlarge tap targets not controls, give hover-only controls a touch path ([touch-input.md](references/touch-input.md); HIG 2026-10-28)
+7. **Limited access on macOS 27.3** - the macOS 27.3 RC splits Device Control and Data Access into System & App Protection Override and Accessibility, and guides users to grant only specific apps (override) or folders (Full Disk Access); onboard users for partial access and handle having only some folders or apps ([sdk-27-changes.md](../swift-core/references/sdk-27-changes.md), Apple news 2026-11-16)
+8. **Touch is secondary** - Macs with a touch display and Sidecar iPads send touch: use standard controls and gesture recognizers, enlarge tap targets not controls, give hover-only controls a touch path ([touch-input.md](references/touch-input.md); HIG 2026-10-28)

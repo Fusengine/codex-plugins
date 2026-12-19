@@ -1,7 +1,7 @@
 ---
 name: safe-opnsense-changes
 description: Lock-out-proof procedure for any OPNsense change that can cut management access or lose state
-when-to-use: Before ANY change on the interface you are connected through, any restore, upgrade, HA action or API reconfigure
+when-to-use: Before any change on the interface you are connected through, any restore, upgrade, HA action or API reconfigure
 keywords: lock-out, anti-lockout, console, snapshot, config history, ACTION EFFECT PROOF ROLLBACK, WAIT-FOR-GO
 priority: critical
 related: backup-restore-api.md, upgrade-rollback.md, ha-carp.md, multiwan.md

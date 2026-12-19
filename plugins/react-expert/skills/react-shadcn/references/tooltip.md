@@ -10,7 +10,9 @@ related: popover.md, hover-card.md
 
 > **Base:** examples use **Base UI** (shadcn default since 2026-07); Radix delta in "Radix variant" below; React Aria: no provider — `<TooltipTrigger><Button /><Tooltip>…</Tooltip></TooltipTrigger>` (`Tooltip` is the content), `placement`/`offset` (`shadcn docs tooltip --base aria`). Sources: https://ui.shadcn.com/r/styles/base-nova/tooltip.json, https://ui.shadcn.com/r/styles/radix-nova/tooltip.json
 
-Mount one `TooltipProvider` at the app root (docs install step). To show a tooltip on a
+UI SDK (beta): no `TooltipProvider` (the `ui-sdk-nova` tooltip exports only `Tooltip`, `TooltipTrigger`, `TooltipContent`); use them without a provider.
+
+On Base UI and Radix, mount one `TooltipProvider` at the app root (docs install step). To show a tooltip on a
 disabled button, wrap the button in a `span`.
 
 ## Installation

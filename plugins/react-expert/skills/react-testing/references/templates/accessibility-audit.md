@@ -10,8 +10,25 @@ keywords: a11y, accessibility, axe, wcag, keyboard, aria
 
 ```typescript
 // vitest.setup.ts
-import 'vitest-axe/extend-expect'
+import { expect } from 'vitest'
+import * as axeMatchers from 'vitest-axe/matchers'
+
+expect.extend(axeMatchers)
 ```
+
+`vitest-axe/extend-expect` is not usable with Vitest 5: its runtime file is empty and its types target the old global `Vi` namespace. Register the matchers with `expect.extend` and type them with a declaration file:
+
+```typescript
+// vitest-axe.d.ts
+import type { AxeMatchers } from 'vitest-axe/matchers'
+
+declare module 'vitest' {
+  interface Assertion extends AxeMatchers {}
+  interface AsymmetricMatchersContaining extends AxeMatchers {}
+}
+```
+
+`toHaveTextContent` and `toHaveFocus` below come from `@testing-library/jest-dom/vitest` (import it in the same setup file). axe runs on the DOM of jsdom or happy-dom, which has no layout: the `color-contrast` rule cannot be evaluated there (use a real browser run, for example Playwright with `@axe-core/playwright`, for contrast).
 
 ---
 
@@ -20,11 +37,9 @@ import 'vitest-axe/extend-expect'
 ```typescript
 // src/components/__tests__/Button.a11y.test.tsx
 import { render } from '@testing-library/react'
-import { axe, toHaveNoViolations } from 'vitest-axe'
+import { axe } from 'vitest-axe'
 import { describe, it, expect } from 'vitest'
 import { Button } from '../Button'
-
-expect.extend(toHaveNoViolations)
 
 describe('Button accessibility', () => {
   it('has no violations', async () => {
@@ -171,6 +186,8 @@ describe('Notification accessibility', () => {
 ---
 
 ## Color Contrast Test
+
+In jsdom or happy-dom axe reports `color-contrast` as incomplete (no layout, no computed colors), so the assertions below pass without checking contrast. Run them in a real browser (Vitest browser mode or Playwright) to enforce it.
 
 ```typescript
 describe('Theme accessibility', () => {

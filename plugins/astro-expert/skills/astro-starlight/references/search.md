@@ -56,11 +56,12 @@ import starlight from '@astrojs/starlight';
 import starlightDocSearch from '@astrojs/starlight-docsearch';
 
 starlight({
+  title: 'My Docs',
   plugins: [
     starlightDocSearch({
-      appId: process.env.ALGOLIA_APP_ID,
-      apiKey: process.env.ALGOLIA_SEARCH_API_KEY,
-      indexName: process.env.ALGOLIA_INDEX_NAME,
+      appId: 'YOUR_APP_ID',
+      apiKey: 'YOUR_SEARCH_API_KEY', // the public, search-only key (it ships to the browser)
+      indices: ['YOUR_INDEX_NAME'],  // one or more index names (or objects with a name)
     }),
   ],
 })
@@ -75,7 +76,7 @@ import type { DocSearchClientOptions } from '@astrojs/starlight-docsearch';
 export default {
   appId: 'YOUR_APP_ID',
   apiKey: 'YOUR_SEARCH_KEY',
-  indexName: 'YOUR_INDEX',
+  indices: ['YOUR_INDEX'],
   placeholder: 'Search documentation...',
   getMissingResultsUrl({ query }) {
     return `https://github.com/my/repo/issues/new?title=${query}`;

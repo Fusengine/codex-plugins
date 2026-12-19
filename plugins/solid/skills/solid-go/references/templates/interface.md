@@ -10,16 +10,16 @@ keywords: interface, ports, template, contract, 1-3 methods, Go idiom
 
 ## Location
 
-**File**: `internal/modules/[feature]/ports/[name].go`
+**File**: `internal/modules/[feature]/interfaces/[name].go`
 
-Interfaces (ports) must be in `ports/` directory only, never in implementation files.
+Interfaces go in the `interfaces/` directory only, never in implementation files.
 
 ---
 
 ## Single Method Interface
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -34,7 +34,7 @@ type Reader interface {
 ## Two Method Interface
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -50,7 +50,7 @@ type Repository interface {
 ## Three Method Interface (Maximum)
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -67,7 +67,7 @@ type Repository interface {
 ## Repository Interface
 
 ```go
-package ports
+package interfaces
 
 import (
 	"context"
@@ -92,7 +92,7 @@ type UserRepository interface {
 ## External Service Interface
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -108,7 +108,7 @@ type EmailSender interface {
 ## Payment Provider Interface
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -132,7 +132,7 @@ type Transaction struct {
 ## Cache Interface
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -154,7 +154,7 @@ type Cache interface {
 ## Logger Interface
 
 ```go
-package ports
+package interfaces
 
 // Logger defines the contract for logging.
 type Logger interface {
@@ -168,7 +168,7 @@ type Logger interface {
 ## Query Builder Interface (Segregated)
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -190,7 +190,7 @@ type Executor interface {
 ## Database Transaction Interface
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -215,7 +215,7 @@ type Transaction interface {
 ## Composition: Multiple Small Interfaces
 
 ```go
-package ports
+package interfaces
 
 import "context"
 
@@ -254,7 +254,7 @@ func (s *UserService) SaveUser(ctx context.Context, data interface{}) {
 ## Interface with Custom Types
 
 ```go
-package ports
+package interfaces
 
 import (
 	"context"
@@ -298,7 +298,7 @@ func CreateUser() UserInterface {
 
 ## Checklist
 
-- [ ] Located in `internal/modules/[feature]/ports/` only
+- [ ] Located in `internal/modules/[feature]/interfaces/` only
 - [ ] Maximum 3 methods per interface
 - [ ] Godoc comment on interface and each method
 - [ ] Context as first parameter (when applicable)

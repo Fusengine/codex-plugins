@@ -1,6 +1,6 @@
 ---
 name: firewall
-description: The Proxmox VE firewall - cluster/host/guest/VNet zones, config files, enabling without lockout, management IP set, ports, iptables vs nftables (tech preview)
+description: The Proxmox VE firewall - cluster/host/guest/VNet zones, config files, enabling without lockout, management IP set, ports, iptables vs nftables (opt-in, out of tech preview since 9.3), stricter rule validation in 9.3
 when-to-use: Enabling or changing the PVE firewall, filtering guest traffic, opening access to the GUI/API, or evaluating proxmox-firewall (nftables)
 keywords: pve-firewall, proxmox-firewall, cluster.fw, host.fw, VMID.fw, management, ipfilter, local_network, security group, nftables, 8006
 priority: high
@@ -69,11 +69,15 @@ IN HTTPS(ACCEPT)
 
 `ipfilter-net*` IP sets drop outgoing traffic whose source IP does not match the interface (anti-spoofing). The `blacklist` IP set is dropped by every host and guest. Macros (`SSH`, `HTTPS`, ...) are listed in the admin guide appendix "Firewall Macro Definitions". SDN generates IP sets `vnet-all`, `vnet-gateway`, `vnet-no-gateway`, `vnet-dhcp` per VNet (https://pve.proxmox.com/pve-docs/chapter-pvesdn.html).
 
+## Stricter rule validation since 9.3
+
+The 9.3 firewall API rejects rules it accepted before (ICMP rules whose ICMP type field holds a list, a range, a service name or a number with a leading zero; references to security groups whose name is longer than 18 characters), regardless of backend. With the default `pve-firewall`, such rules in existing configs are reported invalid when parsed and **skipped**. Conversely, rules that had no effect before now apply (for example ICMP rules for `ipv6-icmp` with an ICMP type, and the rules of guests that were left unfiltered by an error in a referenced security group): those guests now get their other rules and their default policy, which can block traffic that passed before. Before upgrading, list existing rules against these patterns; after upgrading each node, check the system log for warnings about skipped rules ([upgrade-migration.md](upgrade-migration.md)). Source: https://pve.proxmox.com/wiki/Roadmap (9.3 Known Issues & Breaking Changes).
+
 ## iptables (`pve-firewall`) vs nftables (`proxmox-firewall`)
 
-`proxmox-firewall` is a **technology preview, "currently not suited for production use"**. The Roadmap aims to make it production-ready and eventually replace the iptables firewall (https://pve.proxmox.com/wiki/Roadmap). Do not present it as GA.
+Since **9.3** `proxmox-firewall` is no longer a technology preview (Roadmap, 9.3 changelog: "Graduate the nftables-based proxmox-firewall out of technology preview"; the 9.3.1 firewall chapter no longer carries the "not suited for production use" notice). It stays **opt-in**: the iptables-based `pve-firewall` is the default, and the Roadmap still aims to replace it eventually (https://pve.proxmox.com/wiki/Roadmap). On 9.2 or older it was a preview. Differences the 9.3.1 chapter lists: no `fwbrX` firewall bridges on Linux bridges, REJECT is not possible for guest traffic (dropped), NDP/RA/DHCP options always create rules, and guest rules apply even to connections with conntrack entries.
 
-Lab only:
+Enable it per node (test on one node first):
 
 ```bash
 apt install proxmox-firewall

@@ -13,7 +13,7 @@ One component = one purpose. One function = one task.
 
 ```astro
 <!-- BAD: Page component doing too much -->
-<!-- src/pages/blog.astro — contains data fetching, UI, AND layout logic -->
+<!-- src/pages/blog.astro — contains data fetching, UI, and layout logic -->
 
 <!-- GOOD: Split responsibilities -->
 <!-- src/pages/blog.astro — layout + composition only -->

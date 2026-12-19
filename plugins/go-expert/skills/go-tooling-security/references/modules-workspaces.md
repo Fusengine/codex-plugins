@@ -46,6 +46,7 @@ Source: https://go.dev/ref/mod
 
 ```
 go 1.27.0
+toolchain go1.27.5
 
 use (
     ./module-a
@@ -55,6 +56,34 @@ use (
 replace example.com/x/net => ./fork/net
 ```
 Source: https://go.dev/ref/mod
+
+---
+
+## Patched Toolchain Minimums (checked 2026-12-12)
+
+Each Go major release is supported until two newer majors exist, so Go 1.27 and 1.26 are supported today. Security fixes ship as minor revisions; a build is only as patched as the toolchain that compiled it, because the standard library is compiled into the binary.
+
+| Supported line | Patched minimum | Security fixes since the first release of the line |
+|----------------|-----------------|-----------------------------------------------------|
+| Go 1.27 | **1.27.5** (2026-12-08) | 1.27.2: `go` command, `crypto/tls`, `html/template`, `net/http`, `net/textproto`, `os`. 1.27.3: `crypto/x509`. 1.27.4: cgo, `go` command, compiler, linker, `net/http`. 1.27.5: `encoding/json`, `encoding/json/v2`, `mime`, `mime/multipart`, `net/http` |
+| Go 1.26 | **1.26.12** (2026-12-08) | Security fixes in most releases from 1.26.1 to 1.26.12 (not 1.26.7, 1.26.8) across `crypto/tls`, `crypto/x509`, `net/http`, `mime`, `mime/multipart` and others; 1.26.12 carries the `mime`, `mime/multipart` and `net/http` fixes, and no `encoding/json` fix (that one is 1.27.5 only) |
+
+Sources: https://go.dev/doc/devel/release (release history), https://go.dev/dl/?mode=json (current stable per line).
+
+Declare the minimum with the `toolchain` directive, written by the `go` command itself:
+
+```bash
+go get toolchain@go1.27.5    # Go 1.27 line: adds `toolchain go1.27.5` below `go 1.27.0`
+go get toolchain@go1.26.12   # Go 1.26 line
+go version -m ./bin/app      # confirm which toolchain built a released binary
+```
+
+Rules that decide whether the directive actually protects you (https://go.dev/ref/mod, https://go.dev/doc/toolchain):
+
+- The `toolchain` version cannot be lower than the `go` line.
+- It only has an effect when the module is the main module, and only when the local toolchain is older than the suggested one and `GOTOOLCHAIN` allows switching (`auto`, the default in standard toolchains). With `GOTOOLCHAIN=local` an older local toolchain is not replaced.
+- Applications and services: set `toolchain` to the patched minimum, and build CI and release images with that version or newer. The directive switches the local `go` command only; `actions/setup-go` exports `GOTOOLCHAIN=local`, so in CI the installed version must already be the patched one (`go-version-file: go.mod` installs the directive's version; an explicit older `go-version` silently wins).
+- Libraries: keep the `go` line at the real language minimum (a higher `go` line forces every consumer to upgrade) and leave patching to the application's `toolchain` line.
 
 ---
 
@@ -75,8 +104,8 @@ Source: https://go.dev/ref/mod
 
 ```
 Need to use local, unreleased versions of related modules?
-├── Only on YOUR machine / temporary → go.work (do not commit)
-├── Modules developed EXCLUSIVELY together → go.work (may commit)
+├── Only on your machine / temporary → go.work (do not commit)
+├── Modules developed exclusively together → go.work (may commit)
 └── A single dependency permanently forked → replace in go.mod
 ```
 
@@ -85,7 +114,7 @@ Need to use local, unreleased versions of related modules?
 ## Best Practices
 
 ### DO
-- Set a `toolchain` directive for reproducible CI builds
+- Set a `toolchain` directive at the patched minimum (see above) for reproducible, patched CI builds
 - Use `go work use` to onboard a new local module quickly
 - Run `go work sync` before committing per-module `go.mod` changes
 

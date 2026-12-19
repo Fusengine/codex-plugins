@@ -22,13 +22,13 @@ TanStack Start builds with **Vite** (or Rsbuild). It is designed to deploy anywh
 |--------|-----------------|---------------|
 | **Node / Docker** | `nitro/vite` | `node .output/server/index.mjs` |
 | **Vercel** ⭐ | `nitro/vite` (framework auto-detected; CLI adds `vercel.json` with `"framework": "tanstack-start"`) | handled by Vercel |
-| **Render** ⭐ | `nitro/vite` + `render.yaml` Blueprint (`NITRO_PRESET=render-com`) | `node .output/server/index.mjs` |
+| **Render** | `nitro/vite` + `render.yaml` Blueprint (`NITRO_PRESET=render-com`) | `node .output/server/index.mjs` |
 | **Bun** | `nitro({ preset: 'bun' })` | `node .output/server/index.mjs` or custom `server.ts` |
 | **Railway** ⭐ | `nitro/vite` (auto-detected) | auto |
 | **Netlify** ⭐ | `@netlify/vite-plugin-tanstack-start` | `netlify deploy` |
 
-Official hosting partners (Gold): **Netlify, Render, Cloudflare, Vercel, Railway, Lovable**
-(Lovable = AI app builder with built-in hosting, not a build target).
+Official hosting partners (Gold, https://tanstack.com/partners, checked 2026-12-12): **Cloudflare, Vercel, Netlify, Railway, Lovable**
+(Lovable = AI app builder with built-in hosting, not a build target). Render is no longer listed there; its Nitro setup above still applies.
 `npx @tanstack/cli@latest create my-app --deployment vercel|render` scaffolds the host setup.
 
 ---
@@ -67,12 +67,12 @@ export default defineConfig({
 
 ## Best Practices
 
-### DO
+### Do
 - Ensure `build` (`vite build`) and the right `start` script exist in `package.json`
 - Pin `react`/`react-dom` to `>= 19` for Bun deployments
 - Prefer an official partner adapter over manual config when available
 
-### DON'T
+### Don't
 - Ship a Cloudflare build with a Nitro `node` start script (mismatched output)
 - Assume Nitro's `nitro/vite` plugin is stable — it is under active development; report repros
 

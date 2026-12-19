@@ -98,7 +98,7 @@ type UserService interface {
 
 ### Segregate into Focused Interfaces
 ```go
-package ports
+package interfaces
 
 // User repository - just data access
 type UserRepository interface {
@@ -277,7 +277,7 @@ type Migrator interface {
 ## Interface Location
 
 ```
-internal/modules/[feature]/ports/
+internal/modules/[feature]/interfaces/
 ├── repository.go      # Data access interfaces
 ├── sender.go          # External service interfaces
 └── logger.go          # Logging interface
@@ -286,23 +286,23 @@ internal/modules/[feature]/ports/
 Each interface in separate file (small and focused):
 
 ```go
-// ports/repository.go
-package ports
+// interfaces/repository.go
+package interfaces
 
 type UserRepository interface {
     Get(ctx context.Context, id string) (*User, error)
     Save(ctx context.Context, u *User) error
 }
 
-// ports/sender.go
-package ports
+// interfaces/sender.go
+package interfaces
 
 type EmailSender interface {
     Send(ctx context.Context, to, subject, body string) error
 }
 
-// ports/logger.go
-package ports
+// interfaces/logger.go
+package interfaces
 
 type Logger interface {
     Error(msg string) error
@@ -348,7 +348,7 @@ func (s *FileService) Copy() {
 - [ ] All interfaces have 1-3 methods maximum (Go idiom)
 - [ ] Clients use all methods they depend on (no unused dependencies)
 - [ ] Fat interfaces segregated into focused ones
-- [ ] Each interface in separate file in `ports/`
+- [ ] Each interface in separate file in `interfaces/`
 - [ ] Service accepts only interfaces it uses
 - [ ] Composition used for multi-interface needs
 - [ ] No interfaces with query/command/notification mixed

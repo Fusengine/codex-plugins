@@ -82,7 +82,7 @@ reaches it and who can reach the code.
 These are reported only when the refutation pass yields a specific, reachable exploit; otherwise
 they go to "needs manual review" or are dropped:
 
-- denial of service, resource exhaustion, regex DoS. Exceptions that ARE findings (the reachable
+- denial of service, resource exhaustion, regex DoS. Exceptions that are findings (the reachable
   endpoint is the attack path; severity by the scale above): a missing rate limit on an
   authentication, password-reset, OTP or other abuse-prone endpoint, and a GraphQL endpoint
   without depth/cost limits that is reachable without authentication (see

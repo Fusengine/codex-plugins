@@ -60,9 +60,9 @@ Advantages:
 
 ---
 
-## Interface Location (CRITICAL)
+## Interface Location (critical)
 
-ALL interfaces go in: `modules/[feature]/src/interfaces/`
+Interfaces go in `modules/[feature]/src/interfaces/`, shared ones in `modules/cores/interfaces/`.
 
 ```
 modules/[feature]/src/
@@ -92,9 +92,9 @@ export interface HttpClient {
 
 ### Step 2: Create Implementation
 
-Create client in `modules/cores/lib/`:
+Create the HTTP client in `modules/cores/factories/`:
 
-→ See `templates/factory.md` for complete implementation
+→ See `templates/factory.md`, HTTP Client Factory
 
 ### Step 3: Create Service with DI
 
@@ -104,9 +104,7 @@ Create service factory that accepts interface:
 
 ### Step 4: Use Context for DI
 
-Provide services via React Context:
-
-→ See `templates/factory.md` for ServicesProvider pattern
+Provide the services built by the factories through a React context, so that tests can pass their own.
 
 ---
 
@@ -115,8 +113,8 @@ Provide services via React Context:
 | Type | Location |
 |------|----------|
 | Interface/Contract | `modules/cores/interfaces/` or `modules/[feature]/src/interfaces/` |
-| Implementation | `modules/cores/lib/` or `modules/[feature]/src/services/` |
-| Factory | `modules/cores/factories/` |
+| Implementation | `modules/[feature]/src/services/`; shared HTTP client: `modules/cores/factories/` |
+| Factory | `modules/[feature]/src/factories/`, or `modules/cores/factories/` for implementations of `cores/` |
 
 ---
 

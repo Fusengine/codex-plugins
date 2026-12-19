@@ -12,7 +12,7 @@ Load when deciding whether a PHP task belongs here or must be handed off.
 ## What php-ecosystem-reference covers
 
 Orientation across the framework-agnostic PHP ecosystem: **which** tool fits and **where** to go
-next. It does NOT implement — it routes. Depth always comes from the research agent plus the
+next. It does not implement — it routes. Depth always comes from the research agent plus the
 matching expert.
 
 ## Routing table
@@ -23,7 +23,7 @@ matching expert.
 | Framework-agnostic HTTP (PSR-7/15/17/18) | **[[php-http-psr]]** | Messages, middleware pipelines, factories, clients. |
 | One standalone Symfony component | [symfony-components.md](symfony-components.md) → research agent | Console, Process, Validator, etc. — no framework needed. |
 | API-first product on Symfony | [api-platform.md](api-platform.md) → research agent | API Platform 5.0. |
-| Small PSR-based micro-service | [slim-framework.md](slim-framework.md) → research agent | Slim 4.15.3+ (security fix). |
+| Small PSR-based micro-service | [slim-framework.md](slim-framework.md) → research agent | Slim 4.16.1+ (security fixes). |
 | SOLID / file-size / interface rules for PHP | **[[solid-php]]** | Architecture enforcement. |
 
 ## The gap: no deep Symfony full-stack expert
@@ -32,7 +32,7 @@ There is **no dedicated agent** for deep Symfony **framework** (full-stack MVC) 
 service container / DI configuration, Doctrine ORM integration, security firewalls/voters, Twig,
 Messenger, Symfony forms, or version-specific framework upgrades.
 
-**When a task needs that depth, do NOT improvise.** State plainly to the user that:
+**When a task needs that depth, do not improvise.** State plainly to the user that:
 
 1. This skill is orientation-level for Symfony, not an implementation expert.
 2. No dedicated Symfony full-stack expert agent exists in the current setup.

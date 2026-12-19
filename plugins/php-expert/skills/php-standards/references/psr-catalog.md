@@ -36,7 +36,7 @@ PSRs are PHP-FIG interoperability standards. Depend on their interface packages 
 
 ---
 
-## Deprecated — do NOT use for new code
+## Deprecated — do not use for new code
 
 | PSR | Title | Replacement |
 |-----|-------|-------------|

@@ -34,7 +34,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { useForm } from '@tanstack/react-form';
+import { useForm, type AnyFieldApi } from '@tanstack/react-form';
 import { z } from 'zod';
 
 /**
@@ -108,13 +108,15 @@ export function ReactNativeForm({
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const form = useForm<MobileFormData>({
-    defaultValues: {
-      fullName: '',
-      email: '',
-      phone: '',
-      message: '',
-    },
+  const defaultValues: MobileFormData = {
+    fullName: '',
+    email: '',
+    phone: '',
+    message: '',
+  };
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async (values) => {
       try {
         setIsLoading(true);
@@ -179,59 +181,59 @@ export function ReactNativeForm({
         )}
 
         {/* Full Name Field */}
-        <FieldRenderer
-          field={form.getFieldInfo('fullName')}
-          label="Full Name"
-          placeholder="John Doe"
-          keyboardType="default"
-          disabled={isProcessing}
-          onChangeText={(value) =>
-            form.getFieldInfo('fullName').handleChange(value)
-          }
-          onBlur={() => form.getFieldInfo('fullName').handleBlur()}
-        />
+        <form.Field name="fullName">
+          {(field) => (
+            <FieldRenderer
+              field={field}
+              label="Full Name"
+              placeholder="John Doe"
+              keyboardType="default"
+              disabled={isProcessing}
+            />
+          )}
+        </form.Field>
 
         {/* Email Field */}
-        <FieldRenderer
-          field={form.getFieldInfo('email')}
-          label="Email Address"
-          placeholder="john@example.com"
-          keyboardType="email-address"
-          disabled={isProcessing}
-          onChangeText={(value) =>
-            form.getFieldInfo('email').handleChange(value)
-          }
-          onBlur={() => form.getFieldInfo('email').handleBlur()}
-          autoCapitalize="none"
-        />
+        <form.Field name="email">
+          {(field) => (
+            <FieldRenderer
+              field={field}
+              label="Email Address"
+              placeholder="john@example.com"
+              keyboardType="email-address"
+              disabled={isProcessing}
+              autoCapitalize="none"
+            />
+          )}
+        </form.Field>
 
         {/* Phone Field */}
-        <FieldRenderer
-          field={form.getFieldInfo('phone')}
-          label="Phone Number"
-          placeholder="1234567890"
-          keyboardType="phone-pad"
-          disabled={isProcessing}
-          onChangeText={(value) =>
-            form.getFieldInfo('phone').handleChange(value)
-          }
-          onBlur={() => form.getFieldInfo('phone').handleBlur()}
-        />
+        <form.Field name="phone">
+          {(field) => (
+            <FieldRenderer
+              field={field}
+              label="Phone Number"
+              placeholder="1234567890"
+              keyboardType="phone-pad"
+              disabled={isProcessing}
+            />
+          )}
+        </form.Field>
 
         {/* Message Field - Multiline */}
-        <FieldRenderer
-          field={form.getFieldInfo('message')}
-          label="Message"
-          placeholder="Type your message here..."
-          multiline
-          numberOfLines={4}
-          disabled={isProcessing}
-          onChangeText={(value) =>
-            form.getFieldInfo('message').handleChange(value)
-          }
-          onBlur={() => form.getFieldInfo('message').handleBlur()}
-          textAlignVertical="top"
-        />
+        <form.Field name="message">
+          {(field) => (
+            <FieldRenderer
+              field={field}
+              label="Message"
+              placeholder="Type your message here..."
+              multiline
+              numberOfLines={4}
+              disabled={isProcessing}
+              textAlignVertical="top"
+            />
+          )}
+        </form.Field>
 
         {/* Submit Button */}
         <TouchableOpacity
@@ -300,13 +302,11 @@ export function ReactNativeForm({
  * @param textAlignVertical - Text alignment for multiline
  */
 interface FieldRendererProps {
-  field: ReturnType<typeof form.getFieldInfo>;
+  field: AnyFieldApi;
   label: string;
   placeholder: string;
   keyboardType?: 'default' | 'email-address' | 'phone-pad' | 'numeric';
   disabled: boolean;
-  onChangeText: (value: string) => void;
-  onBlur: () => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   multiline?: boolean;
   numberOfLines?: number;
@@ -325,8 +325,6 @@ function FieldRenderer({
   placeholder,
   keyboardType = 'default',
   disabled,
-  onChangeText,
-  onBlur,
   autoCapitalize = 'sentences',
   multiline = false,
   numberOfLines,
@@ -375,10 +373,9 @@ function FieldRenderer({
         placeholder={placeholder}
         placeholderTextColor="#9CA3AF"
         value={value}
-        onChangeText={onChangeText}
-        onBlur={onBlur}
+        onChangeText={field.handleChange}
+        onBlur={field.handleBlur}
         keyboardType={keyboardType}
-        disabled={disabled}
         autoCapitalize={autoCapitalize}
         editable={!disabled}
         multiline={multiline}
@@ -389,7 +386,7 @@ function FieldRenderer({
       {/* Error Message - Mobile Optimized */}
       {hasError && (
         <Text style={{ fontSize: 12, color: '#DC2626', marginTop: 6 }}>
-          {field.state.meta.errors[0]?.toString()}
+          {field.state.meta.errors[0]?.message}
         </Text>
       )}
     </View>
@@ -535,20 +532,24 @@ export function AppNavigator() {
 ### iOS Customization
 ```typescript
 // In FieldRenderer style prop:
-...(Platform.OS === 'ios' && {
-  fontSize: 16,
-  fontFamily: 'System', // Use system font
-  letterSpacing: 0.5,
-})
+const iosStyle = {
+  ...(Platform.OS === 'ios' && {
+    fontSize: 16,
+    fontFamily: 'System', // Use system font
+    letterSpacing: 0.5,
+  }),
+}
 ```
 
 ### Android Customization
 ```typescript
 // In FieldRenderer style prop:
-...(Platform.OS === 'android' && {
-  paddingVertical: 12,
-  includeFontPadding: false, // Remove extra padding
-})
+const androidStyle = {
+  ...(Platform.OS === 'android' && {
+    paddingVertical: 12,
+    includeFontPadding: false, // Remove extra padding
+  }),
+}
 ```
 
 ## Keyboard Dismissal Patterns
@@ -569,6 +570,8 @@ onSubmit: async (values) => {
     form.handleSubmit();
   }}
 >
+  <Text>Submit</Text>
+</TouchableOpacity>
 ```
 
 ### Method 3: Gesture-Based
@@ -623,7 +626,7 @@ const advancedSchema = mobileFormSchema.extend({
 
 ### Keyboard Not Dismissing
 ```tsx
-// Use Keyboard.dismiss() BEFORE async operation
+// Use Keyboard.dismiss() before async operation
 Keyboard.dismiss();
 await onSubmit(data);
 ```

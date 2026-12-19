@@ -13,7 +13,7 @@ related: helm-release-ops.md, helm-chart-authoring.md
 
 ## Version
 
-Helm docs show `Version: 4.3.1` (https://helm.sh/docs/overview/). Several docs pages still carry the banner "This page has not yet been updated for Helm 4" (charts, registries): treat their prose as Helm 3 text and confirm flags with `helm <cmd> --help` on the installed binary.
+Latest Helm 4 release: **4.3.3** (2026-12-06, https://github.com/helm/helm/releases/tag/v4.3.3), a security release for seven advisories; run **4.3.3 or later** (Helm 3: 3.22.2, security fixes only until 2027-02-10). Overview page: https://helm.sh/docs/overview/. Several docs pages still carry the banner "This page has not yet been updated for Helm 4" (charts, registries): treat their prose as Helm 3 text and confirm flags with `helm <cmd> --help` on the installed binary.
 
 ## Decision table
 
@@ -29,6 +29,10 @@ Helm docs show `Version: 4.3.1` (https://helm.sh/docs/overview/). Several docs p
 | OCI install by digest | `oci://registry/charts/app@sha256:...`; a digest mismatch is not installed | Pin production installs by digest |
 | Values | Multi-document values files; `--set-json`, `--set-literal`, `--set-file` | Prefer `-f` files in Git over `--set` |
 | Schema | JSON Schema 2020 support listed in the v4 changelog (PR #13283) | Test schemas on Helm 4 before relying on 2020-only keywords |
+| Schema `$ref` (4.3.3, GHSA-93vf-7wpc-3qjq) | `$ref` to `http`, `https` or `file` locations in `values.schema.json` is refused (`external schema $ref resolution is not supported: <url>`), subcharts included; `#/...` references still work. Install, upgrade, template and lint fail on such a chart | Chart authors copy the definitions into the chart schema; `--skip-schema-validation` is the stop-gap and disables all schema validation |
+| Credentials (4.3.3, GHSA-qjw6-785x-f32h) | `--username`/`--password` go only to the registry named on the command line, not to dependency registries; `--pass-credentials` is deprecated for `--pass-credentials-all` (unsafe) | Use `helm registry login <host>` per registry |
+| `dependency build --verify` (4.3.3) | Fails when a dependency has no provenance file (it only warned before) | Sign dependencies or drop `--verify` on purpose |
+| Content cache (4.3.3, GHSA-7jrj-346p-74mh, High) | Poisoned entries stay poisoned after the upgrade | After upgrading Helm 4, clear it: `rm -Ir "$(helm env HELM_CONTENT_CACHE)"` (review the path first; destructive, propose it) |
 | Plugins | New plugin system with optional Wasm runtime; three types: CLI, getter, post-renderer; existing plugins keep working | Re-test `helm-diff`, `helm-secrets`; `helm-diff` needs Helm 3.18+ per its README |
 | `helm rollback` | New `--description` flag (max 256 chars) and a rollback-revision column in `helm history` (changelog) | Record the reason |
 | `helm template` | `--hide-notes` and `--render-subchart-notes` are deprecated and removed in Helm 5 | Stop using them |
@@ -42,14 +46,18 @@ Helm docs show `Version: 4.3.1` (https://helm.sh/docs/overview/). Several docs p
 | Old CI uses `--atomic` or `--force` | Works with a warning today; the aliases can go in a later major |
 | SSA on a release already managed by another controller | Field-ownership conflicts; resolve ownership, do not force |
 | `--wait` omitted | Default `hookOnly`: the command can return before workloads are ready |
-| Argo CD renders Helm itself | Its `helm.version` field accepts `v2` or `v3` in the application spec sample; whether Argo CD 3.6.1 renders with Helm 4 is not verified, so test chart rendering through the controller |
+| Argo CD renders Helm itself | Argo CD 3.6.6 bundles Helm 4.3.3 (its release notes), so a chart with an external schema `$ref` fails manifest generation there too; `spec.source.helm.skipSchemaValidation: true` on the Application is the stop-gap. The `helm.version` field of the spec sample accepts `v2` or `v3` only: test chart rendering through the controller |
+| Flux renders Helm itself | Flux 2.10.2 updates Helm to v4.3.3 (its release notes), so the same external `$ref` failure applies to a `HelmRelease` | Fix the chart; the Flux field that skips schema validation was not read |
 
 ## Verification
 
 `helm version` (client), `helm template` on a real chart with the production values file, then `helm upgrade --dry-run=server` against a non-production context. A passing `helm lint` is not proof of a valid upgrade.
 
-## Sources (read 2026-11-10)
+## Sources (read 2026-11-10; the 4.3.3 items read 2026-12-12)
 
+- https://helm.sh/blog/security-release-v4.3.3-v3.22.2 (advisories, breaking changes, cache clearing, Helm 3 end of life)
+- https://github.com/helm/helm/releases/tag/v4.3.3
+- https://github.com/argoproj/argo-cd/releases/tag/v3.6.6 and https://github.com/fluxcd/flux2/releases/tag/v2.10.2 (bundled Helm 4.3.3)
 - https://helm.sh/docs/overview/
 - https://helm.sh/docs/changelog/
 - https://helm.sh/docs/helm/helm_upgrade/ , https://helm.sh/docs/helm/helm_rollback/ , https://helm.sh/docs/helm/helm_template/
@@ -59,6 +67,5 @@ Helm docs show `Version: 4.3.1` (https://helm.sh/docs/overview/). Several docs p
 
 ## Not verified
 
-- Helm 3 end-of-life date and its security-fix window (no page found in this session).
-- Helm 4.3.1 release date (2026-10-15 comes from a GitHub release lookup in the research doc, not re-read here).
-- Whether Argo CD 3.6.1 and Flux 2.10.0 bundle Helm 4 or Helm 3 internally.
+- Whether the SDK path `registry.ClientOptBasicAuth` is fixed (the Helm blog says embedders using it stay affected); only relevant when embedding Helm as a Go library.
+- The Flux `HelmRelease` field that skips schema validation (not read).

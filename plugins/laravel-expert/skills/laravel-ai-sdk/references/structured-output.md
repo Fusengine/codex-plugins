@@ -17,7 +17,7 @@ $response = agent(
     ],
 )->prompt('Generate a random number less than 100');
 
-$response->data; // ['number' => 42]
+$response['number']; // 42
 ```
 
 ## Class-based with `--structured`
@@ -66,5 +66,5 @@ class ExtractInvoice implements Agent
 ## Notes
 
 - Providers that don't support native structured output (e.g., older models) fall back to JSON mode + post-validation
-- The response is already decoded into `$response->data` - no `json_decode` needed
+- The response is already decoded and readable as an array (`$response['number']`) - no `json_decode` needed
 - For very large schemas, prefer Anthropic / OpenAI 4o models which respect schemas more reliably

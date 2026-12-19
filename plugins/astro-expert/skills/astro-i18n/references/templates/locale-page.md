@@ -8,7 +8,7 @@ Complete page component with locale detection, translations, and hreflang.
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { useTranslations } from '../../lib/i18n/translations';
+import { getTranslator } from '../../lib/i18n/translate';
 
 export function getStaticPaths() {
   return [
@@ -18,16 +18,17 @@ export function getStaticPaths() {
 }
 
 const { locale } = Astro.params;
-const t = useTranslations(locale);
+const t = getTranslator(locale, 'about'); // src/modules/about/src/i18n/<lang>.json
+const common = getTranslator(locale, 'common'); // src/i18n/<lang>.json
 const currentLocale = Astro.currentLocale ?? 'en';
 ---
 
-<BaseLayout title={t.pages.about.title} locale={currentLocale}>
+<BaseLayout title={t('title')} locale={currentLocale}>
   <main>
-    <h1>{t.pages.about.heading}</h1>
-    <p>{t.pages.about.description}</p>
+    <h1>{t('heading')}</h1>
+    <p>{t('description')}</p>
     <a href={getRelativeLocaleUrl(currentLocale, 'blog')}>
-      {t.nav.blog}
+      {common('nav_blog')}
     </a>
   </main>
 </BaseLayout>
@@ -38,15 +39,15 @@ const currentLocale = Astro.currentLocale ?? 'en';
 ```astro
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { useTranslations } from '../lib/i18n/translations';
+import { getTranslator } from '../lib/i18n/translate';
 
-const t = useTranslations('en');
+const t = getTranslator('en', 'about');
 ---
 
-<BaseLayout title={t.pages.about.title} locale="en">
+<BaseLayout title={t('title')} locale="en">
   <main>
-    <h1>{t.pages.about.heading}</h1>
-    <p>{t.pages.about.description}</p>
+    <h1>{t('heading')}</h1>
+    <p>{t('description')}</p>
   </main>
 </BaseLayout>
 ```

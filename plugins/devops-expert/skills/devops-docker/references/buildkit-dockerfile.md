@@ -11,7 +11,7 @@ related: registries-supply-chain.md, templates/dockerfile-hardened.md, templates
 
 **Load when:** writing or reviewing a Dockerfile, a build is slow or leaks a secret, or images must ship for several CPU architectures.
 
-Verified 2026-11-10: BuildKit **v0.34.2** (2026-11-03, shipped in Engine 29.9.3, https://github.com/moby/buildkit/releases/tag/v0.34.2) and Buildx **v0.38.2** (2026-11-03, https://github.com/docker/buildx/releases/tag/v0.38.2). Buildx is GitHub-only as a source.
+Current 2026-12-12: BuildKit **v0.35.2** (shipped in Engine 29.10.2, https://github.com/moby/buildkit/releases/tag/v0.35.2; fixes writes outside the state directory and build cache poisoning through Git sources, so build hosts should run it) and Buildx **v0.39.1** (2026-11-19, https://github.com/docker/buildx/releases/tag/v0.39.1; 0.39.0 normalizes the host in Git source policies, so a policy must match the normalized host). The Dockerfile, Bake and attestation statements below were verified on 2026-11-10 against: BuildKit **v0.34.2** (2026-11-03, shipped in Engine 29.9.3, https://github.com/moby/buildkit/releases/tag/v0.34.2) and Buildx **v0.38.2** (2026-11-03, https://github.com/docker/buildx/releases/tag/v0.38.2). Buildx is GitHub-only as a source.
 
 ---
 

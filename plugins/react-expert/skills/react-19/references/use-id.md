@@ -42,7 +42,7 @@ Generate unique IDs for accessibility attributes and form relationships.
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 | Bad | Why | Use Instead |
 |-----|-----|-------------|

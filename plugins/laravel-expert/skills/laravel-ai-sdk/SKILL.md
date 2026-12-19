@@ -15,9 +15,9 @@ TypeSafe, VoyageAI, OpenRouter.
 
 # Laravel AI SDK
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Map existing AI usage (custom HTTP clients, OpenAI PHP, etc.) to migrate
 2. **research-expert** - Verify provider model IDs and pricing on the official Laravel AI SDK docs

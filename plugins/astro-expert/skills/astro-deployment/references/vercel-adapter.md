@@ -1,8 +1,8 @@
 ---
 name: vercel-adapter
-description: "@astrojs/vercel adapter — Serverless, Edge runtime, Image CDN, skew protection"
+description: "@astrojs/vercel adapter — Serverless Functions, edge middleware, Image CDN, skew protection, ISR"
 when-to-use: Deploying Astro to Vercel platform
-keywords: Vercel, Serverless, Edge Functions, Image CDN, skew protection, isr
+keywords: Vercel, Serverless, Edge middleware, Image CDN, skew protection, isr
 priority: high
 ---
 
@@ -12,7 +12,7 @@ priority: high
 
 - Deploying Astro to Vercel
 - Need Vercel's Image CDN for automatic optimization
-- Mixing Serverless and Edge runtimes per-page
+- Running the middleware as an edge function (`middlewareMode: 'edge'`)
 
 ## Install
 
@@ -39,37 +39,61 @@ export default defineConfig({
 
 ## Image CDN
 
-With `imageService: true`, `<Image />` and `<Picture />` use Vercel's Image CDN. No need for `@astrojs/sharp` locally — Vercel handles optimization.
+With `imageService: true`, `<Image />` and `<Picture />` use Vercel's Image CDN. No need for `sharp` locally — Vercel handles optimization.
 
 ## ISR (Incremental Static Regeneration)
 
-```ts
-// Per-page ISR config
-export const prerender = false;
+ISR applies to on-demand rendered routes (`prerender = false`, or `output: 'server'`). Configure it on the adapter:
 
-// vercel.json or adapter config
-{
-  isr: {
-    expiration: 60, // seconds
-    bypassToken: process.env.ISR_BYPASS_TOKEN,
-  }
-}
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
+
+export default defineConfig({
+  output: 'server',
+  adapter: vercel({
+    isr: {
+      expiration: 60, // seconds
+      bypassToken: process.env.ISR_BYPASS_TOKEN,
+      exclude: ['/preview', /^\/api\/.+/], // routes that bypass the ISR cache
+    },
+  }),
+});
 ```
 
-## Edge vs Serverless Runtime
+## Serverless Functions and Edge Middleware
 
-```ts
-// src/pages/api/fast.ts
-export const runtime = 'edge'; // Edge (Deno-like, global)
-// default is serverless (Node.js)
+Every on-demand route runs in a Vercel Serverless Function (Node.js). There is no per-route runtime switch: `export const runtime = 'edge'` is a Next.js route option and has no effect in Astro. The only edge piece is the middleware, deployed as a separate edge function with `middlewareMode: 'edge'`:
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
+
+export default defineConfig({
+  output: 'server',
+  adapter: vercel({
+    middlewareMode: 'edge', // default is 'classic'
+  }),
+});
 ```
+
+With `'edge'`, the middleware runs for every request to an on-demand route, including routes cached by `isr`; static assets and prerendered pages do not invoke it.
 
 ## Skew Protection
 
 Prevents serving old JS bundles with new HTML after deployment. Enable in Vercel dashboard + adapter config:
 
 ```js
-adapter: vercel({ skewProtection: true })
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
+
+export default defineConfig({
+  output: 'server',
+  adapter: vercel({ skewProtection: true }),
+});
 ```
 
 ## Environment Variables

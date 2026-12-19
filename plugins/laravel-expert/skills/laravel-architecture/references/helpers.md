@@ -41,7 +41,7 @@ The `Arr` class provides methods for working with arrays. Common use cases:
 
 ## String Helpers (Str::)
 
-The `Str` class handles string operations. See [strings.md](../laravel-api/references/strings.md) for detailed reference.
+The `Str` class handles string operations. See [strings.md](../../laravel-api/references/strings.md) for detailed reference.
 
 | Method | Purpose |
 |--------|---------|

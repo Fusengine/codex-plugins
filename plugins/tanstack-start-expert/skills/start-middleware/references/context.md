@@ -48,20 +48,20 @@ const workspace = createMiddleware({ type: 'function' })
     next({ sendContext: { workspaceId: context.workspaceId } }),
   )
   .server(async ({ next, context }) => {
-    // context.workspaceId is present — but it is UNTRUSTED input
+    // context.workspaceId is present — but it is untrusted input
     return next()
   })
 ```
 
 ---
 
-## sendContext Security (CRITICAL)
+## sendContext Security (critical)
 
 `sendContext` arrives on the server as untrusted client input. Parsing its shape
 is **not** authorization.
 
 ```tsx
-.middleware([authMiddleware]) // session from cookie, NOT from sendContext
+.middleware([authMiddleware]) // session from cookie, not from sendContext
 .server(async ({ next, context }) => {
   const workspaceId = z.string().uuid().parse(context.workspaceId) // shape
   const member = await db.memberships.find({          // access check
@@ -115,12 +115,12 @@ middleware → `createStart` global → default fetch.
 
 ## Best Practices
 
-### DO
-- Validate shape AND access for every client-sent id
+### Do
+- Validate shape and access for every client-sent id
 - Keep sessions server-derived (cookie + DB), never from `sendContext`
 - Use `sendContext` sparingly — only transfer what the other side needs
 
-### DON'T
+### Don't
 - Treat a parsed UUID as authorized
 - Send large or sensitive payloads through `sendContext`
 

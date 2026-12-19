@@ -102,7 +102,8 @@ related: templates/basic-setup.md, namespaces.md
 |---------|---------|
 | `i18next` | Core internationalization framework |
 | `react-i18next` | React hooks and components |
-| `i18next-http-backend` | Load translations from server |
+| `i18next-resources-to-backend` | Load the bundled module JSON files lazily (default here, `templates/basic-setup.md`) |
+| `i18next-http-backend` | Load translations from a server instead (existing projects with `public/locales/`) |
 | `i18next-browser-languagedetector` | Auto-detect user language |
 
 ---

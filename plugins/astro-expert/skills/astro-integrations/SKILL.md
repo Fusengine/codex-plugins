@@ -13,9 +13,9 @@ This skill is Astro-specific (the framework is embedded via `astro.config.ts`, n
 
 Framework-agnostic: use React, Vue, Svelte, Solid, and more in the same Astro project.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing integrations and astro.config.ts
 2. **research-expert** - Verify latest integration docs via Context7/Exa

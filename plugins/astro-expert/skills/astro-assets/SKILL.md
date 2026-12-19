@@ -4,7 +4,7 @@ description: Use when optimizing images or other assets in Astro — <Image />, 
 ---
 
 <objective>
-Handles image and asset optimization in Astro 7 via the `astro:assets` module: `<Image />` and `<Picture />` components (automatic WebP/AVIF conversion, responsive `srcset`/`sizes`, required `alt`), `getImage()` for server-side generation (API routes, CSS backgrounds), remote image handling with `inferSize`, and `@astrojs/sharp` as the default processing service.
+Handles image and asset optimization in Astro 7 via the `astro:assets` module: `<Image />` and `<Picture />` components (automatic WebP/AVIF conversion, responsive `srcset`/`sizes`, required `alt`), `getImage()` for server-side generation (API routes, CSS backgrounds), remote image handling with `inferSize`, and `sharp` as the default processing service (with `@astrojs/image-napi` as a Rust alternative since 7.5).
 
 Also covers the built-in Fonts API (stable since Astro 6.0) for zero-layout-shift font loading, dynamic OG image generation with Satori at build time, and CDN integration (Cloudinary, Imgix). Does not cover general SEO meta tags (astro-seo) or deployment-specific image CDN config beyond the adapter itself (astro-deployment).
 </objective>
@@ -13,9 +13,9 @@ Also covers the built-in Fonts API (stable since Astro 6.0) for zero-layout-shif
 
 Production-ready image optimization and asset management with `astro:assets` in Astro 7.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing image usage and asset patterns
 2. **research-expert** - Verify astro:assets API via Context7/Exa
@@ -41,7 +41,7 @@ After implementation, run **sniper** for validation.
 | Module | Exports |
 |--------|---------|
 | `astro:assets` | `<Image />`, `<Picture />`, `getImage()` |
-| `@astrojs/sharp` | Default image processing service |
+| `sharp` (optional dependency of `astro`) | Default image processing service |
 | Fonts API (stable, Astro 6.0+) | Built-in `fonts` config |
 
 ---

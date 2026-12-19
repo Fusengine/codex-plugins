@@ -11,7 +11,7 @@ related: networking-firewall.md, templates/daemon-json.md
 
 **Load when:** editing `/etc/docker/daemon.json`, planning an engine upgrade, or a host fills its disk with logs.
 
-Verified 2026-11-10: Docker Engine **29.9.3** (2026-11-03), https://docs.docker.com/engine/release-notes/29/ ; endoflife.date agrees and lists 28.x EOL on 2026-05-13.
+Verified 2026-12-12: Docker Engine **29.10.2** (2026-12-10), https://docs.docker.com/engine/release-notes/29/ ; run **29.10.2 or later**. The option names below were read at 29.9.3 (2026-11-10) and not re-read at 29.10.2; the operator-visible changes of 29.10.0 to 29.10.2 are under "Upgrading from 29.9" below ; endoflife.date agrees and lists 28.x EOL on 2026-05-13.
 
 ---
 
@@ -74,7 +74,17 @@ From https://docs.docker.com/engine/release-notes/29/ (29.0.0, 2025-11-10):
 - Raspbian 32-bit packages dropped; Debian armhf targets ARMv7.
 - Experimental nftables firewall backend added ([networking-firewall.md](networking-firewall.md)).
 
-29.9.3 itself is a security release (Go/zstd/RSA fixes, BuildKit 0.34.2, Swarm overlay encryption after a firewalld flush): patch promptly.
+29.9.3 was a security release (Go/zstd/RSA fixes, BuildKit 0.34.2, Swarm overlay encryption after a firewalld flush): patch promptly.
+
+### Upgrading from 29.9 (release notes read 2026-12-12)
+
+| Release | Operator-visible change |
+|---------|-------------------------|
+| 29.10.0 (2026-11-16) | **Potential breaking change:** when `insecure-registries` is set explicitly (`daemon.json` or `--insecure-registry`), loopback addresses (`127.0.0.0/8`, `::1/128`) are no longer treated as insecure automatically; pulls and pushes to a local HTTP or untrusted-TLS registry can fail after the upgrade. Fix: trusted TLS, or add only the needed address (for example `localhost:5000`) to `insecure-registries`. With the key omitted, loopback registries stay insecure by default; `"insecure-registries": []` disables all default insecure registries. Also: Engine API v1.57 (spec now OpenAPI 3.2, Swagger 2.0 copy kept for transition), experimental jobs extension, `/etc/docker/containerd.d/` for embedded containerd config |
+| 29.10.1 (2026-11-24) | Security: CVE-2026-135124 (a container process could make a read-only bind mount writable while `docker cp` copied files in, modifying the host directory behind it, GHSA-vfmq-r373-x89f) and CVE-2026-135844 (unbounded reads of user, group and ID-mapping files, GHSA-ffh6-8jcg-cjmw); BuildKit 0.35.1 |
+| 29.10.2 (2026-12-10) | Security: BuildKit 0.35.2 (nine advisories, among them writes outside the BuildKit state directory, build cache poisoning through ambiguous Git references, daemon crashes), `golang.org/x/net` CPU-exhaustion CVEs, Go 1.27.5; the CLI enables hybrid post-quantum TLS key exchange by default |
+
+Before upgrading a host that runs a local registry, check `docker info --format '{{json .RegistryConfig.InsecureRegistryCIDRs}}'` and the `insecure-registries` key (field name from the Engine API schema, not re-read at 29.10.2).
 
 ---
 

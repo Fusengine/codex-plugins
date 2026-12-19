@@ -1,6 +1,6 @@
 ---
 name: reset-api
-description: TanStack Form Reset API - form.reset(), form.reset({ defaultValue }), field.reset()
+description: TanStack Form Reset API - form.reset(), form.reset(values, { keepDefaultValues }), form.resetField(name)
 when-to-use: clearing forms, resetting single fields, resetting after submission, repopulating with async values
 keywords: reset, form, field, TanStack Form, clearing state, touched state
 priority: medium
@@ -24,7 +24,7 @@ related: templates/reset-form.md
 - Clearing multi-step form data
 
 ### Key Points
-- Resets ALL fields simultaneously
+- Resets all fields simultaneously
 - Clears touched/error state by default
 - Preserves field definitions and structure
 - Synchronous operation
@@ -33,9 +33,9 @@ related: templates/reset-form.md
 
 ---
 
-## form.reset({ defaultValue })
+## form.reset(values)
 
-**Reset form with new default values.**
+**Reset form to given values, which become the new defaults.** Signature: `form.reset(values?: TFormData, opts?: { keepDefaultValues?: boolean })`.
 
 ### Purpose
 - Repopulate form with fresh data
@@ -49,18 +49,20 @@ related: templates/reset-form.md
 - Pre-filling forms after async fetch
 
 ### Key Points
-- Merges provided values as new defaults
+- Takes the whole values object (`TFormData`), not a partial and not `{ defaultValue }`
+- Updates the defaults too, so a later `form.reset()` returns to these values
+- `useForm` re-applies its options on every render of the host component, and an untouched form takes the `defaultValues` option back: keep the current defaults in state (or query data) and pass them as `defaultValues`, then call `form.reset(values)` as well
+- `{ keepDefaultValues: true }` resets the values but keeps the old defaults
 - Can be called after async operations complete
-- Updates form baseline for future comparisons
 - Useful with useQuery or async state
 
 → See `templates/reset-form.md` for code examples
 
 ---
 
-## field.reset()
+## form.resetField(name)
 
-**Clear specific field without affecting others.**
+**Clear specific field without affecting others.** There is no `field.reset()`: call `form.resetField('email')` (or `field.form.resetField(field.name)` inside a render prop).
 
 ### Purpose
 - Reset single field to default
@@ -73,10 +75,9 @@ related: templates/reset-form.md
 - Dynamic field management in complex forms
 
 ### Key Points
-- Operates on individual field instance
+- Resets the field value and meta (touched, errors) to the default
 - Preserves other fields' state
-- Clears field-level touched/error
-- Can be called from field event handlers
+- Can be called from any event handler
 
 → See `templates/reset-form.md` for code examples
 
@@ -98,7 +99,7 @@ related: templates/reset-form.md
 
 ### Key Points
 - Reset is complete (state + touched + errors)
-- Granular control via field.reset() for specific states
+- Granular control via `form.resetField(name)` for one field
 - Consider UX when choosing reset scope
 
 → See `templates/reset-form.md` for advanced patterns
@@ -145,7 +146,7 @@ related: templates/reset-form.md
 - User clicks reload/refresh
 
 ### Key Points
-- Use `form.reset({ defaultValue: asyncData })`
+- Use `form.reset(asyncData)`, and pass the same data as the `defaultValues` option (state or query data) so a re-render does not undo it
 - Must be called after async operation completes
 - Works with useQuery, fetch, or any async source
 - Updates form baseline for dirty state tracking
@@ -159,8 +160,8 @@ related: templates/reset-form.md
 | Old Pattern | New Pattern |
 |-------------|-------------|
 | `useState` + manual clear | `form.reset()` |
-| Multiple `setFieldValue()` | `form.reset({ defaultValue: data })` |
-| Manual field cleanup | `field.reset()` |
+| Multiple `setFieldValue()` | `form.reset(data)` |
+| Manual field cleanup | `form.resetField('name')` |
 | Manual touched tracking | Built-in with form.reset() |
 
 ---

@@ -17,7 +17,7 @@ related: storage-selection.md, ceph-architecture-deploy.md, restic.md, velero-ku
 |---------|-------------|-----------------|-----|
 | **MinIO community** (`minio/minio`) | README banner: "THIS REPOSITORY IS NO LONGER MAINTAINED"; alternatives named are AIStor Free (free license, standalone) and AIStor Enterprise (commercial, distributed) | README states AGPL v3 for the repository; AIStor terms are separate | Do not start new deployments on the unmaintained repository; existing installs need a migration plan |
 | **Garage** | Active project of Deuxfleurs; site describes a lightweight S3 store replicating each chunk across 3 zones, single binary | Not verified | Small multi-site clusters, backup target, static sites |
-| **SeaweedFS** | Active, release 4.53; S3 API, POSIX filer, replication, cloud tiering | Apache-2.0 (LICENSE file read) | Many small files, mixed S3 + file use |
+| **SeaweedFS** | Active, release 4.57; S3 API, POSIX filer, replication, cloud tiering | Apache-2.0 (LICENSE file read) | Many small files, mixed S3 + file use |
 | **Ceph RGW** | Part of Ceph, tracks Ceph releases | LGPL (Ceph project); not re-verified | Already running Ceph; multi-tenant S3 |
 
 Decision: if Ceph exists, use RGW. For a standalone cluster, evaluate Garage first for simplicity and SeaweedFS for scale and features. Check each project's release page and license text yourself before committing; this table is a snapshot.
@@ -44,7 +44,7 @@ Bucket deletion is destructive: see [backup-destructive-ops.md](backup-destructi
 ## Sources
 
 - https://github.com/minio/minio and https://raw.githubusercontent.com/minio/minio/master/README.md (read 2026-11-10)
-- https://github.com/seaweedfs/seaweedfs/releases/tag/4.53 and https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/LICENSE (read 2026-11-10)
+- https://github.com/seaweedfs/seaweedfs/releases/tag/4.57 and https://raw.githubusercontent.com/seaweedfs/seaweedfs/4.57/LICENSE (Apache License 2.0 header read 2026-12-12)
 - https://garagehq.deuxfleurs.fr/ (read 2026-11-10)
 - https://docs.ceph.com/en/latest/releases/ (read 2026-11-10)
 

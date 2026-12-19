@@ -7,7 +7,7 @@ keywords: psr-17, factory, requestfactory, responsefactory, streamfactory, urifa
 
 # PSR-17 — HTTP Factories
 
-Load when a component must create PSR-7 objects but must NOT depend on a specific implementation.
+Load when a component must create PSR-7 objects but must not depend on a specific implementation.
 
 ## Overview
 

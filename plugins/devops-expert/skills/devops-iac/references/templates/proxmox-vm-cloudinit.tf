@@ -1,4 +1,4 @@
-# VMs cloned from an existing cloud-init template with the bpg/proxmox provider (0.121.0).
+# VMs cloned from an existing cloud-init template with the bpg/proxmox provider (0.125.2).
 # The template VM is created outside this stack (devops-proxmox cloud-init template, or Packer).
 # Arguments follow https://github.com/bpg/terraform-provider-proxmox/blob/main/docs/resources/virtual_environment_vm.md
 # Needs a provider "proxmox" block (see root-module.tf). `prevent_destroy = var.protect` needs OpenTofu 1.12+;
@@ -8,7 +8,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.121.0"
+      version = "~> 0.125.0"
     }
   }
 }

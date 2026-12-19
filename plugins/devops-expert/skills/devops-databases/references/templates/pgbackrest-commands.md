@@ -33,7 +33,7 @@ pgbackrest --stanza=main --type=incr backup    # W  hourly (changes since last b
 
 Alerts: non-zero exit; newest backup in `info` older than policy; `pg_stat_archiver.failed_count` rising; `check` failing.
 
-## Restore (W/D, to a NEW or intended-to-be-replaced directory, PostgreSQL stopped)
+## Restore (W/D, to a new or intended-to-be-replaced directory, PostgreSQL stopped)
 
 ```bash
 # Latest state of the newest backup, into an empty directory (restore test or rebuild of a replica)

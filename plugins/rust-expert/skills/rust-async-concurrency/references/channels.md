@@ -63,12 +63,12 @@ let value = rx_reply.await?;
 
 ## Best Practices
 
-### DO
+### Do
 - Prefer bounded `mpsc` for backpressure.
 - Combine `mpsc` (commands) with `oneshot` (replies) for actor tasks.
 - Use `watch` for "latest config wins" instead of polling a lock.
 
-### DON'T
+### Don't
 - Default to `unbounded_channel` — it hides overload.
 - Use `broadcast` when receivers must never miss a value under load (it drops for laggers).
 - Block on `std::sync::mpsc` inside async code — it blocks the worker thread.

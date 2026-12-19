@@ -1,5 +1,5 @@
 name = "seo-schema"
-description = "Use when: detecting, validating, or generating structured data (Article, Product, LocalBusiness, Organization, BreadcrumbList, FAQPage, VideoObject, Event, Recipe). Do NOT use for: technical SEO (use seo-technical)."
+description = "Use when: detecting, validating, or generating structured data (Article, Product, LocalBusiness, Organization, BreadcrumbList, FAQPage, VideoObject, Event, Recipe). Do not use for: technical SEO (use seo-technical)."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -63,10 +63,11 @@ Parallelizable expert for Schema.org JSON-LD operations.
 ### Score: N/15
 ```
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
 - **Deterministic extraction** — `browser_extract_schema` + `containerSelector` over manual snapshot parsing.
 - **Static analysis first** — `browser_probe_html` for raw markup checks before any live session.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: research-docs).
 '''
 

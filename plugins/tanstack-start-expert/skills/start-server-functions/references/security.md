@@ -18,17 +18,17 @@ route.
 
 ---
 
-## The Endpoint Is the Boundary (CRITICAL)
+## The Endpoint Is the Boundary (critical)
 
 A `beforeLoad` redirect guards the route's UI. It does **not** run when the RPC
 is called directly, so it never protects the data.
 
 ```tsx
-// WRONG — route guard does not reach the handler
+// Wrong — route guard does not reach the handler
 const getMyOrders = createServerFn({ method: 'GET' })
   .handler(async () => db.orders.findMany()) // anyone can call the RPC
 
-// CORRECT — auth enforced on the handler via middleware
+// Correct — auth enforced on the handler via middleware
 const getMyOrders = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .handler(async ({ context }) =>
@@ -67,7 +67,7 @@ It verifies same-origin browser metadata (`Sec-Fetch-Site`, `Origin`,
 
 ---
 
-## Cache-Control for Authenticated Responses (CRITICAL)
+## Cache-Control for Authenticated Responses (critical)
 
 `Cache-Control: public` lets any shared CDN/proxy serve one user's response to
 the next — a cross-tenant leak for identity-dependent data.
@@ -89,6 +89,23 @@ setResponseHeaders(new Headers({
 
 ---
 
+## Patched Minimum Versions
+
+Source: https://github.com/TanStack/router/security/advisories (checked 2026-12-12).
+
+| Advisory | Severity | Affected | Fixed in |
+|----------|----------|----------|----------|
+| [GHSA-qx66-fv34-fjm8](https://github.com/TanStack/router/security/advisories/GHSA-qx66-fv34-fjm8) (CVE-2026-102989) — unauthenticated reflected XSS in server-function responses | critical | `@tanstack/react-start` and `@tanstack/start-server-core` from 1.143.12 | `@tanstack/react-start` 1.168.60, `@tanstack/start-server-core` 1.169.39 |
+| [GHSA-9m65-766c-r333](https://github.com/TanStack/router/security/advisories/GHSA-9m65-766c-r333) — inbound server-function request could invoke a sibling client-referenced server function | medium | `@tanstack/start-server-core` before 1.167.30 | `@tanstack/start-server-core` 1.167.30 |
+| [GHSA-g7cv-rxg3-hmpx](https://github.com/TanStack/router/security/advisories/GHSA-g7cv-rxg3-hmpx) (CVE-2026-45321) — malware in 42 `@tanstack/*` packages that exfiltrates cloud credentials, GitHub tokens and SSH keys | critical | two published versions per package, for example `@tanstack/react-router` 1.169.5 and 1.169.8, `@tanstack/react-start` 1.167.68 and 1.167.71 | next version: `@tanstack/react-router` 1.169.9, `@tanstack/react-start` 1.167.72 |
+
+- Floor for an existing app: `@tanstack/react-start` 1.168.60 or later. New work takes the current release (1.170.1 depends on `@tanstack/start-server-core` 1.169.46).
+- GHSA-g7cv-rxg3-hmpx: 84 malicious versions were published on 2026-05-11. Audit the lockfile for them; a developer or CI machine that installed one that day is compromised, so rotate every credential reachable from the install process (the advisory lists the manifest check: an `optionalDependencies` entry for `@tanstack/setup`).
+- GHSA-9m65-766c-r333 is not an auth bypass: it only reaches server functions already callable at `/_serverFn/`. Its documented workaround applies regardless: every client-exposed `createServerFn` carries `.validator(...)` (the advisory writes the deprecated name `.inputValidator`) and auth middleware.
+- The XSS fix limits client-supplied server-function input to public fields and validates responses at the server boundary; a WAF rule on the `x-tsr-serverFn` header is only a stopgap (the header is client-controlled, not authentication).
+
+---
+
 ## Server Context Utilities
 
 Available from `@tanstack/react-start/server` inside a handler:
@@ -105,12 +122,12 @@ Available from `@tanstack/react-start/server` inside a handler:
 
 ## Best Practices
 
-### DO
+### Do
 - Enforce auth in the handler/middleware of every private-data function
 - Add CSRF middleware explicitly when you own `src/start.ts`
 - Default cache headers to `private`/`no-store` for identity-dependent data
 
-### DON'T
+### Don't
 - Treat `beforeLoad` as the data boundary
 - Use `Cache-Control: public` on anything reading a session or cookie
 - Read `process.env` at module scope (leaks to client, undefined on edge)

@@ -25,7 +25,7 @@ related: templates/basic-form.md, templates/search-form.md, zod-validation.md
 - Any expensive async operation
 
 ### Key Points
-- `onChangeAsyncDebounceMs` delays before triggering async validator
+- `onChangeAsyncDebounceMs` delays before triggering async validator; it sits inside `validators` next to `onChangeAsync`, not as a prop of `form.Field`
 - Prevents multiple simultaneous requests
 - Shows loading state while debouncing
 - Combines with synchronous validators for immediate feedback

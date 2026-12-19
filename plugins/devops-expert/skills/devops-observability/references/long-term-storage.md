@@ -36,7 +36,7 @@ Deleting tenants, buckets or object-storage data of a long-term store is irrever
 - https://prometheus.io/docs/prometheus/latest/storage/ (single-node limits, Thanos sidecar-compatible block caveat via config reference)
 - https://grafana.com/docs/mimir/latest/get-started/about-grafana-mimir-architecture/
 - https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/ (navigation: vmagent, Prometheus, Thanos, Mimir pages exist)
-- https://raw.githubusercontent.com/grafana/alloy/v1.21.3/docs/sources/reference/components/prometheus/prometheus.remote_write.md (Mimir URL and tenant header example)
+- https://raw.githubusercontent.com/grafana/alloy/v1.22.1/docs/sources/reference/components/prometheus/prometheus.remote_write.md (Mimir URL and tenant header example)
 - GitHub `/releases/latest` of thanos-io/thanos, grafana/mimir, VictoriaMetrics/VictoriaMetrics
 
 ## Not verified

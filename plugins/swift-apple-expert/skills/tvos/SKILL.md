@@ -15,9 +15,9 @@ Best practices: size UI elements to be readable from 10 feet, give clear visual 
 
 tvOS-specific development for Apple TV living room experiences.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Analyze existing tvOS patterns
 2. **research-expert** - Verify latest tvOS 27.2 docs via Context7/Exa

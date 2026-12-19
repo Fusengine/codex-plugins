@@ -79,7 +79,7 @@ export default defineConfig({
 
 ## Best Practices
 
-- Generate a new nonce for EVERY request (never reuse)
+- Generate a new nonce for every request (never reuse)
 - Use `randomBytes(16).toString('base64')` for cryptographic randomness
 - Combine with `strict-dynamic` for dynamically loaded sub-scripts
 - Use nonces only in SSR mode — static sites use hashes

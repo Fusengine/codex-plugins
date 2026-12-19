@@ -9,7 +9,7 @@ description: E-E-A-T implementation for Google Quality Guidelines
 
 ## The Four Pillars
 
-### 1. Experience (NEW 2022)
+### 1. Experience (new in 2022)
 
 **First-hand, practical knowledge**
 

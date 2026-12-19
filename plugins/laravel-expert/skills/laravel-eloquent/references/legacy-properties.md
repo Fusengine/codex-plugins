@@ -28,7 +28,7 @@ In Laravel 13, **PHP Attributes are the recommended style**. The legacy property
 | Touches | `protected $touches = ['author'];` | `#[Touches(['author'])]` |
 | Casts | `protected $casts = [...];` | no attribute — keep the `casts(): array` method (L13 docs) |
 | Dates | `protected $dates = ['archived_at'];` | `'archived_at' => 'datetime'` in `casts()` |
-| Timestamps OFF | `public $timestamps = false;` | `#[WithoutTimestamps]` |
+| Timestamps off | `public $timestamps = false;` | `#[WithoutTimestamps]` |
 | Date format | `protected $dateFormat = 'U';` | `#[DateFormat('U')]` |
 | Refresh after write (13.33+) | — | `#[Refreshes(['slug'])]` (generated columns) |
 

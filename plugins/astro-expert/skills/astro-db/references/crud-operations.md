@@ -34,15 +34,15 @@ const { eq } = await import('astro:db');
 const published = await db
   .select()
   .from(Post)
-  .where(eq(Post.columns.published, true));
+  .where(eq(Post.published, true));
 
 // With ORDER BY + LIMIT
 const { desc } = await import('astro:db');
 const recent = await db
   .select()
   .from(Post)
-  .where(eq(Post.columns.published, true))
-  .orderBy(desc(Post.columns.createdAt))
+  .where(eq(Post.published, true))
+  .orderBy(desc(Post.createdAt))
   .limit(10);
 ```
 
@@ -75,22 +75,24 @@ const { eq } = await import('astro:db');
 await db
   .update(Post)
   .set({ published: true })
-  .where(eq(Post.columns.id, postId));
+  .where(eq(Post.id, postId));
 
 // Update and return
 const updated = await db
   .update(Post)
   .set({ title: 'New Title' })
-  .where(eq(Post.columns.id, postId))
+  .where(eq(Post.id, postId))
   .returning();
 ```
 
 ## DELETE
 
 ```ts
+import { db, Comment, eq } from 'astro:db';
+
 await db
   .delete(Comment)
-  .where(eq(Comment.columns.id, commentId));
+  .where(eq(Comment.id, commentId));
 ```
 
 ## Operators

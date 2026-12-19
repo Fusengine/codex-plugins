@@ -15,7 +15,7 @@ related: architecture-patterns.md, templates/route.md, templates/server-fn.md
 ## Symptoms of Violation
 
 1. **File approaches `FUSE_SOLID_MAX_LINES`** → split by responsibility.
-2. A route file declares types, runs a DB query, AND renders UI.
+2. A route file declares types, runs a DB query, and renders UI.
 3. More than 15 imports, or more than 5 exports.
 4. `process.env` / DB access sitting directly in a `loader`.
 
@@ -31,12 +31,15 @@ All source-file types (route component, root route, server function, server-only
 src/modules/[feature]/
 ├── components/               # UI (rendering only)
 └── src/
-    ├── interfaces/           # Types ONLY  →  xxx.interface.ts
+    ├── interfaces/           # Types only  →  xxx.interface.ts
     ├── functions/            # createServerFn wrappers  →  xxx.functions.ts
     ├── server/               # server-only helpers  →  xxx.server.ts
     ├── services/             # business logic  →  xxx.service.ts
-    ├── hooks/                # client hooks  →  useXxx.ts
+    ├── queries/              # TanStack Query definitions  →  useXxx.ts
+    ├── hooks/                # other client hooks  →  useXxx.ts
+    ├── stores/               # Zustand stores  →  xxx.store.ts
     ├── validators/           # Zod schemas  →  xxx.validator.ts
+    ├── i18n/                 # visible text  →  <lang>.json (en.json, fr.json...)
     └── constants/            # xxx.constants.ts
 ```
 
@@ -68,19 +71,22 @@ src/routes/dashboard.tsx                                     → loader + orches
 | Server functions (`createServerFn`) | `src/modules/[feature]/src/functions/` |
 | Server-only helpers | `src/modules/[feature]/src/server/` |
 | Business logic | `src/modules/[feature]/src/services/` |
-| Client hooks | `src/modules/[feature]/src/hooks/` |
+| TanStack Query definitions | `src/modules/[feature]/src/queries/` |
+| Other client hooks | `src/modules/[feature]/src/hooks/` |
+| Zustand stores | `src/modules/[feature]/src/stores/` |
 | Validation | `src/modules/[feature]/src/validators/` |
+| Visible text | `src/modules/[feature]/src/i18n/<lang>.json` (shared: `src/modules/cores/i18n/<lang>.json`) |
 | UI Components | `src/modules/[feature]/components/` |
 | Routes | `src/routes/` (orchestrator only) |
 
 ---
 
-## Routes Should ONLY
+## Routes Should only
 
 - Import from `modules/` and call server functions in the `loader`.
 - Compose components and wire `useLoaderData()`.
 
-## Routes Should NEVER
+## Routes Should never
 
 - Declare types (→ `interfaces/`).
 - Run DB / secrets / filesystem in a bare loader (→ `createServerFn`).

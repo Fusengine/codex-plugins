@@ -1,7 +1,7 @@
 ---
 name: destructive-pipeline-actions
 description: Catalogue of CI/CD actions that change or destroy real state (production deploy, forced re-run of a deploy, rollback, deleting environments/releases/tags/artifacts, runner unregistration) in ACTION / EFFECT / PROOF / WAIT-FOR-GO format
-when-to-use: Before writing a pipeline step that touches production, and before running ANY gh/glab/API command that deploys, re-runs, deletes or unregisters
+when-to-use: Before writing a pipeline step that touches production, and before running any gh/glab/API command that deploys, re-runs, deletes or unregisters
 keywords: deploy, production, rerun, rollback, delete environment, delete release, delete tag, delete artifact, unregister runner, gh run, glab, WAIT-FOR-GO
 priority: critical
 related: deploy-strategies-release.md, github-actions-security.md, gitlab-ci.md, troubleshooting.md

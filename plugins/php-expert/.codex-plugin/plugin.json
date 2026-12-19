@@ -1,7 +1,7 @@
 {
   "name": "php-expert",
   "version": "1.0.25",
-  "description": "Expert modern PHP 8.5/8.4 for non-Laravel projects: libraries, Symfony components, Slim, API-first apps, CLI tools, PER Coding Style 3.0, PHPStan, and SOLID principles.",
+  "description": "Expert modern PHP 8.6/8.5/8.4 for non-Laravel projects: libraries, Symfony components, Slim, API-first apps, CLI tools, PER Coding Style 3.1, PHPStan, and SOLID principles.",
   "author": {
     "name": "Fusengine",
     "email": "hello@fusengine.ch",
@@ -12,6 +12,7 @@
   "license": "MIT",
   "keywords": [
     "php",
+    "php-8.6",
     "php-8.5",
     "php-8.4",
     "symfony-components",

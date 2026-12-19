@@ -1,7 +1,7 @@
 ---
 name: safe-change-protocol
 description: How to work on a live Proxmox VE node or cluster - read-only discovery over SSH, dry run, one go, backup/snapshot, change, verify, rollback; catalogue of destructive commands with their exact effect
-when-to-use: Before ANY write on a real PVE host (config, guest, storage, network, cluster), and whenever a destructive or cluster-breaking command is on the table
+when-to-use: Before any write on a real PVE host (config, guest, storage, network, cluster), and whenever a destructive or cluster-breaking command is on the table
 keywords: discovery, pveversion, pvecm status, pvesm status, qm list, pct list, snapshot, vzdump, rollback, destroy, delnode, expected, corosync.conf, quorum, go
 priority: critical
 related: cluster-quorum.md, guests-qm-pct.md, storage-model.md, backup-pbs.md

@@ -54,7 +54,7 @@ certbot renew --deploy-hook "systemctl reload nginx"                       # hoo
 CLOUDFLARE_EMAIL=... CLOUDFLARE_API_KEY=... lego run --dns cloudflare -d 'example.org' -d '*.example.org'
 ```
 
-Command shape from the lego v5.6.0 docs (`lego run --dns <provider> -d <domain>`); `--email` appears in other provider examples. Renewal subcommand and flags: read https://go-acme.github.io/lego/ for your version before scripting (the fetch tool returned only a redirect today). acme.sh is a pure-shell client (3.1.6; release tags signed from 3.1.6 on); its issue/deploy commands were not read today.
+Command shape from the lego v5.6.0 docs (`lego run --dns <provider> -d <domain>`; the current release is v5.10.2, its CLI docs were not re-read); `--email` appears in other provider examples. Renewal subcommand and flags: read https://go-acme.github.io/lego/ for your version before scripting (the fetch tool returned only a redirect today). acme.sh is a pure-shell client (3.1.8; release tags signed from 3.1.6 on; 3.1.7 and 3.1.8 are security hardening releases); its issue/deploy commands were not read today.
 
 ## 5. Safe defaults
 
@@ -80,17 +80,17 @@ curl -vI https://app.example.com 2>&1 | grep -E 'SSL|subject|expire|issuer|HTTP/
 | Command | Effect |
 |---------|--------|
 | `certbot revoke --cert-name X` (or `--cert-path`) | Revokes at the CA; add the same `--staging`/`--server` flag used at issuance; use only on key compromise; clients holding it get errors |
-| `certbot delete --cert-name X` | Irreversible; deletes lineage files; does NOT revoke; services referencing `live/X` break on next reload |
+| `certbot delete --cert-name X` | Irreversible; deletes lineage files; does not revoke; services referencing `live/X` break on next reload |
 | Deleting `acme.json` / account key | Loses issued certs and the ACME account; re-issue counts against rate limits |
 
 Propose with ACTION / EFFECT / PROOF; issue and deploy the replacement before revoking.
 
 ## Sources (read 2026-11-10)
 
-- https://eff-certbot.readthedocs.io/en/stable/using.html (plugin table, hooks, revoke, delete) via Context7 `/websites/eff-certbot_readthedocs_io_en_stable`; certbot 5.9.0 (https://github.com/certbot/certbot/releases.atom, 2026-10-29)
+- https://eff-certbot.readthedocs.io/en/stable/using.html (plugin table, hooks, revoke, delete) via Context7 `/websites/eff-certbot_readthedocs_io_en_stable`; certbot 5.11.0 (https://github.com/certbot/certbot/releases, 2026-12-09; since 5.11.0 the default ECDSA curve is secp384r1)
 - https://letsencrypt.org/docs/challenge-types/ (updated 2026-02-12; "if unsure go with the client default or HTTP-01")
 - Traefik ACME reference in Context7 `/traefik/traefik` v3.7.15 (caServer, keyType, dnsChallenge options)
-- lego v5.6.0 (2026-10-28, https://github.com/go-acme/lego/releases.atom) via Context7 `/go-acme/lego`; acme.sh 3.1.6 (2026-09-20)
+- lego v5.10.2 (2026-12-12, https://github.com/go-acme/lego/releases; the command shape was read at v5.6.0) via Context7 `/go-acme/lego`; acme.sh 3.1.8 (2026-12-10)
 
 ## Not verified
 

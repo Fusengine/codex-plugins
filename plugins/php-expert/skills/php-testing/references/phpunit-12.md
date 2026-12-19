@@ -11,11 +11,12 @@ related: annotations-to-attributes.md, templates/phpunit-xml.md, templates/test-
 
 ## Overview
 
-PHPUnit 13 (released 2026-02-06, current line 13.3) requires **PHP 8.4+**. It builds on
-PHPUnit 12 (released 2025-02-07), which completed the move from docblock annotations
-to PHP 8 attributes. PHPUnit 12 keeps receiving bug fixes until 2027-02-05 for PHP 8.3 projects.
+PHPUnit 13 (released 2026-02-06, current line 13.5 — 13.5.2 on 2026-12-08) requires **PHP 8.4+**
+and is tested on PHP 8.4 to 8.7 in its CI matrix. It builds on PHPUnit 12 (released 2025-02-07),
+which completed the move from docblock annotations to PHP 8 attributes. PHPUnit 12 (12.5, PHP 8.3+)
+keeps bugfix support until 2027-02-05, the planned PHPUnit 14 release date.
 
-Source: https://phpunit.de/announcements/phpunit-13.html + https://github.com/sebastianbergmann/phpunit/blob/13.0.0/ChangeLog-13.0.md
+Sources: https://phpunit.de/supported-versions.html + https://phpunit.de/announcements/phpunit-13.html + https://github.com/sebastianbergmann/phpunit/blob/13.5/ChangeLog-13.5.md
 
 ## Breaking changes to know
 
@@ -29,6 +30,7 @@ Source: https://phpunit.de/announcements/phpunit-13.html + https://github.com/se
 | 13 | `#[CoversNothing]` on a test **method** and `#[RunClassInSeparateProcess]` removed | Put `#[CoversNothing]` on the class |
 | 13 | Version strings without an operator removed | `#[RequiresPhp('8.4')]` → `#[RequiresPhp('>= 8.4')]` (or Composer syntax `'^8.4'`) |
 | 13 | `any()` matcher hard-deprecated | Use `createStub()`, or a real count: `once()`, `exactly(n)`, `atLeast(1)`, `never()` |
+| 13.5.2 | `expectNotToPerformAssertions()` soft-deprecated | Put `#[DoesNotPerformAssertions]` on the test |
 
 Rule: if your suite still emits deprecation warnings on PHPUnit 12.5, fix those
 before upgrading to 13 (same rule as 11.5 → 12).
@@ -60,7 +62,7 @@ final class CalculatorTest extends TestCase
         $this->assertSame($expected, $a + $b);
     }
 
-    // Data providers MUST be public AND static
+    // Data providers must be public and static
     public static function additionProvider(): array
     {
         return [[0, 0, 0], [1, 1, 2]];
@@ -83,7 +85,7 @@ Tests can also be plain `public function test*()` methods without `#[Test]`.
 
 ```php
 $this->expectException(InvalidArgumentException::class);
-// call the code that should throw AFTER expectException()
+// call the code that should throw after expectException()
 ```
 
 `expectExceptionMessage()` does a **contains** match, not exact. It is soft-deprecated

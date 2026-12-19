@@ -30,7 +30,7 @@ skills: [associated skills]
 [Use cases]
 
 # Forbidden
-[What it must NEVER do]
+[What it must never do]
 ```
 
 ## Codex Agent Template
@@ -54,7 +54,7 @@ skills: [associated-skills]
 1. **[Principle 1]**: [Short explanation]
 2. **[Principle 2]**: [Short explanation]
 
-## Workflow (MANDATORY)
+## Workflow (mandatory)
 
 ### Phase 1: [Name]
 ```

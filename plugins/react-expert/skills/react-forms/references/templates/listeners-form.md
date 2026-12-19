@@ -1,15 +1,24 @@
 ---
 name: TanStack Form Listeners Patterns
-description: Complete guide to form-level and field-level listeners with debouncing, analytics, and conditional submit patterns
+description: Form-level and field-level listeners with debouncing, auto-save, analytics and conditional submit, on @tanstack/react-form 1.x
 ---
 
 # TanStack Form Listeners Patterns
 
+Listeners run side effects when a form event happens. They never change validation and never block anything. Official guide: `guides/listeners` on tanstack.com/form.
+
+| Level | Where | Events | Handler argument |
+|-------|-------|--------|------------------|
+| Form | `useForm({ listeners })` | `onMount`, `onSubmit` | `{ formApi }` (`onSubmit` also gets `meta`) |
+| Form | `useForm({ listeners })` | `onChange`, `onBlur` (fired for every field) | `{ formApi, fieldApi }` |
+| Field | `<form.Field listeners>` | `onChange`, `onBlur`, `onMount`, `onUnmount`, `onSubmit` | `{ value, fieldApi }` |
+
+Debounce with `onChangeDebounceMs` / `onBlurDebounceMs` next to the handler. Read state with `formApi.state` (never `getState()`). Use `validators` (not listeners) when the result must show as a field error.
+
 ## 1. Form-Level Listeners (onMount, onChange, onSubmit)
 
-```typescript
+```tsx
 import { useForm } from '@tanstack/react-form';
-import type { FormApi } from '@tanstack/react-form';
 
 interface FormData {
   email: string;
@@ -17,82 +26,40 @@ interface FormData {
   acceptTerms: boolean;
 }
 
+const defaultValues: FormData = { email: '', name: '', acceptTerms: false };
+
 /**
- * Form-level listeners pattern demonstrating onMount, onChange, and onSubmit hooks
- *
- * @example
- * ```tsx
- * function MyForm() {
- *   return <FormLevelListenersExample />
- * }
- * ```
+ * Form-level listeners: log the mount, suggest an email from the name,
+ * and report the submit.
  */
 export function FormLevelListenersExample() {
-  const form = useForm<FormData>({
-    defaultValues: {
-      email: '',
-      name: '',
-      acceptTerms: false,
-    },
-    onMount: (formApi: FormApi<FormData>) => {
-      /**
-       * Called when form mounts - initialize side effects
-       * Use for: loading initial data, analytics tracking, feature flags
-       */
-      console.log('Form mounted', formApi.getState());
+  const form = useForm({
+    defaultValues,
+    listeners: {
+      onMount: ({ formApi }) => {
+        console.log('Form mounted', formApi.state.values);
+      },
+      onChange: ({ formApi, fieldApi }) => {
+        // fieldApi is the field that triggered the event
+        console.log('Changed:', fieldApi.name, fieldApi.state.value);
 
-      // Track form initialization
-      analyticsService.track('form_initialized', {
-        formName: 'user_registration',
-        timestamp: new Date().toISOString(),
-      });
-
-      return () => {
-        /**
-         * Cleanup function called on unmount
-         */
-        console.log('Form unmounted');
-      };
-    },
-    onChange: (formApi: FormApi<FormData>) => {
-      /**
-       * Called on any form state change (values, touched, validity)
-       * Use for: real-time validation, dependent field updates
-       */
-      const state = formApi.getState();
-      console.log('Form changed:', state.values);
-
-      // Update dependent fields
-      if (state.values.name && !state.values.email) {
-        formApi.setFieldValue('email', `${state.values.name.toLowerCase()}@example.com`);
-      }
+        const { name, email } = formApi.state.values;
+        if (fieldApi.name === 'name' && name && !email) {
+          formApi.setFieldValue('email', `${name.toLowerCase()}@example.com`);
+        }
+      },
+      onChangeDebounceMs: 300,
+      onSubmit: ({ formApi }) => {
+        console.log('Submitting', formApi.state.values);
+      },
     },
     onSubmit: async ({ value }) => {
-      /**
-       * Called when form is submitted with valid data
-       */
-      try {
-        const response = await fetch('/api/users', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(value),
-        });
-
-        const result = await response.json();
-        console.log('Form submitted successfully:', result);
-
-        analyticsService.track('form_submitted', {
-          formName: 'user_registration',
-          success: true,
-        });
-      } catch (error) {
-        console.error('Form submission failed:', error);
-        analyticsService.track('form_submitted', {
-          formName: 'user_registration',
-          success: false,
-          error: String(error),
-        });
-      }
+      const response = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(value),
+      });
+      if (!response.ok) throw new Error('Request failed');
     },
   });
 
@@ -103,27 +70,29 @@ export function FormLevelListenersExample() {
         form.handleSubmit();
       }}
     >
-      <form.Field
-        name="name"
-        children={(field) => (
+      <form.Field name="name">
+        {(field) => (
           <input
+            name={field.name}
             value={field.state.value}
+            onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
             placeholder="Name"
           />
         )}
-      />
+      </form.Field>
 
-      <form.Field
-        name="email"
-        children={(field) => (
+      <form.Field name="email">
+        {(field) => (
           <input
+            name={field.name}
             value={field.state.value}
+            onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
             placeholder="Email"
           />
         )}
-      />
+      </form.Field>
 
       <button type="submit">Submit</button>
     </form>
@@ -135,9 +104,9 @@ export function FormLevelListenersExample() {
 
 ## 2. Field-Level Listeners
 
-```typescript
+```tsx
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import type { FieldApi } from '@tanstack/react-form';
 
 interface UserFormData {
   username: string;
@@ -145,18 +114,23 @@ interface UserFormData {
   confirmPassword: string;
 }
 
+const defaultValues: UserFormData = { username: '', password: '', confirmPassword: '' };
+
+/** Asks the API whether a username is free. */
+async function checkUsernameAvailability(username: string): Promise<boolean> {
+  const response = await fetch(`/api/check-username?username=${encodeURIComponent(username)}`);
+  const data: { available: boolean } = await response.json();
+  return data.available;
+}
+
 /**
- * Field-level listeners pattern with onMount, onChange, onBlur, and onTouched hooks
- * Demonstrates independent field state tracking and validation
+ * Field listeners: onMount / onUnmount for setup and cleanup, a debounced
+ * onChange for an availability hint, and onChangeListenTo to keep the
+ * confirmation field in sync with the password.
  */
 export function FieldLevelListenersExample() {
-  const form = useForm<UserFormData>({
-    defaultValues: {
-      username: '',
-      password: '',
-      confirmPassword: '',
-    },
-  });
+  const [availability, setAvailability] = useState<'unknown' | 'free' | 'taken'>('unknown');
+  const form = useForm({ defaultValues });
 
   return (
     <form
@@ -165,232 +139,153 @@ export function FieldLevelListenersExample() {
         form.handleSubmit();
       }}
     >
-      {/* Username Field with onMount and onChange listeners */}
       <form.Field
         name="username"
-        onMount={(fieldApi: FieldApi<UserFormData, 'username'>) => {
-          /**
-           * Called when field mounts
-           * Use for: loading field-specific configuration, debounce setup
-           */
-          console.log('Username field mounted');
-
-          return () => {
-            console.log('Username field unmounted');
-          };
+        listeners={{
+          onMount: () => console.log('Username field mounted'),
+          onUnmount: () => console.log('Username field unmounted'),
+          onChangeDebounceMs: 500,
+          onChange: async ({ value }) => {
+            if (value.length < 3) {
+              setAvailability('unknown');
+              return;
+            }
+            const free = await checkUsernameAvailability(value);
+            setAvailability(free ? 'free' : 'taken');
+          },
         }}
-        onChange={(value: string) => {
-          /**
-           * Called when field value changes
-           * Use for: real-time validation, dependent field updates
-           */
-          console.log('Username changed to:', value);
-
-          // Check username availability in real-time
-          if (value.length >= 3) {
-            checkUsernameAvailability(value).then((isAvailable) => {
-              console.log(`Username "${value}" is ${isAvailable ? 'available' : 'taken'}`);
-            });
-          }
-        }}
-        children={(field) => (
+      >
+        {(field) => (
           <div>
             <input
+              name={field.name}
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
               placeholder="Username"
-              className={field.state.meta.isTouched ? 'touched' : ''}
             />
-            {field.state.meta.errors && (
-              <span className="error">{field.state.meta.errors[0]}</span>
-            )}
+            <span>{availability === 'unknown' ? '' : availability}</span>
           </div>
         )}
-      />
+      </form.Field>
 
-      {/* Password Field with validation listener */}
-      <form.Field
-        name="password"
-        onChange={(value: string) => {
-          /**
-           * Trigger confirmation password re-validation when password changes
-           */
-          const confirmPasswordField = form.getFieldInfo('confirmPassword');
-          if (confirmPasswordField) {
-            confirmPasswordField.validate();
-          }
-        }}
-        children={(field) => (
+      <form.Field name="password">
+        {(field) => (
           <input
             type="password"
+            name={field.name}
             value={field.state.value}
-            onChange={(e) => field.handleChange(e.target.value)}
             onBlur={field.handleBlur}
+            onChange={(e) => field.handleChange(e.target.value)}
             placeholder="Password"
           />
         )}
-      />
+      </form.Field>
 
-      {/* Confirm Password Field with cross-field validation */}
+      {/* Re-validated whenever the password changes: no listener needed */}
       <form.Field
         name="confirmPassword"
         validators={{
-          onChange: ({ value }) => {
-            const password = form.getFieldValue('password');
-            return value !== password ? 'Passwords must match' : undefined;
-          },
+          onChangeListenTo: ['password'],
+          onChange: ({ value, fieldApi }) =>
+            value !== fieldApi.form.getFieldValue('password')
+              ? 'Passwords must match'
+              : undefined,
         }}
-        children={(field) => (
+      >
+        {(field) => (
           <div>
             <input
               type="password"
+              name={field.name}
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              placeholder="Confirm Password"
+              onChange={(e) => field.handleChange(e.target.value)}
+              placeholder="Confirm password"
             />
-            {field.state.meta.errors && (
-              <span className="error">{field.state.meta.errors[0]}</span>
-            )}
+            {field.state.meta.errors.map((error) => (
+              <span key={error} className="error">{error}</span>
+            ))}
           </div>
         )}
-      />
+      </form.Field>
 
       <button type="submit">Register</button>
     </form>
   );
 }
-
-/**
- * Simulates API call to check username availability
- */
-async function checkUsernameAvailability(username: string): Promise<boolean> {
-  const response = await fetch(`/api/check-username?username=${username}`);
-  const data = await response.json();
-  return data.available;
-}
 ```
 
 ---
 
-## 3. Debounced onChange with Auto-Save
+## 3. Debounced Auto-Save
 
-```typescript
+```tsx
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { useCallback, useRef } from 'react';
 
 interface DraftData {
   title: string;
   content: string;
 }
 
+const defaultValues: DraftData = { title: '', content: '' };
+
 /**
- * Debounced onChange listener pattern for auto-save functionality
- * Prevents excessive API calls during rapid user input
+ * Auto-save with a form-level debounced listener: one save per pause in
+ * typing, whichever field changed, with no timer to manage.
  */
 export function DebouncedAutoSaveForm() {
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSaveRef = useRef<DraftData | null>(null);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
-  const form = useForm<DraftData>({
-    defaultValues: {
-      title: '',
-      content: '',
-    },
-  });
-
-  /**
-   * Debounced auto-save handler
-   * @param data - Form data to save
-   * @param delayMs - Debounce delay in milliseconds
-   */
-  const debouncedAutoSave = useCallback(
-    (data: DraftData, delayMs = 2000) => {
-      // Clear existing timer
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-
-      // Set new timer
-      debounceTimerRef.current = setTimeout(async () => {
-        // Only save if data has changed
-        if (JSON.stringify(data) === JSON.stringify(lastSaveRef.current)) {
-          console.log('No changes, skipping save');
-          return;
-        }
-
+  const form = useForm({
+    defaultValues,
+    listeners: {
+      onChangeDebounceMs: 1500,
+      onChange: async ({ formApi }) => {
+        if (!formApi.state.isDirty) return;
+        setStatus('saving');
         try {
-          console.log('Auto-saving...', data);
           const response = await fetch('/api/drafts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
+            body: JSON.stringify(formApi.state.values),
           });
-
-          const saved = await response.json();
-          lastSaveRef.current = saved;
-
-          analyticsService.track('draft_auto_saved', {
-            timestamp: new Date().toISOString(),
-            contentLength: data.content.length,
-          });
-        } catch (error) {
-          console.error('Auto-save failed:', error);
-          analyticsService.track('draft_auto_save_failed', {
-            error: String(error),
-          });
+          setStatus(response.ok ? 'saved' : 'error');
+        } catch {
+          setStatus('error');
         }
-      }, delayMs);
+      },
     },
-    []
-  );
+  });
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        form.handleSubmit();
-      }}
-    >
-      <form.Field
-        name="title"
-        onChange={(value: string) => {
-          /**
-           * Trigger debounced save on title change
-           */
-          const currentData = form.getState().values;
-          debouncedAutoSave(currentData);
-        }}
-        children={(field) => (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <form.Field name="title">
+        {(field) => (
           <input
+            name={field.name}
             value={field.state.value}
+            onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
-            placeholder="Draft Title"
+            placeholder="Title"
           />
         )}
-      />
+      </form.Field>
 
-      <form.Field
-        name="content"
-        onChange={(value: string) => {
-          /**
-           * Trigger debounced save on content change
-           */
-          const currentData = form.getState().values;
-          debouncedAutoSave(currentData);
-        }}
-        children={(field) => (
+      <form.Field name="content">
+        {(field) => (
           <textarea
+            name={field.name}
             value={field.state.value}
+            onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
-            placeholder="Draft Content"
-            rows={10}
+            placeholder="Content"
           />
         )}
-      />
+      </form.Field>
 
-      <button type="submit">Publish</button>
+      <p role="status">{status === 'idle' ? '' : status}</p>
     </form>
   );
 }
@@ -398,129 +293,47 @@ export function DebouncedAutoSaveForm() {
 
 ---
 
-## 4. Analytics/Logging Pattern
+## 4. Analytics / Logging
 
-```typescript
+```tsx
 import { useForm } from '@tanstack/react-form';
-import type { FormApi } from '@tanstack/react-form';
-
-interface AnalyticsEvent {
-  eventType: string;
-  timestamp: string;
-  formName: string;
-  data?: Record<string, unknown>;
-}
 
 interface AnalyticsData {
   firstName: string;
-  lastName: string;
   email: string;
   industry: string;
 }
 
-/**
- * Analytics service for form tracking
- */
-class FormAnalyticsService {
-  private events: AnalyticsEvent[] = [];
+const defaultValues: AnalyticsData = { firstName: '', email: '', industry: '' };
 
-  /**
-   * Track form events for analytics
-   */
-  track(event: AnalyticsEvent) {
-    this.events.push(event);
-    console.log('Analytics event:', event);
-
-    // In production: send to analytics service (Mixpanel, Google Analytics, etc.)
-    this.sendToAnalyticsBackend(event);
-  }
-
-  /**
-   * Get all tracked events for debugging
-   */
-  getEvents(): AnalyticsEvent[] {
-    return this.events;
-  }
-
-  /**
-   * Clear tracked events
-   */
-  clearEvents() {
-    this.events = [];
-  }
-
-  private async sendToAnalyticsBackend(event: AnalyticsEvent) {
-    try {
-      await fetch('/api/analytics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(event),
-      });
-    } catch (error) {
-      console.error('Failed to send analytics event:', error);
-    }
-  }
+/** Sends one analytics event; replace with your analytics client. */
+function track(event: string, data: Record<string, unknown>): void {
+  void fetch('/api/analytics', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event, data, at: new Date().toISOString() }),
+  });
 }
 
-const analyticsService = new FormAnalyticsService();
-
 /**
- * Form with comprehensive analytics and logging
- * Tracks user interactions, validation errors, and submission attempts
+ * Tracks meaningful events only: mount, field blur (not every keystroke),
+ * and submit.
  */
-export function AnalyticsTrackingForm() {
-  const form = useForm<AnalyticsData>({
-    defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      industry: '',
+export function AnalyticsForm() {
+  const form = useForm({
+    defaultValues,
+    listeners: {
+      onMount: () => track('form_viewed', { form: 'lead' }),
+      onBlur: ({ fieldApi }) =>
+        track('field_completed', {
+          field: fieldApi.name,
+          valid: fieldApi.state.meta.isValid,
+        }),
+      onSubmit: ({ formApi }) =>
+        track('form_submitted', { dirty: formApi.state.isDirty }),
     },
-    onMount: (formApi: FormApi<AnalyticsData>) => {
-      /**
-       * Log form initialization
-       */
-      analyticsService.track({
-        eventType: 'form_initialized',
-        timestamp: new Date().toISOString(),
-        formName: 'contact_form',
-        data: {
-          formState: formApi.getState(),
-        },
-      });
-
-      return () => {
-        /**
-         * Log form unmount with final state
-       */
-        analyticsService.track({
-          eventType: 'form_unmounted',
-          timestamp: new Date().toISOString(),
-          formName: 'contact_form',
-          data: {
-            finalState: formApi.getState(),
-          },
-        });
-      };
-    },
-    onChange: (formApi: FormApi<AnalyticsData>) => {
-      /**
-       * Log form state changes
-       */
-      const state = formApi.getState();
-      analyticsService.track({
-        eventType: 'form_changed',
-        timestamp: new Date().toISOString(),
-        formName: 'contact_form',
-        data: {
-          changedFields: Object.keys(state.values).filter(
-            (key) => state.values[key as keyof AnalyticsData]
-          ),
-          isValid: !Object.keys(state.fieldMeta).some(
-            (key) => state.fieldMeta[key as keyof AnalyticsData]?.errors?.length
-          ),
-        },
-      });
+    onSubmit: async ({ value }) => {
+      console.log('Lead created', value);
     },
   });
 
@@ -533,82 +346,40 @@ export function AnalyticsTrackingForm() {
     >
       <form.Field
         name="firstName"
-        onChange={(value: string) => {
-          /**
-           * Log individual field changes
-           */
-          analyticsService.track({
-            eventType: 'field_changed',
-            timestamp: new Date().toISOString(),
-            formName: 'contact_form',
-            data: {
-              fieldName: 'firstName',
-              value: value,
-              length: value.length,
-            },
-          });
+        validators={{
+          onChange: ({ value }) => (value ? undefined : 'First name is required'),
         }}
-        children={(field) => (
-          <input
-            value={field.state.value}
-            onChange={(e) => field.handleChange(e.target.value)}
-            onBlur={() => {
-              field.handleBlur();
-              analyticsService.track({
-                eventType: 'field_blurred',
-                timestamp: new Date().toISOString(),
-                formName: 'contact_form',
-                data: {
-                  fieldName: 'firstName',
-                  hasTouched: field.state.meta.isTouched,
-                  hasErrors: Boolean(field.state.meta.errors?.length),
-                },
-              });
-            }}
-            placeholder="First Name"
-          />
+      >
+        {(field) => (
+          <div>
+            <input
+              name={field.name}
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              placeholder="First name"
+            />
+            {field.state.meta.errors.map((error) => (
+              <span key={error}>{error}</span>
+            ))}
+          </div>
         )}
-      />
+      </form.Field>
 
-      <form.Field
-        name="email"
-        children={(field) => (
+      <form.Field name="email">
+        {(field) => (
           <input
+            name={field.name}
             type="email"
             value={field.state.value}
+            onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
             placeholder="Email"
           />
         )}
-      />
+      </form.Field>
 
-      <form.Field
-        name="industry"
-        children={(field) => (
-          <select
-            value={field.state.value}
-            onChange={(e) => {
-              field.handleChange(e.target.value);
-              analyticsService.track({
-                eventType: 'dropdown_selected',
-                timestamp: new Date().toISOString(),
-                formName: 'contact_form',
-                data: {
-                  fieldName: 'industry',
-                  selectedValue: e.target.value,
-                },
-              });
-            }}
-          >
-            <option value="">Select Industry</option>
-            <option value="tech">Technology</option>
-            <option value="finance">Finance</option>
-            <option value="healthcare">Healthcare</option>
-          </select>
-        )}
-      />
-
-      <button type="submit">Submit</button>
+      <button type="submit">Send</button>
     </form>
   );
 }
@@ -618,249 +389,128 @@ export function AnalyticsTrackingForm() {
 
 ## 5. Conditional Submit on Valid State
 
-```typescript
+```tsx
 import { useForm } from '@tanstack/react-form';
-import { useState } from 'react';
-import type { FormApi } from '@tanstack/react-form';
+import { z } from 'zod';
 
-interface SignupData {
-  email: string;
-  password: string;
-  acceptTerms: boolean;
-}
+const signupSchema = z.object({
+  email: z.email('Invalid email'),
+  password: z.string().min(8, 'At least 8 characters'),
+  acceptTerms: z.boolean().refine((value) => value, 'You must accept the terms'),
+});
+
+type SignupData = z.infer<typeof signupSchema>;
+
+const defaultValues: SignupData = { email: '', password: '', acceptTerms: false };
 
 /**
- * Form with conditional submit based on validation state
- * Enables/disables submit button and displays validation feedback
+ * The submit button follows `canSubmit` and `isSubmitting` through
+ * form.Subscribe: no manual validity check, no extra state.
  */
 export function ConditionalSubmitForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const form = useForm<SignupData>({
-    defaultValues: {
-      email: '',
-      password: '',
-      acceptTerms: false,
-    },
-    onChange: (formApi: FormApi<SignupData>) => {
-      /**
-       * Monitor form validity in real-time
-       * Use for: enabling/disabling submit button, showing/hiding validation hints
-       */
-      const state = formApi.getState();
-      const hasErrors = Object.keys(state.fieldMeta).some(
-        (fieldName) => state.fieldMeta[fieldName as keyof SignupData]?.errors?.length
-      );
-
-      console.log('Form is valid:', !hasErrors);
-    },
-  });
-
-  /**
-   * Check if all fields are valid for conditional submit
-   */
-  const isFormValid = (): boolean => {
-    const state = form.getState();
-    const fieldErrors = Object.values(state.fieldMeta).filter(
-      (meta) => meta?.errors?.length
-    );
-    return fieldErrors.length === 0 && state.values.acceptTerms;
-  };
-
-  /**
-   * Handle form submission with conditional logic
-   */
-  const handleSubmit = async () => {
-    if (!isFormValid()) {
-      setSubmitError('Please fill all fields and accept terms');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitError(null);
-
-    try {
+  const form = useForm({
+    defaultValues,
+    validators: { onChange: signupSchema },
+    onSubmit: async ({ value }) => {
       const response = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form.getState().values),
+        body: JSON.stringify(value),
       });
-
-      if (!response.ok) {
-        throw new Error('Signup failed');
-      }
-
-      const result = await response.json();
-      console.log('Signup successful:', result);
-
-      // Reset form on success
+      if (!response.ok) throw new Error('Signup failed');
       form.reset();
-      analyticsService.track('signup_completed', {
-        success: true,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      setSubmitError(message);
-      analyticsService.track('signup_failed', {
-        error: message,
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    },
+  });
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        handleSubmit();
+        form.handleSubmit();
       }}
     >
-      {/* Email Field with validation */}
-      <form.Field
-        name="email"
-        validators={{
-          onChange: ({ value }) => {
-            if (!value) return 'Email is required';
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-              return 'Invalid email format';
-            }
-            return undefined;
-          },
-        }}
-        children={(field) => (
-          <div className="field-group">
+      <form.Field name="email">
+        {(field) => (
+          <div>
             <input
+              name={field.name}
               type="email"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
               placeholder="Email"
-              disabled={isSubmitting}
-              className={field.state.meta.errors ? 'error' : ''}
             />
-            {field.state.meta.errors && (
-              <span className="error-message">{field.state.meta.errors[0]}</span>
-            )}
+            {field.state.meta.isTouched &&
+              field.state.meta.errors.map((error) => (
+                <span key={error?.message}>{error?.message}</span>
+              ))}
           </div>
         )}
-      />
+      </form.Field>
 
-      {/* Password Field with validation */}
-      <form.Field
-        name="password"
-        validators={{
-          onChange: ({ value }) => {
-            if (!value) return 'Password is required';
-            if (value.length < 8) return 'Password must be at least 8 characters';
-            if (!/[A-Z]/.test(value)) return 'Password must contain uppercase letter';
-            if (!/[0-9]/.test(value)) return 'Password must contain number';
-            return undefined;
-          },
-        }}
-        children={(field) => (
-          <div className="field-group">
+      <form.Field name="password">
+        {(field) => (
+          <div>
             <input
+              name={field.name}
               type="password"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
               placeholder="Password"
-              disabled={isSubmitting}
-              className={field.state.meta.errors ? 'error' : ''}
             />
-            {field.state.meta.errors && (
-              <span className="error-message">{field.state.meta.errors[0]}</span>
-            )}
-            <span className="help-text">
-              At least 8 characters, 1 uppercase, 1 number
-            </span>
+            {field.state.meta.isTouched &&
+              field.state.meta.errors.map((error) => (
+                <span key={error?.message}>{error?.message}</span>
+              ))}
           </div>
         )}
-      />
+      </form.Field>
 
-      {/* Terms Acceptance */}
-      <form.Field
-        name="acceptTerms"
-        validators={{
-          onChange: ({ value }) => {
-            return !value ? 'You must accept terms to continue' : undefined;
-          },
-        }}
-        children={(field) => (
-          <div className="field-group checkbox">
-            <label>
-              <input
-                type="checkbox"
-                checked={field.state.value}
-                onChange={(e) => field.handleChange(e.target.checked)}
-                disabled={isSubmitting}
-              />
-              I accept the terms and conditions
-            </label>
-            {field.state.meta.errors && (
-              <span className="error-message">{field.state.meta.errors[0]}</span>
-            )}
-          </div>
+      <form.Field name="acceptTerms">
+        {(field) => (
+          <label>
+            <input
+              type="checkbox"
+              name={field.name}
+              checked={field.state.value}
+              onChange={(e) => field.handleChange(e.target.checked)}
+            />
+            I accept the terms
+          </label>
         )}
-      />
+      </form.Field>
 
-      {/* Error Message Display */}
-      {submitError && (
-        <div className="alert alert-error">{submitError}</div>
-      )}
-
-      {/* Conditional Submit Button */}
-      <button
-        type="submit"
-        disabled={!isFormValid() || isSubmitting}
-        className={isFormValid() ? 'btn-primary' : 'btn-disabled'}
-      >
-        {isSubmitting ? 'Signing up...' : 'Sign Up'}
-      </button>
-
-      {/* Validation Status Indicator */}
-      <div className="validation-status">
-        {isFormValid() ? (
-          <p className="success">All fields are valid and ready to submit</p>
-        ) : (
-          <p className="pending">Complete the form to enable submit</p>
+      <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
+        {([canSubmit, isSubmitting]) => (
+          <button type="submit" disabled={!canSubmit || isSubmitting}>
+            {isSubmitting ? 'Signing up...' : 'Sign up'}
+          </button>
         )}
-      </div>
+      </form.Subscribe>
     </form>
   );
 }
-
-/**
- * Mock analytics service for demonstration
- */
-const analyticsService = {
-  track: (event: string, data: Record<string, unknown>) => {
-    console.log(`Analytics: ${event}`, data);
-  },
-};
 ```
 
 ---
 
 ## Key Patterns Summary
 
-| Pattern | Use Case | Key Method |
-|---------|----------|-----------|
-| **Form-level listeners** | Global form tracking, initialization | `onMount`, `onChange`, `onSubmit` |
-| **Field-level listeners** | Individual field validation, side effects | Field's `onChange`, field validators |
-| **Debounced auto-save** | Real-time persistence without API spam | `setTimeout` + timer reference |
-| **Analytics/Logging** | User behavior tracking, debugging | Custom analytics service |
-| **Conditional submit** | Disable/enable submit based on validity | `form.getState()` validation check |
+| Pattern | Use Case | Key API |
+|---------|----------|---------|
+| **Form-level listeners** | Tracking, cross-field updates | `useForm({ listeners: { onMount, onChange, onBlur, onSubmit } })` |
+| **Field-level listeners** | Side effect of one field (reset another, fetch a hint) | `<form.Field listeners={{ onChange }}>` |
+| **Debounced auto-save** | Persistence without API spam | `onChangeDebounceMs` |
+| **Analytics / logging** | Behaviour tracking | `onBlur`, `onSubmit` listeners |
+| **Conditional submit** | Disable the button while invalid | `form.Subscribe` on `canSubmit` |
 
 ## Best Practices
 
-1. **Always clean up**: Return cleanup functions from `onMount`
-2. **Check before saving**: Compare data before auto-save to prevent redundant requests
-3. **Debounce user input**: 500-2000ms depending on use case
-4. **Validate on blur**: Provide immediate feedback without being intrusive
-5. **Track meaningful events**: Focus on user actions, not every keystroke
-6. **Handle errors gracefully**: Always catch and log API failures
-7. **Disable submit during processing**: Prevent double submissions
-8. **Show validation hints**: Help users understand what's required
+1. **Listeners are for side effects**: a result that must show as an error belongs in `validators`.
+2. **Debounce** network calls with `onChangeDebounceMs` (300-2000 ms).
+3. **Read the form with `formApi.state`**, never `getState()` (it does not exist).
+4. **Do not write the field you listen to** from its own `onChange` listener: it re-triggers the listener.
+5. **Clean up in `onUnmount`**: the return value of `onMount` is ignored.
+6. **Track meaningful events** (blur, submit), not every keystroke.
+7. **Handle API failures** inside the listener (try/catch or `.catch`) so they do not become unhandled rejections.

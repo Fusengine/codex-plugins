@@ -47,7 +47,7 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 
 ### Purpose
 - Auto-save functionality
-- Real-time validation feedback
+- Re-validating another field (`form.validateField(name, 'change')`, or `onChangeListenTo` in `validators`)
 - Dependent field updates
 - Analytics and tracking
 
@@ -72,7 +72,7 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 **Triggered when a field loses focus.**
 
 ### Purpose
-- Trigger validation on blur
+- Re-validate another field on blur (`form.validateField(name, 'blur')`)
 - Save field value without waiting for form submission
 - Analytics tracking (field interaction)
 - Update dependent fields based on field value
@@ -100,7 +100,7 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 ### Purpose
 - Post-submission analytics
 - Logging submit events
-- Additional validation before actual submission
+- Pre-submit side effects (validation that can block belongs in `validators.onSubmit`)
 - Update external state after successful submission
 
 ### When to Use
@@ -110,10 +110,10 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 - Triggering follow-up actions
 
 ### Key Points
-- Runs before form submission handlers
-- Has access to final form state
-- Can throw errors to prevent submission
-- Form-level only (not available at field-level)
+- Runs after validation passed, right before the `onSubmit` option of `useForm`
+- Has access to final form state (`formApi.state`)
+- Cannot block the submission: use `validators.onSubmit` for that
+- Available on the form (`{ formApi, meta }`) and on a field (`{ value, fieldApi }`)
 
 → See `templates/listeners-form.md` for code examples
 
@@ -163,7 +163,7 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 
 ### Key Points
 - Both types can coexist
-- Field-level listeners run before form-level
+- Form-level `onChange` / `onBlur` receive `{ formApi, fieldApi }`: `fieldApi` is the field that triggered it
 - Use field-level for performance
 - Use form-level for form-wide logic
 
@@ -178,7 +178,7 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 | Auto-save to localStorage | onChange | Field or Form |
 | Track form interactions | onMount, onChange, onBlur | All |
 | Enable/disable fields | onChange | Form |
-| Real-time validation feedback | onChange, onBlur | Field |
+| Re-validate a related field | onChange, onBlur | Field |
 | Server sync | onChange (debounced) | Field or Form |
 | Form submission logging | onSubmit | Form |
 | Field touch tracking | onBlur | Field |
@@ -191,7 +191,9 @@ Listeners are side effect callbacks triggered at specific points in a form's lif
 
 **Debouncing**: Always debounce onChange listeners that trigger async operations
 
-**Error Handling**: Wrap listener code in try-catch to prevent form breakage
+**Error Handling**: Wrap listener code in try-catch so a failed side effect does not become an unhandled error
+
+**Cleanup**: Use the `onUnmount` field listener; the return value of `onMount` is ignored
 
 **Side Effects**: Keep listeners focused on one responsibility
 

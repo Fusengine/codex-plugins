@@ -418,11 +418,13 @@ export function OptimisticTodoForm({
   );
 
   // Form for adding new todos
-  const addForm = useForm<TodoFormData>({
-    defaultValues: {
-      title: '',
-      completed: false,
-    },
+  const addDefaults: TodoFormData = {
+    title: '',
+    completed: false,
+  };
+
+  const addForm = useForm({
+    defaultValues: addDefaults,
     onSubmit: async (values) => {
       try {
         setSubmitError(null);
@@ -636,7 +638,7 @@ export function OptimisticTodoForm({
                 />
                 {field.state.meta.errors.length > 0 && (
                   <p className="mt-1 text-sm text-red-600">
-                    {field.state.meta.errors[0]?.toString()}
+                    {field.state.meta.errors[0]?.message}
                   </p>
                 )}
               </div>

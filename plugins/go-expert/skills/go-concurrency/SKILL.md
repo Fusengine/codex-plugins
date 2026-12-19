@@ -16,16 +16,17 @@ go-core-idioms), non-Go languages, or framework-specific code.
 Goroutines, channels, `context`, and `errgroup` for Go 1.27 — plus the number-one
 documented pitfall: **leaking goroutines on an unbuffered channel + early return.**
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, launch two agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Map existing goroutine/channel/context usage
 2. **research-expert** - Verify errgroup/context docs via Context7/Exa
-3. **mcp__context7__query-docs** - Confirm `golang.org/x/sync/errgroup` signatures
 
-After implementation, run **sniper** for validation, and run tests
-with `go test -race ./...`.
+Then call `mcp__context7__query-docs` directly (an MCP tool call, not an agent) to confirm `golang.org/x/sync/errgroup` signatures.
+
+After implementation, follow the Handoff Criteria of the `go-expert` agent: run
+`go test -race ./...` and `go vet ./...` first, then hand back to the lead, who runs **sniper**.
 
 ---
 

@@ -70,7 +70,7 @@ description: AI platforms overview for GEO 2026
 ## Testing Workflow
 
 ```bash
-# Test keyword in ALL platforms
+# Test keyword in all platforms
 1. ChatGPT: "Tell me about [keyword]"
 2. Google: Search [keyword] (check AI Overview)
 3. Perplexity: "[keyword] latest information"

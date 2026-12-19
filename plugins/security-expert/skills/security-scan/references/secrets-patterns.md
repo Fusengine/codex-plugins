@@ -11,9 +11,9 @@ related: triage.md, sast-tools.md, owasp-top10.md
 
 Other skills and rules link here; do not copy this list elsewhere.
 
-## Reporting rule (ZERO TOLERANCE)
+## Reporting rule (zero tolerance)
 
-A report NEVER prints a secret value, not even partially masked. Report only `file:line`, the secret
+A report never prints a secret value, not even partially masked. Report only `file:line`, the secret
 type (rule name below) and whether the file is tracked by git. Do not paste matching lines into the
 report, logs or messages to other agents.
 

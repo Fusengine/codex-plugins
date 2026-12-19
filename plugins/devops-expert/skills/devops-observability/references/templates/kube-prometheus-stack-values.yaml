@@ -1,5 +1,5 @@
-# Helm values for prometheus-community/kube-prometheus-stack (chart main branch 93.1.1, appVersion v0.95.1).
-# Every key below exists in the chart's values.yaml read on 2026-11-10; re-diff against the chart version you install:
+# Helm values for prometheus-community/kube-prometheus-stack (chart 96.2.1, appVersion v0.95.2).
+# Every key below exists in the chart's values.yaml of chart 96.2.1, read on 2026-12-12 (the `storageSpec` and `storage` volume claim templates are free-form and empty in the defaults); re-diff against the chart version you install:
 #   helm show values prometheus-community/kube-prometheus-stack --version <X> > upstream-values.yaml
 # Dry run:  helm upgrade --install kps prometheus-community/kube-prometheus-stack -n monitoring \
 #             --version <X> -f kube-prometheus-stack-values.yaml --dry-run=server

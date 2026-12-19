@@ -29,6 +29,8 @@ composer require laravel/mcp
 php artisan vendor:publish --tag=ai-routes
 ```
 
+Require `laravel/mcp:^1.2.1` (current 1.4): earlier releases follow redirects from a remote MCP server in the MCP client, which enables SSRF ([GHSA-xm6v-m5jf-fqcc](https://github.com/laravel/mcp/security/advisories/GHSA-xm6v-m5jf-fqcc)).
+
 ## Creating Components
 
 ```shell
@@ -73,8 +75,10 @@ Use Laravel Gate/policies for tool/resource authorization.
 ## Testing
 
 ```shell
-npx @anthropic/mcp-inspector
+npx @modelcontextprotocol/inspector
 ```
+
+The Inspector needs Node.js 22.23.4+, 24.22.1+ or 26.12.1+ ([docs](https://modelcontextprotocol.io/docs/tools/inspector)). To inspect a remote HTTP server: `npx @modelcontextprotocol/inspector --server-url https://example.com/mcp --transport http`.
 
 ## Best Practices
 

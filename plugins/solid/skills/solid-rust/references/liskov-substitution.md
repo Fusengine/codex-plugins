@@ -267,7 +267,7 @@ pub trait EmailService: Send + Sync {
 
 ## Rust-Specific Tips
 
-1. **Trait docs first** - Document contract in rustdoc BEFORE implementing
+1. **Trait docs first** - Document contract in rustdoc before implementing
 2. **Contract tests** - Test each impl against contract, not just happy path
 3. **Sealed traits** - Use `pub use self::sealed::Sealed` to prevent external impls if stricter control needed
 4. **Associated types** - Use `type Err: Error` in traits to enforce error handling

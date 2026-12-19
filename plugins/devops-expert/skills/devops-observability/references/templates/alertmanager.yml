@@ -1,4 +1,4 @@
-# Alertmanager configuration (keys checked in configuration.md of v0.35.0).
+# Alertmanager configuration (keys checked in configuration.md of v0.35.1, identical to v0.35.0).
 # Validate:  amtool check-config alertmanager.yml
 # Test routing:  amtool config routes test --config.file=alertmanager.yml --tree --verify.receivers=oncall-pager severity=page team=sre
 # Secrets are read from files (api_url_file, routing_key_file, url_file): mount them, never inline them.

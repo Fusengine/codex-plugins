@@ -35,7 +35,7 @@ hashes: [
 
 ### `resources` (Array\<string\>)
 
-Allowed script source URLs or keywords. Note: `'self'` is NOT included by default.
+Allowed script source URLs or keywords. Note: `'self'` is not included by default.
 
 ```javascript
 resources: [

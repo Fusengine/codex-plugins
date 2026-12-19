@@ -48,7 +48,7 @@ Start offers two session strategies. The high-level `useSession<T>()` (from `@ta
 export function useAppSession() {
   return useSession<{ userId?: string; role?: string }>({
     name: 'app-session',
-    password: process.env.SESSION_SECRET!, // read PER REQUEST, 32+ chars
+    password: process.env.SESSION_SECRET!, // read per request, 32+ chars
     cookie: { secure: process.env.NODE_ENV === 'production', sameSite: 'lax', httpOnly: true },
   })
 }
@@ -60,12 +60,12 @@ export function useAppSession() {
 
 ## Best Practices
 
-### DO
+### Do
 - Rotate the session on every privilege change (login/logout/password/role): revoke old, issue new
 - Read `process.env.SESSION_SECRET` inside the function, not at module scope
-- Split cookie parsing on the FIRST `=` only (signed/base64 values contain `=`)
+- Split cookie parsing on the first `=` only (signed/base64 values contain `=`)
 
-### DON'T
+### Don't
 - Read env/secrets at module top level (bundle leak; `undefined` on Cloudflare Workers at import time)
 - Omit any cookie flag — each closes a specific attack
 - Keep a pre-login session after login (session fixation)

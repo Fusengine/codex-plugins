@@ -4,7 +4,7 @@ description: PHP 8.5 language additions — pipe operator, clone() function, #[\
 when-to-use: Load when the project targets PHP 8.5+ and you need pipe chains, immutable clone updates, or return-value enforcement
 keywords: php 8.5, pipe operator, clone, NoDiscard, void cast, asymmetric visibility static, constant expressions
 priority: high
-related: php-84-features.md
+related: php-84-features.md, php-86-features.md
 ---
 
 # PHP 8.5 Features
@@ -41,7 +41,7 @@ $result = "Hello World"
 ```
 
 Right side must be a single-parameter callable — use first-class callable syntax `f(...)`.
-An arrow function on the right MUST be wrapped in parentheses, otherwise PHP 8.5 fails at
+An arrow function on the right must be wrapped in parentheses, otherwise PHP 8.5 fails at
 compile time ("Arrow functions on the right hand side of |> must be parenthesized"):
 
 ```php
@@ -111,3 +111,4 @@ Use on methods whose result is the whole point (builders returning `$this` are t
 ## Related References
 
 - [php-84-features.md](php-84-features.md) - Property hooks + aviz introduced one version earlier
+- [php-86-features.md](php-86-features.md) - Partial function application composes with `|>`; 8.6 deprecations

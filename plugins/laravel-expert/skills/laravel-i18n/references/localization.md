@@ -15,16 +15,16 @@ Laravel provides convenient translation features with support for PHP files and 
 
 ## File Structure
 
+Application text is JSON, one file per language in each module ([modules.md](modules.md)). `lang/`
+keeps Laravel's own framework files, and (for an existing project) its older PHP arrays:
+
 ```text
-lang/
-├── en/
-│   ├── messages.php      # Short keys (namespaced)
-│   └── validation.php    # Validation messages
-├── es/
-│   ├── messages.php
-│   └── validation.php
-├── en.json               # Full text keys (JSON)
-└── es.json
+FuseCore/Orders/Resources/lang/
+├── en.json               # "orders.title": "Orders"
+└── fr.json
+lang/                     # php artisan lang:publish
+├── en/validation.php     # framework files stay PHP
+└── fr/validation.php
 ```
 
 ## Configuration
@@ -56,12 +56,12 @@ Creates `lang/` directory with default language files.
 
 ## PHP vs JSON Files
 
-| Feature | PHP Files | JSON Files |
-|---------|-----------|------------|
-| Keys | Short (`messages.welcome`) | Full text (`Welcome`) |
-| Nesting | Supported | Flat only |
-| Best for | Structured translations | Large apps with many strings |
-| Namespace | Required | Not needed |
+| Feature | JSON Files (default) | PHP Files |
+|---------|----------------------|-----------|
+| Keys | Flat, prefixed by module (`orders.title`) | Short (`messages.welcome`), nested |
+| Used for | All application text | Framework files, existing projects |
+| Namespace | The key prefix | The file name (group) |
+| Registration | `loadJsonTranslationsFrom()` per module | `lang/` |
 
 ## Runtime Locale
 

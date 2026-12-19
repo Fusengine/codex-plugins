@@ -28,6 +28,12 @@ govulncheck ./...                # source mode (default): full call-graph reacha
 Data comes from the Go vulnerability database `vuln.go.dev` (curated by the Go Security team from NVD, GitHub Advisory DB, and maintainer reports, in OSV format).
 Source: https://go.dev/doc/security/vuln/
 
+Latest release: `golang.org/x/vuln` v1.11.0 (2026-12-10, https://proxy.golang.org/golang.org/x/vuln/@latest). `@latest` is the documented install; pin a version only when CI must be reproducible.
+
+The scan also covers the standard library. Govulncheck uses a specific build configuration: for source it is the Go version of the `go` command found on `PATH`, for a binary it is the configuration that built the binary (https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck). A standard-library finding is therefore fixed by building with a patched toolchain, not by changing `go.mod` requirements: `net/http` and `mime` fixes of 2026-12-08 need Go 1.27.5 or 1.26.12 and newer, the `encoding/json` fix needs Go 1.27.5. See [modules-workspaces.md](modules-workspaces.md).
+
+govulncheck has no mechanism for silencing findings (https://go.dev/issue/61211): triage each one with `-show traces`.
+
 ---
 
 ## Key Concepts
@@ -50,10 +56,11 @@ Source: https://go.dev/doc/security/vuln/
 | `-show verbose` | Progress messages and more detailed findings |
 | `-test` | Include test files in the analysis |
 | `-tags a,b` | Build tags controlling which files are scanned |
+| `-scan module` \| `package` \| `symbol` | Scanning level (default `symbol`), see the note below |
 | `-json` / `-format sarif` / `-format openvex` | Machine-readable output |
 | `-db URL` | Alternative vulnerability database |
 
-> Verified against https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck. A `-scan module|package|symbol` flag was **not** confirmed there — do not document it without re-checking the current docs.
+> Verified against https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck and the v1.11.0 flag definitions (https://github.com/golang/vuln/blob/v1.11.0/internal/scan/flags.go). `-scan module|package|symbol` sets the scanning level (default `symbol`); the cmd documentation page does not list it, so re-check the source when the tool version changes.
 
 Exit code is non-zero when vulnerabilities are found, **except** when `-json`/`-format sarif`/`-format openvex` is used (those exit 0). Gate CI on the plain-text run.
 

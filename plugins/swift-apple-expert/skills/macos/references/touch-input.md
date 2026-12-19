@@ -43,7 +43,7 @@ Sources (read 2026-11-13): HIG designing-for-macos (alert 2026-10-28), gestures 
 | `NSScreen.touchCapabilities` (`NSScreen.TouchCapabilities`, `.multiTouch`) | macOS 27.0 | Detect a touch screen only to offer a touch-specific option (e.g. signature capture); otherwise write input-agnostic code |
 | `NSEvent.isTouchSwipeNavigationEnabled` | macOS 27.0 | Check before page-navigation swipes (user can disable in System Settings); AppKit does not translate swipes for you |
 | `NSView.exclusiveGestureBehavior` (`.inherit` default, `.exclusive`, `.notExclusive`) | macOS 27.0 | Only one view's recognizers are active at a time by default; Info.plist `NSViewGestureRecognizerIsExclusive` (YES when the key is absent; Xcode writes NO into new macOS app projects, so new apps are not exclusive unless changed) sets it app-wide |
-| `NSWindow.disablesDirectTouchSystemGestures` | **macOS 27.3 (beta in Apple's docs on 2026-11-13; above the 27.2 target)** | Let a window claim 3+ simultaneous touches before system Multi-Touch gestures; use sparingly |
+| `NSWindow.disablesDirectTouchSystemGestures` | **macOS 27.3 (marked beta in Apple's docs on 2026-11-13; on 2026-12-12 the page lists 27.3 without a beta flag, and macOS 27.3 is an RC; above the 27.2 target)** | Let a window claim 3+ simultaneous touches before system Multi-Touch gestures; use sparingly |
 | Info.plist `NSIsTouchNative` (macOS 27.0) | | Only for apps embedding a non-AppKit input stack with its own touch pipeline; skips AppKit's mouse-emulation recognizers |
 | `NSGestureRecognizerDelegate` `gestureRecognizer(_:shouldReceive:)` (touch) / `gestureRecognizer(_:shouldAttemptToRecognizeWith:)` (pointer) | | Filter by location, e.g. a resize grip inside a large view |
 

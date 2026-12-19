@@ -11,13 +11,13 @@ related: layout-providers-lock.md, state-backends-encryption.md, provider-proxmo
 
 **Load when:** one of these providers is added, bumped or debugged. Workload manifests belong to `devops-kubernetes` and GitOps/Helm authoring to `devops-gitops-packaging`; Docker/Compose to `devops-docker`; libvirt/KVM internals and Packer to `devops-virtualization`.
 
-## Versions (registry, 2026-11-10)
+## Versions (registry 2026-11-10 for Helm and libvirt, GitHub releases 2026-12-12 for the others)
 
 | Provider | Source | Version | Tier / date |
 |----------|--------|---------|-------------|
-| Kubernetes | `hashicorp/kubernetes` | 3.5.0 | official, 2026-11-05 |
+| Kubernetes | `hashicorp/kubernetes` | 3.6.0 | official, 2026-11-27 (3.3 to 3.6 migrate resources such as roles, role bindings and priority classes to the Plugin Framework; the notes list them as breaking changes, read them before bumping) |
 | Helm | `hashicorp/helm` | 3.3.0 | official, 2026-09-02 |
-| Docker | `kreuzwerker/docker` | 4.6.0 | community, 2026-09-01 |
+| Docker | `kreuzwerker/docker` | 4.7.0 | community, 2026-11-11 |
 | libvirt | `dmacvicar/libvirt` | 0.9.9 | community, 2026-08-30 |
 
 ## When to use IaC for Kubernetes
@@ -39,7 +39,7 @@ provider "kubernetes" {
 
 ## Helm provider (v3 schema)
 
-The v3 provider moved to the Plugin Framework: blocks became attributes. Pin `~> 3.3` and rewrite v2 configs.
+The v3 provider moved to the Plugin Framework: blocks became attributes. Pin `~> 3.6` and rewrite v2 configs.
 
 ```hcl
 provider "helm" {

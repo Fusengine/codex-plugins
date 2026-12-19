@@ -11,7 +11,7 @@ description: Local backlinks strategy for local SEO
 
 - Strengthened **local authority**
 - **Geographic relevance** signal
-- Improves **Local Pack** AND **organic** ranking
+- Improves **Local Pack** and **organic** ranking
 - Generates qualified **referral traffic**
 
 ---

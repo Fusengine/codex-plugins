@@ -2,7 +2,7 @@
 
 A backup is proven only by a completed restore. Run this monthly per cluster, after every major change to the backup setup, and before any risky operation on data (upgrade, mass delete, migration with a rewrite). The same steps, with a real target time, recover from an incident. Tools: pgBackRest ([pgbackrest-commands.md](pgbackrest-commands.md)) or the CloudNativePG recovery Cluster (section C). Storage and DR drill cadence: `devops-storage-backup`, `devops-sre-ops`.
 
-**Rules**: restore to a NEW host, path or namespace, never over the live instance; the restored copy must not ship WAL into the production archive and must not connect to production replication; no real credentials in the log; every step has its result captured.
+**Rules**: restore to a new host, path or namespace, never over the live instance; the restored copy must not ship WAL into the production archive and must not connect to production replication; no real credentials in the log; every step has its result captured.
 
 ## 0. Record (fill in)
 
@@ -18,7 +18,7 @@ A backup is proven only by a completed restore. Run this monthly per cluster, af
 
 ## A. pgBackRest, bare metal or VM
 
-1. **Pick the target** (read-only on production): `pgbackrest --stanza=main info` - note the backup label, the WAL range (`wal start/stop`) and that the target time lies inside it. For a recovery of an incident, take a target just BEFORE the damage (check application logs and `log_min_duration_statement` output for the time).
+1. **Pick the target** (read-only on production): `pgbackrest --stanza=main info` - note the backup label, the WAL range (`wal start/stop`) and that the target time lies inside it. For a recovery of an incident, take a target just before the damage (check application logs and `log_min_duration_statement` output for the time).
 2. **Prepare an isolated restore host** with the same major PostgreSQL binaries and extensions, a repository read-only credential (or read access to a copy), and a `pgbackrest.conf` with the same stanza; the restore below uses `--archive-mode=off` so the restored instance never pushes WAL.
 3. **Restore** (PostgreSQL stopped, data directory empty):
    ```bash
@@ -48,7 +48,7 @@ A backup is proven only by a completed restore. Run this monthly per cluster, af
 ## C. CloudNativePG recovery Cluster (Kubernetes)
 
 1. Read-only: `kubectl --context $CTX -n databases get cluster,backup,scheduledbackup,objectstore` and note the newest completed `Backup` and the object store.
-2. Create a NEW Cluster in a throwaway namespace (or with a different name) that bootstraps from the object store; set `serverName` to the source cluster's name and a `recoveryTarget`:
+2. Create a new Cluster in a throwaway namespace (or with a different name) that bootstraps from the object store; set `serverName` to the source cluster's name and a `recoveryTarget`:
    ```yaml
    spec:
      bootstrap:
@@ -64,10 +64,10 @@ A backup is proven only by a completed restore. Run this monthly per cluster, af
              barmanObjectName: pg-main-store
              serverName: pg-main
    ```
-   Do NOT add `spec.plugins` with `isWALArchiver: true` pointing at the production store: the restored cluster would write WAL into the production archive. If it needs archiving later, give it its own `ObjectStore` path.
+   Do not add `spec.plugins` with `isWALArchiver: true` pointing at the production store: the restored cluster would write WAL into the production archive. If it needs archiving later, give it its own `ObjectStore` path.
 3. Wait for the cluster to be ready (`kubectl cnpg status`), then verify as in A.5 through a `kubectl exec` psql session or a temporary client pod.
 4. Record RTO/RPO; delete the throwaway namespace (a destructive step, named in the record) and its PVCs only after the evidence is saved.
 
 ## D. Pass / fail
 
-Pass: restore completed, target reached, row counts and last-row timestamp match, smoke tests pass, measured RTO and RPO within budget, evidence stored in the ticket. Fail: any other result - the backup system is NOT considered working; fix, then re-run. Alert if the last passing test is older than 35 days.
+Pass: restore completed, target reached, row counts and last-row timestamp match, smoke tests pass, measured RTO and RPO within budget, evidence stored in the ticket. Fail: any other result - the backup system is not considered working; fix, then re-run. Alert if the last passing test is older than 35 days.

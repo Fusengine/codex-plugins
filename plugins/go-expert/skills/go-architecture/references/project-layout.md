@@ -17,7 +17,7 @@ Source of truth: https://go.dev/doc/modules/layout (official Go docs).
 - **`cmd/<name>/main.go` per binary.** Use a `cmd/` directory when you have more
   than one binary, or when the repo also holds non-Go directories. Each subdir
   declares `package main`.
-- **There is NO official `pkg/` directory.** The `pkg/` convention is community
+- **There is no official `pkg/` directory.** The `pkg/` convention is community
   folklore, not part of the Go docs. Do not add it reflexively. Only expose a
   public package (top-level, outside `internal/`) when another module will really
   import it — and then consider splitting it into its own module.
@@ -36,6 +36,7 @@ myservice/
   internal/
     config/              # env / flags parsing
     http/                # handlers, router, middleware
+    interfaces/          # narrow interfaces the handlers and services need
     store/               # sqlc-generated code + repository wrappers
       queries/           # *.sql query files (sqlc input)
     domain/              # entities + business rules, no framework imports
@@ -44,6 +45,10 @@ myservice/
     query.sql            # or split per-domain in internal/store/queries
   sqlc.yaml
 ```
+
+This tree, sorted by kind, is for a service with a single domain. As soon as it
+has several features, use one folder per feature, `internal/modules/[feature]/`,
+as shown in `$solid:solid-go`.
 
 Adjust freely — this is a starting point, not a spec. The load-bearing ideas are:
 `main` stays thin, logic lives under `internal/`, and generated DB code is

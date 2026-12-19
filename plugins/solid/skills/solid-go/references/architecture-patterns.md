@@ -1,7 +1,7 @@
 ---
 name: architecture-patterns
 applies-to: "**/*.go"
-description: Architecture patterns for Go - Modular MANDATORY, hexagonal ports/adapters, internal/modules structure, layer responsibilities
+description: Architecture patterns for Go - modular, hexagonal (ports and adapters), internal/modules structure, layer responsibilities
 when-to-use: project structure planning, organizing features, understanding module layout, hexagonal architecture
 keywords: architecture, modular, hexagonal, ports and adapters, clean architecture, internal/modules, layer responsibilities
 priority: high
@@ -10,11 +10,9 @@ related: single-responsibility.md, dependency-inversion.md, interface-segregatio
 
 # Architecture Patterns for Go
 
-## Modular Architecture (MANDATORY)
+## Modular Architecture
 
-**All Go projects MUST use modular architecture**: `internal/modules/[feature]/`
-
-Never use flat `internal/` structure.
+One folder per feature: `internal/modules/[feature]/`. A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ### Standard Module Layout
 
@@ -30,7 +28,7 @@ internal/modules/[feature]/
 ├── repositories/         # Data access
 │   ├── repository.go
 │   └── repository_test.go
-├── ports/                # Interfaces
+├── interfaces/           # Interfaces
 │   ├── repository.go     # Repository interface
 │   ├── sender.go         # External service interface
 │   └── logger.go         # Logger interface
@@ -64,7 +62,7 @@ myapp/
 │   │   │   │   ├── postgres.go      # Concrete implementation
 │   │   │   │   ├── memory.go        # For testing
 │   │   │   │   └── repository_test.go
-│   │   │   ├── ports/
+│   │   │   ├── interfaces/
 │   │   │   │   ├── repository.go    # UserRepository interface
 │   │   │   │   ├── sender.go        # EmailSender interface
 │   │   │   │   └── logger.go        # Logger interface
@@ -76,21 +74,21 @@ myapp/
 │   │   │   ├── handlers/
 │   │   │   ├── services/
 │   │   │   ├── repositories/
-│   │   │   ├── ports/
+│   │   │   ├── interfaces/
 │   │   │   └── models/
 │   │   │
 │   │   └── products/
 │   │       ├── handlers/
 │   │       ├── services/
 │   │       ├── repositories/
-│   │       ├── ports/
+│   │       ├── interfaces/
 │   │       └── models/
 │   │
 │   └── core/                 # Shared across features
 │       ├── services/
 │       │   ├── email_service.go     # Shared email service
 │       │   └── cache_service.go     # Shared cache service
-│       ├── ports/
+│       ├── interfaces/
 │       │   ├── mailer.go            # Shared Mailer interface
 │       │   └── cache.go             # Shared Cache interface
 │       └── models/
@@ -139,26 +137,34 @@ myapp/
 
 ### Implementation
 
-**Core** (business logic - NO external dependencies):
+**Core** (business logic - no external dependencies):
 ```go
 // internal/modules/orders/services/order_service.go
 package services
 
-import "myapp/internal/modules/orders/ports"
+import (
+    "context"
+
+    "myapp/internal/modules/orders/interfaces"
+    "myapp/internal/modules/orders/models"
+)
 
 type OrderService struct {
-    repo   ports.OrderRepository  // Interface only
-    payment ports.PaymentProvider // Interface only
+    repo    interfaces.OrderRepository // Interface only
+    payment interfaces.PaymentProvider // Interface only
 }
 
-func (s *OrderService) CreateOrder(ctx context.Context, items []*Item) (*Order, error) {
+func (s *OrderService) CreateOrder(ctx context.Context, items []*models.Item) (*models.Order, error) {
     total := s.calculateTotal(items)
     // Business logic - no DB, no HTTP
-    order := &Order{Items: items, Total: total}
-    return s.repo.Save(ctx, order)  // Delegates to adapter
+    order := &models.Order{Items: items, Total: total}
+    if err := s.repo.Save(ctx, order); err != nil { // Delegates to adapter
+        return nil, err
+    }
+    return order, nil
 }
 
-func (s *OrderService) calculateTotal(items []*Item) int {
+func (s *OrderService) calculateTotal(items []*models.Item) int {
     total := 0
     for _, item := range items {
         total += item.Price * item.Quantity
@@ -169,16 +175,24 @@ func (s *OrderService) calculateTotal(items []*Item) int {
 
 **Ports** (interfaces - define contracts):
 ```go
-// internal/modules/orders/ports/repository.go
-package ports
+// internal/modules/orders/interfaces/repository.go
+package interfaces
+
+import (
+    "context"
+
+    "myapp/internal/modules/orders/models"
+)
 
 type OrderRepository interface {
-    Save(ctx context.Context, order *Order) error
-    Get(ctx context.Context, id string) (*Order, error)
+    Save(ctx context.Context, order *models.Order) error
+    Get(ctx context.Context, id string) (*models.Order, error)
 }
 
-// internal/modules/orders/ports/payment.go
-package ports
+// internal/modules/orders/interfaces/payment.go
+package interfaces
+
+import "context"
 
 type PaymentProvider interface {
     Charge(ctx context.Context, amount int, token string) error
@@ -190,20 +204,42 @@ type PaymentProvider interface {
 // internal/modules/orders/repositories/postgres.go
 package repositories
 
+import (
+    "context"
+    "database/sql"
+
+    "myapp/internal/modules/orders/models"
+)
+
 type PostgresRepository struct {
     db *sql.DB
 }
 
-func (r *PostgresRepository) Save(ctx context.Context, order *Order) error {
+func (r *PostgresRepository) Save(ctx context.Context, order *models.Order) error {
     // Actual DB code
     _, err := r.db.ExecContext(ctx,
-        "INSERT INTO orders (id, total) VALUES (?, ?)",
+        "INSERT INTO orders (id, total) VALUES ($1, $2)",
         order.ID, order.Total)
     return err
 }
 
+func (r *PostgresRepository) Get(ctx context.Context, id string) (*models.Order, error) {
+    order := &models.Order{}
+    row := r.db.QueryRowContext(ctx, "SELECT id, total FROM orders WHERE id = $1", id)
+    if err := row.Scan(&order.ID, &order.Total); err != nil {
+        return nil, err
+    }
+    return order, nil
+}
+
 // internal/modules/orders/repositories/stripe.go (adapter)
 package repositories
+
+import (
+    "context"
+
+    "myapp/internal/platform/stripe" // project wrapper around the Stripe SDK
+)
 
 type StripePaymentAdapter struct {
     apiKey string
@@ -219,6 +255,18 @@ func (s *StripePaymentAdapter) Charge(ctx context.Context, amount int, token str
 ```go
 // internal/modules/orders/handlers/create.go
 package handlers
+
+import (
+    "encoding/json"
+    "net/http"
+
+    "myapp/internal/modules/orders/models"
+    "myapp/internal/modules/orders/services"
+)
+
+type CreateOrderRequest struct {
+    Items []*models.Item `json:"items"`
+}
 
 type CreateOrderHandler struct {
     service *services.OrderService
@@ -270,8 +318,8 @@ Features **can depend on** `internal/core/` but **not on each other**.
 ```go
 // ✅ GOOD: Orders depends on core services
 type OrderService struct {
-    orderRepo ports.OrderRepository
-    emailSvc  core.EmailService  // From core
+    orderRepo interfaces.OrderRepository
+    emailSvc  *coreservices.EmailService  // internal/core/services
 }
 
 // ❌ BAD: Circular dependency between features
@@ -283,7 +331,7 @@ type OrderService struct {
 ### Rule 3: Interfaces at Boundary
 ```go
 internal/modules/users/
-├── ports/                # Interfaces exported
+├── interfaces/           # Interfaces exported
 │   └── repository.go
 ├── models/               # Models exported
 │   └── user.go
@@ -291,8 +339,8 @@ internal/modules/users/
 ├── services/             # Services (internal)
 └── repositories/         # Repositories (internal)
 
-// ✅ GOOD: Export only ports/models
-import "myapp/internal/modules/users/ports"
+// ✅ GOOD: Export only interfaces/models
+import "myapp/internal/modules/users/interfaces"
 import "myapp/internal/modules/users/models"
 
 // ❌ BAD: Import internal implementation
@@ -317,19 +365,19 @@ Feature 2: Orders (send confirmation email)
 internal/core/services/
 └── email_service.go
 
-internal/core/ports/
+internal/core/interfaces/
 └── mailer.go
 
 // Users feature imports core
 type UserService struct {
-    repo   ports.UserRepository
-    mailer core.Mailer  // ✅ From core
+    repo   interfaces.UserRepository
+    mailer coreinterfaces.Mailer  // ✅ internal/core/interfaces
 }
 
 // Orders feature imports core
 type OrderService struct {
-    repo   ports.OrderRepository
-    mailer core.Mailer  // ✅ From core
+    repo   interfaces.OrderRepository
+    mailer coreinterfaces.Mailer  // ✅ internal/core/interfaces
 }
 ```
 
@@ -375,7 +423,7 @@ import "myapp/internal/modules/users/services"  // WRONG!
 
 ### ✅ Correct: Interface-Based
 ```go
-import "myapp/internal/modules/users/ports"    // Interfaces only
+import "myapp/internal/modules/users/interfaces"    // Interfaces only
 ```
 
 ---
@@ -403,14 +451,14 @@ test/
 
 ## Checklist
 
-- [ ] All code in `internal/modules/[feature]/` (never flat `internal/`)
-- [ ] Ports (interfaces) in separate `ports/` directory
+- [ ] New project with several features: all code in `internal/modules/[feature]/`
+- [ ] Ports (interfaces) in separate `interfaces/` directory
 - [ ] No cross-feature dependencies (only → core)
 - [ ] Handler is thin, delegates to Service
 - [ ] Service uses Repositories/Ports
 - [ ] Repository is data access only
 - [ ] Every file within `FUSE_SOLID_MAX_LINES`
 - [ ] Shared code in `internal/core/`
-- [ ] Handlers import ports, not services
+- [ ] Handlers import interfaces, not services
 - [ ] Godoc on all exported functions
 - [ ] Error handling consistent across layers

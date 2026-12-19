@@ -41,7 +41,7 @@ Content types: `images` (VM disks), `rootdir` (CT volumes), `vztmpl`, `iso`, `ba
 |---------------|-------|--------|-----------|--------------|
 | `zfspool` | file+block | no | yes | Local disks, integrity, replication between nodes |
 | `lvmthin` | block | no | yes | Default local block store, thin provisioning |
-| `lvm` | block | yes on a SAN LUN | volume chain (tech preview) | One big iSCSI/FC LUN shared by all nodes |
+| `lvm` | block | yes on a SAN LUN | volume chain (production-ready since 9.3, opt-in) | One big iSCSI/FC LUN shared by all nodes |
 | `dir` | file | no | qcow2 | Simple local files |
 | `nfs` / `cifs` | file | yes | qcow2 | Existing NAS; no container snapshots |
 | `rbd` (Ceph) | block | yes | yes | Recommended shared storage for HA |
@@ -49,7 +49,9 @@ Content types: `images` (VM disks), `rootdir` (CT volumes), `vztmpl`, `iso`, `ba
 | `pbs` | both | yes | n/a | Backups only - see [backup-pbs.md](backup-pbs.md) |
 | `btrfs` | file | no | yes | Technology preview |
 
-GlusterFS support was dropped in PVE 9.0 (https://pve.proxmox.com/wiki/Roadmap). Snapshots as volume chains (since 9.0) are a technology preview on LVM-thick, Directory, NFS and CIFS.
+GlusterFS support was dropped in PVE 9.0 (https://pve.proxmox.com/wiki/Roadmap). Snapshots as volume chains (since 9.0) graduated from technology preview in **9.3** for thick-provisioned LVM only (https://pve.proxmox.com/wiki/Roadmap, 9.3 highlights). The feature stays opt-in: the option "Allow Snapshots as Volume-Chain" (`snapshot-as-volume-chain`, default 0) is set when adding a storage or editing an existing LVM storage, affects newly created volumes, and cannot be disabled while qcow2 volumes exist on the storage. Whether it is still a preview on Directory, NFS and CIFS was not stated in the 9.3 notes: treat it as a preview there.
+
+**Growing an iSCSI LUN (9.3 breaking change).** Activating an iSCSI storage with existing sessions now scans only for newly added LUNs. New LUNs are still found automatically, but a LUN you grew on the array stays at its old size until you run `iscsiadm -m session --rescan` (or the per-path `device/rescan`) on **each node**, as for Fibre Channel; an explicit rescan trigger in Proxmox VE is planned (https://pve.proxmox.com/wiki/Roadmap, 9.3 Known Issues). Plan the rescan before resizing a guest disk or the LVM physical volume on that LUN.
 
 ## Adding storages
 

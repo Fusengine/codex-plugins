@@ -11,9 +11,9 @@ related: pipeline-design.md, pipeline-secrets.md, destructive-pipeline-actions.m
 
 **Load when:** the repo has (or should have) a `.gitlab-ci.yml`. Templates: [gitlab-ci.yml](templates/gitlab-ci.yml), [gitlab-component.yml](templates/gitlab-component.yml). Validate any edit with CI Lint (UI "Pipeline editor", or the lint API) before pushing.
 
-## Versions (checked 2026-11-10)
+## Versions (checked 2026-12-12)
 
-GitLab 19.5 is the latest released minor in the release-notes index (19.6 listed as upcoming); GitLab Runner 19.5.3 (released 2026-11-06, GitLab.com releases API). Keyword history in this file: CI/CD inputs GA in 17.0; `manual_confirmation` 17.1 (support for environment stop jobs 18.3); `sub` claim configurable fields in ID tokens 18.7.
+GitLab 19.6 is the latest released minor (19.6.3 on 2026-12-08, endoflife.date; 19.5 is supported to 2027-01-21); GitLab Runner v19.6.2 (released 2026-12-03, GitLab.com releases API). The keyword and doc statements below were read at 19.5. Keyword history in this file: CI/CD inputs GA in 17.0; `manual_confirmation` 17.1 (support for environment stop jobs 18.3); `sub` claim configurable fields in ID tokens 18.7.
 
 ## Pipeline shape
 
@@ -74,7 +74,7 @@ Cache = dependencies, best effort, per runner (or S3 for distributed runners), n
 
 ## Not verified
 
-- The latest GitLab self-managed patch within 19.5 (only the minor and the runner version were confirmed).
+- Whether any 19.6 change affects the keywords below (only the minor, the patch and the runner version were confirmed).
 - `docker:cli` image shipping the `buildx` plugin (used in the component template) and dind TLS variable details.
 - Merge-train / merge-request-pipeline behaviour, child/parent pipelines, `trigger:` and `parallel:matrix` limits were not read in depth.
 - Exact `include:rules` and `include:inputs` syntax beyond the inputs page summary.

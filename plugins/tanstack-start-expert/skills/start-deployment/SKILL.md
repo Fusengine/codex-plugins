@@ -1,6 +1,6 @@
 ---
 name: start-deployment
-description: Use when building or deploying a TanStack Start app — Cloudflare, Netlify, Vercel/Node/Bun, prerendering, or env vars. Do NOT use for app logic or generic Vite config.
+description: Use when building or deploying a TanStack Start app — Cloudflare, Netlify, Vercel/Node/Bun, prerendering, or env vars. Do not use for app logic or generic Vite config.
 ---
 
 <objective>
@@ -10,14 +10,14 @@ Covers production env-var handling (read process.env per request, never at modul
 
 Includes full vite.config.ts templates per adapter and a complete Cloudflare Workers deploy template, plus a production checklist.
 
-Do NOT use this skill for app data/auth logic (see start-routing-data / start-auth) or for generic Vite config unrelated to Start.
+Do not use this skill for app data/auth logic (see start-routing-data / start-auth) or for generic Vite config unrelated to Start.
 </objective>
 
 # TanStack Start — Deployment
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn in parallel:
+Before any implementation, spawn in parallel (one `spawn_agent` call each, each with a `task_name`; item 3 is a direct MCP call):
 
 1. **explore-codebase** — read `vite.config.ts`, `package.json` scripts, existing adapter/wrangler config
 2. **research-expert** — verify adapter setup via Context7 `/websites/tanstack_start_framework_react`
@@ -42,7 +42,7 @@ Start builds with **Vite** (or Rsbuild). Most hosts go through **Nitro**, an agn
 
 ## Critical Rules
 
-1. **Read env per request** — `process.env.X` inside handlers, NEVER at module scope; Cloudflare injects env at request time, so module reads are `undefined` on the edge.
+1. **Read env per request** — `process.env.X` inside handlers, never at module scope; Cloudflare injects env at request time, so module reads are `undefined` on the edge.
 2. **Cloudflare plugin order** — `cloudflare({ viteEnvironment: { name: 'ssr' } })` before `tanstackStart()` in the plugins array.
 3. **Match `start` to the build** — Nitro output starts with `node .output/server/index.mjs`; Cloudflare uses `wrangler deploy` (no `node` start).
 4. **React 19 for Bun** — pin `react`/`react-dom` to `>= 19` when deploying on Bun.
@@ -85,12 +85,12 @@ package.json          # scripts differ per target (deploy vs start)
 
 ## Best Practices
 
-### DO
-- Confirm the official partner list (Netlify, Render, Cloudflare, Vercel, Railway, Lovable) before hand-rolling config
+### Do
+- Confirm the official partner list (Cloudflare, Vercel, Netlify, Railway, Lovable; https://tanstack.com/partners) before hand-rolling config
 - Keep secrets in the host's env store; read them per request
 - Prerender marketing/blog routes; keep dynamic/auth routes SSR
 
-### DON'T
+### Don't
 - Read `process.env` at import time (edge = undefined; bundle leak)
 - Mix a Nitro `node` start script with a Cloudflare build
 - Expect `$param` routes to prerender without `crawlLinks`

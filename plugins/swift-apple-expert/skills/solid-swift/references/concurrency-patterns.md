@@ -39,7 +39,7 @@ actor UserCache {
 
 ## @MainActor for UI Updates
 
-**ALL ViewModels MUST use `@MainActor`:**
+**All ViewModels must use `@MainActor`:**
 
 ```swift
 // Features/User/ViewModels/UserViewModel.swift
@@ -67,7 +67,7 @@ final class UserViewModel {
 
 ## Sendable Types
 
-**ALL models passed across concurrency boundaries MUST be Sendable:**
+**All models passed across concurrency boundaries must be Sendable:**
 
 ```swift
 // Core/Models/User.swift

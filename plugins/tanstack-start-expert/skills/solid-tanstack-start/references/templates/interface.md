@@ -4,7 +4,7 @@ applies-to: "**/src/modules/**/interfaces/*.ts"
 description: TypeScript interface template for Start boundary types (DB row, payload, view)
 ---
 
-# Interfaces (types ONLY)
+# Interfaces (types only)
 
 One file per concern in `src/modules/[feature]/src/interfaces/`. Keep DB shape,
 network payloads, and view shape separate (see interface-segregation.md).

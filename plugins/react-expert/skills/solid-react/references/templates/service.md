@@ -67,7 +67,7 @@ export const userService = {
 
 ```typescript
 // modules/users/src/services/user.service.ts
-import type { HttpClient } from '../interfaces/http.interface'
+import type { HttpClient } from '@/modules/cores/interfaces/http.interface'
 import type { User, CreateUserInput, UpdateUserInput } from '../interfaces/user.interface'
 
 /**

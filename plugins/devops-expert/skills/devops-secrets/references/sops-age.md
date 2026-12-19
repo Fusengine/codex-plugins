@@ -9,7 +9,7 @@ related: rotation-lifecycle.md, destructive-secret-ops.md, leak-prevention-respo
 
 # SOPS + age
 
-**Load when:** secrets live as encrypted files in Git. SOPS v3.13.3 (MPL 2.0, CNCF sandbox project since 2023) edits YAML, JSON, ENV, INI and BINARY files and encrypts with AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, age and PGP. age is the simple local key type (age v1.3.2).
+**Load when:** secrets live as encrypted files in Git. SOPS v3.13.3 (MPL 2.0, CNCF sandbox project since 2023) edits YAML, JSON, ENV, INI and BINARY files and encrypts with AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, age and PGP. age is the simple local key type (age v1.4.0).
 
 How Flux, Argo CD or Helm consume SOPS files is in `devops-gitops-packaging`; Ansible usage in `devops-ansible`.
 
@@ -25,6 +25,8 @@ How Flux, Argo CD or Helm consume SOPS files is in `devops-gitops-packaging`; An
 age-keygen -o ~/.config/sops/age/keys.txt     # private identity into a file; mode 0600; share only the public age1... string
 chmod 600 ~/.config/sops/age/keys.txt
 ```
+
+age v1.4.0 makes `age-keygen` write a **post-quantum** identity by default and warns on legacy keys; its public key starts with `age1pq1` (and is much longer than the legacy `age1...` X25519 form that v1.3.x writes). SOPS v3.13.3 accepts both: its age key source parses `age1pq1` recipients with `age.ParseHybridRecipient` and post-quantum identities with `age.ParseHybridIdentity` (`age/keysource.go` at the v3.13.3 tag; a real `sops` encrypt and decrypt round trip with a v1.4.0 identity was not run).
 
 The default keys file is `sops/age/keys.txt` under the user config directory; override with `SOPS_AGE_KEY_FILE` (path), `SOPS_AGE_KEY` (inline value, avoid: visible in the environment), or `SOPS_AGE_KEY_CMD` (command that prints the identity, receives `SOPS_AGE_RECIPIENT`). Copy only the **public** `age1...` string into `.sops.yaml` ([template](templates/sops.yaml)).
 
@@ -67,7 +69,7 @@ Never run `sops decrypt` / `sops -d` with output to the terminal in an agent ses
 ## Sources (read 2026-11-10)
 
 - https://raw.githubusercontent.com/getsops/sops/main/README.rst
-- https://github.com/getsops/sops/releases/latest (tag v3.13.3) ; https://github.com/FiloSottile/age/releases/latest (tag v1.3.2)
+- https://github.com/getsops/sops/releases/latest (tag v3.13.3) ; https://github.com/FiloSottile/age/releases/latest (tag v1.4.0)
 - Context7 `/getsops/sops` (configuration reference, CLI reference: creation_rules keys, environment variables, `rotate`, `decrypt`, `updatekeys`)
 
 ## Not verified

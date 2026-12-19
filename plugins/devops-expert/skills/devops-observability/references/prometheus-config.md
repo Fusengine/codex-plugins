@@ -6,7 +6,7 @@ Template: [prometheus.yml](templates/prometheus.yml). Validate with `promtool ch
 
 ## Release line
 
-Prometheus cuts a minor every 6 weeks; non-LTS minors stop getting fixes after that. **LTS = 3.13** (released 2026-07-01, supported to 2027-07-31); latest is 3.16.0 (2026-11-04). Pick LTS for a server you rarely touch, latest for new features. LTS does not cover experimental feature flags. Check the release notes before every minor upgrade: 3.16.0 for example changes the default `--web.external-url` to https when TLS is on.
+Prometheus cuts a minor every 6 weeks; non-LTS minors stop getting fixes after that. **LTS = 3.13** (released 2026-07-01, supported to 2027-07-31); latest is 3.17.0 (2026-12-11; 3.17.0 and LTS 3.13.6 carry security fixes, see SKILL.md). Keys below were read at 3.16.0 and a diff of the 3.16.0 and 3.17.0 `configuration.md`, `alerting_rules.md` and `recording_rules.md` shows additions only (new `metric_name_escaping_scheme` global, Vultr SD, `metadata:` on recording rules), none that touch the templates here. Pick LTS for a server you rarely touch, latest for new features. LTS does not cover experimental feature flags. Check the release notes before every minor upgrade: 3.16.0 for example changes the default `--web.external-url` to https when TLS is on.
 
 ## File layout
 
@@ -82,7 +82,7 @@ Retention, listen address and the data path are **command-line flags**, not file
 
 ## Not verified
 
-- LTS patch number: the research doc lists 3.13.5; the 3.16.0 changelog read here stops at 3.13.2 for that line, so the current 3.13.x patch was not confirmed.
+- LTS patch number: 3.13.7 (2026-12-09) from the GitHub release list read 2026-12-12.
 - The "4x scrape interval" minimum for `rate()` ranges is common guidance, not a statement from the pages read.
 - `promtool` and `amtool` are not installed on the authoring host: no template was linted with them.
 - Defaults of `--storage.tsdb.retention.size` right-sizing percentages (page truncated before the recommendation).

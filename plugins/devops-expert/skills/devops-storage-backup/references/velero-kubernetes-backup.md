@@ -7,9 +7,9 @@ priority: high
 related: kubernetes-storage-pointers.md, backup-destructive-ops.md, restore-testing-dr.md, templates/velero-schedule.yaml
 ---
 
-# Velero (1.18.4)
+# Velero (1.19.0)
 
-**Load when:** Kubernetes workloads need backup beyond what etcd snapshots give. etcd snapshot/restore: `devops-k8s-cluster`. PV/PVC/StorageClass and VolumeSnapshot API: `devops-kubernetes`. The project lives at `velero-io/velero` (v1.18.4 release). Template: [velero-schedule.yaml](templates/velero-schedule.yaml).
+**Load when:** Kubernetes workloads need backup beyond what etcd snapshots give. etcd snapshot/restore: `devops-k8s-cluster`. PV/PVC/StorageClass and VolumeSnapshot API: `devops-kubernetes`. The project lives at `velero-io/velero` (v1.19.0 release). Template: [velero-schedule.yaml](templates/velero-schedule.yaml).
 
 ## Model
 
@@ -58,7 +58,7 @@ Restore is only proven by doing it: restore into a scratch namespace or cluster 
 
 - Context7 `/velero-io/velero` v1.18 docs (2026-11-10): https://github.com/velero-io/velero/blob/main/site/content/docs/v1.18/api-types/schedule.md , .../backup-reference.md , .../how-velero-works.md , .../disaster-case.md , .../resource-filtering.md
 - https://raw.githubusercontent.com/velero-io/velero/main/site/content/docs/v1.18/api-types/backup.md (read 2026-11-10; fields `ttl`, `snapshotMoveData`, `datamover`, `defaultVolumesToFsBackup`, `storageLocation`)
-- https://github.com/velero-io/velero/releases/tag/v1.18.4 (release page title read)
+- https://github.com/velero-io/velero/releases/tag/v1.19.0 (release notes read 2026-12-12: the Restic path of file system backup is removed, restores of backups made through it fail validation and backup sync ignores them; the Backup fields named above are identical in the v1.19 `backup.md`) ; 1.18.5 is the latest patch of the previous line
 
 ## Not verified
 

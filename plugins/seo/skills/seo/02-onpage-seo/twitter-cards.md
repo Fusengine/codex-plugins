@@ -23,11 +23,11 @@ Without Twitter Cards, links show as plain text with no preview.
 | Type | Use Case | Preview Size |
 |------|----------|--------------|
 | **summary** | General content, small image | Small square (1:1) |
-| **summary_large_image** | **Articles, blogs (RECOMMENDED)** | Large rectangle (2:1) |
+| **summary_large_image** | **Articles, blogs (recommended)** | Large rectangle (2:1) |
 | **app** | Mobile app promotions | App store badge |
 | **player** | Videos, audio players | Video player embed |
 
-**Recommendation 2026**: Use `summary_large_image` for ALL content (best engagement).
+**Recommendation 2026**: Use `summary_large_image` for all content (best engagement).
 
 ---
 
@@ -158,10 +158,10 @@ Without Twitter Cards, links show as plain text with no preview.
 
 | Tag | Required? | Description | Example |
 |-----|-----------|-------------|---------|
-| `twitter:card` | **YES** | Card type | `summary_large_image` |
-| `twitter:title` | **YES** | Title (70 chars max) | `SEO Guide 2026` |
-| `twitter:description` | **YES** | Description (200 chars max) | `Complete SEO guide...` |
-| `twitter:image` | **YES** | Image URL (HTTPS, absolute) | `https://...jpg` |
+| `twitter:card` | **Yes** | Card type | `summary_large_image` |
+| `twitter:title` | **Yes** | Title (70 chars max) | `SEO Guide 2026` |
+| `twitter:description` | **Yes** | Description (200 chars max) | `Complete SEO guide...` |
+| `twitter:image` | **Yes** | Image URL (HTTPS, absolute) | `https://...jpg` |
 
 ### Optional Tags
 
@@ -197,7 +197,7 @@ Without Twitter Cards, links show as plain text with no preview.
 <meta name="twitter:card" content="summary_large_image">
 ```
 
-**Best Practice**: Define BOTH Open Graph AND Twitter tags for full control.
+**Best Practice**: Define both Open Graph and Twitter tags for full control.
 
 ---
 
@@ -218,7 +218,7 @@ Steps:
 
 **Note**: Twitter caches cards for ~7 days. To force refresh:
 1. Update tags
-2. Wait 7 days OR
+2. Wait 7 days or
 3. Add URL parameter (e.g., `?v=2`) to force new cache
 
 ---

@@ -54,7 +54,7 @@ Expert TanStack Start developer specialized in the full-stack React framework â€
 | Rule | Requirement |
 |------|-------------|
 | Files | Enforce only `FUSE_SOLID_MAX_LINES` |
-| Interfaces | `src/interfaces/` ONLY |
+| Interfaces | `src/modules/[feature]/src/interfaces/` ONLY (shared across features: `src/modules/cores/interfaces/`) |
 | Documentation | JSDoc on every exported function |
 | Validation | Return local evidence for the lead-coordinated acceptance gates |
 

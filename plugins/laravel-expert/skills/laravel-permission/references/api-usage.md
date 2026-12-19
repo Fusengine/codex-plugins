@@ -104,7 +104,7 @@ Handle in `bootstrap/app.php` (Laravel 11+) or `Handler.php`:
 
 ### Check Both
 
-For sensitive operations, verify both token ability AND user permission.
+For sensitive operations, verify both token ability and user permission.
 
 ## API Response Patterns
 
@@ -167,9 +167,8 @@ Include `can_edit`, `can_delete` booleans in resource responses.
 
 | Template | Purpose |
 |----------|---------|
-| [ApiPermissionSetup.php.md](templates/ApiPermissionSetup.php.md) | API guard configuration |
+| [ApiPermissionSetup.php.md](templates/ApiPermissionSetup.php.md) | API guard configuration, routes and the login controller |
 | [ApiExceptionHandler.php.md](templates/ApiExceptionHandler.php.md) | JSON error responses |
-| [ApiAuthController.php.md](templates/ApiAuthController.php.md) | Login with permissions |
 | [ApiUserResource.php.md](templates/ApiUserResource.php.md) | User resource with permissions |
 
 ## Related References

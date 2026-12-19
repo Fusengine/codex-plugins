@@ -54,7 +54,7 @@ Cache is **automatically cleared** when using Spatie's methods:
 
 ## Manual Invalidation Required
 
-Cache is **NOT automatically cleared** for:
+Cache is **not automatically cleared** for:
 
 | Action | Solution |
 |--------|----------|

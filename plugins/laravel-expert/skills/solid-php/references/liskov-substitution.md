@@ -42,7 +42,7 @@ interface CacheInterface
 }
 ```
 
-**ALL implementations MUST:**
+**All implementations must:**
 - Return `null` from `get()` for missing keys (never throw)
 - Only throw `CacheException` from `set()` (not generic Exception)
 
@@ -137,7 +137,7 @@ interface HasProfileInterface
 public array $bindings = [
     Contracts\CacheInterface::class => Services\RedisCacheService::class,
 ];
-// Then ALL cache consumers must work unchanged
+// Then all cache consumers must work unchanged
 ```
 
 ---

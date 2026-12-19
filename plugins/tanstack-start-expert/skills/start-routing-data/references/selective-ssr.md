@@ -59,7 +59,7 @@ export const Route = createFileRoute('/posts/$postId')({
 
 ### Functional (runtime) form
 
-The `ssr` function runs ONLY on the server during the initial request and is stripped from the client bundle. `params`/`search` arrive post-validation as a discriminated union (`{ status: 'success', value }` or `{ status: 'error', error }`).
+The `ssr` function runs only on the server during the initial request and is stripped from the client bundle. `params`/`search` arrive post-validation as a discriminated union (`{ status: 'success', value }` or `{ status: 'error', error }`).
 
 ### Inheritance (tightening only)
 
@@ -69,12 +69,12 @@ A child inherits its parent's `ssr` and can only make it **more restrictive** (`
 
 ## Best Practices
 
-### DO
+### Do
 - Prefer `'data-only'` over `false` when the data can still SSR (keeps SEO + fast data)
 - Configure `pendingComponent` — it is the SSR fallback for `false`/`'data-only'` routes
 - Use the root `shellComponent` (always SSR'd) when disabling SSR on the root component
 
-### DON'T
+### Don't
 - Use `ssr: false` just to avoid a hydration warning — fix the loader instead
 - Expect a child to loosen a parent's restriction
 

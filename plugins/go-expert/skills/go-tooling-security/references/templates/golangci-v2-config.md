@@ -8,7 +8,7 @@ keywords: golangci-lint, v2, config, formatters, exclusions, template
 
 ## Usage
 
-Drop this at the repo root. Requires golangci-lint v2 (v2.13.0+ for Go 1.27 support; latest v2.14.0 — https://golangci-lint.run/docs/product/changelog/). Adjust the `run.go` line to your module's minimum Go version. Structure and keys follow the official v2 migration guide (https://golangci-lint.run/docs/product/migration-guide/).
+Drop this at the repo root. Requires golangci-lint v2 (v2.13.0+ for Go 1.27 support; latest v2.16.0, released 2026-12-09 — https://golangci-lint.run/docs/product/changelog/). Adjust the `run.go` line to your module's minimum Go version. Structure and keys follow the official v2 migration guide (https://golangci-lint.run/docs/product/migration-guide/).
 
 ---
 
@@ -22,7 +22,7 @@ run:
   go: "1.27"
   timeout: 5m
   concurrency: 4
-  # Fail the run if the config itself is invalid.
+  # Let several golangci-lint processes run at the same time (CI matrix, editor + CLI).
   allow-parallel-runners: true
 
 linters:
@@ -100,7 +100,7 @@ golangci-lint run ./...
 
 | Key | Why |
 |-----|-----|
-| `version: "2"` | Mandatory; without it the config is rejected |
+| `version: "2"` | Required; without it the config is rejected |
 | `linters.default: none` | Explicit opt-in set; deterministic across versions |
 | `formatters` | v2 home for gofmt/goimports/gofumpt/gci |
 | `exclusions.generated: strict` | Skips generated files without per-path rules |

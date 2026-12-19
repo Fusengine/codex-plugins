@@ -19,7 +19,7 @@ related: ceph-operations-health.md, ceph-destructive-ops.md, kubernetes-storage-
 | Tentacle (20) | 20.2.5 | 2025-11-18 | 2027-06-01 (estimated) |
 | Squid (19) | 19.2.7 | 2024-09-26 | **2026-12-02** (estimated) |
 
-Squid ends in weeks: plan the upgrade. Pick Tentacle for production today unless Umbrella's features are needed. Proxmox VE 9.2 ships Squid and Tentacle only.
+Squid's estimated end of life (2026-12-02) has passed on 2026-12-12: upgrade now. Pick Tentacle for production today unless Umbrella's features are needed. Proxmox VE 9.3 ships Tentacle 20.2.5 and offers Umbrella 21.2 as a tech preview only (https://pve.proxmox.com/wiki/Roadmap).
 
 ## Daemons
 

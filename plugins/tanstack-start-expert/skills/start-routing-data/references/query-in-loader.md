@@ -13,7 +13,7 @@ source: https://tanstack.com/start/latest/docs/framework/react/comparison
 
 ## Overview
 
-The Start-specific pattern is to **prefetch on the server inside the loader** and **read the cache in the component**. The loader calls `context.queryClient.ensureQueryData(queryOptions)`; the component calls `useQuery(queryOptions)` with the SAME options object. On first paint the data is already in the cache (SSR-serialized), so the component renders instantly with no client fetch.
+The Start-specific pattern is to **prefetch on the server inside the loader** and **read the cache in the component**. The loader calls `context.queryClient.ensureQueryData(queryOptions)`; the component calls `useQuery(queryOptions)` with the same options object. On first paint the data is already in the cache (SSR-serialized), so the component renders instantly with no client fetch.
 
 > Generic `useQuery`/`useMutation`/cache config is covered by react-expert's `react-tanstack-router`. This reference is only about the loader ↔ Query bridge.
 
@@ -26,7 +26,7 @@ The Start-specific pattern is to **prefetch on the server inside the loader** an
 | **`queryOptions` factory** | Single source of truth for `queryKey` + `queryFn`, reused loader + component |
 | **`context.queryClient`** | The router-context QueryClient — never construct a new one in the loader |
 | **`ensureQueryData`** | Fetches only if not cached; returns the promise the loader awaits |
-| **Cache-key match** | Loader and component MUST use identical `queryKey` or hydration dedupe fails |
+| **Cache-key match** | Loader and component must use identical `queryKey` or hydration dedupe fails |
 
 ---
 
@@ -63,12 +63,12 @@ function Post() {
 
 ## Best Practices
 
-### DO
+### Do
 - Register `queryClient` in router context (`createRouter({ context: { queryClient } })`)
-- Export `queryOptions` factories from `src/queries/` and import in both places
+- Export `queryOptions` factories from `src/modules/[feature]/src/queries/` and import in both places
 - Let the loader return the `ensureQueryData` promise directly
 
-### DON'T
+### Don't
 - Call `new QueryClient()` inside a loader — use `context.queryClient`
 - Diverge query keys between loader and component
 - Duplicate the fetch in a component `useEffect`

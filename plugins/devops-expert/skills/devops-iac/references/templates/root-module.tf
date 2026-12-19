@@ -9,7 +9,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.121.0" # 0.x provider: minor versions may break; bump in its own change
+      version = "~> 0.125.0" # 0.x provider: minor versions may break; bump in its own change
     }
   }
 

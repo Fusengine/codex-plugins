@@ -9,7 +9,7 @@ source: https://tanstack.com/start/latest/docs/framework/react/guide/authenticat
 
 ## Overview
 
-The complete two-layer setup: a `_authed` layout route for UX (redirect unauthenticated users), and an `authMiddleware` that is the real security boundary on every private server function. Includes an RBAC (role) check done in BOTH layers correctly.
+The complete two-layer setup: a `_authed` layout route for UX (redirect unauthenticated users), and an `authMiddleware` that is the real security boundary on every private server function. Includes an RBAC (role) check done in both layers correctly.
 
 ---
 
@@ -24,7 +24,7 @@ The complete two-layer setup: a `_authed` layout route for UX (redirect unauthen
 
 ```ts
 /**
- * THE SECURITY BOUNDARY. Attach to every server fn that reads/writes private data.
+ * The security boundary. Attach to every server fn that reads/writes private data.
  * Centralizes session lookup so each handler receives a typed, verified session.
  */
 import { createMiddleware } from '@tanstack/react-start'
@@ -58,7 +58,7 @@ export function requireRole(role: 'admin' | 'moderator' | 'user') {
 ```ts
 /**
  * getCurrentUser is safe to call from beforeLoad (returns null when anonymous).
- * deleteUser is a privileged mutation — authorized in-handler, NOT by any route guard.
+ * deleteUser is a privileged mutation — authorized in-handler, not by any route guard.
  */
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
@@ -87,7 +87,7 @@ export const deleteUser = createServerFn({ method: 'POST' })
 ```tsx
 /**
  * UX layer: redirect anonymous users to /login and expose the user to children.
- * This does NOT protect deleteUser — that is authorized in its own handler.
+ * This does not protect deleteUser — that is authorized in its own handler.
  */
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { getCurrentUser } from '~/server/auth.functions'

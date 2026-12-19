@@ -7,7 +7,7 @@ keywords: symfony, components, console, process, httpfoundation, eventdispatcher
 
 # Symfony Standalone Components (Orientation)
 
-Load when you need ONE reusable library without pulling in a full framework. These are decoupled,
+Load when you need one reusable library without pulling in a full framework. These are decoupled,
 independently versioned packages, each installable with `composer require symfony/<name>`. This is a
 map — for exact current APIs, have the research agent verify on symfony.com/doc.
 
@@ -17,7 +17,7 @@ map — for exact current APIs, have the research agent verify on symfony.com/do
 |-----------|---------|-----------|
 | **Console** | `symfony/console` | Building CLI commands, arguments/options, styled output |
 | **Process** | `symfony/process` | Running and controlling sub-processes safely |
-| **HttpFoundation** | `symfony/http-foundation` | Object layer over the HTTP spec (Request/Response/Session) — NOT PSR-7 |
+| **HttpFoundation** | `symfony/http-foundation` | Object layer over the HTTP spec (Request/Response/Session) — not PSR-7 |
 | **HttpKernel** | `symfony/http-kernel` | Turning a Request into a Response (the request→response pipeline) |
 | **EventDispatcher** | `symfony/event-dispatcher` | Decoupled communication via events + listeners/subscribers |
 | **Validator** | `symfony/validator` | Constraint-based validation of objects/values |
@@ -45,11 +45,12 @@ $app->addCommand(new MyCommand());   // add() was deprecated in 7.4 and removed 
 $app->run();
 ```
 
-Current line: Symfony **8.1** (components require PHP `>=8.4.1`); **7.4** is the LTS for PHP 8.2+.
+Current line: Symfony **8.2** (v8.2.1, 2026-12-10; components require PHP `>=8.4.1`); 8.1 (8.1.14) is still released;
+**7.4** (7.4.26) is the LTS for PHP 8.2+ (https://github.com/symfony/symfony/releases).
 
 ## Relationship to PSR
 
-- **HttpFoundation is NOT PSR-7.** It predates PSR-7 and has its own mutable `Request`/`Response`.
+- **HttpFoundation is not PSR-7.** It predates PSR-7 and has its own mutable `Request`/`Response`.
   Convert with `symfony/psr-http-message-bridge` when you need PSR-7 — see [[php-http-psr]].
 - Many components are used *inside* API Platform and other frameworks — see [api-platform.md](api-platform.md).
 

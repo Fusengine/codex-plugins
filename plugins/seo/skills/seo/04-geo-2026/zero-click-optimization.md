@@ -18,7 +18,7 @@ description: Zero-click optimization strategies
 
 ## Zero-Click Strategies
 
-### 1. Optimize FOR Zero-Click
+### 1. Optimize for Zero-Click
 
 **Goal**: Be the answer source (even without click).
 
@@ -77,6 +77,10 @@ How to optimize SEO:
 # Zero-click indicators:
 - High impressions, low CTR
 - Position 1-3 with <20% CTR
+
+# AI features:
+- Generative AI performance reports: impressions (since 2026-06-03), clicks and average CTR (since 2026-12-01)
+- Insights: AI query groups and impression share (since 2026-12-01, gradual rollout)
 ```
 
 ### Brand Search Tracking

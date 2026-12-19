@@ -87,7 +87,7 @@ Show where each permission comes from in admin panel.
 | Action | Effect |
 |--------|--------|
 | Revoke direct permission | Only removes from user |
-| Revoke from role | Removes from ALL users with role |
+| Revoke from role | Removes from all users with role |
 | Sync permissions | Replaces all direct permissions |
 
 ## Debugging Authorization

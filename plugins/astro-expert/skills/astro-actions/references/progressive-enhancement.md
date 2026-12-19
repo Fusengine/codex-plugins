@@ -39,9 +39,9 @@ export const server = {
 ```astro
 ---
 // src/pages/newsletter.astro
-import { actions, getActionResult } from 'astro:actions';
+import { actions } from 'astro:actions';
 
-const result = getActionResult(Astro, actions.newsletter);
+const result = Astro.getActionResult(actions.newsletter);
 const success = result && !result.error;
 ---
 
@@ -54,15 +54,19 @@ const success = result && !result.error;
 </form>
 ```
 
-## getActionResult()
+## Astro.getActionResult()
 
-```typescript
-import { getActionResult } from 'astro:actions';
+`getActionResult` is a method of the `Astro` global (`context.getActionResult` in endpoints and middleware), not an export of `astro:actions`:
+
+```astro
+---
+import { actions } from 'astro:actions';
 
 // In .astro frontmatter
-const result = getActionResult(Astro, actions.myAction);
+const result = Astro.getActionResult(actions.myAction);
 // result?.data — success data
 // result?.error — ActionError if failed
+---
 ```
 
 ## JS Enhancement Layer
@@ -72,9 +76,10 @@ const result = getActionResult(Astro, actions.myAction);
 import { actions } from 'astro:actions';
 
 // Override form submit for enhanced UX (AJAX)
-document.querySelector('form').addEventListener('submit', async (e) => {
+document.querySelector('form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const result = await actions.newsletter(new FormData(e.target));
+  const form = e.currentTarget as HTMLFormElement;
+  const result = await actions.newsletter(new FormData(form));
   // Update UI without page reload
 });
 </script>

@@ -123,8 +123,7 @@ Scopes can be chained with other Eloquent methods:
 
 | Template | Purpose |
 |----------|---------|
-| [UserQueryExamples.php.md](templates/UserQueryExamples.php.md) | Query scope examples |
-| [AdminUserController.php.md](templates/AdminUserController.php.md) | Admin panel queries |
+| [UserQueryExamples.php.md](templates/UserQueryExamples.php.md) | Query scope examples, including an admin panel controller |
 
 ## Related References
 

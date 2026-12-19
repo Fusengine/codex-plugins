@@ -2,7 +2,7 @@
 
 **Load when:** monitoring a Kubernetes cluster, writing ServiceMonitor / PodMonitor / PrometheusRule objects, or installing/upgrading the stack.
 
-Versions read 2026-11-10: Prometheus Operator **v0.95.1** (release 2026-11-05); Helm chart **kube-prometheus-stack 93.1.1** (appVersion v0.95.1, `kubeVersion >=1.25.0-0`, `main` branch Chart.yaml; published-release listing not checked). Workload basics: `devops-kubernetes`; chart/GitOps delivery: `devops-gitops-packaging`.
+Versions read 2026-12-12: Prometheus Operator **v0.95.2** (release 2026-11-12); Helm chart **kube-prometheus-stack 96.2.1** (2026-12-11, appVersion v0.95.2, `kubeVersion >=1.25.0-0`, GitHub releases and Chart.yaml of `prometheus-community/helm-charts`). **Patched minimum: chart 95.0.0** (its Grafana sub-chart 15.0.0 fixes GHSA-w924-56xw-8jfv: the Grafana sidecars sent the admin credentials with every request, including `*.url` downloads). Chart majors since 93 (chart UPGRADE.md): 94 sets `automountServiceAccountToken` to false on Alertmanager, Thanos Ruler and the admission webhook Deployment; 95 makes the Grafana chart refuse `REQ_USERNAME` and `REQ_PASSWORD` sidecar overrides; 96 enables the distroless Alertmanager image by default (sync the distroless tags if you mirror images). Workload basics: `devops-kubernetes`; chart/GitOps delivery: `devops-gitops-packaging`.
 
 ## CRDs (group `monitoring.coreos.com`)
 
@@ -25,7 +25,7 @@ Versions read 2026-11-10: Prometheus Operator **v0.95.1** (release 2026-11-05); 
 
 Templates: [servicemonitor.yaml](templates/servicemonitor.yaml) (ServiceMonitor + PodMonitor), [prometheusrule.yaml](templates/prometheusrule.yaml).
 
-Useful spec fields (v0.95.1 API reference): ServiceMonitor `jobLabel`, `targetLabels`, `podTargetLabels`, `selectorMechanism`, `sampleLimit`, `targetLimit`, `labelLimit`, `keepDroppedTargets`, `scrapeProtocols`, `fallbackScrapeProtocol`, `scrapeClass`, `bodySizeLimit`, `attachMetadata`, `serviceDiscoveryRole`, and native-histogram switches `scrapeNativeHistograms`, `scrapeClassicHistograms`, `convertClassicHistogramsToNHCB`; per endpoint `port`, `targetPort`, `path`, `scheme`, `params`, `interval`, `scrapeTimeout`, `honorLabels`, `relabelings`, `metricRelabelings`, `tlsConfig`, `authorization`, `basicAuth`, `bearerTokenSecret`. Rule groups accept `name`, `labels`, `interval`, `query_offset`, `limit`, `rules`.
+Useful spec fields (v0.95.2 API reference, unchanged since v0.95.1): ServiceMonitor `jobLabel`, `targetLabels`, `podTargetLabels`, `selectorMechanism`, `sampleLimit`, `targetLimit`, `labelLimit`, `keepDroppedTargets`, `scrapeProtocols`, `fallbackScrapeProtocol`, `scrapeClass`, `bodySizeLimit`, `attachMetadata`, `serviceDiscoveryRole`, and native-histogram switches `scrapeNativeHistograms`, `scrapeClassicHistograms`, `convertClassicHistogramsToNHCB`; per endpoint `port`, `targetPort`, `path`, `scheme`, `params`, `interval`, `scrapeTimeout`, `honorLabels`, `relabelings`, `metricRelabelings`, `tlsConfig`, `authorization`, `basicAuth`, `bearerTokenSecret`. Rule groups accept `name`, `labels`, `interval`, `query_offset`, `limit`, `rules`.
 
 ## Installing and upgrading kube-prometheus-stack
 
@@ -53,9 +53,9 @@ If a target is absent: check selectors (point 1-2), the Service port name, the `
 
 ## Sources (read 2026-11-10)
 
-- https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.95.1/Documentation/api-reference/api.md
+- https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.95.2/Documentation/api-reference/api.md
 - https://raw.githubusercontent.com/prometheus-community/helm-charts/main/charts/kube-prometheus-stack/Chart.yaml and values.yaml
-- https://github.com/prometheus-operator/prometheus-operator/releases/tag/v0.95.1
+- https://github.com/prometheus-operator/prometheus-operator/releases/tag/v0.95.2
 
 ## Not verified
 

@@ -1,7 +1,7 @@
 ---
 name: architecture-patterns
 applies-to: "**/*.rb"
-description: Modular Rails - app/modules/[feature]/ MANDATORY structure
+description: Modular Rails - app/modules/[feature]/ structure
 when-to-use: Project setup, file organization, layer responsibilities
 keywords: architecture, modular, app/modules, layers
 priority: critical
@@ -10,7 +10,7 @@ related: single-responsibility.md, dependency-inversion.md
 
 # Architecture Patterns
 
-## MANDATORY Structure
+## Structure
 
 ```
 app/modules/[feature]/
@@ -29,7 +29,7 @@ app/modules/core/
 └── models/
 ```
 
-**NEVER use flat `app/` structure**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
@@ -58,7 +58,7 @@ Repository/Query ← only layer touching DB
 Database
 ```
 
-NO direct Controller→DB. NO business logic in Models.
+No direct Controller→DB. No business logic in Models.
 
 ---
 

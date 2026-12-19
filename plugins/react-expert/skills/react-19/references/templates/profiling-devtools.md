@@ -84,7 +84,7 @@ import { Profiler, ProfilerOnRenderCallback, useCallback, useRef } from 'react'
 
 interface RenderMetrics {
   id: string
-  phase: 'mount' | 'update'
+  phase: 'mount' | 'update' | 'nested-update'
   actualDuration: number
   baseDuration: number
   timestamp: number
@@ -261,7 +261,7 @@ function Dashboard() {
 ## Why Did You Render (Development)
 
 ```typescript
-// wdyr.ts - import at app entry BEFORE React
+// wdyr.ts - import at app entry before React
 import React from 'react'
 
 if (process.env.NODE_ENV === 'development') {

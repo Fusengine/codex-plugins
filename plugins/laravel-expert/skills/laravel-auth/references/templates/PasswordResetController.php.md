@@ -166,9 +166,7 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use Illuminate\Auth\Passwords\DatabaseTokenRepository;
-use Illuminate\Auth\Passwords\PasswordBroker;
-use Illuminate\Contracts\Auth\PasswordBroker as PasswordBrokerContract;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Auth\Passwords\PasswordBrokerManager;
 
 /**
  * Custom password reset configuration.
@@ -177,18 +175,27 @@ final class PasswordResetServiceProvider extends \Illuminate\Support\ServiceProv
 {
     public function register(): void
     {
-        Password::extend('custom', function ($app, array $config) {
-            return new PasswordBroker(
-                new DatabaseTokenRepository(
-                    $app['db']->connection(),
-                    $app['hash'],
-                    $config['table'],
-                    $app['config']['app.key'],
-                    $config['expire'] ?? 60
-                ),
-                $app['auth']->createUserProvider($config['provider'])
-            );
-        });
+        // `auth.password` is the PasswordBrokerManager binding behind the Password facade.
+        // Laravel registers it in a deferred provider that would overwrite a singleton() here: use extend().
+        $this->app->extend('auth.password', fn ($manager, $app) => new CustomPasswordBrokerManager($app));
+    }
+}
+
+/**
+ * Overrides how the token repository is built (the manager has no extend() method).
+ */
+final class CustomPasswordBrokerManager extends PasswordBrokerManager
+{
+    protected function createTokenRepository(array $config)
+    {
+        return new DatabaseTokenRepository(
+            $this->app['db']->connection($config['connection'] ?? null),
+            $this->app['hash'],
+            $config['table'],
+            $this->app['config']['app.key'],
+            ($config['expire'] ?? 60) * 60, // config in minutes, repository in seconds
+            $config['throttle'] ?? 0,
+        );
     }
 }
 ```
@@ -244,9 +251,9 @@ final class ResetPasswordNotification extends Notification
             ->subject('Reset Password Notification')
             ->line('You are receiving this email because we received a password reset request.')
             ->action('Reset Password', $url)
-            ->line('This password reset link will expire in :count minutes.', [
-                'count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire')
-            ])
+            ->line(__('This password reset link will expire in :count minutes.', [
+                'count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
+            ]))
             ->line('If you did not request a password reset, no further action is required.');
     }
 }

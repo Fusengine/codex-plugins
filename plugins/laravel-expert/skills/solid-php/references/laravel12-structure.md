@@ -20,7 +20,7 @@ app/
 │   └── Resources/        # API transformations
 ├── Models/               # Relations + casts only
 ├── Services/             # Business logic
-├── Contracts/            # Interfaces ONLY
+├── Contracts/            # Interfaces only
 ├── Repositories/         # Data access
 ├── Actions/              # Single-purpose
 ├── DTOs/                 # Data transfer objects
@@ -28,7 +28,13 @@ app/
 ├── Events/               # Domain events
 ├── Listeners/            # Event handlers
 └── Policies/             # Authorization
+lang/
+├── en.json, fr.json      # Visible text: one JSON file per language, flat keys (laravel-i18n skill)
+└── en/validation.php     # Framework files stay PHP
 ```
+
+Without modules, `lang/<lang>.json` is the project's one module. With modules, each module owns
+its `Resources/lang/<lang>.json` ([fusecore-structure.md](fusecore-structure.md)).
 
 ---
 
@@ -76,9 +82,9 @@ Controller → Service → Repository → Model
 ```
 
 **Rules:**
-- Controllers ONLY call Services
-- Services ONLY call Repositories
-- Repositories ONLY use Models
+- Controllers only call Services
+- Services only call Repositories
+- Repositories only use Models
 - No layer skipping
 
 ---

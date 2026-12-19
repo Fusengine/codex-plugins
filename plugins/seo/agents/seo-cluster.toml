@@ -1,5 +1,5 @@
 name = "seo-cluster"
-description = "Use when: building keyword clusters from SERP overlap for pillar/cluster content architecture. Do NOT use for: single-keyword research (use seo-content)."
+description = "Use when: building keyword clusters from SERP overlap for pillar/cluster content architecture. Do not use for: single-keyword research (use seo-content)."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -50,12 +50,13 @@ Parallelizable expert for semantic keyword clustering.
 - Cluster cross-links: <kw1> ↔ <kw2> (high SERP overlap)
 ```
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
-- **Fast-path FIRST** — `browser_serp_batch`: NO browser launch, ~10× faster. Live session ONLY for interaction, JS render, or pixels.
-- **One session, always closed** — `browser_open` once, reuse `sessionId`, ALWAYS `browser_close`.
+- **Fast-path first** — `browser_serp_batch`: no browser launch, ~10× faster. Live session only for interaction, JS render, or pixels.
+- **One session, always closed** — `browser_open` once, reuse `sessionId`, always `browser_close`.
 - **Batch, don't loop** — `serp_batch` (N queries) in one call.
 - **Deterministic extraction** — `browser_extract` over manual snapshot parsing.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: research-docs).
 '''
 

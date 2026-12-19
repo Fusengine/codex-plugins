@@ -1,7 +1,7 @@
 ---
 name: destructive-actions
 description: Catalogue of PostgreSQL, Patroni, pgBackRest, CloudNativePG and Redis/Valkey commands that destroy data or availability, each in ACTION / EFFECT / PROOF / WAIT-FOR-GO form with what is unrecoverable
-when-to-use: Before proposing or running ANY command that deletes, overwrites, promotes, resets, rebuilds or takes a database offline; whenever the user asks to "clean up", "reset", "fix by restoring" or "force" something
+when-to-use: Before proposing or running any command that deletes, overwrites, promotes, resets, rebuilds or takes a database offline; whenever the user asks to "clean up", "reset", "fix by restoring" or "force" something
 keywords: DROP DATABASE, DROP TABLE, TRUNCATE, DELETE without WHERE, pg_resetwal, pg_ctl promote, patronictl failover, reinit, remove, drop replication slot, VACUUM FULL, pg_upgrade --link, pgbackrest expire, stanza-delete, restore --delta, CloudNativePG delete, FLUSHALL
 priority: critical
 related: backup-pitr-pgbackrest.md, ha-patroni.md, major-upgrades.md, replication-streaming-logical.md, vacuum-bloat-wraparound.md, templates/restore-test-pitr-runbook.md
@@ -37,7 +37,7 @@ WAIT-FOR-GO   waiting for your go on: <object name>
 | `TRUNCATE t [CASCADE] [RESTART IDENTITY]` | Empties tables with `ACCESS EXCLUSIVE`; same effect as unqualified `DELETE` but faster; `CASCADE` empties referencing tables; not MVCC-safe for concurrent snapshots | All rows. Rollback only inside its own open transaction |
 | `DELETE`/`UPDATE` without `WHERE` | Touches every row; WAL-heavy; replicas replay it | Old values after commit. Run first as `BEGIN; ... ; SELECT count(*) ...; ROLLBACK;` with the `WHERE` shown; require a `WHERE` or the user's explicit "all rows" |
 | `DROP SUBSCRIPTION` | Removes the subscription; if tied to a remote slot it also drops the slot (cannot run in a transaction block then); unset the slot first with `ALTER SUBSCRIPTION ... SET (slot_name = NONE)` to keep it | Replication position; subscriber must be re-seeded |
-| `pg_restore --clean` / `psql -f` of a dump with `DROP` statements | Drops then recreates objects in the target | The target's current contents. Restore into a NEW database first |
+| `pg_restore --clean` / `psql -f` of a dump with `DROP` statements | Drops then recreates objects in the target | The target's current contents. Restore into a new database first |
 
 Block example:
 ```
@@ -70,7 +70,7 @@ WAIT-FOR-GO   waiting for your go on: db1 / appdb_old
 | Action | Effect | Unrecoverable / risk |
 |--------|--------|----------------------|
 | `pgbackrest --stanza=S expire` (also runs automatically after a backup) | Deletes backups beyond retention and their WAL; archive retention is checked on every run; `--set`, `--repo`, `--oldest` narrow it; in 2.60.0 refuses if the oldest retained backup has checksum errors | The expired restore points. Change `repo1-retention-*` only after reading `info`, with the new policy shown; never lower retention to "free space" without the user's go |
-| `pgbackrest --stanza=S stanza-delete [--force]` | Permanently removes all backups and archives of the stanza from the repository; requires the cluster to be shut down or `--force`, and a prior `stop` | Every backup of that database. Needs the user's go naming the stanza AND repository path |
+| `pgbackrest --stanza=S stanza-delete [--force]` | Permanently removes all backups and archives of the stanza from the repository; requires the cluster to be shut down or `--force`, and a prior `stop` | Every backup of that database. Needs the user's go naming the stanza and repository path |
 | `pgbackrest --delta restore` (or restore into a non-empty directory) | Replaces the target data directory contents to match the backup, deleting files that do not belong | The current state of that directory. Only on the intended replacement host or on a copy; never on a live instance; PostgreSQL stopped; `postmaster.pid` absent |
 | Restoring over a live primary | Overwrites production with older data; in HA, risks a second writer | All writes since the restore point. Restore elsewhere first, extract, then decide |
 | Deleting repository files, buckets or lifecycle rules by hand | Corrupts the repository metadata | Backups. Use `expire` only |

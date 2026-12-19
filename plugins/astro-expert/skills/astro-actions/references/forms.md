@@ -64,8 +64,8 @@ import { actions } from 'astro:actions';
 <script>
 import { actions } from 'astro:actions';
 
-const form = document.getElementById('contact-form');
-form.addEventListener('submit', async (e) => {
+const form = document.getElementById('contact-form') as HTMLFormElement | null;
+form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const result = await actions.contact(new FormData(form));
   if (!result.error) {

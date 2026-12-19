@@ -4,16 +4,16 @@ description: "Use when writing or refactoring Rust code, structuring src/modules
 ---
 
 <objective>
-SOLID Rust enforces a modular architecture for Rust 2024 edition: every feature lives under `src/modules/[feature]/` (handlers.rs, services.rs, repository.rs, traits.rs, models.rs) with shared code in `src/core/`, traits live only in `traits.rs` or `src/core/traits/`, generics use trait bounds instead of concrete types, `thiserror` handles custom errors, and every public item carries a rustdoc `///` comment.
+SOLID Rust enforces a modular architecture for Rust 2024 edition: every feature lives under `src/modules/[feature]/` (handler.rs, service.rs, repository.rs, traits.rs, model.rs) with shared code in `src/core/`, traits live only in `traits.rs` (feature) or `src/core/traits.rs` (shared), generics use trait bounds instead of concrete types, `thiserror` handles custom errors, and every public item carries a rustdoc `///` comment.
 
-Before writing any new code it requires a DRY check against `src/core/services` and `src/core/traits`. See `solid-principles.md` for the overview, the per-principle references for SRP/OCP/LSP/ISP/DIP detail, and the templates for module/service/trait/handler/error/test scaffolding.
+Before writing any new code it requires a DRY check against `src/core/`. See `solid-principles.md` for the overview, the per-principle references for SRP/OCP/LSP/ISP/DIP detail, and the templates for module/service/trait/handler/error/test scaffolding.
 </objective>
 
 # SOLID Rust - Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify Rust docs via Context7
@@ -21,38 +21,42 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar traits, services, or logic
-2. Check shared locations: `src/core/services/`, `src/core/traits/`
+2. Check the shared location: `src/core/`
 3. If similar code exists -> extend/reuse instead of duplicate
 4. If code will be used by 2+ features -> create it in `src/core/`
 
 ---
 
-## Architecture (Modules MANDATORY)
+## Architecture
 
-| Layer | Location |
-|-------|----------|
-| Handlers | `src/modules/[feature]/handlers.rs` |
-| Services | `src/modules/[feature]/services.rs` |
-| Repositories | `src/modules/[feature]/repository.rs` |
-| Traits | `src/modules/[feature]/traits.rs` |
-| Models | `src/modules/[feature]/models.rs` |
-| Shared | `src/core/{services,traits,models}/` |
+```text
+src/
+├── core/                  # Shared by several modules: traits.rs, error.rs, config.rs
+└── modules/[feature]/
+    ├── mod.rs             # Public API of the module
+    ├── handler.rs         # HTTP, thin
+    ├── service.rs         # Business logic
+    ├── repository.rs      # Data access
+    ├── traits.rs          # Traits only
+    ├── model.rs           # Domain models
+    └── error.rs
+```
 
-**NEVER use flat `src/` structure - always `src/modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
-## Critical Rules (MANDATORY)
+## Critical Rules (mandatory)
 
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Handlers | Thin, delegate to services |
-| Traits | `traits.rs` or `src/core/traits/` ONLY |
+| Traits | `traits.rs` only (shared: `src/core/traits.rs`), or a `traits/` folder when it grows |
 | Rustdoc | `///` on every public item |
 | Error handling | Use `thiserror` for custom errors |
 | Generics | Use trait bounds, not concrete types |
@@ -93,5 +97,5 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 | Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Traits in impl files | Move to `traits.rs` |
 | `Box<dyn Any>` | Use proper trait bounds |
-| Flat `src/` structure | Use `src/modules/[feature]/` |
+| Flat `src/` in a new project | Use `src/modules/[feature]/` |
 | Unwrap in library code | Use `Result<T, E>` |

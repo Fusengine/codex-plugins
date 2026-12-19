@@ -6,9 +6,26 @@ subtests, testify, a mock, a fuzz target, and a benchmark for one small package.
 Assumes the package under test:
 
 ```go
+// internal/interfaces/rater.go
+
+package interfaces
+
+// Rater looks up a multiplier by name (an external dependency to mock).
+type Rater interface {
+    Rate(name string) (int, error)
+}
+```
+
+```go
+// internal/calc/calc.go
+
 package calc
 
-import "errors"
+import (
+    "errors"
+
+    "example.com/app/internal/interfaces"
+)
 
 var ErrDivByZero = errors.New("division by zero")
 
@@ -20,13 +37,8 @@ func Divide(a, b int) (int, error) {
     return a / b, nil
 }
 
-// Rater looks up a multiplier by name (an external dependency to mock).
-type Rater interface {
-    Rate(name string) (int, error)
-}
-
 // Total multiplies value by the named rate.
-func Total(r Rater, name string, value int) (int, error) {
+func Total(r interfaces.Rater, name string, value int) (int, error) {
     rate, err := r.Rate(name)
     if err != nil {
         return 0, err

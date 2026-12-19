@@ -49,6 +49,9 @@ Return typed response objects with `{ success: boolean, error?: string, fieldErr
 
 ## TanStack Form + Server Actions
 
-Combine TanStack Form for client-side state management and validation with Server Actions for server-side processing. TanStack handles UI responsiveness while Server Actions ensure security.
+Combine TanStack Form for client-side state management and validation with Server Actions for server-side processing. Two wirings:
+
+- **Official, with merge**: `createServerValidate` + `ServerValidateError` + `mergeForm` (`@tanstack/react-form-nextjs`): see `ssr-hydration.md` and `templates/ssr-form.md`. Server errors come back through the form state.
+- **Custom action response** (`{ success, error, fieldErrors }`): keep the action state from `useActionState` and render `state.fieldErrors[field.name]` next to `field.state.meta.errors`; call the dispatcher inside `startTransition` when it is triggered from `onSubmit`. Do not write server errors with `setFieldMeta`: they are recomputed on the next validation.
 
 → See `templates/server-action-form.md` for code examples

@@ -15,9 +15,9 @@ gates (framework experts) or supply-chain audits (security-expert).
 
 # DevOps CI/CD
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY pipeline change, spawn in parallel, one `spawn_agent` call each:
+Before any pipeline change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find existing workflows (`.github/workflows`, `.gitlab-ci.yml`, `Jenkinsfile`, `.woodpecker`), scripts they call, runners/labels in use, environments, how deploys reach the target
 2. **research-expert** - verify the keyword, action version and runner image for the platform version in use at docs.github.com / docs.gitlab.com
@@ -25,32 +25,32 @@ Before ANY pipeline change, spawn in parallel, one `spawn_agent` call each:
 
 Then read the platform state read-only (`gh run list`, `gh workflow list`, `gh api .../environments`, CI Lint, runner status). After writing files, run **sniper**; run `actionlint` on GitHub workflows when installed.
 
-## Versions (checked 2026-11-10)
+## Versions (checked 2026-12-12)
 
 | Item | Version | Source |
 |------|---------|--------|
-| actions/runner | 2.338.2 (2026-10-26) | `gh api repos/actions/runner/releases/latest` |
+| actions/runner | 2.339.0 (2026-12-10) | `gh api repos/actions/runner/releases/latest` |
 | GitHub-hosted labels | `ubuntu-latest` = 24.04; `ubuntu-24.04`, `ubuntu-22.04`, `ubuntu-26.04`, `ubuntu-slim`, `*-arm` | https://docs.github.com/en/actions/reference/runners/github-hosted-runners |
 | actions/checkout | v7.0.1 (2026-07-20) | `gh api` |
 | upload / download-artifact | v7.0.2 / v8.0.2 (2026-10-07) | `gh api` |
 | actions/cache | v6.1.0 (2026-06-26) | `gh api` |
-| actions/setup-node | v7.1.0 (2026-10-08) | `gh api` |
+| actions/setup-node | v7.2.0 (2026-12-02) | `gh api` |
 | docker/{setup-buildx, build-push, login, metadata, setup-qemu} | v4.4.1 / v7.4.0 / v4.8.0 / v6.2.0 / v4.4.0 | `gh api` |
 | actions/attest | v4.2.2 (2026-08-04); `attest-build-provenance` v4 is a wrapper | `gh api`, README |
-| sigstore/cosign-installer | v4.1.3 (2026-11-04) | `gh api` |
+| sigstore/cosign-installer | v4.1.4 (2026-11-24; installs cosign v3.1.5 by default, so set `cosign-release: v3.1.6`) | `gh api` |
 | actionlint | v1.7.12 (2026-03-30), not installed locally | `gh api` |
-| GitLab | 19.5 (19.6 upcoming); Runner 19.5.3 | docs release notes, GitLab.com releases API |
-| Jenkins / Forgejo / Woodpecker | 2.590 (LTS 2.580.2) / 17.0.1 (LTS 15.0.11) / 3.20.1 | [other-ci-systems.md](references/other-ci-systems.md) |
+| GitLab | 19.6 (19.6.3, 2026-12-08); Runner v19.6.2 (2026-12-03) | endoflife.date, GitLab.com releases API |
+| Jenkins / Forgejo / Woodpecker | 2.594 (LTS 2.580.3) / 17.0.3 (LTS 15.0.13) / 3.21.0 | [other-ci-systems.md](references/other-ci-systems.md) |
 
 Docs examples often lag the latest action majors: use the SHA/tag from the release, and re-check with `gh api repos/<owner>/<action>/releases/latest` and `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` before pinning.
 
 Pinned versions:
 
 ```yaml
-github-actions-runner: "2.338.2 (actions/runner release 2026-10-26)"
+github-actions-runner: "2.339.0 (actions/runner release 2026-12-10)"
 github-hosted-runner-labels: "ubuntu-latest = ubuntu-24.04; ubuntu-26.04 and ubuntu-24.04-arm available"
-gitlab: "19.5 released (19.6 upcoming); GitLab Runner 19.5.3 (2026-11-06)"
-actions-pinned-in-templates: "checkout v7.0.1, upload-artifact v7.0.2, setup-node v7.1.0, docker/build-push-action v7.4.0, actions/attest v4.2.2"
+gitlab: "19.6 released (19.6.3, 2026-12-08); GitLab Runner v19.6.2 (2026-12-03)"
+actions-pinned-in-templates: "checkout v7.0.1, upload-artifact v7.0.2, setup-node v7.2.0, docker/build-push-action v7.4.0, actions/attest v4.2.2"
 ```
 
 ## Overview

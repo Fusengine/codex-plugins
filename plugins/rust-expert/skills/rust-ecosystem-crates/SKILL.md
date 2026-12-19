@@ -21,12 +21,12 @@ verification (docs.rs/crates.io → Context7 → Exa).
 
 # Rust Ecosystem & Crates
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY crate selection, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any crate selection, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Read existing `Cargo.toml` to match established choices
-2. **research-expert** - Confirm the CURRENT version + maintenance status on crates.io via Context7/Exa
+2. **research-expert** - Confirm the current version, maintenance status and RustSec advisories on crates.io via Context7/Exa
 3. **mcp__context7__query-docs** - Pull the chosen crate's current API before writing code
 
 After implementation, run **sniper** for validation.
@@ -51,8 +51,8 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **ALWAYS verify the current version before writing a `Cargo.toml`** - versions move faster than this skill. Confirm on crates.io or via Context7; never paste a remembered patch number.
-2. **`serde 2.0` is NOT stable** - it is under discussion. Depend on `serde = "1"` today; do not write `2.0`.
+1. **Always verify the current version before writing a `Cargo.toml`** - versions move faster than this skill. Confirm on crates.io or via Context7, check it against the RustSec floors in [crate-decision-map.md](references/crate-decision-map.md), and never paste a remembered patch number.
+2. **`serde 2.0` is not stable** - it is under discussion (crates.io lists 1.0.x only). Depend on `serde = "1"` today; do not write `2.0`.
 3. **`thiserror` for libraries, `anyhow` for applications** - never expose `anyhow::Error` in a library's public API.
 4. **One async runtime** - standardize on `tokio`; mixing runtimes causes executor conflicts.
 5. **Match existing choices first** - read the project's `Cargo.toml` before introducing a competing crate.
@@ -116,13 +116,13 @@ let cfg = std::fs::read_to_string(path).context("reading config")?;
 
 ## Best Practices
 
-### DO
+### Do
 - Verify each crate's current version on crates.io before committing it
 - Standardize on `tokio` and enable only the features you use
 - Use `thiserror` in libraries, `anyhow` in binaries
 - Prefer the crate the project already uses over a "better" alternative
 
-### DON'T
+### Don't
 - Write `serde = "2"` — it is not stable
 - Hardcode a remembered patch version without checking
 - Expose `anyhow::Error` from a library API

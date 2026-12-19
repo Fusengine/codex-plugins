@@ -37,11 +37,9 @@ FuseCore/{Module}/Resources/React/
 │   └── postConstants.ts
 ├── utils/
 │   └── postHelpers.ts
-└── i18n/locales/
-    ├── es/
-    │   └── posts.json
-    └── en/
-        └── posts.json
+└── i18n/                 # one JSON file per language, same keys
+    ├── es.json
+    └── en.json
 ```
 
 ## Page Component Example
@@ -207,7 +205,7 @@ export type PostFormData = z.infer<typeof postSchema>;
 
 ## i18n Example
 
-### File: i18n/locales/es/posts.json
+### File: i18n/es.json (namespace = module name, e.g. `posts`)
 
 ```json
 {

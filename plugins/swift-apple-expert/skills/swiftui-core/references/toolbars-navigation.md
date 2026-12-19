@@ -57,7 +57,7 @@ Existing toolbar APIs (`visibilityPriority`, `ToolbarOverflowMenu`, `topBarPinne
 
 ## SF Symbols 27 (announced at WWDC26 as "SF Symbols 8 beta", read 2026-11-14)
 
-Sources: https://developer.apple.com/sf-symbols/ (New Symbols for iOS/iPadOS/macOS/watchOS/tvOS/visionOS 27; Enhanced Search; Draw, Annotation, Variable Rendering, gradients), https://developer.apple.com/design/resources/ ("Download SF Symbols 27"), https://developer.apple.com/design/whats-new/ ("SF Symbols 8 beta", 2026-06-08). The HIG sf-symbols page (alert 2025-07-28) still documents SF Symbols 7 features; symbols and features are unavailable on older OS versions, so gate by deployment target.
+Sources: https://developer.apple.com/sf-symbols/ (New Symbols for iOS/iPadOS/macOS/watchOS/tvOS/visionOS 27; Enhanced Search; Draw, Annotation, Variable Rendering, gradients), https://developer.apple.com/design/resources/ ("Download SF Symbols 27"), https://developer.apple.com/design/whats-new/ ("SF Symbols 8 beta", 2026-06-08). On 2026-12-12 the download area of https://developer.apple.com/sf-symbols/ lists two downloads, "SF Symbols 27.3 beta" and "SF Symbols 27" (the 27.3 one is a beta app; use "SF Symbols 27" for shipping work). The HIG sf-symbols page (alert 2025-07-28) still documents SF Symbols 7 features; symbols and features are unavailable on older OS versions, so gate by deployment target.
 
 | API | Notes |
 |---|---|

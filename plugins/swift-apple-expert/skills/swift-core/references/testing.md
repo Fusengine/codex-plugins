@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Swift Testing first (@Test, #expect, exit tests, attachments, Issue severity, Test.cancel, CustomTestReflectable), Swift Testing UI tests with XCUIAutomation (27.3 beta), XCTest as the legacy path
+description: Swift Testing first (@Test, #expect, exit tests, attachments, Issue severity, Test.cancel, CustomTestReflectable), Swift Testing UI tests with XCUIAutomation (Xcode 27.3 RC), XCTest as the legacy path
 when-to-use: writing unit or UI tests, migrating XCTest to Swift Testing, testing async code, attaching evidence to test results
 keywords: Swift Testing, @Test, #expect, #require, exit test, Attachment, Issue.record, Test.cancel, CustomTestReflectable, XCUIAutomation, XCUIHinge, XCTest, XCUITest
 priority: high
@@ -12,7 +12,7 @@ related: performance.md, sdk-27-changes.md, swift-6-4.md
 
 Swift Testing is the default for new tests; XCTest stays for what Swift Testing does not cover yet (see "XCTest: legacy path"). Apple's Swift 6.4 post pushes migration: "Swift 6.4 makes it easier to migrate existing projects to use Swift Testing" (https://www.swift.org/blog/swift-6.4-released/, read 2026-11-13).
 
-Sources (all read 2026-11-13): symbol pages under https://developer.apple.com/tutorials/data/documentation/testing/..., Xcode 27.3 release notes https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes, swift.org posts for 6.2 (2025-09-15), 6.3 (2026-03-24), 6.4 (2026-09-15).
+Sources (read 2026-11-13, Xcode 27.3 notes re-read 2026-12-12): symbol pages under https://developer.apple.com/tutorials/data/documentation/testing/..., Xcode 27.3 release notes https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes, swift.org posts for 6.2 (2025-09-15), 6.3 (2026-03-24), 6.4 (2026-09-15).
 
 ## Core API (Swift 6.0 / Xcode 16.0)
 
@@ -83,11 +83,11 @@ Symbol pages list Swift 6.3 / Xcode 26.4 for `Issue.record(_:severity:sourceLoca
 - **`swift test` repetition** (ST-0024): see swift-6-4.md.
 - Sources: https://www.swift.org/blog/swift-6.4-released/, https://developer.apple.com/documentation/testing/customtestreflectable
 
-## UI tests with Swift Testing (Xcode 27.3 beta)
+## UI tests with Swift Testing (Xcode 27.3 RC)
 
-> **Beta.** Xcode 27.3 is a beta; verify before shipping a test architecture on it. Xcode 27.2 is the current release.
+> **Release candidate.** Xcode 27.3 is an RC (2026-12-07), not a final release; verify before shipping a test architecture on it. Xcode 27.2 is the current release.
 
-Xcode 27.3 beta release notes: "Xcode now supports writing UI tests with Swift Testing and `XCUIAutomation`" (Swift Testing, 95593221) and "`XCUIAutomation` supports setting the hinge angle on iPhone Duo with a new `XCUIHinge` class" (UI Automation, 187479559). `XCUIDevice.hinge` returns `XCUIHinge?` (nil when the device has no hinge) and `XCUIHinge.angle` is `CGFloat { get set }`; setting it can switch displays, and opening the hinge programmatically on a closed physical device fails the test. The symbol pages carry no OS version (Xcode 16.3 only), so treat the 27.3 beta notes as the availability source. Pages: `documentation/xcuiautomation/xcuihinge`, `.../xcuidevice/hinge`.
+Xcode 27.3 RC release notes (https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes, re-read 2026-12-12; the UI-test and `XCUIHinge` entries are unchanged from the beta): "Xcode now supports writing UI tests with Swift Testing and `XCUIAutomation`" (Swift Testing, 95593221) and "`XCUIAutomation` supports setting the hinge angle on iPhone Duo with a new `XCUIHinge` class" (UI Automation, 187479559). `XCUIDevice.hinge` returns `XCUIHinge?` (nil when the device has no hinge) and `XCUIHinge.angle` is `CGFloat { get set }`; setting it can switch displays, and opening the hinge programmatically on a closed physical device fails the test. The symbol pages carry no OS version (Xcode 16.3 only), so treat the 27.3 RC notes as the availability source. Pages: `documentation/xcuiautomation/xcuihinge`, `.../xcuidevice/hinge`.
 
 Until 27.3 ships, write UI tests with XCUITest (below). `XCUIVoiceOverService` (iOS 27.0, `@MainActor class`) drives VoiceOver from UI tests.
 

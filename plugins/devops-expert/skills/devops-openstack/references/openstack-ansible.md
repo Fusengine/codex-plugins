@@ -1,12 +1,15 @@
-# OpenStack-Ansible (2026.1: 33.1.0)
+# OpenStack-Ansible (2026.2: 34.0.0; the procedures below are 2026.1: 33.1.0)
 
 ## Why it matters
 
 OSA installs services from source into venvs, on metal or in LXC containers,
 driven by playbooks in the `openstack.osa` collection. It trails the
-coordinated release: on 2026-11-10 the newest OSA series is **2026.1 Gazpacho**
-(tag 33.1.0); 2026.2 has a deliverable file with no release yet
-(https://opendev.org/openstack/releases/src/branch/master/deliverables/hibiscus/openstack-ansible.yaml).
+coordinated release: on 2026-12-12 the newest OSA series is **2026.2 Hibiscus**
+(tag 34.0.0, 2026-12-08, https://opendev.org/openstack/openstack-ansible/tags). The
+procedures below were read in the 2026.1 Gazpacho guides (tag 33.1.0, a SLURP
+release, maintained); the 2026.2 deploy, compatibility and upgrade guides were not
+read (docs.openstack.org refuses the fetch tool; the sources are in the
+`stable/2026.2` branch of the repository), so check them before a 2026.2 install.
 
 ## Layout
 
@@ -107,7 +110,7 @@ From https://docs.openstack.org/openstack-ansible/2026.1/admin/upgrades/major-up
 ## Not verified
 
 - The exact systemd unit names per service on a 2026.1 host (check with `systemctl list-units | grep -E 'nova|neutron|cinder'`).
-- OSA 2026.2 release date.
+- The 2026.2 (34.0.0) deploy, compatibility and major-upgrade guides: only the existence of tag 34.0.0 was verified.
 
 ## Sources
 

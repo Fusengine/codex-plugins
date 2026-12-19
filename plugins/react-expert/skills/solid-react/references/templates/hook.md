@@ -9,7 +9,7 @@ description: React hook template with TanStack Query
 ## Query Hook (TanStack Query)
 
 ```typescript
-// modules/users/src/hooks/useUser.ts
+// modules/users/src/queries/useUser.ts
 import { useQuery } from '@tanstack/react-query'
 import { userService } from '../services/user.service'
 
@@ -32,7 +32,7 @@ export function useUser(id: string) {
 ## Mutation Hook
 
 ```typescript
-// modules/users/src/hooks/useUpdateUser.ts
+// modules/users/src/queries/useUpdateUser.ts
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { userService } from '../services/user.service'
 import type { UpdateUserInput } from '../interfaces/user.interface'
@@ -59,7 +59,7 @@ export function useUpdateUser() {
 ## Optimistic Update Hook
 
 ```typescript
-// modules/todos/src/hooks/useToggleTodo.ts
+// modules/todos/src/queries/useToggleTodo.ts
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { todoService } from '../services/todo.service'
 import type { Todo } from '../interfaces/todo.interface'
@@ -122,7 +122,8 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
 ## Rules
 
 - Keep each hook within `FUSE_SOLID_MAX_LINES` and focused on one responsibility
-- Use TanStack Query for data fetching (NOT useEffect)
+- Use TanStack Query for data fetching (not useEffect)
 - Import types from `../interfaces/`
 - JSDoc for all exports
 - Single responsibility per hook
+- TanStack Query hooks in `queries/`, other hooks in `hooks/`

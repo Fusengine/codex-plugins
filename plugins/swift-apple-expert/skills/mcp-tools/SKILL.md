@@ -6,7 +6,7 @@ description: Use when needing Xcode build automation, Apple API/WWDC documentati
 <objective>
 Documents the two MCP servers that power the Swift/Apple workflow: XcodeBuildMCP for Xcode project automation, build validation and on-simulator UI verification (discover projects, build/run/test on simulator, screenshots, runtime UI snapshots, appearance, autonomous build-fix-rebuild loops), and Apple Docs MCP for official documentation (all frameworks, symbol details, availability/deprecation, sample code, and bundled WWDC transcripts for 2014-2025 - newer sessions via developer.apple.com).
 
-Defines the mandatory research-first priority order (Apple Docs MCP first, then Context7 for third-party libraries, then Exa web search) and the mandatory build-validation loop after every code change (build, read errors, fix, rebuild, only commit on zero errors).
+Defines the mandatory research-first priority order (Apple Docs MCP first, then Context7 for third-party libraries, then Exa web search) and the mandatory build-validation loop after every code change (build, read errors, fix, rebuild, report done only on zero errors).
 
 Also covers Xcode 27's own coding intelligence and MCP server for external agents (`xcrun mcpbridge`, preview `xcrun mcp-server`, plan mode, plug-ins with skills/MCP servers/ACP agents, `lldb-mcp`, RenderPreview).
 
@@ -45,7 +45,7 @@ Includes installation snippets for both servers and a quick-reference table mapp
 ```
 
 **Use when**:
-- After making code changes (MANDATORY validation)
+- After making code changes (validation is mandatory)
 - Debugging build issues
 - Creating new Xcode projects
 - Cleaning stale builds
@@ -95,7 +95,7 @@ Includes installation snippets for both servers and a quick-reference table mapp
 codex mcp add xcode -- xcrun mcpbridge                     # Codex
 claude mcp add --transport stdio xcode -- xcrun mcpbridge  # Claude Code
 ```
-Open the project in Xcode before prompting. `sudo xcrun mcp-server enable` is a beta-5 preview of a workspace-less server (details and caveats in the reference).
+Open the project in Xcode before prompting. `sudo xcrun mcp-server enable` is a workspace-less server that Apple introduced as a preview in Xcode 27 beta 5; the Xcode 27.3 RC notes (read 2026-12-12) do not announce a change (details and caveats in the reference).
 
 **Use when**:
 - Rendering SwiftUI previews to images (RenderPreview), editing String Catalogs, using the Xcode debugger or `lldb-mcp`
@@ -106,7 +106,7 @@ Open the project in Xcode before prompting. `sudo xcrun mcp-server enable` is a 
 
 ## Workflow Integration
 
-### Research-First (MANDATORY)
+### Research-First (mandatory)
 
 ```text
 Priority order:
@@ -115,15 +115,15 @@ Priority order:
 3. Exa web search (community tutorials)
 ```
 
-### Build Validation (MANDATORY)
+### Build Validation (mandatory)
 
 ```text
-After EVERY code change:
+After every code change:
 1. XcodeBuildMCP: Build project
 2. If errors → Read error messages
 3. Fix issues
 4. Rebuild to validate
-5. Only commit if zero errors
+5. Report done only with zero errors (agents do not commit; the commit agent does)
 ```
 
 ---

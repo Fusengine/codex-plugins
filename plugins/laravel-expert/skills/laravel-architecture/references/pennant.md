@@ -58,8 +58,8 @@ Feature::for($team)->active('new-dashboard');
 
 // Conditional execution
 Feature::when('new-dashboard',
-    fn () => /* active */,
-    fn () => /* inactive */
+    fn () => 'active',
+    fn () => 'inactive'
 );
 ```
 

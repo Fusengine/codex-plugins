@@ -83,7 +83,7 @@ const fakeRepo: UserRepo = { findById: async () => ({ id: '1', email: 'a@b.c' })
 
 ## Rules
 
-- Contracts live in `src/interfaces/`.
+- Contracts live in `src/modules/[feature]/src/interfaces/`.
 - Concrete clients live in `server/` behind `server-only`.
 - Handlers import the abstraction, wired at the edge.
 - Never `new SomeClient()` inside a handler on every call.

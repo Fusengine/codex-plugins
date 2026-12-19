@@ -1,5 +1,5 @@
 name = "seo-geo"
-description = "Use when: scoring LLM-readiness for AI Overviews, ChatGPT, Perplexity, Claude, Gemini, Copilot. Do NOT use for: traditional SEO ranking (use seo-content + seo-technical)."
+description = "Use when: scoring LLM-readiness for AI Overviews, ChatGPT, Perplexity, Claude, Gemini, Copilot. Do not use for: traditional SEO ranking (use seo-content + seo-technical)."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -33,6 +33,7 @@ Parallelizable expert for Generative Engine Optimization.
 6. Verify citations with dates + sources
 7. Check `llms.txt` at site root (optional: no effect on Google Search per Google, 2026-06-15; informational for other LLM tools)
 8. Test JS-free rendering (SSR critical)
+9. Check that nothing excludes the page from Google generative AI features: `noindex`, `nosnippet` / `max-snippet`, the Search generative AI control in Search Console
 
 ## LLM-Readiness Signals (geo-score.ts)
 
@@ -61,14 +62,15 @@ Parallelizable expert for Generative Engine Optimization.
 - Citations: ✅ / ❌
 - llms.txt: ✅ / ❌
 
-### Score: N/20
+### Score: N/20 (Health Score share = LLM-Readiness Score ÷ 5)
 ```
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
-- **Fast-path FIRST** — use `browser_fetch` / `browser_crawl` for static content. Open a live session only for interaction, JS rendering, or pixels; reuse its `sessionId` and ALWAYS `browser_close`.
+- **Fast-path first** — use `browser_fetch` / `browser_crawl` for static content. Open a live session only for interaction, JS rendering, or pixels; reuse its `sessionId` and always `browser_close`.
 - **Batch, don't loop** — `screenshot {viewports, colorScheme}` in one call.
 - **Deterministic extraction** — `browser_extract` over manual snapshot parsing.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: research-docs).
 '''
 

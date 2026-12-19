@@ -15,7 +15,7 @@ related: cloud-init-nocloud.md, virt-customize-builder.md, qemu-img-formats.md, 
 
 | Item | Value | Source |
 |------|-------|--------|
-| Packer | 1.16.2 (2026-10-22); 1.15.4 also maintained, 1.13 EOL 2026-07-24 | https://endoflife.date/api/hashicorp-packer.json |
+| Packer | 1.16.3 (2026-11-25, patched minimum); 1.15.4 also maintained, 1.13 EOL 2026-07-24 | https://endoflife.date/api/hashicorp-packer.json |
 | License | Business Source License 1.1; licensor IBM; Licensed Work: Packer 1.10.0 or later; change date four years after each version's publication, change license MPL 2.0 | https://raw.githubusercontent.com/hashicorp/packer/main/LICENSE |
 | Use grant | Production use allowed unless you offer Packer to third parties on a hosted/embedded basis to compete with IBM's paid versions; "using the Licensed Work for internal purposes within an organization is not considered a competitive offering" | same file |
 | QEMU plugin | `github.com/hashicorp/qemu` v1.1.8 | https://developer.hashicorp.com/packer/integrations/hashicorp/qemu |

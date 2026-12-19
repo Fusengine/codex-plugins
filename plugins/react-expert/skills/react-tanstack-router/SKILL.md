@@ -1,6 +1,6 @@
 ---
 name: react-tanstack-router
-description: Use when implementing routing in a React app (NOT Next.js) with TanStack Router — file-based routes, loaders, search params.
+description: Use when implementing routing in a React app (not Next.js) with TanStack Router — file-based routes, loaders, search params.
 ---
 
 <objective>
@@ -13,9 +13,9 @@ Covers the full SOLID module structure (`modules/cores/lib/router/`, feature mod
 
 100% type-safe router for React with file-based routing, loaders, search params validation, and deep TanStack Query integration.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing routes and navigation patterns
 2. **research-expert** - Verify latest TanStack Router docs via Context7/Exa
@@ -45,19 +45,20 @@ TanStack Router is the recommended choice for React SPAs requiring type-safe rou
 - **Type-safe routing** required → See [typescript.md](references/typescript.md)
 - **Search params validation** needed → See [search-params.md](references/search-params.md)
 - **TanStack Query** for data fetching → See [tanstack-query.md](references/tanstack-query.md)
-- **NOT Next.js** (use App Router instead)
+- **Not for Next.js** (use App Router instead)
 
 ---
 
 ## Critical Rules
 
-1. **ALWAYS use file-based routing** - Auto-generated type safety → [file-based-routing.md](references/file-based-routing.md)
-2. **ALWAYS validate search params** - Pass the Zod v4 schema directly to `validateSearch` (`zodValidator` only for Zod v3) → [search-params.md](references/search-params.md)
-3. **ALWAYS use Route.useLoaderData()** - Not global useLoaderData → [hooks.md](references/hooks.md)
-4. **ALWAYS register router types** - `declare module '@tanstack/react-router'` → [typescript.md](references/typescript.md)
-5. **PREFER loaders over useEffect** - Data fetching before render → [loaders.md](references/loaders.md)
-6. **INTEGRATE TanStack Query** - For caching, mutations, optimistic updates → [tanstack-query.md](references/tanstack-query.md)
-7. **FOLLOW SOLID architecture** - Modules, interfaces, file size limits → [solid-react skill](../solid-react/SKILL.md)
+1. **Use file-based routing** - Auto-generated type safety → [file-based-routing.md](references/file-based-routing.md)
+2. **Validate search params** - Pass the Zod v4 schema directly to `validateSearch` (`zodValidator` only for Zod v3) → [search-params.md](references/search-params.md)
+3. **Use Route.useLoaderData()** - Not global useLoaderData → [hooks.md](references/hooks.md)
+4. **Register router types** - `declare module '@tanstack/react-router'` → [typescript.md](references/typescript.md)
+5. **Prefer loaders over useEffect** - Data fetching before render → [loaders.md](references/loaders.md)
+6. **Integrate TanStack Query** - For caching, mutations, optimistic updates → [tanstack-query.md](references/tanstack-query.md)
+7. **Follow SOLID architecture** - Modules, interfaces, file size limits → [solid-react skill](../solid-react/SKILL.md)
+8. **Install from a lockfile, never the compromised releases** - On 2026-05-11, 84 malicious versions of 42 `@tanstack/*` packages were published (GHSA-g7cv-rxg3-hmpx, CVE-2026-45321; install-time credential stealer). Affected here: `@tanstack/react-router` 1.169.5 and 1.169.8, `@tanstack/react-router-devtools` 1.166.16 and 1.166.19, `@tanstack/router-plugin` 1.167.38 and 1.167.41. Current releases are clean; a project that resolved any of them must rotate its credentials → [installation.md](references/installation.md)
 
 ---
 
@@ -99,15 +100,15 @@ src/
 │   │   ├── components/layouts/     # Shared layouts
 │   │   └── interfaces/             # Shared types
 │   └── [feature]/                  # Feature module
+│       ├── components/             # Module components
 │       ├── src/
 │       │   ├── interfaces/         # Module types
-│       │   ├── queries/            # TanStack Query options
-│       │   └── components/         # Module components
+│       │   └── queries/            # TanStack Query options
 │       └── index.ts                # Public exports
-├── routes/                         # Route definitions ONLY
+├── routes/                         # Route definitions only
 │   ├── __root.tsx
 │   └── [feature]/
-└── routeTree.gen.ts               # Auto-generated (DO NOT MODIFY)
+└── routeTree.gen.ts               # Auto-generated (do not modify)
 ```
 
 > **Full template**: [templates/basic-setup.md](references/templates/basic-setup.md)

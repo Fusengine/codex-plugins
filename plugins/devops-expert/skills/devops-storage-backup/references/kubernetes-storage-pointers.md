@@ -15,7 +15,7 @@ related: velero-kubernetes-backup.md, ceph-architecture-deploy.md, storage-selec
 
 | Backend | What it is | Choose when | Watch |
 |---------|-----------|-------------|-------|
-| **Rook-Ceph** (1.21.2) | Operator that deploys and manages Ceph inside the cluster; RBD block, CephFS, RGW object | 3+ nodes with spare raw disks, need block + file + object | Needs its own failure-domain thinking; removing OSDs follows Ceph rules ([ceph-destructive-ops.md](ceph-destructive-ops.md)) |
+| **Rook-Ceph** (1.21.4, patched minimum) | Operator that deploys and manages Ceph inside the cluster; RBD block, CephFS, RGW object | 3+ nodes with spare raw disks, need block + file + object | Needs its own failure-domain thinking; removing OSDs follows Ceph rules ([ceph-destructive-ops.md](ceph-destructive-ops.md)) |
 | **Longhorn** (1.13.0) | Distributed block storage built for Kubernetes | Simple replicated RWO volumes, built-in backup to S3/NFS | v1.13.0 requires Kubernetes v1.34 or later (release notes) |
 | **External Ceph / NFS / SAN CSI** | Cluster consumes storage run elsewhere | Storage team already exists | The cluster backup must still cover the data |
 | **Local PV** | Disk on the node | Latency-critical, app replicates itself | Node loss means data loss |
@@ -35,11 +35,11 @@ A `CephBlockPool` (`ceph.rook.io/v1`, `failureDomain: host`, `replicated.size: 3
 
 ## Sources
 
-- https://github.com/rook/rook/releases/tag/v1.21.2 and https://github.com/longhorn/longhorn/releases/tag/v1.13.0 (read 2026-11-10)
+- https://github.com/rook/rook/releases/tag/v1.21.4 (read 2026-12-12: four advisories fixed, also in 1.20.11) and https://github.com/longhorn/longhorn/releases/tag/v1.13.0 (read 2026-11-10; 1.13.0 is still the newest minor on 2026-12-12)
 - Rook block-storage and OSD-management docs via Context7 `/rook/rook` (https://github.com/rook/rook/blob/master/Documentation/Storage-Configuration/Block-Storage-RBD/block-storage.md and .../Advanced/ceph-osd-mgmt.md, read 2026-11-10)
 
 ## Not verified
 
 - Kubernetes version support matrix of Rook 1.21 and Rook's minimum Ceph version: not read.
 - Longhorn backup targets and recurring-job syntax: only the v1.13.0 release-note headline was read.
-- Context7 listed Rook v1.19.6 as its newest indexed docs while GitHub shows 1.21.2; sample manifests may differ slightly in 1.21.
+- Context7 listed Rook v1.19.6 as its newest indexed docs while GitHub shows 1.21.4; sample manifests may differ slightly in 1.21.

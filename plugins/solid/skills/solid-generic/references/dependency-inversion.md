@@ -45,7 +45,7 @@ Advantages: Swap implementation in one place, easy testing, no cascading changes
 
 ---
 
-## Interface Location (CRITICAL - Modular MANDATORY)
+## Interface Location
 
 Feature interfaces: `modules/[feature]/src/interfaces/`
 Shared interfaces: `modules/cores/interfaces/`

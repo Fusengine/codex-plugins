@@ -16,9 +16,9 @@ aggregates, batch operations, and query debugging/performance.
 
 # Laravel Eloquent ORM (L13 — Attributes-first)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Inspect existing models, mixed property/attribute usage
 2. **research-expert** - Verify Laravel 13 Eloquent + Attributes docs via Context7
@@ -32,7 +32,7 @@ After implementation, run **sniper** for validation.
 
 Laravel 13 promotes **PHP 8.3 Attributes** as the primary metadata mechanism on Eloquent models. Legacy properties (`$fillable`, `$hidden`, ...) remain supported for backward compatibility but should not be mixed with their attribute counterparts.
 
-| Feature | Attribute (L13 MAIN) | Legacy property |
+| Feature | Attribute (L13 main) | Legacy property |
 |---------|---------------------|-----------------|
 | Table name | `#[Table('users')]` | `protected $table` |
 | Mass assignment | `#[Fillable([...])]` | `protected $fillable` |
@@ -51,10 +51,11 @@ Laravel 13 promotes **PHP 8.3 Attributes** as the primary metadata mechanism on 
 ## Critical Rules
 
 1. **Attributes are the source of truth** - Use `#[Fillable]`, `#[Hidden]`, `#[Table]` on new code (casts stay in `casts()`)
-2. **Never mix attribute + property** for the same concern (`#[Fillable]` AND `$fillable`)
+2. **Never mix attribute + property** for the same concern (`#[Fillable]` and `$fillable`)
 3. **Eager load relationships** - Prevent N+1 queries with `with()`
 4. **No `new static()` / `new Model()` inside the model's own `boot()` / trait `boot*()`** - Throws `LogicException` in L13 (nested booting disallowed)
 5. **Use factories** in tests - Never hardcode test data
+6. **Run `laravel/framework:^13.46`** (L12: `^12.77`) - Before it, request input passed as the value of `whereRelation()`, `wherePivot()` or `whereNot()` could be read as an operator (`<>` became `IS NOT NULL`, [GHSA-4829-mfp9-g3rr](https://github.com/laravel/framework/security/advisories/GHSA-4829-mfp9-g3rr)); pass explicit operators and allowlist any column or operator that comes from a request
 
 ---
 
@@ -98,7 +99,7 @@ app/Models/
 
 ## Quick Reference
 
-### Attribute-based Model (L13 MAIN)
+### Attribute-based Model (L13 main)
 
 ```php
 use Illuminate\Database\Eloquent\Attributes\{Table, Fillable, Hidden};

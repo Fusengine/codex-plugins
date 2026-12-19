@@ -11,7 +11,7 @@ related: buildkit-dockerfile.md, safe-ops.md, templates/bake-and-sign.md
 
 **Load when:** standing up a private registry, adding a Docker Hub mirror, or enforcing that only signed images run.
 
-Verified 2026-11-10 (GitHub releases): distribution **v3.1.2** (image `registry:3`, Docker Hub tags `3`, `3.1`, `3.1.2`), Harbor **v2.14.6**, cosign **v3.1.4**. Docker Content Trust was **removed from the CLI in Engine 29.0**: use cosign instead of `DOCKER_CONTENT_TRUST`.
+Verified 2026-12-12 (GitHub releases): distribution **v3.1.4** (image `registry:3`, Docker Hub tags `3`, `3.1`, `3.1.4`; **patched minimum**: v3.1.3 and v3.1.4 fix security issues, e.g. GHSA-gc9g-7q8j-mr8f, GHSA-4w35-5628-h8rf, GHSA-25cg-9hf8-v4m6), Harbor **v2.16.0** (2026-11-10; v2.15.5 on the previous line), cosign **v3.1.6** (**patched minimum**, four advisories; 2.x line: v2.6.6). Docker Content Trust was **removed from the CLI in Engine 29.0**: use cosign instead of `DOCKER_CONTENT_TRUST`.
 
 Dependency/CVE scanning of image contents is `dependency-audit`, not this file.
 
@@ -29,9 +29,10 @@ Dependency/CVE scanning of image contents is `dependency-audit`, not this file.
 
 ## registry:3 essentials
 
-Source: https://distribution.github.io/distribution/about/deploying/ (read from the v3.1.2 docs source)
+Source: https://distribution.github.io/distribution/about/deploying/ (read from the v3.1.2 docs source; the registry:3 Dockerfile entrypoint is unchanged in v3.1.4)
 
 - The plain `docker run -p 5000:5000 registry:3` is **test only**. Production needs TLS and access control.
+- A plain-HTTP registry on `localhost:5000` keeps working only while `insecure-registries` is unset: since Engine 29.10.0 an explicit `insecure-registries` list no longer includes loopback addresses automatically, so add `localhost:5000` to it (or serve TLS) before setting the key ([engine-daemon-config.md](engine-daemon-config.md), https://docs.docker.com/engine/release-notes/29/).
 - TLS: `REGISTRY_HTTP_ADDR=0.0.0.0:443`, `REGISTRY_HTTP_TLS_CERTIFICATE`, `REGISTRY_HTTP_TLS_KEY`.
 - Auth: `REGISTRY_AUTH=htpasswd`, `REGISTRY_AUTH_HTPASSWD_REALM`, `REGISTRY_AUTH_HTPASSWD_PATH`; only **bcrypt** entries work (`htpasswd -B`), otherwise every login fails.
 - Data in `/var/lib/registry`; config in v3 at `/etc/distribution/config.yml`.
@@ -40,7 +41,7 @@ Source: https://distribution.github.io/distribution/about/deploying/ (read from 
 **Garbage collection** is stop-the-world: run it with the registry stopped or read-only, otherwise layers of an image pushed during GC can be deleted (https://distribution.github.io/distribution/about/garbage-collection/):
 
 ```bash
-# the registry:3 image ships /bin/registry with ENTRYPOINT ["registry"] (v3.1.2 Dockerfile)
+# the registry:3 image ships /bin/registry with ENTRYPOINT ["registry"] (Dockerfile, same in v3.1.2 and v3.1.4)
 docker run --rm -v /srv/registry:/var/lib/registry registry:3 \
   garbage-collect --dry-run /etc/distribution/config.yml           # read-only preview, registry stopped
 ```
@@ -51,7 +52,7 @@ The real run (without `--dry-run`, optionally `--delete-untagged`) deletes blobs
 
 ## Docker Hub pull-through mirror
 
-Set `proxy.remoteurl: https://registry-1.docker.io` in the mirror's config, then on each host:
+Set `proxy.remoteurl: https://registry-1.docker.io` in the mirror's config (since v3.1.3 a pull-through cache needs an HTTPS upstream for Bearer authentication and the token service on the upstream's hostname; Docker Hub's token service remains supported, and v3.1.4 adds `proxy.trustedrealms` for an upstream whose token service sits on another HTTPS origin), then on each host:
 
 ```json
 { "registry-mirrors": ["https://mirror.example.internal"] }
@@ -89,7 +90,7 @@ Attestations: `cosign attest --predicate sbom.spdx.json --type spdxjson --key co
 
 `cosign tree IMG` lists attached signatures/attestations. `cosign clean IMG` **deletes** them (registry permitting): destructive, propose first.
 
-Sources: https://docs.sigstore.dev/cosign/signing/signing_with_containers/ , https://docs.sigstore.dev/cosign/verifying/verify/ , CLI docs at https://github.com/sigstore/cosign/tree/v3.1.4/doc (`cosign_sign.md`, `cosign_verify.md`, `cosign_attest.md`, `cosign_verify-attestation.md`).
+Sources: https://docs.sigstore.dev/cosign/signing/signing_with_containers/ , https://docs.sigstore.dev/cosign/verifying/verify/ , CLI docs at https://github.com/sigstore/cosign/tree/v3.1.6/doc (`cosign_sign.md`, `cosign_verify.md`, `cosign_attest.md`, `cosign_verify-attestation.md`).
 
 Admission enforcement in Kubernetes (policy-controller, Kyverno) is `devops-kubernetes`; key custody is `devops-secrets`.
 
@@ -105,7 +106,7 @@ cosign tree REG/app@sha256:<digest>
 
 ## Not verified
 
-- Harbor v2.14.6: single source (GitHub releases); Harbor install/config was not read today.
-- cosign 3.1.x release notes after 3.0.5 were not read (the main CHANGELOG stops at 3.0.5); flags above come from the v3.1.4 tagged CLI docs.
+- Harbor v2.16.0: single source (GitHub releases); Harbor install/config was not read, and the release notes of 2.15 and 2.16 were not compared line by line.
+- cosign 3.1.x release notes after 3.0.5 were not read (the main CHANGELOG stops at 3.0.5); flags above come from the v3.1.6 tagged CLI docs (the flag set of `cosign sign`, `verify`, `attest` and `verify-attestation` is identical to v3.1.4; only the notation of boolean flags changed).
 - Notation (Notary Project) as an alternative signer: not researched.
 - The GC example assumes the data volume is mounted at `/var/lib/registry` and the default config path; adapt to your deployment.

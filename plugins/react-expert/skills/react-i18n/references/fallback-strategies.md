@@ -24,10 +24,10 @@ related: namespaces.md, i18next-basics.md
 - Regional variants
 
 ### Key Points
-- `fallbackLng` in config
-- Chain of fallbacks
-- Regional to base (`en-GB` → `en`)
-- Always have complete base language
+- `fallbackLng` in config: with the JSON-per-module layout use a function, `[]` for a planned language and the default language otherwise (`templates/basic-setup.md`), so a visitor downloads one language and an unplanned browser language still shows text
+- A fixed `fallbackLng: 'en'` also downloads the English files of every module for each other-language visitor
+- Regional to base (`fr-FR` → `fr`): the function compares the part before `-`
+- Always have complete files in every language (`scripts/check/i18n-keys.ts`)
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: api-platform
 description: API Platform 5.0 orientation — API-first framework on Symfony
-source: https://api-platform.com/docs/ (redirects to /docs/symfony/, version selector "5.0 (current)") + github.com/api-platform/core/releases (v5.0.0 2026-09-17) — verified 2026-09-27
+source: https://api-platform.com/docs/ (redirects to /docs/symfony/, version selector "5.0 (current)") + github.com/api-platform/core/releases (v5.0.0 2026-09-17; v5.0.14 2026-12-11) — verified 2026-12-12
 keywords: api-platform, api-first, symfony, rest, graphql, openapi, llms.txt
 ---
 
@@ -17,8 +17,8 @@ API Platform is an **API-first framework built on top of Symfony**. You declare 
 schema, OpenAPI/Swagger documentation, and Hydra/JSON-LD output — driven from the resource metadata
 rather than hand-written controllers.
 
-Current documented version: **5.0** (docs version selector; `api-platform/core` v5.0.1 on
-Packagist, PHP `>=8.2`). 5.0 requires Symfony `^7.4 || ^8.0` (drops 6.4 and 7.0–7.3), removes
+Current documented version: **5.0** (docs version selector; `api-platform/core` v5.0.14 on
+Packagist, PHP `>=8.2`; a 5.1 beta is in progress). 5.0 requires Symfony `^7.4 || ^8.0` (drops 6.4 and 7.0–7.3), removes
 the APIs deprecated in 4.x and replaces the legacy PropertyInfo `Type` system with
 `symfony/type-info` — upgrading from 4.x goes through the docs' Upgrade Guide. The 4.4 line
 still receives releases for projects that cannot move yet.

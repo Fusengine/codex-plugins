@@ -62,7 +62,7 @@ GET: async ({ params }) => new Response(`File: ${params._splat}`)
 
 ```ts
 POST: async ({ request }) => {
-  const body = await request.json() // MUST await
+  const body = await request.json() // Must await
   return Response.json({ created: body.name })
 }
 ```
@@ -115,12 +115,12 @@ Route-level middleware runs **first**, then handler-specific middleware.
 
 ## Best Practices
 
-### DO
+### Do
 - Use `createHandlers` when only some methods need middleware
 - Return `Response.json()` for JSON payloads
 - Read splat routes via `params._splat`
 
-### DON'T
+### Don't
 - Duplicate route paths across files
 - Forget to `await` body methods
 

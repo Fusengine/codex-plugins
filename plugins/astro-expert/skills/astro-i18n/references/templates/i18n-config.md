@@ -38,38 +38,15 @@ export default defineConfig({
 });
 ```
 
-## src/lib/i18n/translations.ts
+## UI text
 
-```typescript
-/**
- * UI translations for all supported locales.
- */
-const translations = {
-  en: {
-    nav: { home: 'Home', about: 'About', blog: 'Blog' },
-    footer: { copyright: '© 2026 Example. All rights reserved.' }
-  },
-  it: {
-    nav: { home: 'Home', about: 'Chi siamo', blog: 'Blog' },
-    footer: { copyright: '© 2026 Example. Tutti i diritti riservati.' }
-  },
-  es: {
-    nav: { home: 'Inicio', about: 'Acerca de', blog: 'Blog' },
-    footer: { copyright: '© 2026 Example. Todos los derechos reservados.' }
-  }
-} as const;
+Visible text is not declared in code: one JSON file per language (`src/i18n/en.json`, `it.json`,
+`es.json`, same keys), merged by `getTranslator` in `src/lib/i18n/translate.ts`. See
+[../translations.md](../translations.md).
 
-type Locale = keyof typeof translations;
-type Translations = typeof translations[Locale];
-
-/**
- * Get translations for the given locale with English fallback.
- * @param locale - The locale code
- * @returns Translation object
- */
-export function useTranslations(locale: string): Translations {
-  return translations[(locale as Locale)] ?? translations.en;
-}
+```json
+// src/i18n/en.json
+{ "nav_home": "Home", "nav_about": "About", "nav_blog": "Blog", "copyright": "© 2026 Example. All rights reserved." }
 ```
 
 ## src/content.config.ts

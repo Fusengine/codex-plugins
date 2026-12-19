@@ -64,7 +64,7 @@ Outputs:
 ## Fallback Format
 
 ```astro
-<!-- Keep original format as fallback instead of converting -->
+<!-- Set the <img> fallback format explicitly (default: png, or the original for gif/svg/jpg/jpeg) -->
 <Picture
   src={photo}
   formats={['avif', 'webp']}
@@ -78,7 +78,7 @@ Outputs:
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `formats` | string[] | `['webp']` | Source formats |
-| `fallbackFormat` | string | original | `<img>` fallback format |
+| `fallbackFormat` | string | `'png'` (the original format for imported gif, svg, jpg and jpeg images; remote or string `src` values always fall back to png) | `<img>` fallback format |
 | `pictureAttributes` | object | `{}` | `<picture>` attributes |
 
 All `<Image />` props also apply to `<Picture />`.

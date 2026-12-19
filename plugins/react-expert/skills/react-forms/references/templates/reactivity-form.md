@@ -24,6 +24,7 @@ npm install --save-dev @types/react
 import React, { useMemo, useCallback } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { create } from 'zustand';
+import { useShallow } from 'zustand/react/shallow';
 
 /**
  * User profile form data type
@@ -60,14 +61,12 @@ type FormStore = {
  * // Pattern 1: Single value selector (prevents re-render if value unchanged)
  * const isPhoneVisible = useFormStore((state) => state.isPhoneVisible);
  *
- * // Pattern 2: Multiple values (memoized selector)
+ * // Pattern 2: Multiple values (useShallow = shallow equality, Zustand 5)
  * const { isPhoneVisible, savedAt } = useFormStore(
- *   (state) => ({
+ *   useShallow((state) => ({
  *     isPhoneVisible: state.isPhoneVisible,
  *     savedAt: state.savedAt,
- *   }),
- *   (prev, curr) => prev.isPhoneVisible === curr.isPhoneVisible &&
- *     prev.savedAt === curr.savedAt // shallow equality check
+ *   }))
  * );
  * ```
  */
@@ -113,13 +112,10 @@ function usePhoneVisibility() {
  */
 function useFormMetadata() {
   return useFormStore(
-    (state) => ({
+    useShallow((state) => ({
       isPhoneVisible: state.isPhoneVisible,
       savedAt: state.savedAt,
-    }),
-    (prev, curr) =>
-      prev.isPhoneVisible === curr.isPhoneVisible &&
-      prev.savedAt === curr.savedAt
+    }))
   );
 }
 
@@ -127,7 +123,8 @@ function useFormMetadata() {
  * Pattern 3: form.Subscribe with selector
  *
  * Subscribe to specific form state changes using selector function.
- * Only re-renders when selected values change.
+ * The selector result is compared with ===: select primitives (or a tuple,
+ * which only re-renders this small component) to keep the parent untouched.
  * Best for fine-grained reactivity within form component.
  *
  * @example
@@ -147,14 +144,35 @@ function useFormMetadata() {
  */
 
 /**
+ * Creates the profile form. Its return type is the type of the `form`
+ * prop of the child components below (no FormApi<T> generics to write).
+ *
+ * @param defaultValues - Initial values
+ * @param onSave - Called with the values on a valid submit
+ */
+function useProfileForm(
+  defaultValues: FormData,
+  onSave: (value: FormData) => Promise<void>
+) {
+  return useForm({
+    defaultValues,
+    onSubmit: async ({ value }) => onSave(value),
+  });
+}
+
+type ProfileForm = ReturnType<typeof useProfileForm>;
+
+/**
  * Pattern 4: Optimized submit button
  *
- * Component that only re-renders when canSubmit or isSubmitting changes.
- * Prevents full form re-renders when other fields change.
+ * Only this button subtree re-renders on form state updates: the form
+ * component and the fields do not. The tuple selector is compared with ===,
+ * so the button re-renders on every update (cheap); select one primitive to
+ * re-render only when it changes.
  */
 interface OptimizedSubmitButtonProps {
   /** Form instance for submit state access */
-  form: any;
+  form: ProfileForm;
   /** Callback on submit */
   onSubmit: () => void;
 }
@@ -203,7 +221,7 @@ function OptimizedSubmitButton({
 /**
  * Individual field component demonstrating reactive updates
  *
- * Uses field.Subscribe to only re-render when this specific field changes.
+ * Uses form.Field, which only re-renders when this specific field changes.
  * Prevents re-renders from other fields.
  */
 interface FormFieldProps {
@@ -216,16 +234,16 @@ interface FormFieldProps {
   /** Placeholder text */
   placeholder?: string;
   /** Form instance */
-  form: any;
+  form: ProfileForm;
   /** Optional field validator */
-  validator?: (value: any) => string | undefined;
+  validator?: (value: string | number) => string | undefined;
 }
 
 /**
  * FormField Component
  *
- * Demonstrates pattern 3: field.Subscribe for granular reactivity.
- * Only re-renders when THIS field's state changes.
+ * Demonstrates pattern 5: form.Field subscribes to one field only.
+ * Only re-renders when this field's state changes.
  * Other form fields changing won't trigger this component's re-render.
  *
  * @param form - TanStack Form instance
@@ -258,8 +276,9 @@ function FormField({
     <form.Field
       name={name}
       validators={{
-        onBlur: validator,
-        onChange: validator,
+        // Field validators receive `{ value, fieldApi }`, not the bare value
+        onBlur: ({ value }) => validator?.(value),
+        onChange: ({ value }) => validator?.(value),
       }}
       children={(field) => (
         <div className="space-y-1">
@@ -289,7 +308,7 @@ function FormField({
           {/* Error display - only updates when field errors change */}
           {field.state.meta.errors.length > 0 && (
             <p className="text-sm text-red-600">
-              {field.state.meta.errors[0]?.toString()}
+              {field.state.meta.errors[0]}
             </p>
           )}
 
@@ -309,7 +328,7 @@ function FormField({
  * Uses store selector to control visibility.
  * Demonstrates pattern 1: useStore with selector.
  */
-function PhoneField({ form }: { form: any }) {
+function PhoneField({ form }: { form: ProfileForm }) {
   /**
    * Pattern 1: Single value from store using selector
    * Only subscribes to isPhoneVisible changes
@@ -328,7 +347,7 @@ function PhoneField({ form }: { form: any }) {
       placeholder="+1 (555) 000-0000"
       validator={(value) => {
         if (!value) return 'Phone is required';
-        if (!/^\+?[0-9\s\-()]{10,}$/.test(value))
+        if (!/^\+?[0-9\s\-()]{10,}$/.test(String(value)))
           return 'Invalid phone number';
         return undefined;
       }}
@@ -340,7 +359,7 @@ function PhoneField({ form }: { form: any }) {
  * Form metadata display
  *
  * Uses pattern 2: Multiple values from store via custom hook.
- * Only re-renders when isPhoneVisible OR savedAt changes.
+ * Only re-renders when isPhoneVisible or savedAt changes.
  */
 function FormMetadata() {
   /**
@@ -406,27 +425,26 @@ export function ReactivityForm({
     setRenderCount((prev) => prev + 1);
   }, []);
 
-  const form = useForm<FormData>({
-    defaultValues: {
-      firstName: initialData?.firstName || '',
-      lastName: initialData?.lastName || '',
-      email: initialData?.email || '',
-      phone: initialData?.phone || '',
-      bio: initialData?.bio || '',
-      age: initialData?.age || 0,
-      country: initialData?.country || '',
-    },
-    onSubmit: async (values) => {
-      try {
-        setSubmitError(null);
-        await onSubmit(values.value as FormData);
-        useFormStore.getState().setSavedAt(new Date());
-      } catch (error) {
-        setSubmitError(
-          error instanceof Error ? error.message : 'An error occurred'
-        );
-      }
-    },
+  const defaultValues: FormData = {
+    firstName: initialData?.firstName || '',
+    lastName: initialData?.lastName || '',
+    email: initialData?.email || '',
+    phone: initialData?.phone || '',
+    bio: initialData?.bio || '',
+    age: initialData?.age || 0,
+    country: initialData?.country || '',
+  };
+
+  const form = useProfileForm(defaultValues, async (value) => {
+    try {
+      setSubmitError(null);
+      await onSubmit(value);
+      useFormStore.getState().setSavedAt(new Date());
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'An error occurred'
+      );
+    }
   });
 
   /**
@@ -461,8 +479,8 @@ export function ReactivityForm({
       )}
 
       <form className="space-y-4">
-        {/* Basic fields - each has its own field.Subscribe to prevent
-            full form re-renders when any field changes */}
+        {/* Basic fields - each form.Field subscribes to its own field only,
+            so typing in one does not re-render the others */}
         <FormField
           form={form}
           name="firstName"
@@ -485,13 +503,13 @@ export function ReactivityForm({
           placeholder="john@example.com"
           validator={(value) => {
             if (!value) return 'Email is required';
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value)))
               return 'Invalid email';
             return undefined;
           }}
         />
 
-        {/* Pattern 1 & 3: Phone field with store selector + field.Subscribe */}
+        {/* Pattern 1 & 5: Phone field with store selector + form.Field */}
         <PhoneField form={form} />
 
         <FormField
@@ -501,8 +519,8 @@ export function ReactivityForm({
           type="number"
           validator={(value) => {
             if (!value) return undefined;
-            if (value < 18) return 'Must be at least 18';
-            if (value > 150) return 'Invalid age';
+            if (Number(value) < 18) return 'Must be at least 18';
+            if (Number(value) > 150) return 'Invalid age';
             return undefined;
           }}
         />
@@ -570,7 +588,24 @@ export function ReactivityForm({
  * - Components that render full form state (not optimal)
  */
 interface PerformanceComparisonProps {
-  form: any;
+  form: ProfileForm;
+}
+
+/**
+ * Small status block that counts its own renders (demo only).
+ * The Subscribe above it re-renders it whenever its selector result changes
+ * (compared with ===).
+ */
+function RenderStatus({ isDirty }: { isDirty: boolean }) {
+  const renders = React.useRef(0);
+  renders.current += 1;
+
+  return (
+    <div className="text-xs space-y-1">
+      <p>Renders: {renders.current}</p>
+      <p>Dirty: {isDirty ? 'Yes' : 'No'}</p>
+    </div>
+  );
 }
 
 /**
@@ -581,18 +616,17 @@ interface PerformanceComparisonProps {
  * @param form - TanStack Form instance
  *
  * @example
- * OptimizedComponent uses form.Subscribe selector:
- * - Only subscribes to 2 fields
- * - Re-renders only when those fields change
+ * OptimizedComponent uses a form.Subscribe selector returning one primitive:
+ * - Re-renders only when `isDirty` flips
  *
  * NonOptimizedComponent uses full form state:
  * - Subscribes to entire form object
- * - Re-renders on ANY form state change
+ * - Re-renders on any form state change
  */
 function PerformanceComparison({ form }: PerformanceComparisonProps) {
-  const [optimizedRenders, setOptimizedRenders] = React.useState(0);
-  const [nonOptimizedRenders, setNonOptimizedRenders] = React.useState(0);
-
+  // The same <RenderStatus> sits under both Subscribe blocks. Its own render
+  // counter shows the difference: a counter updated by setState during render
+  // (the usual shortcut) loops forever, so the count lives in a ref instead.
   return (
     <div className="grid grid-cols-2 gap-4 mt-6 border-t pt-4">
       {/* Optimized: form.Subscribe with selector */}
@@ -601,20 +635,8 @@ function PerformanceComparison({ form }: PerformanceComparisonProps) {
           Optimized (form.Subscribe with selector)
         </h3>
         <form.Subscribe
-          selector={(state) => ({
-            isDirty: state.isDirty,
-            isValid: state.isFormValid,
-          })}
-          children={({ isDirty, isValid }) => {
-            setOptimizedRenders((prev) => prev + 1);
-            return (
-              <div className="text-xs space-y-1">
-                <p>Renders: {optimizedRenders}</p>
-                <p>Dirty: {isDirty ? 'Yes' : 'No'}</p>
-                <p>Valid: {isValid ? 'Yes' : 'No'}</p>
-              </div>
-            );
-          }}
+          selector={(state) => state.isDirty}
+          children={(isDirty) => <RenderStatus isDirty={isDirty} />}
         />
       </div>
 
@@ -625,17 +647,7 @@ function PerformanceComparison({ form }: PerformanceComparisonProps) {
         </h3>
         <form.Subscribe
           selector={(state) => state}
-          children={(state) => {
-            setNonOptimizedRenders((prev) => prev + 1);
-            return (
-              <div className="text-xs space-y-1">
-                <p>Renders: {nonOptimizedRenders}</p>
-                <p className="text-red-600">
-                  Re-renders on ANY form change!
-                </p>
-              </div>
-            );
-          }}
+          children={(state) => <RenderStatus isDirty={state.isDirty} />}
         />
       </div>
     </div>
@@ -668,17 +680,15 @@ const isPhoneVisible = useFormStore((state) => state.isPhoneVisible);
 
 ```typescript
 /**
- * Memoized selector prevents re-render if BOTH values are unchanged
- * Shallow equality comparison on returned object
+ * useShallow (Zustand 5) compares the returned object shallowly:
+ * no re-render if both values are unchanged. Without it, a selector that
+ * returns a new object makes the component loop or re-render every time.
  */
 const { isPhoneVisible, savedAt } = useFormStore(
-  (state) => ({
+  useShallow((state) => ({
     isPhoneVisible: state.isPhoneVisible,
     savedAt: state.savedAt,
-  }),
-  (prev, curr) =>
-    prev.isPhoneVisible === curr.isPhoneVisible &&
-    prev.savedAt === curr.savedAt
+  }))
 );
 ```
 
@@ -695,10 +705,12 @@ const { isPhoneVisible, savedAt } = useFormStore(
 
 ```typescript
 /**
- * Subscribe to specific form state fields only
- * Prevents re-render when other form fields change
+ * Subscribe to specific form state fields only.
+ * Only this subtree re-renders, never the parent form. The object selector is
+ * compared with ===, so it re-renders on every form update: select a single
+ * primitive to re-render only when that value changes.
  */
-form.Subscribe
+<form.Subscribe
   selector={(state) => ({
     canSubmit: state.canSubmit,
     isSubmitting: state.isSubmitting,
@@ -716,7 +728,7 @@ form.Subscribe
 - Form-level state display
 - Status indicators
 
-**Performance:** Excellent - only subscribes to necessary form state
+**Performance:** Good - the parent form does not re-render; the subscribed subtree is small
 
 ---
 
@@ -725,7 +737,7 @@ form.Subscribe
 ```typescript
 /**
  * Dedicated component with form.Subscribe selector
- * Prevents full form re-renders
+ * The form component and the fields do not re-render with it
  */
 function OptimizedSubmitButton({ form, onSubmit }) {
   return (
@@ -759,7 +771,7 @@ function OptimizedSubmitButton({ form, onSubmit }) {
 
 ```typescript
 /**
- * Each field uses its own field.Subscribe (implicit in form.Field)
+ * Each form.Field subscribes to its own field only
  * Prevents sibling fields from triggering re-renders
  */
 function FormField({ form, name, label }) {
@@ -767,7 +779,7 @@ function FormField({ form, name, label }) {
     <form.Field
       name={name}
       children={(field) => (
-        // This component only re-renders when THIS field changes
+        // This component only re-renders when this field changes
         <input
           value={field.state.value}
           onChange={(e) => field.handleChange(e.target.value)}
@@ -790,31 +802,30 @@ function FormField({ form, name, label }) {
 ### Pattern 6: Performance Comparison
 
 ```typescript
-// OPTIMIZED (uses selector)
+<>
+{/* OPTIMIZED (uses selector) */}
 <form.Subscribe
-  selector={(state) => ({
-    isDirty: state.isDirty,
-    isValid: state.isFormValid,
-  })}
-  children={({ isDirty, isValid }) => (
-    // Re-renders only if isDirty OR isValid changes
+  selector={(state) => state.isDirty}
+  children={(isDirty) => (
+    // Re-renders only when isDirty flips; the parent never re-renders
     <div>{isDirty ? 'Unsaved' : 'Saved'}</div>
   )}
 />
 
-// NON-OPTIMIZED (uses full state)
+{/* NON-OPTIMIZED (uses full state) */}
 <form.Subscribe
   selector={(state) => state}
   children={(state) => (
-    // Re-renders on ANY form state change
+    // Re-renders on any form state change
     // Slow with large forms!
     <div>{state.isDirty ? 'Unsaved' : 'Saved'}</div>
   )}
 />
+</>
 ```
 
 **Difference:**
-- Optimized: Re-renders only when selected fields change
+- Optimized: a primitive selector (`state.isDirty`) re-renders only when that value changes
 - Non-optimized: Re-renders on every form update (firstName, lastName, email, etc.)
 
 ---
@@ -855,17 +866,19 @@ export default function ProfilePage() {
 
 ### 1. Always Use Selectors
 ```typescript
-// Good: Selector limits re-renders
+<>
+{/* Good: Selector limits re-renders */}
 <form.Subscribe
   selector={(state) => state.canSubmit}
-  children={(canSubmit) => ...}
+  children={(canSubmit) => <button disabled={!canSubmit}>Save</button>}
 />
 
-// Bad: Full state causes re-renders
+{/* Bad: Full state causes re-renders */}
 <form.Subscribe
   selector={(state) => state}
-  children={(state) => ...}
+  children={(state) => <button disabled={!state.canSubmit}>Save</button>}
 />
+</>
 ```
 
 ### 2. Memoize Custom Hooks
@@ -873,9 +886,10 @@ export default function ProfilePage() {
 // Custom hook with memoized selector
 export const useFormState = () =>
   useFormStore(
-    (state) => ({ isDirty: state.isDirty, isSaved: state.isSaved }),
-    (prev, curr) =>
-      prev.isDirty === curr.isDirty && prev.isSaved === curr.isSaved
+    useShallow((state) => ({
+      isPhoneVisible: state.isPhoneVisible,
+      savedAt: state.savedAt,
+    }))
   );
 ```
 
@@ -885,9 +899,9 @@ export const useFormState = () =>
 function Form() {
   return (
     <>
-      <field1 />
-      <field2 />
-      <SubmitButton /> {/* re-renders on all field changes */}
+      <NameField />
+      <EmailField />
+      <SubmitButton form={form} /> {/* re-renders on all field changes */}
     </>
   );
 }
@@ -925,6 +939,6 @@ Compare optimized vs non-optimized versions to see performance improvement.
 
 1. **Full form state in button:** Re-renders button on every field change
 2. **No selectors in Subscribe:** Causes unnecessary component updates
-3. **Object recreation in selector:** Create new object each time, preventing memoization
+3. **Object or array in a selector:** a new reference each time (compared with `===`), so the subtree re-renders on every update; select primitives, or `useShallow` for a Zustand store
 4. **Multiple stores without memoization:** Each access recreates object
 

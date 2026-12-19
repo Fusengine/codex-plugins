@@ -54,7 +54,7 @@ AI Overviews capture ~30-60% of informational (L1/L2) CTR. For those layers, pri
 
 ## Local vs Global Intent (2026)
 
-| Axis | LOCAL intent | GLOBAL intent |
+| Axis | Local intent | Global intent |
 |------|--------------|---------------|
 | Type | Proximity transactional/navigational ("near me", "[service] [city]") | Informational / comparative |
 | SERP feature | Triggers the Map Pack | AI Overviews-heavy |

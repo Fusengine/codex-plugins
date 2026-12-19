@@ -6,7 +6,7 @@ keywords: setup, init, components.json, registry, configuration
 
 # Registry Setup
 
-Base UI is the default base since July 2026: plain `init` (and `init --defaults`) produces a `base-*` project. Radix and React Aria need `-b radix` / `-b aria`. `init` installs the `cn` package and writes `lib/utils.ts` as `export { cn } from "cn"`.
+Base UI is the default base since July 2026: plain `init` (and `init --defaults`) produces a `base-*` project. Radix, React Aria and UI SDK (beta, CLI 4.24.0) need `-b radix` / `-b aria` / `-b ui-sdk`. `init` installs the `cn` package and writes `lib/utils.ts` as `export { cn } from "cn"`.
 
 ## Radix UI Setup
 
@@ -104,6 +104,15 @@ Base UI is the default base since July 2026: plain `init` (and `init --defaults`
 ```
 
 `{runner} shadcn@latest info --json` on this config reports `"base": "aria"` and doc links under `/docs/components/aria/`.
+
+## UI SDK Setup (beta)
+
+```bash
+# Initialize with UI SDK (ui-sdk-* style); installs @ui-sdk/react and @ui-sdk/core
+{runner} shadcn@latest init --base ui-sdk
+```
+
+`init` writes `"style": "ui-sdk-nova"` (with `--defaults`) and puts `@layer ui-sdk;` as the first line of the global CSS, above `@import "tailwindcss";`. `info --json` reports `"base": "ui-sdk"`; `docs` links go to `ui-sdk.dev` for components built on a UI SDK primitive and to the Base UI page for shadcn-only components such as `card` (there are no UI SDK pages on ui.shadcn.com). Blocks (`login-01`...) are not served for this base yet. See [ui-sdk-components.md](../../../shadcn-components/references/ui-sdk-components.md).
 
 ## Adding Components
 

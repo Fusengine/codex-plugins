@@ -79,6 +79,14 @@ cargo machete --fix      # removes them from Cargo.toml
 
 Run it periodically; unused deps inflate build time and supply-chain surface.
 
+Since Cargo 1.100 the built-in `cargo::unused_dependencies` lint (warn by default, configured in
+`[lints.cargo]`) reports the same thing during a normal build — but only for the tables the
+selected targets build (`cargo check --bin foo` skips `[dependencies]`), never for
+dev-dependencies, and it can false-positive on a dependency that only activates a transitive
+feature. Use it as the always-on check with Cargo >= 1.100 and keep `cargo machete` for
+dev-dependencies and for older Cargo (machete lists `[dev-dependencies]` too); the Cargo-version
+versus MSRV distinction is in `rust-core-language/references/rust-1-100.md`.
+
 ---
 
 ## Decision Guide
@@ -90,20 +98,20 @@ Do the crates share versions/lints?
 
 Is behavior optional?
 ├── Additive (can coexist) → a feature
-└── Mutually exclusive → NOT a feature (use separate crates/APIs)
+└── Mutually exclusive → not a feature (use separate crates/APIs)
 ```
 
 ---
 
 ## Best Practices
 
-### DO
+### Do
 - Set `resolver = "3"` explicitly in virtual manifests
 - Inherit versions, lints, and metadata from the workspace root
 - Keep features additive and test the powerset with `cargo hack`
 - Declare and CI-verify `rust-version`
 
-### DON'T
+### Don't
 - Pin the same crate at different versions across members
 - Model mutually-exclusive modes as features
 - Assume MSRV — verify it with `cargo hack check --rust-version`

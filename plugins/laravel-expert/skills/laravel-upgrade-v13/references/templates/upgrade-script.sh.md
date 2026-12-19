@@ -33,7 +33,7 @@ echo "✓ On branch feat/laravel-13-upgrade"
 # Phase 3: Composer bump
 echo "→ Phase 3: Composer bump"
 composer require \
-  laravel/framework:^13.0 \
+  laravel/framework:^13.46 \
   laravel/tinker:^3.0 \
   laravel/serializable-closure:^2.0 \
   --no-update
@@ -44,6 +44,7 @@ composer require --dev \
   --no-update
 
 composer update --with-all-dependencies
+composer audit
 echo "✓ Dependencies bumped"
 
 # Phase 4: Cache prefix preservation

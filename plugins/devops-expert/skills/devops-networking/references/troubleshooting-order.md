@@ -1,7 +1,7 @@
 ---
 name: troubleshooting-order
 description: Fixed-order network troubleshooting - link, IP, route, firewall, DNS, TLS, application - with the read-only command for each layer
-when-to-use: "Cannot connect", timeouts, resets, name errors, certificate errors, intermittent loss; before proposing any fix
+when-to-use: 'Connection failures ("cannot connect"), timeouts, resets, name errors, certificate errors, intermittent loss; before proposing any fix'
 keywords: ip, ss, nft, dig, tcpdump, mtr, openssl s_client, curl -v, traceroute, nc, troubleshooting
 priority: critical
 related: safe-network-changes.md, nftables-firewall.md, dns.md, tls-acme.md, reverse-proxy.md
@@ -11,7 +11,7 @@ related: safe-network-changes.md, nftables-firewall.md, dns.md, tls-acme.md, rev
 
 **Load when:** something is unreachable. Walk the layers in this order and stop at the first failure; every command here is read-only. No fix before the evidence; any fix then follows [safe-network-changes.md](safe-network-changes.md).
 
-State first: source host, destination (name AND IP), port, protocol, what changed and when.
+State first: source host, destination (name and IP), port, protocol, what changed and when.
 
 | # | Layer | Question | Commands | Failure means |
 |---|-------|----------|----------|---------------|

@@ -11,7 +11,7 @@ related: libvirt-storage-networks.md, snapshots-migration.md, virt-customize-bui
 
 **Load when:** any operation on a disk image file. Guests using the image must be shut off for every write operation here (writing an image a running QEMU has open corrupts it; read-only `info` can use `-U/--force-share`).
 
-Reference: https://www.qemu.org/docs/master/tools/qemu-img.html (QEMU docs master, read 2026-11-10; QEMU 11.1.3 is the latest release).
+Reference: https://www.qemu.org/docs/master/tools/qemu-img.html (QEMU docs master, read 2026-11-10; QEMU 11.1.4 is the latest release on 2026-12-12).
 
 ## Format choice
 

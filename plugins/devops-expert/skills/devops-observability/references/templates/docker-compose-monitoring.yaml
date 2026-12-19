@@ -9,7 +9,7 @@
 # Ports bind to 127.0.0.1: put a reverse proxy with TLS and auth in front for remote access.
 services:
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   alertmanager:
-    image: prom/alertmanager:v0.35.0
+    image: prom/alertmanager:v0.35.1
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
@@ -39,14 +39,14 @@ services:
     restart: unless-stopped
 
   blackbox:
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     command: ["--config.file=/config/blackbox.yml"]
     volumes:
       - ./blackbox.yml:/config/blackbox.yml:ro
     restart: unless-stopped
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:v0.60.6
+    image: ghcr.io/google/cadvisor:v0.61.1
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -55,7 +55,7 @@ services:
     restart: unless-stopped
 
   loki:
-    image: grafana/loki:3.7.9
+    image: grafana/loki:3.7.11
     command: ["-config.file=/etc/loki/loki-config.yaml"]
     volumes:
       - ./loki-config.yaml:/etc/loki/loki-config.yaml:ro
@@ -64,7 +64,7 @@ services:
     restart: unless-stopped
 
   alloy:
-    image: grafana/alloy:v1.21.3
+    image: grafana/alloy:v1.22.1
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
@@ -77,7 +77,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:13.3.0
+    image: grafana/grafana:13.3.3
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}

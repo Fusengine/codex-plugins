@@ -32,6 +32,8 @@ composer require laravel/octane
 php artisan octane:install
 ```
 
+Require `laravel/octane:^2.27`: earlier releases let the Swoole static file handler serve files outside the public directory through symlinked directories ([GHSA-g244-w449-jcx7](https://github.com/laravel/octane/security/advisories/GHSA-g244-w449-jcx7)), expose sibling directories sharing the public path prefix (fixed 2.25, [GHSA-gvp9-g499-rw9p](https://github.com/laravel/octane/security/advisories/GHSA-gvp9-g499-rw9p)) and let client headers spoof `REMOTE_ADDR`, HTTPS and the server port (fixed 2.25, [GHSA-jvh6-jxf4-w87j](https://github.com/laravel/octane/security/advisories/GHSA-jvh6-jxf4-w87j)).
+
 ## Basic Commands
 
 ```shell

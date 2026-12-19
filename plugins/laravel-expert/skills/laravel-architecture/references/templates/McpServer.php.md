@@ -97,61 +97,51 @@ Mcp::local('weather', WeatherServer::class);
 
 ## MCP Tool Class
 
+Metadata comes from attributes (`#[Name]`, `#[Description]`, annotation attributes); `handle()` receives a `Laravel\Mcp\Request` and returns a `Laravel\Mcp\Response`.
+
 ```php
 <?php
 
 namespace App\Mcp\Tools;
 
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
-use Laravel\Mcp\Types\ToolAnnotations;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
+#[Name('get_current_weather')]
+#[Description('Get current weather for a location')]
+#[IsReadOnly]
+#[IsOpenWorld]
 class CurrentWeatherTool extends Tool
 {
     /**
-     * The tool's name.
-     */
-    protected string $name = 'get_current_weather';
-
-    /**
-     * The tool's description.
-     */
-    protected string $description = 'Get current weather for a location';
-
-    /**
      * The tool's input schema.
+     *
+     * @return array<string, \Illuminate\JsonSchema\Types\Type>
      */
-    protected function inputSchema(): array
+    public function schema(JsonSchema $schema): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                'location' => [
-                    'type' => 'string',
-                    'description' => 'City name or coordinates',
-                ],
-            ],
-            'required' => ['location'],
+            'location' => $schema->string()
+                ->description('City name or coordinates')
+                ->required(),
         ];
-    }
-
-    /**
-     * The tool's annotations.
-     */
-    protected function annotations(): ToolAnnotations
-    {
-        return new ToolAnnotations(
-            readOnlyHint: true,
-            openWorldHint: true,
-        );
     }
 
     /**
      * Execute the tool.
      */
-    public function __invoke(string $location): string
+    public function handle(Request $request): Response
     {
+        $location = $request->get('location');
+
         // Fetch weather data...
-        return "Current weather in {$location}: 72°F, Sunny";
+        return Response::text("Current weather in {$location}: 72°F, Sunny");
     }
 }
 ```
@@ -163,36 +153,26 @@ class CurrentWeatherTool extends Tool
 
 namespace App\Mcp\Resources;
 
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\MimeType;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Uri;
 use Laravel\Mcp\Server\Resource;
 
+#[Name('Weather Guidelines')]
+#[Uri('weather://guidelines')]
+#[MimeType('text/plain')]
+#[Description('Guidelines for interpreting weather data')]
 class WeatherGuidelinesResource extends Resource
 {
     /**
-     * The resource's URI.
-     */
-    protected string $uri = 'weather://guidelines';
-
-    /**
-     * The resource's name.
-     */
-    protected string $name = 'Weather Guidelines';
-
-    /**
-     * The resource's description.
-     */
-    protected string $description = 'Guidelines for interpreting weather data';
-
-    /**
-     * The resource's MIME type.
-     */
-    protected string $mimeType = 'text/plain';
-
-    /**
      * Get the resource contents.
      */
-    public function __invoke(): string
+    public function handle(Request $request): Response
     {
-        return 'Weather interpretation guidelines...';
+        return Response::text('Weather interpretation guidelines...');
     }
 }
 ```
@@ -204,45 +184,41 @@ class WeatherGuidelinesResource extends Resource
 
 namespace App\Mcp\Prompts;
 
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Prompt;
-use Laravel\Mcp\Types\PromptMessage;
+use Laravel\Mcp\Server\Prompts\Argument;
 
+#[Name('describe_weather')]
+#[Description('Generate a weather description')]
 class DescribeWeatherPrompt extends Prompt
 {
     /**
-     * The prompt's name.
-     */
-    protected string $name = 'describe_weather';
-
-    /**
-     * The prompt's description.
-     */
-    protected string $description = 'Generate a weather description';
-
-    /**
      * The prompt's arguments.
+     *
+     * @return array<int, Argument>
      */
-    protected function arguments(): array
+    public function arguments(): array
     {
         return [
-            'location' => [
-                'description' => 'The location to describe weather for',
-                'required' => true,
-            ],
+            new Argument(
+                name: 'location',
+                description: 'The location to describe weather for',
+                required: true,
+            ),
         ];
     }
 
     /**
      * Get the prompt messages.
      */
-    public function __invoke(string $location): array
+    public function handle(Request $request): Response
     {
-        return [
-            new PromptMessage(
-                role: 'user',
-                content: "Describe the typical weather in {$location}.",
-            ),
-        ];
+        $location = $request->get('location');
+
+        return Response::text("Describe the typical weather in {$location}.");
     }
 }
 ```
@@ -259,11 +235,18 @@ php artisan mcp:inspector weather
 
 ## Tool Annotations
 
+Annotations are class attributes in `Laravel\Mcp\Server\Tools\Annotations`:
+
 ```php
-new ToolAnnotations(
-    readOnlyHint: true,      // Only reads data
-    destructiveHint: false,   // Modifies/deletes data
-    idempotentHint: true,     // Safe to retry
-    openWorldHint: true,      // Interacts with external services
-);
+use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
+
+#[IsReadOnly]                // Only reads data
+#[IsDestructive(false)]      // Does not delete data
+#[IsIdempotent]              // Safe to retry
+#[IsOpenWorld]               // Interacts with external services
+class CurrentWeatherTool extends Tool {}
 ```

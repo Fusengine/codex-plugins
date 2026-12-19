@@ -1,4 +1,4 @@
-// Alloy v1.21 on Kubernetes: pod logs via the Kubernetes API -> Loki (no node file mounts needed).
+// Alloy v1.22 on Kubernetes: pod logs via the Kubernetes API -> Loki (no node file mounts needed).
 // Needs RBAC to list/watch pods and read pods/log (see the Alloy Helm chart or loki.source.kubernetes docs).
 // Validate:  alloy validate config.alloy
 discovery.kubernetes "pods" {

@@ -35,6 +35,32 @@ Rust's ecosystem has settled on de-facto standards for most domains. Defaulting 
 
 ---
 
+## Security floors (RustSec, read 2026-12-12)
+
+Resolve at least these versions. Source: `github.com/rustsec/advisory-db` (HEAD of 2026-12-11) and
+crates.io. Re-run `cargo audit` / `cargo deny check advisories` — this table dates quickly.
+
+| Crate | Minimum | Advisory | Why |
+|-------|---------|----------|-----|
+| `tokio` | 1.54.1 (current 1.54.2) | RUSTSEC-2026-0384, -0386 | 1.54.0 is yanked: `Interval` use-after-free on the multi-threaded runtime; `AsyncFd` constructors unsound (fixed in 1.51.6 and 1.53.3+) |
+| `serde_json` | 1.0.157 | RUSTSEC-2026-0649, -0650, -0659 | `RawValue` from a `Map` skips validation; `RawValue` bypasses the nesting limit (stack overflow); UB on `bool` map keys |
+| `anyhow` | 1.0.103 | RUSTSEC-2026-0190 | unsound `downcast_mut` |
+| `tracing-subscriber` | 0.3.20 | RUSTSEC-2025-0055 | user input can poison logs with ANSI escape sequences |
+| `sqlx` | 0.8.1 (0.9.x current) | RUSTSEC-2024-0363 | binary-protocol misinterpretation from truncating casts |
+| `h2` (via hyper, axum, reqwest) | 0.4.16 | RUSTSEC-2026-0258 | unbounded empty DATA frames |
+| `rustls` / `rustls-webpki` (via reqwest, sqlx TLS) | 0.23.46 / 0.103.16 | RUSTSEC-2026-0346 to -0349, -0382 | secrets in `Debug`, ECH data leak, key-exchange downgrade, certificate distrust |
+| `aws-lc-sys` (reqwest `rustls` backend) | 0.39.0 | RUSTSEC-2026-0044, -0048 | X.509 name-constraint and CRL scope bypasses |
+| `libsqlite3-sys` (SQLite through sqlx or diesel) | 0.39.0 — resolvable only with sqlx >= 0.9.1 or diesel 2.4.1 | RUSTSEC-2026-0459 | uninitialized-memory disclosure with WAL; sqlx-sqlite 0.8.x and 0.9.0 and diesel 2.3.10 cap `libsqlite3-sys` below 0.38 (crates.io dependency metadata, 2026-12-12), so a lockfile on those cannot take the fix |
+| `diesel` / `diesel-async` | 2.3.10 / 0.9.0 | RUSTSEC-2026-0172, -0138 | use-after-free on SQLite deserialization; unsound MySQL date/time serialization |
+| `bytes`, `url` (transitive) | 1.11.1, 2.5.9 | RUSTSEC-2026-0007, -0592 | `BytesMut::reserve` overflow; `Url::origin()` stack overflow |
+| `cargo-nextest` (tool) | 0.9.150 | RUSTSEC-2026-0412 | code execution when rerunning from a portable recording |
+
+Maintenance status, same source: `async-std` is discontinued (RUSTSEC-2025-0052), `bincode`
+is unmaintained (RUSTSEC-2025-0141), `serde_yml` is unsound and unmaintained
+(RUSTSEC-2025-0068); `serde_yaml` is deprecated on crates.io (0.9.34+deprecated).
+
+---
+
 ## Error strategy: the one real decision
 
 | Context | Crate | Rule |
@@ -55,8 +81,9 @@ What am I building?
 
 Which serialization format?
 ├── JSON → serde + serde_json
-├── TOML/YAML → serde + serde_toml / serde_yaml
-└── Binary → serde + bincode / postcard
+├── TOML → serde + toml
+├── YAML → serde_norway (RustSec's suggested fork: serde_yaml is deprecated, serde_yml is unsound)
+└── Binary → serde + postcard (bincode is unmaintained, RUSTSEC-2025-0141)
 ```
 
 ---
@@ -69,13 +96,13 @@ Use `tracing` for instrumentation and `tracing-subscriber` to configure output (
 
 ## Best Practices
 
-### DO
+### Do
 - Default to the standard unless a concrete constraint rules it out
-- Verify the current version on crates.io before writing it
+- Verify the current version on crates.io and against the security floors above before writing it
 - Enable only the tokio/reqwest features you need (they are large)
 - Choose `thiserror` vs `anyhow` by library-vs-app, not by taste
 
-### DON'T
+### Don't
 - Write `serde = "2"` (unreleased)
 - Leak `anyhow::Error` through a public API
 - Pull `reqwest` default features when you only need JSON over rustls

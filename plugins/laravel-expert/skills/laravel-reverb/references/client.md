@@ -15,6 +15,14 @@ npm install laravel-echo pusher-js
 ```typescript
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
+
+declare global {
+    interface Window {
+        Pusher: typeof Pusher;
+        Echo: Echo<'reverb'>;
+    }
+}
+
 window.Pusher = Pusher;
 
 window.Echo = new Echo({
@@ -34,15 +42,15 @@ window.Echo = new Echo({
 
 ```typescript
 // Private channel
-Echo.private('orders.' + userId)
+window.Echo.private('orders.' + userId)
     .listen('.order.shipped', (e) => console.log(e.order_id));
 
 // Public channel
-Echo.channel('dashboard')
+window.Echo.channel('dashboard')
     .listen('.stats.updated', (e) => updateDashboard(e));
 
 // Stop listening
-Echo.leave('orders.' + userId);
+window.Echo.leave('orders.' + userId);
 ```
 
 ---
@@ -50,7 +58,7 @@ Echo.leave('orders.' + userId);
 ## Presence Channels
 
 ```typescript
-Echo.join('chat.' + roomId)
+window.Echo.join('chat.' + roomId)
     .here((users) => setOnlineUsers(users))
     .joining((user) => addUser(user))
     .leaving((user) => removeUser(user))
@@ -62,12 +70,13 @@ Echo.join('chat.' + roomId)
 ## Whisper (Client Events)
 
 ```typescript
-// Send (requires private or presence channel)
-Echo.private('chat.' + roomId)
+// Send (requires private or presence channel; server must keep
+// accept_client_events_from = 'members', see channels.md)
+window.Echo.private('chat.' + roomId)
     .whisper('typing', { user: userName });
 
 // Listen
-Echo.private('chat.' + roomId)
+window.Echo.private('chat.' + roomId)
     .listenForWhisper('typing', (e) => showTyping(e.user));
 ```
 
@@ -76,7 +85,7 @@ Echo.private('chat.' + roomId)
 ## Notifications
 
 ```typescript
-Echo.private('App.Models.User.' + userId)
+window.Echo.private('App.Models.User.' + userId)
     .notification((n) => console.log(n.type));
 ```
 

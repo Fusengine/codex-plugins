@@ -14,9 +14,9 @@ disputes/chargeback liability, and compliance requirements.
 
 # Laravel Stripe Connect
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check existing payment setup, Seller model
 2. **research-expert** - Verify latest Stripe Connect docs via Context7
@@ -126,7 +126,7 @@ Who appears on customer's bank statement?
 
 ## Reference Guide
 
-### Concepts (WHY & Architecture)
+### Concepts (Why & Architecture)
 
 | Topic | Reference | When to Consult |
 |-------|-----------|-----------------|
@@ -231,7 +231,10 @@ $needsInfo = !empty($account->requirements->currently_due);
 
 ## Laravel 13 Notes
 
-Stripe Connect (`stripe/stripe-php` 22.x, current 22.1) is **Laravel 13 compatible**; the static methods used here (`\Stripe\Account::create()`, `AccountLink::create()`) still exist. Adjustments:
+Stripe Connect (`stripe/stripe-php` 22.x or 23.x, current 23.1) is **Laravel 13 compatible**; the static methods used here (`\Stripe\Account::create()`, `AccountLink::create()`) still exist. Adjustments:
+
+- stripe-php **23.0** ([changelog](https://github.com/stripe/stripe-php/blob/master/CHANGELOG.md#23-0-0)): `StripeClient` no longer inherits the global `Stripe::setAccountId()`; pass `['stripe_account' => $accountId]` explicitly on every connected-account request (`null` clears it). Native PHP serialization no longer keeps API keys: call `reattachApiKey()` on a restored resource. Legacy static calls still inherit the global account
+- Laravel Cashier 16.12 pins `stripe/stripe-php` to `^21` or lower: an app that uses both stays on stripe-php 21.x (see [[laravel-billing]])
 
 - Connect webhook: exclude `connect/webhook` from `PreventRequestForgery` (see [[laravel-auth]])
 - `account.updated` handler: use `Context::add('stripe_account', $accountId)` to propagate into the queue

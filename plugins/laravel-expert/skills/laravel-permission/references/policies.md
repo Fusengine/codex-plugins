@@ -19,9 +19,9 @@ Laravel Policies and Spatie Permission work together. Use Spatie for **role-base
 |------------|-----|---------|
 | Role membership | Spatie | Can access admin area? |
 | General permission | Spatie | Can create posts? |
-| Resource ownership | Policy | Can edit THIS post? |
-| Resource state | Policy | Can publish THIS draft? |
-| Combined | Both | Can edit posts AND owns this one? |
+| Resource ownership | Policy | Can edit this post? |
+| Resource state | Policy | Can publish this draft? |
+| Combined | Both | Can edit posts and owns this one? |
 
 ## Integration Pattern
 
@@ -86,7 +86,7 @@ Gate::before runs before policies, so Super Admin bypasses all policy checks aut
 
 1. **Permission for action type** - `create posts`, `edit posts`
 2. **Policy for resource logic** - Ownership, status, relationships
-3. **Don't duplicate** - Check permission once, not in middleware AND policy
+3. **Don't duplicate** - Check permission once, not in middleware and policy
 4. **Name clearly** - `edit all` vs `edit own` distinction
 
 ## Controller Usage
@@ -109,8 +109,7 @@ Gate::before runs before policies, so Super Admin bypasses all policy checks aut
 
 | Template | Purpose |
 |----------|---------|
-| [PostPolicy.php.md](templates/PostPolicy.php.md) | Complete policy example |
-| [PolicyRegistration.php.md](templates/PolicyRegistration.php.md) | Registering policies |
+| [PostPolicy.php.md](templates/PostPolicy.php.md) | Complete policy example, with registration in `AppServiceProvider` |
 
 ## Related References
 

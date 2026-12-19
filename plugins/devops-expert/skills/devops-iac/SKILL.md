@@ -16,9 +16,9 @@ stores, pipeline authoring or public clouds.
 
 # Infrastructure as Code (OpenTofu / Terraform)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY change to `.tf`, `.tofu`, `.tfvars`, `.tftest.hcl`, `terragrunt.hcl` or state, spawn in parallel, one `spawn_agent` call each:
+Before any change to `.tf`, `.tofu`, `.tfvars`, `.tftest.hcl`, `terragrunt.hcl` or state, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find the root modules, backends, providers, lock file, workspaces, wrappers (Makefile, Terragrunt, CI) and which binary (`tofu` or `terraform`) the repo uses
 2. **research-expert** - re-read the registry page and docs of every provider/resource you will write (versions move; the Proxmox and OpenStack providers are community-maintained)
@@ -72,17 +72,17 @@ infra/
 Pinned versions:
 
 ```yaml
-opentofu: "1.13.9 (stable line); 1.12.12 also supported"
-terraform: "1.17.1; 1.16.7"
-terragrunt: "1.2.1"
-bpg-proxmox-provider: "0.121.0"
-openstack-provider: "3.4.0"
-kubernetes-provider: "3.5.0"
+opentofu: "1.13.11 (stable line; patched minimum 1.13.11, or 1.12.13 on the 1.12 line: GHSA-fcgm-g35j-h6rw, HIGH, pinned SSH bastion host key ignored); 1.12.13 also supported"
+terraform: "1.17.3 (2026-12-02, Go 1.26.11 build and dependency bumps; no advisory named); 1.16.7"
+terragrunt: "1.2.4"
+bpg-proxmox-provider: "0.125.2"
+openstack-provider: "3.5.1"
+kubernetes-provider: "3.6.0"
 helm-provider: "3.3.0"
-docker-provider: "4.6.0"
+docker-provider: "4.7.0"
 libvirt-provider: "0.9.9"
 tflint: "0.66.0"
-trivy: "0.76.2"
+trivy: "0.77.0"
 ```
 
 ---

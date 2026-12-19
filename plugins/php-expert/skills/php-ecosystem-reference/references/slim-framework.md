@@ -1,7 +1,7 @@
 ---
 name: slim-framework
 description: Slim micro-framework orientation — PSR-7 / PSR-15 / PSR-11 based
-source: https://www.slimframework.com/ + github.com/slimphp/Slim/releases (verified — Slim 4.15.3 released 2026-09-01)
+source: https://www.slimframework.com/ + github.com/slimphp/Slim/releases (verified 2026-12-12 — Slim 4.16.1 released 2026-12-04)
 keywords: slim, micro-framework, psr-7, psr-15, psr-11, appfactory, routing
 ---
 
@@ -21,15 +21,19 @@ built directly on the PSR HTTP standards:
 | **PSR-15** | Concentric middleware wraps the request/response — see [[php-http-psr]] |
 | **PSR-11** | Uses any PSR-11 `ContainerInterface` for dependency injection |
 
-## Version status (verified 2026-09-27)
+## Version status (verified 2026-12-12)
 
-- **Slim 4.15.3** (2026-09-01) is the current release. It fixes a route-parameter constraint
-  bypass via double percent-encoded input (**GHSA-h377-p8x2-prf9**, Slim 4.x up to 4.15.2) —
-  relevant if you use route placeholder values without revalidating them. Use ≥ 4.15.3.
+- **Slim 4.16.1** (2026-12-04) is the current release; its composer constraint lists PHP up to `~8.6.0`.
+  It ignores `_METHOD` overrides to safe HTTP methods (a POST could bypass CSRF checks,
+  **GHSA-w62v-rcw8-mxvw**) and upgrades `slim/csrf` to 1.5.2 (**GHSA-p7vx-gggp-8hm7**) —
+  https://github.com/slimphp/Slim/releases/tag/4.16.1. Use ≥ 4.16.1.
+- **Slim 4.15.3** (2026-09-01) fixed a route-parameter constraint bypass via double
+  percent-encoded input (**GHSA-h377-p8x2-prf9**, Slim 4.x up to 4.15.2) — relevant if you use
+  route placeholder values without revalidating them.
 - **Slim 4.15.2** (2026-05-22) fixed a reflected XSS advisory
   (**CVE-2026-48157 / GHSA-53h4-8rc4-f539**) affecting Slim `>= 4.4.0, <= 4.15.1` in the HTML error
   renderer when untrusted data reaches `HttpException::setTitle()` / `setDescription()`.
-- The older **Slim 3.13.0** line supports PHP 8.1 through 8.5.
+- The older **Slim 3.13.x** line (3.13.2, 2026-12-04, same CSRF fix) requires PHP `^8.1`.
 
 ## Minimal shape (from slimframework.com)
 

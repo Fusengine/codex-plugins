@@ -22,51 +22,49 @@ related: single-responsibility.md, open-closed.md, liskov-substitution.md, inter
 
 ---
 
-## Architecture Rules (Modules MANDATORY)
+## Architecture Rules
 
 ```
 internal/
-├── modules/
-│   ├── [feature]/
-│   │   ├── handlers/        # HTTP handlers
-│   │   ├── services/        # Business logic
-│   │   ├── repositories/    # Data access
-│   │   ├── ports/           # Interfaces ONLY
-│   │   └── models/          # Domain models
-│   └── core/                # Shared (cross-feature)
-│       ├── services/
-│       ├── ports/
-│       └── models/
-├── pkg/                     # Public shared packages
-└── cmd/                     # Entry points
+├── core/                    # Shared (cross-feature)
+│   ├── services/
+│   ├── interfaces/
+│   └── models/
+└── modules/
+    └── [feature]/
+        ├── handlers/        # HTTP handlers
+        ├── services/        # Business logic
+        ├── repositories/    # Data access
+        ├── interfaces/      # Interfaces only
+        └── models/          # Domain models
 ```
 
-**NEVER use flat `internal/` structure - always `internal/modules/[feature]/`**
+Entry points live in `cmd/`, at the project root. A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
 ## File Size Limits
 
-Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per file: handlers stay thin, ports hold interfaces only; split mixed responsibilities.
+Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per file: handlers stay thin, `interfaces/` holds interfaces only; split mixed responsibilities.
 
 ---
 
-## Interface Location (CRITICAL)
+## Interface Location (critical)
 
 | Scope | Location |
 |-------|----------|
-| Feature ports | `internal/modules/[feature]/ports/` |
-| Shared ports | `internal/core/ports/` |
-| **FORBIDDEN** | Interfaces in implementation files |
+| Feature interfaces | `internal/modules/[feature]/interfaces/` |
+| Shared interfaces | `internal/core/interfaces/` |
+| **Forbidden** | Interfaces in implementation files |
 
-**Go idiom**: Define interfaces where they are USED, not where implemented.
+**Go idiom**: Define interfaces where they are used, not where implemented.
 
 ---
 
 ## Quick Checklist
 
 - [ ] Files within `FUSE_SOLID_MAX_LINES`
-- [ ] Interfaces in `ports/` (1-3 methods each)
+- [ ] Interfaces in `interfaces/` (1-3 methods each)
 - [ ] Accept interfaces, return structs
 - [ ] Constructor functions for dependency injection
 - [ ] Error handling with custom error types

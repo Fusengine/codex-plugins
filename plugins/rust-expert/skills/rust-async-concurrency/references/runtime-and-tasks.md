@@ -75,18 +75,18 @@ let contents = tokio::task::spawn_blocking(move || {
 }).await??;
 ```
 
-Do NOT `spawn_blocking` for async work — it gives no benefit and wastes a thread.
+Do not `spawn_blocking` for async work — it gives no benefit and wastes a thread.
 
 ---
 
 ## Best Practices
 
-### DO
+### Do
 - Use `move` on spawned blocks; share via `Arc`.
 - Collect concurrent task results with `JoinSet` or `try_join!`.
 - Keep `.await` points free of non-`Send` guards.
 
-### DON'T
+### Don't
 - Block a runtime worker with sync I/O or CPU loops.
 - Discard a `JoinHandle` whose panic would matter.
 - Assume a task runs immediately — it is scheduled, not started synchronously.

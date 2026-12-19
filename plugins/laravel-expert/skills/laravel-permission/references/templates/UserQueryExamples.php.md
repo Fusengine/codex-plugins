@@ -21,13 +21,13 @@ $admins = User::role('admin')->get();
 // Get all users with any of these roles
 $staff = User::role(['admin', 'editor', 'writer'])->get();
 
-// Get all users WITHOUT a specific role
+// Get all users without a specific role
 $nonAdmins = User::withoutRole('admin')->get();
 
 // Get all users with a specific permission
 $editors = User::permission('edit articles')->get();
 
-// Get all users WITHOUT a specific permission
+// Get all users without a specific permission
 $viewers = User::withoutPermission('delete articles')->get();
 ```
 

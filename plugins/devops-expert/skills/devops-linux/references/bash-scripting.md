@@ -30,7 +30,7 @@ shopt -s inherit_errexit   # bash >= 4.4
 
 | Option | Effect (Bash manual) | Blind spot |
 |--------|----------------------|------------|
-| `-e` (errexit) | exit on a failing command | NOT triggered in `if`/`while`/`until` tests, any command of a `&&`/`\|\|` list except the last, or a pipeline element other than the last (without `pipefail`) |
+| `-e` (errexit) | exit on a failing command | not triggered in `if`/`while`/`until` tests, any command of a `&&`/`\|\|` list except the last, or a pipeline element other than the last (without `pipefail`) |
 | `-u` (nounset) | unset variable = error | use `${VAR:-}` for optional variables |
 | `-o pipefail` | pipeline status = last non-zero status | `grep -q` closing early can make the producer fail with SIGPIPE |
 | `-E` (errtrace) | ERR trap inherited by functions, command substitutions, subshells | without it an ERR trap misses errors inside functions |

@@ -2,7 +2,7 @@
 
 **Load when:** adding host, container, probe or Kubernetes-object metrics, or tuning what an exporter exposes.
 
-Latest tags read on GitHub `/releases/latest` redirects, 2026-11-10: node_exporter v1.12.1, blackbox_exporter v0.29.1, cAdvisor v0.60.6, kube-state-metrics v2.20.0, Pushgateway v1.11.4. Release dates were not read.
+Latest releases read on GitHub, 2026-12-12: node_exporter v1.13.1 (2026-11-19), blackbox_exporter v0.30.0 (2026-12-05, brotli security update), cAdvisor v0.61.1 (2026-11-18), kube-state-metrics v2.21.0 (2026-12-09), Pushgateway v1.11.4 (2026-10-08). kube-state-metrics 2.21.0 has breaking changes: the deprecated `custom_resource_config_file` key is removed from the `--config` options file (use `custom_resource_state_config_file`), unknown `--config` keys are rejected, and redundant labels were dropped from several experimental metrics. The pages cited below were compared with the previous tags: the node_exporter and blackbox_exporter READMEs only gained text, the cAdvisor docs are unchanged, the kube-state-metrics CLI page gained `--auto-gomemlimit-refresh-interval`.
 
 ## node_exporter (hosts)
 
@@ -10,7 +10,7 @@ Latest tags read on GitHub `/releases/latest` redirects, 2026-11-10: node_export
 - Containerised: needs the host namespaces and a read-only root mount, and `--path.rootfs` pointing at it, otherwise it reports the container, not the host:
 
 ```bash
-docker run -d --net=host --pid=host -v "/:/host:ro,rslave" quay.io/prometheus/node-exporter:v1.12.1 --path.rootfs=/host
+docker run -d --net=host --pid=host -v "/:/host:ro,rslave" quay.io/prometheus/node-exporter:v1.13.1 --path.rootfs=/host
 ```
 
 - `--collector.systemd` (with `--collector.systemd.unit-include` / `-exclude`) exposes unit states; `logind` is separate.
@@ -47,10 +47,10 @@ Proxmox (`pve-exporter`), Ceph (built-in manager Prometheus module), OpenStack a
 
 ## Sources (read 2026-11-10)
 
-- https://raw.githubusercontent.com/prometheus/node_exporter/v1.12.1/README.md
-- https://raw.githubusercontent.com/prometheus/blackbox_exporter/v0.29.1/README.md and CONFIGURATION.md
-- https://raw.githubusercontent.com/google/cadvisor/v0.60.6/docs/running.md and docs/runtime_options.md
-- https://raw.githubusercontent.com/kubernetes/kube-state-metrics/v2.20.0/docs/developer/cli-arguments.md
+- https://raw.githubusercontent.com/prometheus/node_exporter/v1.13.1/README.md
+- https://raw.githubusercontent.com/prometheus/blackbox_exporter/v0.30.0/README.md and CONFIGURATION.md
+- https://raw.githubusercontent.com/google/cadvisor/v0.61.1/docs/running.md and docs/runtime_options.md
+- https://raw.githubusercontent.com/kubernetes/kube-state-metrics/v2.21.0/docs/developer/cli-arguments.md
 - GitHub `/releases/latest` of each project (versions)
 
 ## Not verified

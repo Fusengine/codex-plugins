@@ -23,10 +23,13 @@ func FuzzParseHostPort(f *testing.F) {
         if err != nil {
             return // rejecting bad input is fine; we hunt panics + invariants
         }
-        // Invariant: a successful parse must round-trip.
-        if got := net.JoinHostPort(host, port); got != input {
-            t.Errorf("round-trip: JoinHostPort(%q,%q)=%q, want %q",
-                host, port, got, input)
+        // Invariant: re-joining and re-parsing gives back the same host and
+        // port (the joined string may differ: "[a]:80" becomes "a:80").
+        joined := net.JoinHostPort(host, port)
+        h2, p2, err := SplitHostPort(joined)
+        if err != nil || h2 != host || p2 != port {
+            t.Errorf("round-trip: JoinHostPort(%q,%q)=%q parses to (%q,%q,%v)",
+                host, port, joined, h2, p2, err)
         }
     })
 }

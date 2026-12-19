@@ -36,7 +36,7 @@ export const Route = createFileRoute('/api/users')({
         POST: {
           middleware: [authMiddleware],
           handler: async ({ request }) => {
-            const body = await request.json() // MUST await
+            const body = await request.json() // Must await
             if (!body.name) {
               return new Response('name is required', { status: 400 })
             }

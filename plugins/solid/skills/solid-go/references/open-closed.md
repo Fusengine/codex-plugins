@@ -12,7 +12,7 @@ related: interface-segregation.md, dependency-inversion.md, templates/interface.
 
 ## Core Concept
 
-**Open for extension, closed for modification**: Add new behavior via interfaces WITHOUT changing existing code.
+**Open for extension, closed for modification**: Add new behavior via interfaces without changing existing code.
 
 In Go, use **interface-based design** to achieve this:
 
@@ -41,15 +41,19 @@ func (p *PayPalProvider) Charge(ctx context.Context, amount int, token string) (
 
 ### Step 1: Define Port Interface
 
-Location: `internal/modules/[feature]/ports/`
+Location: `internal/modules/[feature]/interfaces/`
 
 ```go
-package ports
+package interfaces
 
-import "context"
+import (
+    "context"
+
+    "myapp/internal/modules/payments/models"
+)
 
 type PaymentProvider interface {
-    Charge(ctx context.Context, amount int, token string) (*Transaction, error)
+    Charge(ctx context.Context, amount int, token string) (*models.Transaction, error)
 }
 ```
 
@@ -60,7 +64,11 @@ Location: `internal/modules/payments/providers/stripe.go`
 ```go
 package providers
 
-import "context"
+import (
+    "context"
+
+    "myapp/internal/modules/payments/models"
+)
 
 type StripeProvider struct {
     apiKey string
@@ -70,9 +78,9 @@ func NewStripeProvider(apiKey string) *StripeProvider {
     return &StripeProvider{apiKey: apiKey}
 }
 
-func (s *StripeProvider) Charge(ctx context.Context, amount int, token string) (*Transaction, error) {
+func (s *StripeProvider) Charge(ctx context.Context, amount int, token string) (*models.Transaction, error) {
     // Stripe-specific logic
-    return &Transaction{ID: "txn_123", Amount: amount}, nil
+    return &models.Transaction{ID: "txn_123", Amount: amount}, nil
 }
 ```
 
@@ -83,13 +91,17 @@ Location: `internal/modules/payments/services/payment_service.go`
 ```go
 package services
 
-import "myapp/internal/modules/payments/ports"
+import (
+    "context"
+
+    "myapp/internal/modules/payments/interfaces"
+)
 
 type PaymentService struct {
-    provider ports.PaymentProvider  // Interface - allows any provider
+    provider interfaces.PaymentProvider  // Interface - allows any provider
 }
 
-func NewPaymentService(provider ports.PaymentProvider) *PaymentService {
+func NewPaymentService(provider interfaces.PaymentProvider) *PaymentService {
     return &PaymentService{provider: provider}
 }
 
@@ -106,7 +118,7 @@ Location: `cmd/main.go`
 ```go
 func main() {
     // Switch providers WITHOUT changing PaymentService
-    var provider ports.PaymentProvider
+    var provider interfaces.PaymentProvider
 
     if os.Getenv("PAYMENT_PROVIDER") == "paypal" {
         provider = providers.NewPayPalProvider(os.Getenv("PAYPAL_KEY"))
@@ -116,6 +128,9 @@ func main() {
 
     paymentService := services.NewPaymentService(provider)
     // paymentService works with ANY provider
+    if err := paymentService.ProcessPayment(context.Background(), 1000, "tok_visa"); err != nil {
+        log.Fatal(err)
+    }
 }
 ```
 
@@ -205,9 +220,10 @@ func (p *PaymentService) ProcessPayment(ctx context.Context, provider PaymentPro
 
 ```go
 // ✅ GOOD: Accepts ANY implementation
-func (h *OrderHandler) CreateOrder(provider ports.PaymentProvider, amount int) error {
+func (h *OrderHandler) CreateOrder(provider interfaces.PaymentProvider, amount int) error {
     // Works with Stripe, PayPal, Square, etc.
-    return provider.Charge(context.Background(), amount, "token")
+    _, err := provider.Charge(context.Background(), amount, "token")
+    return err
 }
 
 // ❌ BAD: Locked to concrete type
@@ -222,7 +238,7 @@ func (h *OrderHandler) CreateOrder(provider *StripeProvider, amount int) error {
 
 ```
 internal/modules/payments/
-├── ports/
+├── interfaces/
 │   └── provider.go          # PaymentProvider interface
 ├── providers/
 │   ├── stripe.go            # StripeProvider impl
@@ -248,8 +264,8 @@ type Config struct {
     PayPalKey       string
 }
 
-func Wire(cfg Config) *PaymentService {
-    var provider ports.PaymentProvider
+func Wire(cfg Config) *services.PaymentService {
+    var provider interfaces.PaymentProvider
 
     switch cfg.PaymentProvider {
     case "stripe":

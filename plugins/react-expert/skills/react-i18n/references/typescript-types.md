@@ -24,8 +24,8 @@ related: templates/typed-translations.md, i18next-basics.md
 - Teams needing refactoring safety
 
 ### Key Points
-- Uses `t($ => $.namespace.key)` syntax
-- Requires type definitions in `i18next.d.ts`
+- Uses `t($ => $.key)`: the first namespace of `useTranslation` is the root of `$`; only the other namespaces of an array are reached by name (`$.otherNamespace.key`). Prefixing the first one compiles in some setups but returns the raw key text at run time
+- Requires type definitions in `src/i18next.d.ts`
 - Zero runtime overhead
 - Works with all i18next features
 
@@ -46,7 +46,7 @@ related: templates/typed-translations.md, i18next-basics.md
 - When changing translation structure
 
 ### Key Points
-- Import JSON files in `resources.ts`
+- Import the English JSON file of each module (`import type`) in `src/i18next.d.ts`, one entry per namespace
 - Extend `CustomTypeOptions` interface
 - Set `enableSelector: true`
 - Define `defaultNS` for convenience

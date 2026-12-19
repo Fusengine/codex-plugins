@@ -9,27 +9,20 @@ description: Factory pattern templates for dependency injection
 ## Service Factory
 
 ```typescript
-// modules/cores/factories/service.factory.ts
-import type { HttpClient } from '../interfaces/http.interface'
-import type { User, CreateUserInput, UpdateUserInput } from '@/modules/users/src/interfaces/user.interface'
+// modules/users/src/factories/user-service.factory.ts
+import { createHttpClient } from '@/modules/cores/factories/http.factory'
+import { createUserService } from '../services/user.service'
 
 /**
- * Create user service with injected HTTP client.
+ * User service (`service.md`) bound to the real HTTP client. Tests pass their own client.
  *
- * @param client - HTTP client implementation
+ * @param baseUrl - API root
  */
-export function createUserService(client: HttpClient) {
-  return {
-    getAll: () => client.get<User[]>('/users'),
-    getById: (id: string) => client.get<User>(`/users/${id}`),
-    create: (data: CreateUserInput) => client.post<User>('/users', data),
-    update: (id: string, data: UpdateUserInput) =>
-      client.patch<User>(`/users/${id}`, data),
-    delete: (id: string) => client.delete(`/users/${id}`)
-  }
+export function buildUserService(baseUrl = '/api') {
+  return createUserService(createHttpClient({ baseUrl }))
 }
 
-export type UserService = ReturnType<typeof createUserService>
+export type UserService = ReturnType<typeof buildUserService>
 ```
 
 ---
@@ -69,7 +62,7 @@ export function createStorage(type: StorageType): Storage {
     case 'memory': {
       const store = new Map<string, unknown>()
       return {
-        get: (key) => (store.get(key) as unknown) ?? null,
+        get: <T>(key: string) => (store.get(key) as T | undefined) ?? null,
         set: (key, value) => store.set(key, value),
         remove: (key) => store.delete(key)
       }
@@ -124,7 +117,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
 ## Rules
 
 - Keep each factory within `FUSE_SOLID_MAX_LINES` and focused on one construction responsibility
-- Location: `modules/cores/factories/` or `modules/[feature]/src/factories/`
-- Export factory function AND return type
+- Location: `modules/[feature]/src/factories/`; `modules/cores/factories/` only when it imports nothing from a feature module
+- Export factory function and return type
 - JSDoc for all exports
 - Use for dependency injection

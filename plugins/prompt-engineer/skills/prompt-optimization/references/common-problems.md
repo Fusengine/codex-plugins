@@ -61,13 +61,13 @@ Translate this text to French.
 ```
 Translate this text to French.
 
-IF the text is already in French:
+If the text is already in French:
   → Indicate "The text is already in French" and suggest style improvements.
 
-IF the text contains technical jargon:
+If the text contains technical jargon:
   → Keep technical terms in English with translation in parentheses.
 
-IF the text is too long (>1000 words):
+If the text is too long (>1000 words):
   → Ask for confirmation before proceeding.
 ```
 
@@ -80,7 +80,7 @@ Don't make up information.
 
 **After:**
 ```
-CRITICAL - ZERO TOLERANCE: NEVER make up information.
-IF uncertain → Explicitly say "I'm not sure about..."
-IF no data → Say "I don't have this information"
+Readers act on your answers, so never make up information.
+If uncertain → Explicitly say "I'm not sure about..."
+If no data → Say "I don't have this information"
 ```

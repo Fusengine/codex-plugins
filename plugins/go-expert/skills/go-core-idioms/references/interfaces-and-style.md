@@ -11,17 +11,21 @@ reviewing code for idiomatic naming and structure.
 
 ## Accept interfaces, return structs
 
-Define an interface where it is **consumed**, listing only the methods that
-consumer needs. Return concrete structs from constructors so callers keep full
+Shape an interface for its **consumer**, listing only the methods that consumer
+needs, and keep it in an `interfaces` package of the consumer's module, never
+beside the implementation (`$solid:solid-go`). Return concrete structs from constructors so callers keep full
 access and you avoid premature abstraction.
 
 ```go
-// consumer package declares exactly what it needs
+// package interfaces: exactly what the service needs
 type UserStore interface {
-    ByID(ctx context.Context, id int64) (*User, error)
+    ByID(ctx context.Context, id int64) (*models.User, error)
 }
+```
 
-func NewService(s UserStore) *Service { return &Service{store: s} } // returns struct
+```go
+// package services
+func NewService(s interfaces.UserStore) *Service { return &Service{store: s} } // returns struct
 ```
 
 Anti-pattern (Java-esque): shipping an `IUserRepository` interface next to its

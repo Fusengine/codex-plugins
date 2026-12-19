@@ -58,14 +58,14 @@ Module-level reads fail on **two** axes:
    read is `undefined` even on the server.
 
 ```ts
-// ❌ WRONG — leaks AND undefined under Worker SSR
+// ❌ Wrong — leaks and undefined under Worker SSR
 const apiKey = process.env.SECRET_KEY
 export function fetchData() { /* uses apiKey === undefined on Workers */ }
 
-// ✅ CORRECT — read inside the per-request handler
+// ✅ Correct — read inside the per-request handler
 const fetchData = createServerFn().handler(async () => {
   const apiKey = process.env.SECRET_KEY
-  return fetch(url, { headers: { Authorization: apiKey } })
+  return fetch(url, { headers: { Authorization: `Bearer ${apiKey}` } })
 })
 ```
 

@@ -155,4 +155,4 @@ export interface HookOutput {
 - One file per domain (user.interface.ts, config.interface.ts)
 - JSDoc for all exports
 - Use `type` for unions/aliases, `interface` for objects
-- NEVER put interfaces in implementation files
+- Never put interfaces in implementation files

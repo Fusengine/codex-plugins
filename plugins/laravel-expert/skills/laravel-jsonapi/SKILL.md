@@ -15,9 +15,9 @@ API building, see laravel-api instead.
 
 # Laravel 13 JSON:API Resources
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Inventory existing `JsonResource` classes to migrate
 2. **research-expert** - Check JSON:API v1.1 spec for required headers and structure
@@ -46,7 +46,7 @@ After implementation, run **sniper** for validation.
 2. **Type is derived from the class name** (`PostResource` → `posts`) - override `toType()` only when it must differ
 3. **Use `$attributes` / `toAttributes()` not `toArray()`** - JSON:API splits attributes from identifiers; mixing them breaks compliance
 4. **Whitelist relationships** - Declare `$relationships` (or `toRelationships()`) with only the relations clients may include
-5. **Respect Content-Type** - Clients sending JSON:API requests MUST use `Accept: application/vnd.api+json`
+5. **Respect Content-Type** - Clients sending JSON:API requests must use `Accept: application/vnd.api+json`
 
 ---
 

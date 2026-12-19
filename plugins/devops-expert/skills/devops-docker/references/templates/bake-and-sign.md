@@ -10,7 +10,7 @@ keywords: docker buildx bake, docker-bake.hcl, platforms, attest, cache-to, meta
 
 One command builds `linux/amd64` and `linux/arm64`, attaches SBOM and max-mode provenance, pushes, and writes the pushed digest to a metadata file; cosign then signs that **digest** (never the tag) and the result is verified. Works on a workstation or inside any CI job; wiring it into a pipeline (OIDC permissions, runners) is `devops-cicd`.
 
-Verified 2026-11-10: Bake attributes and `--metadata-file` output at https://docs.docker.com/build/bake/reference/ and https://docs.docker.com/reference/cli/docker/buildx/bake/ ; cosign v3.1.4 CLI docs at https://github.com/sigstore/cosign/tree/v3.1.4/doc .
+Verified 2026-11-10 (cosign CLI docs rechecked 2026-12-12): Bake attributes and `--metadata-file` output at https://docs.docker.com/build/bake/reference/ and https://docs.docker.com/reference/cli/docker/buildx/bake/ ; cosign v3.1.6 CLI docs at https://github.com/sigstore/cosign/tree/v3.1.6/doc (same flag set as v3.1.4) .
 
 ---
 

@@ -25,7 +25,7 @@ Every paging alert links its runbook in an annotation (`runbook_url`, next to `s
 |---------|---------|
 | Title and ID | Same name as the alert or operation |
 | Owner and last review | A named owner team and the date of the last test or review |
-| When to use | The alert or situation, the symptom the user or monitoring sees, what it is NOT |
+| When to use | The alert or situation, the symptom the user or monitoring sees, what it is not |
 | Impact and severity | What breaks for whom; default severity; link to the SLO |
 | Prerequisites | Access, tools, credentials by name (never values), the right context/host |
 | Diagnose | Ordered read-only checks, each with the command and the expected output for healthy and unhealthy |

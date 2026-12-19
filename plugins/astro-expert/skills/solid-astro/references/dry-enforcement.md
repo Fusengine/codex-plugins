@@ -5,9 +5,9 @@ applies-to: "**/*.astro"
 
 # DRY Enforcement in Astro
 
-## Pre-Code Checklist (MANDATORY)
+## Pre-Code Checklist (mandatory)
 
-Before writing ANY new function, component, or utility:
+Before writing any new function, component, or utility:
 
 1. **Grep for similar names**
    ```bash
@@ -20,7 +20,7 @@ Before writing ANY new function, component, or utility:
    - `src/interfaces/` — type definitions
 
 3. **If similar exists** → extend or reuse
-4. **If needed in 2+ places** → create in `src/lib/` immediately
+4. **If several modules or pages need it** → create in `src/lib/` immediately
 
 ## Duplication Triggers
 

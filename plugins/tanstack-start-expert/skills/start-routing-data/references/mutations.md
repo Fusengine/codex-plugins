@@ -59,12 +59,12 @@ function Counter() {
 
 ## Best Practices
 
-### DO
+### Do
 - Validate every server-fn input with a schema (`.validator`)
-- Invalidate the SAME source that rendered the data (loader vs Query)
-- Enforce auth INSIDE the server-fn handler — see the start-auth skill
+- Invalidate the same source that rendered the data (loader vs Query)
+- Enforce auth inside the server-fn handler — see the start-auth skill
 
-### DON'T
+### Don't
 - Mutate through a `GET` server function (use POST/PUT/DELETE)
 - Forget invalidation — the UI keeps showing stale data
 - Assume `beforeLoad` protected the write; the endpoint is reachable independently

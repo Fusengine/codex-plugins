@@ -36,7 +36,7 @@ kube-vip manifest pod --interface $INTERFACE --address $VIP --controlplane --ser
 ## Cilium LB IPAM + L2 announcements
 
 ```bash
-helm upgrade cilium cilium/cilium --version 1.20.4 -n kube-system --reuse-values \
+helm upgrade cilium cilium/cilium --version 1.20.5 -n kube-system --reuse-values \
   --set l2announcements.enabled=true --set k8sClientRateLimit.qps=<QPS> --set k8sClientRateLimit.burst=<BURST>
 kubectl apply -f cilium-lb-ipam-l2.yaml
 kubectl get ippools ; kubectl -n kube-system get lease | grep cilium-l2announce

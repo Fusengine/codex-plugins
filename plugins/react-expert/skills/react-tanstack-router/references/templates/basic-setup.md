@@ -29,14 +29,14 @@ src/
 │   │       ├── router.interface.ts
 │   │       └── user.interface.ts
 │   └── posts/                      # Feature module
+│       ├── components/
+│       │   ├── PostCard.tsx
+│       │   └── PostList.tsx
 │       ├── src/
 │       │   ├── interfaces/
 │       │   │   └── post.interface.ts
 │       │   ├── queries/
 │       │   │   └── posts.queries.ts
-│       │   ├── components/
-│       │   │   ├── PostCard.tsx
-│       │   │   └── PostList.tsx
 │       │   └── hooks/
 │       │       └── usePosts.ts
 │       └── index.ts
@@ -82,7 +82,7 @@ export function createAppRouter() {
 
 export const router = createAppRouter()
 
-// Type registration (MANDATORY)
+// Type registration (required)
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router

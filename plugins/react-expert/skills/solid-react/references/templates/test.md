@@ -51,7 +51,7 @@ describe('UserCard', () => {
 ## Hook Test
 
 ```typescript
-// modules/users/src/hooks/__tests__/useUser.test.ts
+// modules/users/src/queries/__tests__/useUser.test.tsx
 import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, it, expect, vi } from 'vitest'

@@ -11,7 +11,7 @@ related: libvirt-domains.md, pci-gpu-passthrough.md, snapshots-migration.md, gue
 
 **Load when:** tuning a libvirt/KVM guest. Measure first (`virsh domstats`, in-guest tools, `devops-linux` perf-troubleshooting); apply one change at a time; keep the previous XML (`virsh dumpxml <dom> > before.xml`).
 
-Reference: https://libvirt.org/formatdomain.html (read 2026-11-10; QEMU 11.1.3, libvirt 12.9.0).
+Reference: https://libvirt.org/formatdomain.html (read 2026-11-10 at QEMU 11.1.3 and libvirt 12.9.0; the current releases on 2026-12-12 are QEMU 11.1.4 and libvirt 12.10.0).
 
 ## Decision rules
 

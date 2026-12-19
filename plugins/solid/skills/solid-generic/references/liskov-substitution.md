@@ -47,7 +47,7 @@ interface Cache {
 }
 ```
 
-**All implementations MUST:**
+**All implementations must:**
 - Return `string | null` from `get()` (never `undefined`, never throw)
 - Return `void` from `set()` (never return a value)
 - Accept optional `ttl` parameter
@@ -61,7 +61,7 @@ interface FileReader {
 }
 ```
 
-**All implementations MUST:**
+**All implementations must:**
 - Only throw `FileNotFoundError` for missing paths
 - Never throw different error types for the same condition
 

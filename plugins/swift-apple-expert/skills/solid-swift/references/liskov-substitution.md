@@ -45,7 +45,7 @@ protocol UserServiceProtocol: Sendable {
 }
 ```
 
-**ALL implementations MUST:**
+**All implementations must:**
 - Return `nil` from `fetchUser()` for missing users (never throw)
 - Only throw `NetworkError` on connection failures
 - Only throw `ValidationError` from `createUser()` for duplicates
@@ -57,7 +57,7 @@ protocol UserServiceProtocol: Sendable {
 ### Contract Tests
 
 ```swift
-// Tests/Contracts/UserServiceContractTests.swift
+// Tests/Protocols/UserServiceContractTests.swift
 protocol UserServiceContractTests {
     func makeService() -> UserServiceProtocol
 }
@@ -114,7 +114,7 @@ protocol Repository {
     func findById(_ id: String) async throws -> Entity?
     func save(_ entity: Entity) async throws -> Entity
 }
-// ALL conforming types must respect return type contracts
+// All conforming types must respect return type contracts
 ```
 
 ### Swapping at App Level
@@ -124,7 +124,7 @@ protocol Repository {
 let service: UserServiceProtocol = UserService()
 // For this:
 let service: UserServiceProtocol = MockUserService()
-// ALL consumers must work unchanged
+// All consumers must work unchanged
 ```
 
 ---

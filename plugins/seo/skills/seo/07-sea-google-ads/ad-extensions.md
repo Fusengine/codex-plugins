@@ -22,7 +22,7 @@ description: Google Ads extensions for increased CTR
 
 ## Best Practices
 
-- Add ALL relevant extensions
+- Add all relevant extensions
 - Use specific, compelling text
 - Update seasonally (e.g., "Holiday Sale")
 - Test variations

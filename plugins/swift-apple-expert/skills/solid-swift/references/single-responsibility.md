@@ -19,21 +19,21 @@ related: open-closed.md, templates/view.md, templates/viewmodel.md, templates/se
 ### Symptoms of Violation
 
 1. **View contains API calls** -> Mix of UI + networking
-2. **ViewModel validates AND fetches AND formats** -> Too many roles
+2. **ViewModel validates and fetches and formats** -> Too many roles
 3. **File mixes several concerns or nears the hook ceiling (`FUSE_SOLID_MAX_LINES`)** -> Needs splitting
-4. **View body hard to read (~30+ lines)** -> Extract subviews
+4. **View body hard to read (mixes concerns)** -> Extract subviews
 5. **Model contains business logic** -> Should be in Service
 
 ---
 
-## Layer Responsibilities (Features Modular MANDATORY)
+## Layer Responsibilities
 
 | Layer | Location | Responsibility |
 |-------|----------|----------------|
 | View | `Features/[Feature]/Views/` | UI rendering only |
 | ViewModel | `Features/[Feature]/ViewModels/` | State + user actions |
 | Service | `Features/[Feature]/Services/` | Business logic + API |
-| Model | `Core/Models/` | Data structure only |
+| Model | `Features/[Feature]/Models/`, shared: `Core/Models/` | Data structure only |
 | Protocol | `Features/[Feature]/Protocols/` | Contract definition |
 
 Shared code: `Core/Services/`, `Core/Protocols/`, `Core/Extensions/`
@@ -67,15 +67,15 @@ struct UserView: View {
 ```
 Features/User/
 ├── Views/
-│   ├── UserView.swift          # 30 lines - orchestrator
-│   ├── UserHeader.swift        # 25 lines - subview
-│   └── UserContent.swift       # 30 lines - subview
+│   ├── UserView.swift          # orchestrator
+│   ├── UserHeader.swift        # subview
+│   └── UserContent.swift       # subview
 ├── ViewModels/
-│   └── UserViewModel.swift     # 50 lines - state management
+│   └── UserViewModel.swift     # state management
 ├── Services/
-│   └── UserService.swift       # 40 lines - API calls
+│   └── UserService.swift       # API calls
 └── Protocols/
-    └── UserServiceProtocol.swift # 15 lines - contract
+    └── UserServiceProtocol.swift # contract
 ```
 
 ---
@@ -87,7 +87,7 @@ New code needed?
 ├── UI rendering       -> View (Features/[Feature]/Views/)
 ├── State management   -> ViewModel (Features/[Feature]/ViewModels/)
 ├── Business logic     -> Service (Features/[Feature]/Services/)
-├── Data structure     -> Model (Core/Models/)
+├── Data structure     -> Model (Features/[Feature]/Models/)
 ├── Contract           -> Protocol (Features/[Feature]/Protocols/)
 ├── Type enhancement   -> Extension (Core/Extensions/)
 ├── Reusable utility   -> Utility (Core/Utilities/)
@@ -104,4 +104,4 @@ New code needed?
 - [ ] Models are pure data structures (no methods beyond computed props)
 - [ ] Protocols in `Features/[Feature]/Protocols/` or `Core/Protocols/`
 - [ ] Files within line limits
-- [ ] Subviews extracted at 30+ lines of body
+- [ ] Subviews extracted when a view mixes concerns

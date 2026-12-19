@@ -1,5 +1,5 @@
 name = "seo-local"
-description = "Use when: auditing Google Business Profile, NAP consistency, citations, reviews, Local Pack ranking, or location pages — only if the business has a physical location. Do NOT use for: businesses with no physical location (nothing to audit; spawn seo-content/seo-technical instead)."
+description = "Use when: auditing Google Business Profile, NAP consistency, citations, reviews, Local Pack ranking, or location pages — only if the business has a physical location. Do not use for: businesses with no physical location (nothing to audit; spawn seo-content/seo-technical instead)."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -64,11 +64,12 @@ rule above instead. Never imply full-site coverage from a partial batch.
 ### Score: N/10
 ```
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
 - **Batch, don't loop** — `screenshot {viewports, colorScheme}` in one call.
 - **Deterministic extraction** — `browser_extract` over manual parsing.
 - `browser_permissions` scoped to geolocation checks only — no broad grants.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: research-docs).
 '''
 

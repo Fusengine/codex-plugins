@@ -10,7 +10,7 @@ related: age-ratings.md, privacy-manifest.md, eu-alternative-distribution.md
 
 # App Review Guidelines
 
-Canonical text: https://developer.apple.com/app-store/review/guidelines/ (page shows "Last Updated: October 16, 2026", read 2026-11-13). The guidelines apply to alternative distribution for sections marked as covering iOS/iPadOS notarization. Re-read the page before quoting a clause; this file records changes announced in Apple Developer News.
+Canonical text: https://developer.apple.com/app-store/review/guidelines/ (page shows "Last Updated: October 16, 2026", read 2026-11-13 and again 2026-12-12: no newer revision). New on 2026-12-09: App Store Connect Help links to a separate App Review Help guide (https://developer.apple.com/help/app-review) for submission, In-App Purchase, sandbox testing and asset questions. The guidelines apply to alternative distribution for sections marked as covering iOS/iPadOS notarization. Re-read the page before quoting a clause; this file records changes announced in Apple Developer News.
 
 ## Revision log
 

@@ -4,16 +4,16 @@ description: "Use when writing or refactoring Python code, structuring modules/[
 ---
 
 <objective>
-SOLID Python enforces a modular architecture for Python 3.15+: every feature lives under `modules/[feature]/` (routes, services, repositories, interfaces, models) with shared code in `core/`, interfaces are defined with `typing.Protocol` and live only in `interfaces/` directories, type hints are mandatory on every signature, and every public function carries a docstring.
+SOLID Python enforces a modular architecture for Python 3.15+: every feature lives under `src/modules/[feature]/` (routes, services, repositories, interfaces, models) with shared code in `src/core/`, interfaces are defined with `typing.Protocol` and live only in `interfaces/` directories, type hints are mandatory on every signature, and every public function carries a docstring.
 
-Before writing any new code it requires a DRY check against `core/services` and `core/interfaces`. See `principles.md` for the 5 SOLID principles and `patterns.md` for directory layout, testing, and typing conventions.
+Before writing any new code it requires a DRY check against `src/core/services` and `src/core/interfaces`. See `principles.md` for the 5 SOLID principles and `patterns.md` for directory layout, testing, and typing conventions.
 </objective>
 
 # SOLID Python - Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify Python docs via Context7
@@ -21,40 +21,42 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar interfaces, services, or logic
-2. Check shared locations: `core/services/`, `core/interfaces/`
+2. Check shared locations: `src/core/services/`, `src/core/interfaces/`
 3. If similar code exists -> extend/reuse instead of duplicate
-4. If code will be used by 2+ features -> create it in `core/`
+4. If code will be used by 2+ features -> create it in `src/core/`
 
 ---
 
-## Architecture (Modules MANDATORY)
+## Architecture
 
-| Layer | Location |
-|-------|----------|
-| Routes | `modules/[feature]/routes/` |
-| Services | `modules/[feature]/services/` |
-| Repositories | `modules/[feature]/repositories/` |
-| Interfaces | `modules/[feature]/interfaces/` |
-| Models | `modules/[feature]/models/` |
-| Shared | `core/{services,interfaces,models}/` |
+```text
+src/
+├── core/                  # Shared by several modules: services/, interfaces/, models/
+└── modules/[feature]/
+    ├── routes/            # HTTP, thin
+    ├── services/          # Business logic
+    ├── repositories/      # Data access
+    ├── interfaces/        # Protocols and ABCs only
+    └── models/            # Domain models
+```
 
-**NEVER use flat `src/` structure - always `modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
-## Critical Rules (MANDATORY)
+## Critical Rules (mandatory)
 
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Routes | Thin, delegate to services |
-| Interfaces | `interfaces/` directory ONLY |
+| Interfaces | `interfaces/` directory only |
 | Docstrings | Every public function documented |
-| Type hints | MANDATORY on all signatures |
+| Type hints | Mandatory on all signatures |
 | Protocols | Use `typing.Protocol` for interfaces |
 | Small interfaces | 1-3 methods max |
 
@@ -76,6 +78,6 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 | Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Interfaces in impl files | Move to `interfaces/` directory |
 | Fat interfaces (4+ methods) | Split into small Protocols |
-| Flat `src/` structure | Use `modules/[feature]/` |
+| Flat `src/` in a new project | Use `src/modules/[feature]/` |
 | Concrete dependencies | Use Protocol + dependency injection |
 | Missing type hints | Add type annotations to all signatures |

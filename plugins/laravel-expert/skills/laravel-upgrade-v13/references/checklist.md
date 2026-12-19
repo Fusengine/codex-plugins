@@ -20,7 +20,7 @@ Use this as a copy-paste TODO in your branch description or PR.
 
 ## Phase 2: Composer bump (5 min)
 
-- [ ] `composer require laravel/framework:^13.0 laravel/tinker:^3.0 --no-update`
+- [ ] `composer require laravel/framework:^13.46 laravel/tinker:^3.0 --no-update` (patched minimum, see [security-minimums.md](security-minimums.md))
 - [ ] `composer require --dev phpunit/phpunit:^12.0 pestphp/pest:^4.0 --no-update`
 - [ ] `composer require laravel/serializable-closure:^2.0 --no-update`
 - [ ] If Beanstalkd: `composer require pda/pheanstalk:^8.0 --no-update`
@@ -53,6 +53,8 @@ Use this as a copy-paste TODO in your branch description or PR.
 ## Phase 5: Validation (30 min)
 
 - [ ] Full test suite green: `vendor/bin/pest`
+- [ ] `composer audit` clean (patched minimums: [security-minimums.md](security-minimums.md))
+- [ ] Re-test `email` validation flows (addresses over 254 characters rejected since 13.43) and any `where*` call whose operator or column comes from request input
 - [ ] Type check: `vendor/bin/phpstan analyse` (if used)
 - [ ] Linter: `vendor/bin/pint` (Laravel Pint)
 - [ ] Sniper agent: `sniper` on modified files

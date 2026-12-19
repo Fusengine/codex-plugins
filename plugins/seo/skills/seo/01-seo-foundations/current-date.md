@@ -5,11 +5,11 @@ description: Current date awareness (2026)
 
 # Current Date Awareness (2026)
 
-**CRITICAL: Always use current year 2026 in all SEO/GEO recommendations.**
+**Always use the current year (2026) in all SEO/GEO recommendations.**
 
 ## Current Context
 
-- **Date**: November 2026
+- **Date**: December 2026
 - **Google Algorithm**: Post-2025 Spam Update + AI Overviews
 - **AI Search**: Mature phase (ChatGPT, Gemini, Claude, Perplexity, Copilot)
 - **Zero-Click**: 60% of searches don't result in clicks
@@ -38,7 +38,10 @@ description: Current date awareness (2026)
 
 ### Google (2026)
 - **Quality Rater Guidelines**: use the latest published PDF (verify the edition date before citing)
-- **AI features**: official guide at developers.google.com/search/docs/fundamentals/ai-optimization-guide (May 2026) — Google treats "GEO/AEO" as SEO; `llms.txt` has no effect on Google Search (clarified 2026-06-15)
+- **AI features**: official guide at developers.google.com/search/docs/fundamentals/ai-optimization-guide (May 2026) — Google treats "GEO/AEO" as SEO; `llms.txt` has no effect on Google Search (clarified 2026-06-15). The separate "AI features and your website" page was removed on 2026-12-02 and now redirects to that guide, which also holds the controls section (links to developers.google.com/search/docs/fundamentals/gen-ai-controls)
+- **AI reporting**: Search Console generative AI performance reports exist since 2026-06-03 (impressions); clicks and CTR, plus AI query groups and impression share in the Insights report, were added 2026-12-01; UK clicks from Search generative AI features carry `googsrc=ai-uk` (2026-12-01)
+- **Favorites** (formerly "preferred sources", renamed 2026-12-01; button label options added 2026-12-04): readers can add a site as a favorite in Top Stories and, in AI Mode and AI Overviews, as a highlighted supporting link
+- **Sitemaps**: no nested sitemap indexes, no HTML sitemap submission (2026-11-27); `<lastmod>` in W3C Datetime with a time zone offset when a time is given (2026-12-07)
 - **Structured data**: FAQ rich result no longer shown (May 7, 2026); HowTo, SpecialAnnouncement, practice problems, course info, estimated salary, learning video, vehicle listing also retired
 - **Core Web Vitals**: INP replaces FID
 - **AI Content**: Allowed if human value added

@@ -24,8 +24,6 @@ package services
 import (
 	"context"
 	"testing"
-
-	"myapp/internal/modules/users/models"
 )
 
 // TestCreateUser tests the CreateUser service method.
@@ -84,6 +82,7 @@ package services
 
 import (
 	"context"
+	"testing"
 
 	"myapp/internal/modules/users/models"
 )
@@ -92,6 +91,16 @@ import (
 type MockUserRepository struct {
 	SaveFunc func(ctx context.Context, u *models.User) error
 	GetFunc  func(ctx context.Context, id string) (*models.User, error)
+}
+
+// NewMockUserRepository returns a mock whose methods succeed by default.
+func NewMockUserRepository() *MockUserRepository {
+	return &MockUserRepository{}
+}
+
+// Delete implements UserRepository.Delete.
+func (m *MockUserRepository) Delete(ctx context.Context, id string) error {
+	return nil
 }
 
 // Save implements UserRepository.Save.
@@ -150,7 +159,7 @@ func TestRepositoryContract(t *testing.T) {
 		repo RepositoryContract
 	}{
 		{"Postgres", NewPostgresRepositoryForTest},
-		{"Memory", NewMemoryRepository},
+		{"Memory", func(*testing.T) Repository { return NewMemoryRepository() }},
 	}
 
 	for _, tt := range tests {
@@ -218,6 +227,7 @@ package repositories
 
 import (
 	"context"
+	"database/sql"
 	"testing"
 
 	"myapp/internal/modules/users/models"
@@ -282,13 +292,17 @@ func setupTestDB(t *testing.T) *sql.DB {
 
 ---
 
-## Handler Test with Mock Service
+## Handler Test with Mock Repository
+
+The handlers take the concrete `*services.UserService`, so the test builds a
+real service over a stub repository.
 
 ```go
 package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -298,14 +312,16 @@ import (
 	"myapp/internal/modules/users/services"
 )
 
-// MockUserService is a mock for testing handlers.
-type MockUserService struct {
-	CreateFunc func(ctx context.Context, email string) (*models.User, error)
+// stubUserRepository satisfies interfaces.UserRepository for handler tests.
+type stubUserRepository struct{}
+
+func (stubUserRepository) Get(ctx context.Context, id string) (*models.User, error) {
+	return &models.User{ID: id}, nil
 }
 
-func (m *MockUserService) CreateUser(ctx context.Context, email string) (*models.User, error) {
-	return m.CreateFunc(ctx, email)
-}
+func (stubUserRepository) Save(ctx context.Context, u *models.User) error { return nil }
+
+func (stubUserRepository) Delete(ctx context.Context, id string) error { return nil }
 
 // TestCreateUserHandler tests the create handler.
 func TestCreateUserHandler(t *testing.T) {
@@ -330,13 +346,8 @@ func TestCreateUserHandler(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			mockService := &MockUserService{
-				CreateFunc: func(ctx context.Context, email string) (*models.User, error) {
-					return &models.User{Email: email}, nil
-				},
-			}
-
-			handler := NewCreateUserHandler(mockService)
+			service := services.NewUserService(stubUserRepository{})
+			handler := NewCreateUserHandler(service)
 
 			body, _ := json.Marshal(tt.request)
 			req := httptest.NewRequest("POST", "/users", bytes.NewReader(body))
@@ -410,6 +421,7 @@ package repositories
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"testing"
 

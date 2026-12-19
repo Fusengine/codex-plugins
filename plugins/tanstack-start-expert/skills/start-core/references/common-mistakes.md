@@ -12,15 +12,15 @@ related: project-setup.md, project-anatomy.md
 
 Load when the app builds but misbehaves (blank page, no interactivity, leaks).
 
-## 1. CRITICAL — React plugin before Start plugin
+## 1. Critical — React plugin before Start plugin
 
 Route generation and server-function compilation silently fail.
 
 ```ts
-// WRONG
+// Wrong
 plugins: [viteReact(), tanstackStart()]
 
-// CORRECT — Start plugin first
+// Correct — Start plugin first
 plugins: [tanstackStart(), viteReact()]
 ```
 
@@ -30,12 +30,12 @@ The client bundle is injected by `<Scripts />` in the `<body>`. Without it the
 page renders (SSR HTML) but is inert: no hydration, no `onClick`, no navigation.
 
 ```tsx
-// WRONG — no Scripts, page is dead on the client
+// Wrong — no Scripts, page is dead on the client
 <body>
   <Outlet />
 </body>
 
-// CORRECT
+// Correct
 <body>
   <Outlet />
   <Scripts />
@@ -50,19 +50,19 @@ route `head()`.
 In tsconfig this causes server bundles to leak into client bundles. Keep it
 disabled (omit it, or `false`).
 
-## 4. CRITICAL — Assuming loaders are server-only
+## 4. Critical — Assuming loaders are server-only
 
 Loaders are **isomorphic** — they run on both server and client. Putting
 `process.env`, DB, or secret access in a loader leaks it to the browser. Move
 such code into `createServerFn`. Full model in the `start-execution-model` skill.
 
 ```tsx
-// WRONG — secret shipped to the client
-loader: async () => fetch(url, { headers: { Authorization: process.env.SECRET } })
+// Wrong — secret shipped to the client
+loader: async () => fetch(url, { headers: { Authorization: `Bearer ${process.env.SECRET}` } })
 
-// CORRECT
+// Correct
 const getData = createServerFn().handler(async () =>
-  fetch(url, { headers: { Authorization: process.env.SECRET } }),
+  fetch(url, { headers: { Authorization: `Bearer ${process.env.SECRET}` } }),
 )
 export const Route = createFileRoute('/x')({ loader: () => getData() })
 ```

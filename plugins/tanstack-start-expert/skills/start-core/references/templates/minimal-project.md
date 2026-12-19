@@ -8,7 +8,7 @@ description: Complete minimal TanStack Start project - every file needed to run
 
 > Reference/explanation only — new projects are scaffolded with the official CLI (start-core 'Scaffolding Shortcut'); never hand-write the scaffold.
 
-Every file for a runnable app (`@tanstack/react-start` v1.169.5). Create these,
+Every file for a runnable app (`@tanstack/react-start` v1.170.1). Create these,
 then `npm run dev` → http://localhost:3000. The plugin generates
 `src/routeTree.gen.ts` on first run.
 
@@ -24,8 +24,8 @@ then `npm run dev` → http://localhost:3000. The plugin generates
     "build": "vite build"
   },
   "dependencies": {
-    "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-start": "^1.169.5",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -41,8 +41,10 @@ then `npm run dev` → http://localhost:3000. The plugin generates
 ```
 
 > `@tanstack/react-start` peers on `vite >=8`; `@vitejs/plugin-react` 6 requires
-> `vite ^8`. The official `start-basic` example keeps the `typescript` package on
-> 6.x and installs TypeScript 7 separately as `@typescript/native`.
+> `vite ^8`. The official `start-basic` example keeps `typescript` on 6.x through
+> the npm alias `npm:@typescript/typescript6` and adds TypeScript 7 as the alias
+> `@typescript/native` (`npm:typescript@^7.0.2`). `@typescript/native` is an alias
+> name, not a registry package: do not `npm i @typescript/native`.
 
 ## `tsconfig.json`
 
@@ -177,6 +179,6 @@ npm install
 npm run dev
 ```
 
-Do NOT create `src/routeTree.gen.ts` yourself — the plugin writes it. Add server
+Do not create `src/routeTree.gen.ts` yourself — the plugin writes it. Add server
 boundaries per the `start-execution-model` skill; organize growth per
 `solid-tanstack-start`.

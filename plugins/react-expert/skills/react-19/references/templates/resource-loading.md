@@ -132,7 +132,7 @@ export function ProductPreloader({ products }: ProductPreloaderProps) {
 ## Route-based Preloading
 
 ```typescript
-// modules/cores/hooks/useRoutePreload.ts
+// modules/cores/hooks/useRoutePreload.tsx
 import { preload, preloadModule } from 'react-dom'
 import { useEffect } from 'react'
 

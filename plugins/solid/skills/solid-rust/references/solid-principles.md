@@ -22,27 +22,28 @@ related: single-responsibility.md, open-closed.md, liskov-substitution.md, inter
 
 ---
 
-## Architecture Rules (Modules MANDATORY)
+## Architecture Rules
 
 ```
 src/
+├── core/                    # Shared (cross-feature)
+│   ├── traits.rs
+│   ├── error.rs
+│   └── config.rs
 ├── modules/
-│   ├── [feature]/
-│   │   ├── mod.rs           # Module declaration
-│   │   ├── handlers.rs      # HTTP handlers
-│   │   ├── services.rs      # Business logic
-│   │   ├── repository.rs    # Data access
-│   │   ├── traits.rs        # Trait definitions ONLY
-│   │   └── models.rs        # Domain models
-│   └── core/                # Shared (cross-feature)
-│       ├── services.rs
-│       ├── traits.rs
-│       └── models.rs
+│   └── [feature]/
+│       ├── mod.rs           # Module declaration
+│       ├── handler.rs       # HTTP handlers
+│       ├── service.rs       # Business logic
+│       ├── repository.rs    # Data access
+│       ├── traits.rs        # Trait definitions only
+│       ├── model.rs         # Domain models
+│       └── error.rs
 ├── lib.rs
 └── main.rs
 ```
 
-**NEVER use flat `src/` structure - always `src/modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
@@ -52,20 +53,20 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. One purpose per
 
 ---
 
-## Trait Location (CRITICAL)
+## Trait Location (critical)
 
 | Scope | Location |
 |-------|----------|
 | Feature traits | `src/modules/[feature]/traits.rs` |
 | Shared traits | `src/core/traits.rs` |
-| **FORBIDDEN** | Traits in implementation files |
+| **Forbidden** | Traits in implementation files |
 
 ---
 
 ## Quick Checklist
 
 - [ ] Files within `FUSE_SOLID_MAX_LINES`
-- [ ] Traits in `traits.rs` or `src/core/traits/`
+- [ ] Traits in `traits.rs` or `src/core/traits.rs`
 - [ ] Services use generic trait bounds (not concrete types)
 - [ ] Error handling with `thiserror`
 - [ ] `///` rustdoc on every public item

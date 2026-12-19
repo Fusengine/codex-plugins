@@ -24,17 +24,17 @@ related: tofu-vs-terraform.md, modules-variables.md, testing-quality.md
 terraform {
   required_version = ">= 1.11.0, < 2.0.0"
   required_providers {
-    proxmox = { source = "bpg/proxmox", version = "~> 0.121.0" }  # 0.x: minors may break
-    openstack = { source = "terraform-provider-openstack/openstack", version = "~> 3.4" }
+    proxmox = { source = "bpg/proxmox", version = "~> 0.125.0" }  # 0.x: minors may break
+    openstack = { source = "terraform-provider-openstack/openstack", version = "~> 3.5" }
   }
 }
 ```
 
 | Constraint | Meaning | Use for |
 |------------|---------|---------|
-| `= 0.121.0` | exactly | providers below 1.0 in production |
-| `~> 0.121.0` | `>= 0.121.0, < 0.122.0` | 0.x providers (bpg README: 0.x is not guaranteed backward-compatible across minors) |
-| `~> 3.4` | `>= 3.4, < 4.0` | 1.0+ providers following semver |
+| `= 0.125.2` | exactly | providers below 1.0 in production |
+| `~> 0.125.0` | `>= 0.125.0, < 0.126.0` | 0.x providers (bpg README: 0.x is not guaranteed backward-compatible across minors) |
+| `~> 3.5` | `>= 3.5, < 4.0` | 1.0+ providers following semver |
 
 Terraform 1.17 adds variables and locals in provider requirements; OpenTofu allows variables in module sources, backend and encryption config only when values are assigned to root variables - keep the pin literal anyway.
 
@@ -77,7 +77,7 @@ git diff --stat -- .terraform.lock.hcl
 
 - https://opentofu.org/docs/language/files/dependency-lock/
 - https://opentofu.org/blog/opentofu-1-12-0/ , https://opentofu.org/blog/opentofu-1-10-0/
-- https://registry.terraform.io/v1/providers/bpg/proxmox (0.121.0, 2026-11-09)
+- https://registry.terraform.io/v1/providers/bpg/proxmox (0.121.0, 2026-11-09; the latest release 0.125.2, 2026-12-09, was read on GitHub releases)
 - https://raw.githubusercontent.com/bpg/terraform-provider-proxmox/main/README.md
 
 ## Not verified

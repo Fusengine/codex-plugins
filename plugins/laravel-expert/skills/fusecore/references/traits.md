@@ -71,7 +71,7 @@ Automatically registers migrations with Laravel. No manual registration needed a
 | Method | Loads From | Registered As |
 |--------|------------|---------------|
 | `loadModuleViews()` | `/Resources/views/` | `{module}::` |
-| `loadModuleTranslations()` | `/Resources/lang/` | `{module}::` |
+| `loadModuleTranslations()` | `/Resources/lang/` (PHP group files, existing modules only) | `{module}::` |
 | `loadModuleConfig()` | `/Config/` | Merged with app |
 
 ### View Usage
@@ -84,11 +84,14 @@ view('user::profile.show')
 
 ### Translation Usage
 
-Translations are namespaced:
+Visible text is JSON, one file per language in the module, loaded with Laravel's
+`loadJsonTranslationsFrom` ([i18n.md](i18n.md)):
 ```php
-__('user::messages.welcome')
-// Loads: FuseCore/User/Resources/lang/{locale}/messages.php
+__('user.welcome')
+// Reads: FuseCore/User/Resources/lang/{locale}.json
 ```
+`loadModuleTranslations()` and `__('user::messages.welcome')` (a PHP file `Resources/lang/{locale}/messages.php`)
+stay for a module that already uses them.
 
 ## Using Traits
 

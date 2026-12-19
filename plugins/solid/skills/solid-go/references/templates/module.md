@@ -3,7 +3,7 @@ name: module
 applies-to: "**/*.go"
 description: Complete module structure - Copy-paste ready Go modular architecture with all layers
 when-to-use: creating new feature module, setting up feature structure, modular layout template
-keywords: module, template, structure, handler, service, repository, ports, models
+keywords: module, template, structure, handler, service, repository, interfaces, models
 ---
 
 # Module Structure Template
@@ -11,24 +11,28 @@ keywords: module, template, structure, handler, service, repository, ports, mode
 ## Directory Creation
 
 ```bash
-mkdir -p internal/modules/[feature]/{handlers,services,repositories,ports,models}
+mkdir -p internal/modules/[feature]/{handlers,services,repositories,interfaces,models}
 ```
 
 ## Complete Module Files
 
-### 1. Port Interface
+### 1. Interface
 
-**File**: `internal/modules/[feature]/ports/repository.go`
+**File**: `internal/modules/[feature]/interfaces/repository.go`
 
 ```go
-package ports
+package interfaces
 
-import "context"
+import (
+	"context"
+
+	"myapp/internal/modules/[feature]/models"
+)
 
 // [Feature]Repository defines the data access contract.
 type [Feature]Repository interface {
-	Get(ctx context.Context, id string) (*[Model], error)
-	Save(ctx context.Context, m *[Model]) error
+	Get(ctx context.Context, id string) (*models.[Model], error)
+	Save(ctx context.Context, m *models.[Model]) error
 	Delete(ctx context.Context, id string) error
 }
 ```
@@ -64,12 +68,18 @@ func (m *[Model]) IsValid() error {
 ```go
 package models
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
 	ErrMissingID = errors.New("missing required ID")
 	ErrNotFound  = errors.New("model not found")
 	ErrInvalid   = errors.New("invalid model")
+
+	// ErrInvalidEmail wraps ErrInvalid, so errors.Is(err, ErrInvalid) is true.
+	ErrInvalidEmail = fmt.Errorf("%w: email", ErrInvalid)
 )
 ```
 
@@ -87,7 +97,7 @@ import (
 	"myapp/internal/modules/[feature]/models"
 )
 
-// PostgresRepository implements ports.[Feature]Repository using PostgreSQL.
+// PostgresRepository implements interfaces.[Feature]Repository using PostgreSQL.
 type PostgresRepository struct {
 	db *sql.DB
 }
@@ -153,16 +163,16 @@ import (
 	"fmt"
 
 	"myapp/internal/modules/[feature]/models"
-	"myapp/internal/modules/[feature]/ports"
+	"myapp/internal/modules/[feature]/interfaces"
 )
 
 // [Feature]Service encapsulates business logic.
 type [Feature]Service struct {
-	repo ports.[Feature]Repository
+	repo interfaces.[Feature]Repository
 }
 
 // New[Feature]Service creates a new service.
-func New[Feature]Service(repo ports.[Feature]Repository) *[Feature]Service {
+func New[Feature]Service(repo interfaces.[Feature]Repository) *[Feature]Service {
 	return &[Feature]Service{repo: repo}
 }
 
@@ -294,6 +304,7 @@ package main
 
 import (
 	"database/sql"
+	"net/http"
 
 	"myapp/internal/modules/[feature]/handlers"
 	"myapp/internal/modules/[feature]/repositories"
@@ -323,7 +334,7 @@ func main() {
 
 ## File Checklist
 
-- [ ] `ports/repository.go` - Interface defined
+- [ ] `interfaces/repository.go` - Interface defined
 - [ ] `models/model.go` - Domain entity
 - [ ] `models/errors.go` - Error constants
 - [ ] `repositories/postgres.go` - Concrete implementation

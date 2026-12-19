@@ -1,4 +1,4 @@
-# Loki 3.7 single-binary, filesystem storage. Derived from cmd/loki/loki-local-config.yaml (v3.7.9)
+# Loki 3.7 single-binary, filesystem storage. Derived from cmd/loki/loki-local-config.yaml (v3.7.11, identical to v3.7.9)
 # plus the compactor retention settings from operations/storage/retention.md.
 # Single node only: for object storage and scale-out follow the Loki "install" docs.
 # Run:  loki -config.file=/etc/loki/loki-config.yaml

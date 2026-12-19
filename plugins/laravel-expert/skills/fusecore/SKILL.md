@@ -15,9 +15,9 @@ cross-module dependency declaration.
 
 # FuseCore Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation in FuseCore project, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation in FuseCore project, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing modules in `/FuseCore/`
 2. **research-expert** - Verify Laravel 13 patterns via Context7
@@ -203,7 +203,7 @@ Route::middleware(['api', 'auth:sanctum'])->group(function () {
 - [ ] Models in `/App/Models/`
 - [ ] Controllers in `/App/Http/Controllers/`
 - [ ] React in `/Resources/React/` (if needed)
-- [ ] i18n in `/Resources/React/i18n/locales/`
+- [ ] Visible text in JSON: `/Resources/lang/<lang>.json` (backend), `/Resources/React/i18n/<lang>.json` (front), same keys in every language
 
 ---
 
@@ -238,7 +238,7 @@ Route::middleware(['api', 'auth:sanctum'])->group(function () {
 ## Laravel 13 Notes
 
 ### Stack FuseCore L13
-- **Laravel 13** (stable 13.40) + **PHP 8.3** minimum
+- **Laravel 13** (stable 13.46, patched minimum `^13.46`, see [[laravel-upgrade-v13]]) + **PHP 8.3** minimum (8.3 to 8.6 supported)
 - **React 19** + **TypeScript 7** (module frontend side) — TS 7.0 has no compiler API: typescript-eslint (peer `typescript <6.1.0`) requires the alias `"typescript": "npm:@typescript/typescript6@^6.0.2"` + `"@typescript/native": "npm:typescript@^7.0.2"` (`npx tsc` = 7.0)
 - **Inertia 3** (`inertiajs/inertia-laravel` ^3.0) for the React ↔ modules bridge
 

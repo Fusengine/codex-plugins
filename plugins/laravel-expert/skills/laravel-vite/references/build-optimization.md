@@ -11,7 +11,7 @@ keywords: chunks, minify, tree-shaking, sourcemap, optimization
 
 ```
 Large vendor bundle?
-├── YES → Configure manualChunks
+├── YES → Configure `output.codeSplitting`
 └── NO → Bundle size > 500KB?
     ├── YES → Enable code splitting
     └── NO → Default config is fine
@@ -24,15 +24,15 @@ Large vendor bundle?
 | `outDir` | Output directory | `public/build` |
 | `manifest` | Generate manifest | `true` |
 | `sourcemap` | Source maps | `false` |
-| `minify` | Minification | `'esbuild'` |
-| `target` | Browser target | `'modules'` |
+| `minify` | Minification | `'oxc'` |
+| `target` | Browser target | `'baseline-widely-available'` |
 
 ## Minification
 
 | Engine | Speed | Size | Config |
 |--------|-------|------|--------|
-| esbuild | Fast | Good | Default |
-| terser | Slow | Best | `minify: 'terser'` |
+| oxc | Fast | Good | Default |
+| terser | Slow | Best | `minify: 'terser'` (install `terser`) |
 
 ## Terser Options
 
@@ -46,8 +46,8 @@ Large vendor bundle?
 
 | Strategy | Use When |
 |----------|----------|
-| `manualChunks` object | Known vendors |
-| `manualChunks` function | Dynamic logic |
+| `codeSplitting.groups` with a `test` pattern | Known vendors |
+| `codeSplitting.groups` with a `name(moduleId)` function | Dynamic logic |
 | Default | Let Vite decide |
 
 ## Common Chunks

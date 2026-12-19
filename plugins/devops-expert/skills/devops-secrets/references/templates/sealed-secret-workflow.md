@@ -54,7 +54,7 @@ kubeseal --re-encrypt < k8s/app-db.sealedsecret.yaml > tmp.json && mv tmp.json k
 
 Does not update the in-cluster object; commit the file and let the GitOps tool apply it.
 
-## 4. Back up the controller keys (after EVERY renewal; destructive-secret-ops.md for restore)
+## 4. Back up the controller keys (after every renewal; destructive-secret-ops.md for restore)
 
 ```bash
 umask 077

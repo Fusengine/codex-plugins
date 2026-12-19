@@ -87,12 +87,12 @@ Do not leak internal error strings (DB messages, paths) to clients — log them,
 
 ## Best Practices
 
-### DO
+### Do
 - Keep one `AppError` per service; add variants as needed.
 - Implement `From` for library errors so `?` just works.
 - Log 5xx causes with `tracing::error!` before returning a sanitized body.
 
-### DON'T
+### Don't
 - `.unwrap()` / `.expect()` in a handler.
 - Return raw `sqlx::Error` text to the client.
 - Scatter ad-hoc `(StatusCode, String)` tuples across handlers.

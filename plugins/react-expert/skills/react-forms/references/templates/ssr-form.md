@@ -1,582 +1,266 @@
 ---
 name: "TanStack Form SSR & Hydration"
-description: "Complete SSR patterns with formOptions, mergeForm, useTransform, and server-side validation for Next.js App Router"
+description: "Server-validated TanStack Form with formOptions, createServerValidate, mergeForm and useTransform (Next.js App Router, @tanstack/react-form-nextjs)"
 ---
 
 # TanStack Form SSR & Hydration Patterns
 
-## Setup with formOptions()
+A form validated on the server through a Server Action, with the server result merged back into the client form. Official guide: `guides/ssr` on tanstack.com/form (section "Using TanStack Form in a Next.js App Router").
 
-```typescript
-/**
- * Form configuration for both server and client
- * @param defaultValues - Initial form state
- * @returns FormOptions for type-safe form creation
- */
-import { useCallback } from 'react'
-import { createServerValidate } from '@tanstack/form'
-import { useForm } from '@tanstack/react-form'
+Everything comes from one package, `@tanstack/react-form-nextjs` (it re-exports `@tanstack/react-form`). Import `formOptions` and `createServerValidate` from it on the server side too: the client entry point of `@tanstack/react-form` would pull React hooks into the server bundle.
 
-interface FormValues {
+| Piece | Role |
+|-------|------|
+| `formOptions` | Share the form shape (`defaultValues`) between client and server |
+| `createServerValidate` | Build the server validator: `{ ...formOpts, onServerValidate }` |
+| `ServerValidateError` | Thrown by the validator; `e.formState` is what the action returns |
+| `initialFormState` | Initial state of `useActionState` |
+| `mergeForm` + `useTransform` | Merge the action result into the client form |
+
+For TanStack Start the same pieces come from `@tanstack/react-form-start`, with a server function instead of a Server Action and `getFormData()` (Start only) to read the result in a loader.
+
+## 1. Shared Form Options
+
+```ts
+// lib/forms/login-form.ts
+import { formOptions } from '@tanstack/react-form-nextjs'
+
+export interface LoginValues {
   email: string
   password: string
   rememberMe: boolean
 }
 
-const defaultValues: FormValues = {
+const defaultValues: LoginValues = {
   email: '',
   password: '',
   rememberMe: false,
 }
 
-export const formOptions = () => {
-  const validator = createServerValidate<FormValues>({
-    onServer: async (formData) => {
-      // Server-side validation runs on submission
-      const errors: Record<string, string> = {}
-
-      // Email validation
-      if (!formData.email) {
-        errors.email = 'Email is required'
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-        errors.email = 'Invalid email format'
-      }
-
-      // Password validation
-      if (!formData.password) {
-        errors.password = 'Password is required'
-      } else if (formData.password.length < 8) {
-        errors.password = 'Password must be at least 8 characters'
-      }
-
-      return errors
-    },
-  })
-
-  return {
-    defaultValues,
-    validator,
-    onSubmit: async (values) => {
-      // Server action or API call
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(values),
-      })
-      return response.json()
-    },
-  }
-}
+/** Form options shared by the client form and the Server Action. */
+export const loginFormOpts = formOptions({ defaultValues })
 ```
 
-## mergeForm() for Hydration
+## 2. Server Action with onServerValidate
 
-```typescript
+```ts
+// app/login/actions.ts
+'use server'
+
+import { cookies } from 'next/headers'
+import {
+  ServerValidateError,
+  createServerValidate,
+} from '@tanstack/react-form-nextjs'
+import { loginFormOpts } from '@/lib/forms/login-form'
+import { findUserByEmail, verifyPassword } from '@/lib/auth'
+
 /**
- * Merge server state with client form instance
- * Hydrates form with server-rendered values
- * @param form - Client form instance
- * @param serverState - Hydration state from server
+ * Server-only validation. It is the only validator that runs on the server,
+ * so re-check everything the client checks.
+ * Return a string (form error), { fields: { name: message } }, or nothing.
  */
-'use client'
-
-import { useMemo } from 'react'
-import { useForm } from '@tanstack/react-form'
-
-interface HydrationState {
-  values: FormValues
-  errors?: Record<string, string>
-  submitting?: boolean
-}
-
-export function LoginForm({ initialState }: { initialState: HydrationState }) {
-  const form = useForm({
-    ...formOptions(),
-    defaultValues: initialState.values,
-  })
-
-  // Merge server state into form
-  useMemo(() => {
-    if (initialState.errors) {
-      Object.entries(initialState.errors).forEach(([field, error]) => {
-        form.setFieldMeta(field as keyof FormValues, (meta) => ({
-          ...meta,
-          errors: [error],
-        }))
-      })
+const serverValidate = createServerValidate({
+  ...loginFormOpts,
+  onServerValidate: async ({ value }) => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) {
+      return { fields: { email: 'Invalid email format' } }
     }
-  }, [initialState.errors, form])
-
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        form.handleSubmit()
-      }}
-    >
-      {/* Form fields */}
-    </form>
-  )
-}
-```
-
-## useTransform() Hook
-
-```typescript
-/**
- * Transform form values for display or validation
- * Useful for formatting, normalization, or computed fields
- * @param form - Form instance
- * @param transform - Transformation function
- * @returns Transformed values
- */
-import { useEffect, useState } from 'react'
-
-interface TransformedValues extends FormValues {
-  emailDisplay: string
-  passwordStrength: 'weak' | 'medium' | 'strong'
-}
-
-export function useTransform(form: ReturnType<typeof useForm>) {
-  const [transformed, setTransformed] = useState<TransformedValues>({
-    email: '',
-    password: '',
-    rememberMe: false,
-    emailDisplay: '',
-    passwordStrength: 'weak',
-  })
-
-  const transform = useCallback((values: FormValues): TransformedValues => {
-    const email = values.email.toLowerCase().trim()
-    const passwordLength = values.password.length
-
-    let strength: 'weak' | 'medium' | 'strong' = 'weak'
-    if (passwordLength >= 12) strength = 'strong'
-    else if (passwordLength >= 8) strength = 'medium'
-
-    return {
-      ...values,
-      emailDisplay: email,
-      passwordStrength: strength,
-    }
-  }, [])
-
-  useEffect(() => {
-    const values = form.getValues()
-    setTransformed(transform(values))
-  }, [form, transform])
-
-  return transformed
-}
-```
-
-## Server-Side Validation with createServerValidate()
-
-```typescript
-/**
- * Server validation with async checks
- * Runs before client-side submission
- * @returns Validation errors or success
- */
-import { createServerValidate } from '@tanstack/form'
-import { db } from '@/lib/db'
-
-export const createServerValidate = createServerValidate<FormValues>({
-  onServer: async (formData) => {
-    const errors: Record<string, string> = {}
-
-    // Email uniqueness check (async)
-    const existingUser = await db.user.findUnique({
-      where: { email: formData.email },
-    })
-
-    if (existingUser) {
-      errors.email = 'Email already registered'
+    if (value.password.length < 8) {
+      return { fields: { password: 'Password must be at least 8 characters' } }
     }
 
-    // Password strength via library
-    const passwordStrength = await validatePasswordStrength(
-      formData.password
-    )
-    if (!passwordStrength.isValid) {
-      errors.password = passwordStrength.message
+    const user = await findUserByEmail(value.email)
+    if (!user || !(await verifyPassword(value.password, user.passwordHash))) {
+      // Same message for both cases: do not reveal which emails exist
+      return 'Invalid email or password'
     }
-
-    return errors
   },
 })
 
 /**
- * Async password strength validation
- * @param password - Password to validate
- * @returns Validation result
+ * Login action, used with useActionState.
+ *
+ * @param _prev - Previous action state (unused)
+ * @param formData - Submitted form data
+ * @returns The form state to merge on a validation error, nothing on success
  */
-async function validatePasswordStrength(
-  password: string
-): Promise<{ isValid: boolean; message: string }> {
-  // Simulate async validation (e.g., API call)
-  const hasUppercase = /[A-Z]/.test(password)
-  const hasNumber = /\d/.test(password)
-  const hasSpecial = /[!@#$%^&*]/.test(password)
+export async function loginAction(_prev: unknown, formData: FormData) {
+  try {
+    // FormData holds strings: tell the parser which keys are booleans
+    const value = await serverValidate(formData, { booleans: ['rememberMe'] })
 
-  const score = [hasUppercase, hasNumber, hasSpecial].filter(Boolean).length
-
-  if (score < 2) {
-    return {
-      isValid: false,
-      message: 'Password must contain uppercase, number, and special character',
+    const cookieStore = await cookies()
+    cookieStore.set('session', crypto.randomUUID(), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: value.rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24,
+    })
+  } catch (e) {
+    if (e instanceof ServerValidateError) {
+      return e.formState
     }
+    // Some other error occurred while validating the form
+    throw e
   }
-
-  return { isValid: true, message: 'Password is strong' }
+  // Do not return a custom success object: it would not match the form state
+  // type that mergeForm expects. Redirect from the page or a client effect.
 }
 ```
 
-## Next.js App Router Integration
+## 3. Client Form with mergeForm
 
-```typescript
-/**
- * Server Component - Renders hydration state
- * Runs on server, sends data to client
- * @returns Serialized form state
- */
-// app/auth/login/page.tsx (Server Component)
-
-import { Suspense } from 'react'
-import { cookies } from 'next/headers'
-import { LoginFormClient } from './login-form.client'
-import type { HydrationState } from '@/types/forms'
-
-async function getInitialFormState(): Promise<HydrationState> {
-  const cookieStore = await cookies()
-  const savedEmail = cookieStore.get('email')?.value || ''
-
-  return {
-    values: {
-      email: savedEmail,
-      password: '',
-      rememberMe: !!savedEmail,
-    },
-    errors: undefined,
-    submitting: false,
-  }
-}
-
-export default async function LoginPage() {
-  const initialState = await getInitialFormState()
-
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <Suspense fallback={<div>Loading...</div>}>
-        <LoginFormClient initialState={initialState} />
-      </Suspense>
-    </div>
-  )
-}
-```
-
-## Client Form with Hydration
-
-```typescript
-/**
- * Client Component - Interactive form with server hydration
- * Uses useForm with server-provided initial state
- * @param initialState - From server component
- */
+```tsx
+// app/login/login-form.tsx
 'use client'
 
-import { useCallback } from 'react'
-import { useForm } from '@tanstack/react-form'
-import { useTransform } from '@/hooks/useTransform'
-import { formOptions } from './form-options'
-import type { HydrationState } from '@/types/forms'
+import { useActionState } from 'react'
+import {
+  initialFormState,
+  mergeForm,
+  useForm,
+  useSelector,
+  useTransform,
+} from '@tanstack/react-form-nextjs'
+import { loginFormOpts } from '@/lib/forms/login-form'
+import { loginAction } from './actions'
 
-interface LoginFormClientProps {
-  initialState: HydrationState
-}
+/** Login form: client validation first, server validation merged back. */
+export function LoginForm() {
+  const [state, action] = useActionState(loginAction, initialFormState)
 
-export function LoginFormClient({ initialState }: LoginFormClientProps) {
-  const form = useForm<FormValues>({
-    ...formOptions(),
-    defaultValues: initialState.values,
+  const form = useForm({
+    ...loginFormOpts,
+    transform: useTransform(
+      (baseForm) => mergeForm(baseForm, state!),
+      [state],
+    ),
   })
 
-  const transformed = useTransform(form)
-
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault()
-
-      // Validate on client first
-      const isValid = await form.validateAllFields('onChange')
-      if (!isValid) return
-
-      try {
-        const values = form.getValues()
-        const response = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(values),
-        })
-
-        if (!response.ok) {
-          const error = await response.json()
-          form.setFieldMeta('email', (meta) => ({
-            ...meta,
-            errors: [error.message],
-          }))
-          return
-        }
-
-        const result = await response.json()
-        if (result.success) {
-          window.location.href = '/dashboard'
-        }
-      } catch (error) {
-        console.error('Login failed:', error)
-      }
-    },
-    [form]
+  const formErrors = useSelector(form.store, (formState) => formState.errors)
+  // Keep the server strings: with a form-level Standard Schema the entries
+  // can be records of issues per field, which must not be printed as text
+  const formMessages = formErrors.flatMap((error): string[] =>
+    typeof error === 'string' ? [error] : [],
   )
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4">
-      {/* Email Field */}
+    <form action={action as never} onSubmit={() => form.handleSubmit()}>
+      {formMessages.map((message) => (
+        <p key={message} role="alert">
+          {message}
+        </p>
+      ))}
+
       <form.Field
         name="email"
         validators={{
           onChange: ({ value }) =>
-            !value
-              ? 'Email is required'
-              : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                ? 'Invalid email'
-                : undefined,
+            value.includes('@') ? undefined : 'Email must contain @',
         }}
-        children={(field) => (
+      >
+        {(field) => (
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
-              Email
-            </label>
+            <label htmlFor={field.name}>Email</label>
             <input
-              id="email"
-              name="email"
+              id={field.name}
+              name={field.name} // the key in the POST body: required
               type="email"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              className="w-full px-3 py-2 border rounded-md"
-              disabled={form.state.isSubmitting}
+              onChange={(e) => field.handleChange(e.target.value)}
             />
-            {field.state.meta.errors && (
-              <span className="text-sm text-red-600 mt-1">
-                {field.state.meta.errors[0]}
-              </span>
-            )}
-            <span className="text-xs text-gray-500 mt-1">
-              Display: {transformed.emailDisplay}
-            </span>
+            {field.state.meta.errors.map((error) => (
+              <p key={String(error)} role="alert">
+                {String(error)}
+              </p>
+            ))}
           </div>
         )}
-      />
+      </form.Field>
 
-      {/* Password Field */}
-      <form.Field
-        name="password"
-        validators={{
-          onChange: ({ value }) =>
-            !value
-              ? 'Password is required'
-              : value.length < 8
-                ? 'At least 8 characters'
-                : undefined,
-        }}
-        children={(field) => (
+      <form.Field name="password">
+        {(field) => (
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
-              Password
-            </label>
+            <label htmlFor={field.name}>Password</label>
             <input
-              id="password"
-              name="password"
+              id={field.name}
+              name={field.name}
               type="password"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              className="w-full px-3 py-2 border rounded-md"
-              disabled={form.state.isSubmitting}
+              onChange={(e) => field.handleChange(e.target.value)}
             />
-            {field.state.meta.errors && (
-              <span className="text-sm text-red-600 mt-1">
-                {field.state.meta.errors[0]}
-              </span>
-            )}
-            <span className="text-xs text-gray-500 mt-1">
-              Strength: {transformed.passwordStrength}
-            </span>
+            {field.state.meta.errors.map((error) => (
+              <p key={String(error)} role="alert">
+                {String(error)}
+              </p>
+            ))}
           </div>
         )}
-      />
+      </form.Field>
 
-      {/* Remember Me Checkbox */}
-      <form.Field
-        name="rememberMe"
-        children={(field) => (
-          <label className="flex items-center">
+      <form.Field name="rememberMe">
+        {(field) => (
+          <label>
             <input
               type="checkbox"
+              name={field.name}
               checked={field.state.value}
               onChange={(e) => field.handleChange(e.target.checked)}
-              className="mr-2"
             />
-            <span className="text-sm">Remember me</span>
+            Remember me
           </label>
         )}
-      />
+      </form.Field>
 
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={form.state.isSubmitting}
-        className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
+      <form.Subscribe
+        selector={(formState) => [formState.canSubmit, formState.isSubmitting] as const}
       >
-        {form.state.isSubmitting ? 'Logging in...' : 'Login'}
-      </button>
-
-      {/* Form State Debug */}
-      {process.env.NODE_ENV === 'development' && (
-        <pre className="text-xs bg-gray-100 p-2 rounded max-h-40 overflow-auto">
-          {JSON.stringify(form.state, null, 2)}
-        </pre>
-      )}
+        {([canSubmit, isSubmitting]) => (
+          <button type="submit" disabled={!canSubmit}>
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
+          </button>
+        )}
+      </form.Subscribe>
     </form>
   )
 }
 ```
 
-## Server Action Integration
+Field errors of the fields above are strings (function validators and server messages), so they print as is. If a field also has a Standard Schema validator, its errors are issue objects: render `typeof error === 'string' ? error : error?.message`.
 
-```typescript
-/**
- * Server Action for form submission
- * Secure server-side handling with authentication
- * @param formData - Client form values
- * @returns Success status with optional errors
- */
-'use server'
+## 4. Page
 
-import { getSession } from '@/lib/auth'
-import { db } from '@/lib/db'
-import { revalidatePath } from 'next/cache'
+```tsx
+// app/login/page.tsx (Server Component)
+import { LoginForm } from './login-form'
 
-export async function loginAction(
-  values: FormValues
-): Promise<{ success: boolean; errors?: Record<string, string> }> {
-  try {
-    // Server-side validation
-    const errors: Record<string, string> = {}
-
-    if (!values.email) {
-      errors.email = 'Email is required'
-    }
-
-    if (!values.password) {
-      errors.password = 'Password is required'
-    }
-
-    if (Object.keys(errors).length > 0) {
-      return { success: false, errors }
-    }
-
-    // Authenticate user
-    const user = await db.user.findUnique({
-      where: { email: values.email },
-    })
-
-    if (!user || !user.password) {
-      return {
-        success: false,
-        errors: { email: 'Invalid email or password' },
-      }
-    }
-
-    // Verify password (bcrypt)
-    const isValid = await verifyPassword(values.password, user.password)
-
-    if (!isValid) {
-      return {
-        success: false,
-        errors: { password: 'Invalid email or password' },
-      }
-    }
-
-    // Create session
-    const session = await getSession()
-    session.userId = user.id
-    await session.save()
-
-    revalidatePath('/dashboard')
-
-    return { success: true }
-  } catch (error) {
-    return {
-      success: false,
-      errors: { form: 'An error occurred. Please try again.' },
-    }
-  }
-}
-
-/**
- * Verify password against hash
- * @param password - Plain text password
- * @param hash - Hashed password
- * @returns True if password matches hash
- */
-async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  // Implementation with bcrypt or similar
-  return true
-}
-```
-
-## Complete Type Definitions
-
-```typescript
-/**
- * Form value types for login form
- */
-export interface FormValues {
-  email: string
-  password: string
-  rememberMe: boolean
-}
-
-/**
- * Server hydration state
- */
-export interface HydrationState {
-  values: FormValues
-  errors?: Record<string, string>
-  submitting?: boolean
-}
-
-/**
- * API response type
- */
-export interface LoginResponse {
-  success: boolean
-  userId?: string
-  message?: string
+export default function LoginPage() {
+  return (
+    <main className="mx-auto max-w-md p-6">
+      <h1 className="mb-4 text-2xl font-semibold">Sign in</h1>
+      <LoginForm />
+    </main>
+  )
 }
 ```
 
 ## Key Patterns Summary
 
-| Pattern | Purpose | When to Use |
-|---------|---------|------------|
-| `formOptions()` | Centralized form config | Shared between server & client |
-| `mergeForm()` | Hydrate with server state | SSR initial values |
-| `useTransform()` | Transform displayed values | Formatting, computed fields |
-| `createServerValidate()` | Async server validation | Database checks, API calls |
-| Server Components | Fetch initial state | Render hydration data |
-| Client Components | Interactive form | Handle user input |
-| Server Actions | Secure submission | Database writes, auth |
-| Revalidation | Cache invalidation | Refresh after mutation |
+| Pattern | Purpose | Where |
+|---------|---------|-------|
+| `formOptions()` | One form shape for both sides | `lib/forms/*.ts` |
+| `createServerValidate({ ...opts, onServerValidate })` | Server-only validation | Server Action file |
+| `ServerValidateError` + `e.formState` | Return validation errors to the client | Server Action `catch` |
+| `useActionState(action, initialFormState)` | Hold the action result | Client component |
+| `mergeForm` in `useTransform` | Merge the result into the form | `useForm({ transform })` |
+| `name={field.name}` on every input | POST key | Client inputs |
 
+## Common Mistakes
+
+- Importing `createServerValidate` from `@tanstack/form` (no such package) or `@tanstack/react-form` (it lives in `-nextjs` / `-start`).
+- Passing `onServer` or `onServerValidate` to `useForm`: only `createServerValidate` takes `onServerValidate`.
+- Writing server errors with `form.setFieldMeta`: field errors are recomputed on the next validation and the write is lost. Return them from `onServerValidate`.
+- Returning `{ success: true }` from the action: return nothing on success.

@@ -12,7 +12,9 @@ related: phpstan-levels.md, templates/rector-php.md
 ## Overview
 
 Rector rewrites source from a `rector.php` config. It requires PHP 7.4+ to run (Rector 2.x,
-`"php": "^7.4|^8.0"` on Packagist) but can target 5.x-8.x code. Always preview with `--dry-run`, then apply.
+`"php": "^7.4|^8.0"` on Packagist) but can target 5.x-8.x code. Current release: Rector 2.9.4
+(2026-12-07, https://github.com/rectorphp/rector/releases/tag/2.9.4); its PHP 8.6 upgrade
+set (`php86: true`) was extended in 2.8.4 (https://github.com/rectorphp/rector/releases/tag/2.8.4). Always preview with `--dry-run`, then apply.
 
 Source: https://getrector.com/documentation/set-lists + /documentation/levels
 
@@ -27,7 +29,7 @@ Source: https://getrector.com/documentation/set-lists + /documentation/levels
 
 ```php
 ->withPhpSets()             // reads PHP version from composer.json (recommended)
-->withPhpSets(php84: true)  // pin a specific target with named args
+->withPhpSets(php86: true)  // pin a specific target with named args (php84 … php86)
 ->withSets([SetList::PHP_73]) // legacy: step PHP_53..PHP_74 one at a time
 ->withPhpLevel(5)           // upgrade progressively, level by level
 ```
@@ -86,3 +88,4 @@ Goal?
 | Running bare `process` on dirty tree | Commit first, then `process --dry-run` |
 | Full prepared set on legacy code | Use `withXxxLevel(n)` incrementally |
 | Hardcoding PHP target | `withPhpSets()` reads composer.json |
+| Registering a rule removed in 2.9.0 (~100 deprecated rules were dropped) | Delete it from `rector.php` (https://github.com/rectorphp/rector/releases/tag/2.9.0) |

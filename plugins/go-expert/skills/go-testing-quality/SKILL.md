@@ -24,7 +24,7 @@ Idiomatic, 2026-current testing and quality practices for Go, built on the stand
 - Profiling / optimizing with pprof or setting up PGO
 - Reviewing an existing Go test suite for quality gaps
 
-**Do NOT use for:**
+**Do not use for:**
 - Project layout, routing, DB wiring, DI — use `go-architecture`
 - SOLID line-limit / interface enforcement — use `solid-go`
 - Non-Go test suites (Pest, Vitest, Jest, cargo test) — use the matching expert

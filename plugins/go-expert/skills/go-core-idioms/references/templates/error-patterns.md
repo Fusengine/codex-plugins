@@ -11,13 +11,20 @@ Complete example for Go 1.26+ (`errors.AsType` requires 1.26). Sentinels for ide
 type-safe inspection.
 
 ```go
-package user
+// internal/modules/user/models/user.go
+
+package models
 
 import (
-	"context"
 	"errors"
 	"fmt"
 )
+
+// User is the domain entity.
+type User struct {
+	Name string
+	Age  int
+}
 
 // Sentinel errors: callers match with errors.Is.
 var (
@@ -47,14 +54,41 @@ func (u *User) Validate() error {
 	}
 	return errs // nil when all args were nil
 }
+```
 
+```go
+// internal/modules/user/interfaces/repository.go
+
+package interfaces
+
+import (
+	"context"
+
+	"example.com/app/internal/modules/user/models"
+)
+
+// Repository is what the service needs from the storage.
 type Repository interface {
-	Insert(ctx context.Context, u *User) error
+	Insert(ctx context.Context, u *models.User) error
 }
+```
+
+```go
+// internal/modules/user/services/create.go
+
+package services
+
+import (
+	"context"
+	"fmt"
+
+	"example.com/app/internal/modules/user/interfaces"
+	"example.com/app/internal/modules/user/models"
+)
 
 // Create wraps lower-level errors with %w so the chain stays inspectable,
 // adding context the caller does not already have.
-func Create(ctx context.Context, repo Repository, u *User) error {
+func Create(ctx context.Context, repo interfaces.Repository, u *models.User) error {
 	if err := u.Validate(); err != nil {
 		return fmt.Errorf("create user %q: %w", u.Name, err)
 	}
@@ -68,16 +102,16 @@ func Create(ctx context.Context, repo Repository, u *User) error {
 ## Caller side
 
 ```go
-func handle(ctx context.Context, repo user.Repository, u *user.User) {
-	err := user.Create(ctx, repo, u)
+func handle(ctx context.Context, repo interfaces.Repository, u *models.User) {
+	err := services.Create(ctx, repo, u)
 	switch {
 	case err == nil:
 		return
-	case errors.Is(err, user.ErrConflict):
+	case errors.Is(err, models.ErrConflict):
 		respond(409, "already exists")
 	default:
 		// Go 1.26: type-safe generic replacement for errors.As.
-		if ve, ok := errors.AsType[*user.ValidationError](err); ok {
+		if ve, ok := errors.AsType[*models.ValidationError](err); ok {
 			respond(422, ve.Field+": "+ve.Reason)
 			return
 		}

@@ -1,7 +1,7 @@
 ---
 name: plan-apply-protocol
 description: The plan, review, apply protocol with saved plans, the exact effect of every destructive command, drift detection and the CI pointer
-when-to-use: Before ANY plan/apply/destroy, whenever -target, -replace, state rm, state push, force-unlock or a backend deletion is considered
+when-to-use: Before any plan/apply/destroy, whenever -target, -replace, state rm, state push, force-unlock or a backend deletion is considered
 keywords: plan -out, apply tfplan, detailed-exitcode, destroy, replace, -/+, target, exclude, refresh-only, drift, prevent_destroy
 priority: critical
 related: state-surgery.md, state-backends-encryption.md, testing-quality.md
@@ -40,7 +40,7 @@ WAITING  for your go
 | `tofu destroy` (= `apply -destroy`) | Destroys every remote object in the state; `lifecycle.destroy = false` objects are forgotten and the command exits non-zero | `tofu plan -destroy -out=...` shown in full; backups; the environment name in the user's words |
 | `apply` of a plan with destroy/replace | See the plan; replace = destroy then create (or create then destroy with `create_before_destroy`) | The reviewed plan file and backups |
 | `-replace=ADDR` | Plans a replace of that instance even if config is unchanged; cannot combine with `-destroy` | Why the object is degraded; same checks as above |
-| `-target=ADDR` / `-exclude=ADDR` / `-exclude-file` / `-target-file` | Limits the plan to (or away from) addresses and their dependencies/dependents; the rest of the config is NOT reconciled and state/config diverge. The docs reserve `-exclude` for exceptional cases (recovering from mistakes, tool limits) | State the reason; run a full plan afterwards |
+| `-target=ADDR` / `-exclude=ADDR` / `-exclude-file` / `-target-file` | Limits the plan to (or away from) addresses and their dependencies/dependents; the rest of the config is not reconciled and state/config diverge. The docs reserve `-exclude` for exceptional cases (recovering from mistakes, tool limits) | State the reason; run a full plan afterwards |
 | `-refresh=false` | Skips reading real objects; plan ignores external changes and can be wrong | Only for speed in a reviewed pipeline; never before a destroy |
 | `apply -refresh-only` | Writes the real attributes into state (accepts drift) without changing infrastructure | Read the drift first; it may hide a manual change someone must revert |
 | `state rm`, `state push`, `force-unlock`, `workspace delete -force` | See `state-surgery.md` | Backup file + proof |

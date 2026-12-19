@@ -11,7 +11,7 @@ related: safe-ops.md, templates/compose-production.md
 
 **Load when:** writing a `compose.yaml`, a service starts before its database is ready, or credentials sit in `environment:`.
 
-Verified 2026-11-10: Compose **v5.7.0** (2026-11-02), https://github.com/docker/compose/releases/tag/v5.7.0 (single source: GitHub releases; Context7 `/docker/compose` lists v5.x).
+Verified 2026-12-12: Compose **v5.8.1** (2026-11-27), https://github.com/docker/compose/releases/tag/v5.8.1 (single source: GitHub releases; Context7 `/docker/compose` lists v5.x).
 
 ---
 
@@ -109,6 +109,6 @@ docker compose ps                        # STATUS shows (healthy)
 
 ## Not verified
 
-- Compose v5.7.0 release content was not read beyond the version tag; check its notes before relying on a new feature.
+- Compose v5.8.x release notes were not read in full; only the `docker compose up` reference was compared with v5.7.0 (`--wait` now streams logs unless `--detach` is set; `up -d --wait` as used here is unchanged). Check the notes before relying on a new feature.
 
 → Template: [compose-production.md](templates/compose-production.md)

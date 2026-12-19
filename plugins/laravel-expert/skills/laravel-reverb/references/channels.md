@@ -67,6 +67,24 @@ Broadcast::channel('chat.{roomId}', function (User $user, int $roomId) {
 
 ---
 
+## Client Events (whisper) Hardening
+
+`config/reverb.php`, per application:
+
+```php
+'accept_client_events_from' => env('REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM', 'members'),
+```
+
+| Value | Client events accepted from |
+|-------|-----------------------------|
+| `members` | Only connections subscribed to the channel (default in the current published config) |
+| `all` | Any connection that knows the public app key: spoofed messages in private/presence channels |
+| `none` | Nobody |
+
+A config published before Reverb 1.8.0 has no such key. Add it, run `php artisan config:clear`, and require `laravel/reverb:^1.14` ([GHSA-qg34-wrrv-xfp2](https://github.com/laravel/reverb/security/advisories/GHSA-qg34-wrrv-xfp2)). Never trust a client event as authoritative state.
+
+---
+
 ## Dispatching Broadcasts
 
 ```php

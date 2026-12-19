@@ -20,7 +20,7 @@ rust-async-concurrency; cross-domain crate selection belongs to rust-ecosystem-c
 
 # Rust Web Backend
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before building the service, spawn in parallel:
 
@@ -41,6 +41,9 @@ After building, run **sniper**.
 | **Middleware** | tower / tower-http | Composable layers (trace, cors, timeout, compression) |
 | **Database** | sqlx 0.9 | Async, `query!` compile-time-checked SQL, no DSL; Postgres/MySQL/SQLite |
 | **Observability** | tracing + tracing-subscriber | Structured, async-aware spans and logs |
+
+**Dependency floors:** resolve tokio >= 1.54.1, serde_json >= 1.0.157, tracing-subscriber >= 0.3.20 and
+h2 >= 0.4.16 (RustSec; table in rust-ecosystem-crates, `references/crate-decision-map.md`).
 
 **Honest alternatives:** `sea-orm` (ActiveRecord-style ORM, higher-level than sqlx), `diesel` 2.x (mature, **synchronous** — needs `spawn_blocking` or a sync pool in async apps). Prefer sqlx for the standard stack; reach for these only when their model fits.
 
@@ -82,7 +85,7 @@ After building, run **sniper**.
 ```rust
 let app = Router::new()
     .route("/users", get(list).post(create))
-    .route("/users/{id}", get(show))   // NOT /:id
+    .route("/users/{id}", get(show))   // not /:id
     .with_state(state);
 ```
 
@@ -102,12 +105,12 @@ let user = sqlx::query_as!(User, "SELECT id, name FROM users WHERE id = $1", id)
 
 ## Best Practices
 
-### DO
+### Do
 - Keep one app error type that implements `IntoResponse`.
 - Layer cross-cutting concerns (trace, timeout, cors) via `tower-http`.
 - Verify queries at compile time with `query!`/`query_as!`.
 
-### DON'T
+### Don't
 - Use `/:id` route syntax (0.7 and earlier only).
 - `.unwrap()` in handlers — return a typed error.
 - Reach for diesel in async code without accounting for its sync nature.
@@ -117,4 +120,5 @@ let user = sqlx::query_as!(User, "SELECT id, name FROM users WHERE id = $1", id)
 ## Sources (verified)
 
 - tokio.rs/blog/2025-01-01-announcing-axum-0-8-0 — path syntax, Option extractor, `#[async_trait]` removal (fetched 2026-07-05)
-- crates.io — axum 0.8.9, sqlx 0.9.0, tokio 1.54.1, tracing 0.1.44, tower-http 0.7.1 (current at fetch 2026-11-08)
+- crates.io — axum 0.8.9, sqlx 0.9.1, tokio 1.54.2, tracing 0.1.44, tower-http 0.7.1 (current at fetch 2026-12-12)
+- docs.rs/tower-http/0.7.1 — `TimeoutLayer::new` deprecated since 0.6.7, `with_status_code(status, timeout)` (read 2026-12-12)

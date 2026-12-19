@@ -17,9 +17,9 @@ combined for hybrid search).
 
 # Laravel 13 Vector Search (pgvector)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Check current DB driver (must be PostgreSQL) and existing embedding columns
 2. **research-expert** - Verify pgvector extension version and HNSW vs IVFFlat tradeoffs
@@ -45,9 +45,9 @@ After implementation, run **sniper** for validation.
 
 1. **Use PostgreSQL (pgvector) or MariaDB 11.7+** - Vector clauses do not work on MySQL/SQLite - no fallback
 2. **Create an HNSW index** - Without an index, queries do full table scans; > 10k rows means seconds-to-minutes latency
-3. **Match dimensions exactly** - Insert-time and query-time embedding models MUST share the same dimensions
+3. **Match dimensions exactly** - Insert-time and query-time embedding models must share the same dimensions
 4. **Cache embeddings** - Regenerating embeddings on every request is the #1 cost driver; persist them
-5. **Lock the embedding model** - Changing the model invalidates ALL stored embeddings; treat the model as a schema field
+5. **Lock the embedding model** - Changing the model invalidates all stored embeddings; treat the model as a schema field
 
 ---
 
@@ -116,7 +116,7 @@ $documents = Document::query()
 ## Best Practices
 
 ### DO
-- Create an HNSW index BEFORE inserting bulk data - faster total ingest
+- Create an HNSW index before inserting bulk data - faster total ingest
 - Store the embedding model name alongside the vector to detect drift
 - Use `minSimilarity` 0.3-0.5 as a starting threshold; tune empirically
 - Combine vector search with classic `where()` for hybrid filtering (date ranges, tenancy)

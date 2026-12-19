@@ -18,6 +18,8 @@ Focus on **topic coverage** and **user intent**, not keyword density.
 
 ### Recommended Ratios
 
+These percentages are an internal guideline of this plugin, not a Google threshold: Google publishes no keyword density figure. Its spam policy defines keyword stuffing qualitatively (filling a page with keywords or numbers, or repeating words or phrases so often that it sounds unnatural): https://developers.google.com/search/docs/essentials/spam-policies#keyword-stuffing (read 2026-12-12).
+
 | Element | Target | Maximum |
 | --- | --- | --- |
 | **Primary keyword** | 0.5-2% | 3% |
@@ -37,7 +39,7 @@ Example (1000 words):
 ### Warning Signs (Over-optimization)
 
 ```text
-❌ Primary keyword >3% density
+❌ Primary keyword >3% density (internal guideline)
 ❌ Same exact phrase repeated 5+ times
 ❌ Keyword in every paragraph
 ❌ Unnatural sentence structures
@@ -125,7 +127,7 @@ CONCLUSION: Reinforce primary, CTA with local modifier
 
 ```text
 2026 Reality:
-- Google does NOT use LSI (confirmed by Google)
+- Google does not use LSI (confirmed by Google)
 - Uses: NLP, BERT, MUM, Knowledge Graph
 - Understands: entities, context, relationships
 
@@ -307,7 +309,7 @@ Paragraph 5: "Our team of specialists..."
 
 ### Example 1: Service Page
 
-**❌ BEFORE (Keyword Stuffed):**
+**❌ Before (keyword stuffed):**
 
 ```text
 Welcome to Chicago Plumber Services. Our Chicago
@@ -320,7 +322,7 @@ services.
 Density: ~8% (SPAM)
 ```
 
-**✅ AFTER (Natural):**
+**✅ After (natural):**
 
 ```text
 Looking for reliable plumbing services in Chicago?
@@ -336,7 +338,7 @@ Density: ~1.5% (OPTIMAL)
 
 ### Example 2: Blog Post Intro
 
-**❌ BEFORE (Over-optimized):**
+**❌ Before (over-optimized):**
 
 ```text
 How to find the best plumber Chicago has to offer?
@@ -345,7 +347,7 @@ guide helps you find a Chicago plumber that meets
 your plumber needs in Chicago.
 ```
 
-**✅ AFTER (Natural + Long-tail):**
+**✅ After (natural + long-tail):**
 
 ```text
 Finding a trustworthy plumber in Chicago shouldn't
@@ -451,12 +453,12 @@ Conclusion:
 ### Hard Limits
 
 ```text
-🚫 NEVER exceed 3% primary keyword density
-🚫 NEVER use exact match in consecutive sentences
-🚫 NEVER start 3+ headings with same keyword
-🚫 NEVER sacrifice readability for keywords
-🚫 NEVER use invisible/hidden keywords
-🚫 NEVER repeat location in every paragraph
+🚫 Never exceed 3% primary keyword density (internal guideline, not a Google threshold)
+🚫 Never use exact match in consecutive sentences
+🚫 Never start 3+ headings with same keyword
+🚫 Never sacrifice readability for keywords
+🚫 Never use invisible/hidden keywords
+🚫 Never repeat location in every paragraph
 ```
 
 ### The "Read Aloud" Test

@@ -143,12 +143,12 @@ Verify with data, not with the exit code: `up` count per job unchanged, `prometh
 - https://raw.githubusercontent.com/prometheus/prometheus/v3.16.0/docs/querying/api.md (admin API: snapshot, delete_series, clean_tombstones, `--web.enable-admin-api`)
 - https://prometheus.io/docs/prometheus/latest/storage/ (retention flags, cleanup delay, snapshots as backup)
 - https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/ (`promtool check rules`, SIGHUP, all-or-nothing apply)
-- https://raw.githubusercontent.com/grafana/loki/v3.7.9/docs/sources/operations/storage/retention.md , logs-deletion.md , reference/loki-http-api.md
-- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.0/README.md (`amtool silence` examples)
+- https://raw.githubusercontent.com/grafana/loki/v3.7.11/docs/sources/operations/storage/retention.md , logs-deletion.md , reference/loki-http-api.md
+- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.1/README.md (`amtool silence` examples)
 
 ## Not verified
 
 - `prometheus_config_last_reload_successful` and `prometheus_tsdb_lowest_timestamp_seconds` metric names are from experience; not located in the docs read.
 - Alertmanager reload endpoint (`/-/reload`) exists in practice; its page was not fetched. Use `SIGHUP` if unsure.
 - Helm uninstall behavior for the chart's PVCs and WAL replay duration claims are not sourced.
-- Whether deleting a Loki tenant has a dedicated API in v3.7.9 was not found in the HTTP API page; the described paths are the two read ones.
+- Whether deleting a Loki tenant has a dedicated API in v3.7.11 was not found in the HTTP API page; the described paths are the two read ones.

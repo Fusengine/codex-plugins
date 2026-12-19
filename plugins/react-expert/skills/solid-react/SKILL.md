@@ -11,17 +11,17 @@ Provides a dedicated reference guide per SOLID letter (SRP file-splitting, OCP c
 
 # SOLID React - Component Architecture
 
-## Codebase Analysis (MANDATORY)
+## Codebase Analysis (mandatory)
 
-**Before ANY implementation:**
+**Before any implementation:**
 1. Explore project structure to understand architecture
 2. Read existing related files to follow established patterns
 3. Identify naming conventions, coding style, and patterns used
 4. Understand data flow and dependencies
 
-## DRY - Reuse or Create Shared (MANDATORY)
+## DRY - Reuse or Create Shared (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar function names, patterns, or logic
 2. Check shared locations: `modules/cores/lib/`, `modules/cores/components/`, `modules/cores/hooks/`
 3. If similar code exists → extend/reuse instead of duplicate
@@ -31,9 +31,9 @@ Provides a dedicated reference guide per SOLID letter (SRP file-splitting, OCP c
 
 ---
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze project structure and existing patterns
 2. **research-expert** - Verify latest docs for all stack technologies
@@ -43,7 +43,7 @@ After implementation, run **sniper** for validation.
 
 ---
 
-## Absolute Rules (MANDATORY)
+## Core Rules (mandatory)
 
 ### 1. Source-file size ceiling
 
@@ -52,7 +52,25 @@ After implementation, run **sniper** for validation.
 
 ### 2. Modular Architecture
 
-See `references/architecture-patterns.md` for complete structure with feature modules and cores directory.
+```text
+modules/
+├── cores/                 # Shared by several modules: components/, hooks/, queries/, stores/, interfaces/, lib/
+└── [feature]/
+    ├── components/        # UI only
+    └── src/
+        ├── interfaces/    # Types only
+        ├── services/      # Business logic, API calls
+        ├── queries/       # TanStack Query: queryOptions, useQuery and useMutation hooks
+        ├── hooks/         # Other custom hooks
+        ├── stores/        # Zustand
+        ├── adapters/      # Wrap external SDKs and APIs
+        ├── factories/     # Choose and build implementations
+        ├── validators/    # Zod schemas
+        └── i18n/          # Visible text: one <lang>.json per language, same keys (react-i18n skill)
+```
+
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
+Import rules and the cores folder in detail: `references/architecture-patterns.md`.
 
 ### 3. JSDoc Mandatory
 
@@ -68,14 +86,9 @@ export async function getUserById(id: string): Promise<User | null>
 
 ### 4. Interfaces Separated
 
-```text
-modules/[feature]/src/interfaces/
-├── user.interface.ts
-├── post.interface.ts
-└── api.interface.ts
-```
+One file per subject (`user.interface.ts`, `api.interface.ts`), in `interfaces/` of the module that uses it, or of `cores/` when several do.
 
-**NEVER put interfaces in component files.**
+**Never put interfaces in component files.**
 
 ---
 
@@ -135,7 +148,7 @@ Every template stays within `FUSE_SOLID_MAX_LINES`.
 
 ## Response Guidelines
 
-1. **Research first** - MANDATORY: Search Context7 + Exa before ANY code
+1. **Research first** - Mandatory: search fuse-browser fast-path → Context7 → Exa before any code
 2. **Show complete code** - Working examples, not snippets
 3. **Explain decisions** - Why this pattern over alternatives
 4. **Include tests** - Always suggest test cases
@@ -147,7 +160,7 @@ Every template stays within `FUSE_SOLID_MAX_LINES`.
 
 ## Forbidden
 
-- Coding without researching docs first (ALWAYS research)
+- Coding without researching docs first (research every time)
 - Using outdated APIs without checking current year docs
 - Source files exceeding `FUSE_SOLID_MAX_LINES`
 - Interfaces in component files

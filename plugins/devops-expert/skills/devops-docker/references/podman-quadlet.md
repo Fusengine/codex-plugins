@@ -11,7 +11,7 @@ related: engine-daemon-config.md, safe-ops.md, templates/quadlet-units.md
 
 **Load when:** choosing between Docker and Podman on a server, or turning a container into a systemd service that starts at boot.
 
-Verified 2026-11-10: Podman **v6.1.4** (2026-10-12), https://github.com/podman-container-tools/podman/releases/tag/v6.1.4 ; endoflife.date agrees (6.0 EOL 2026-08-12). **Doc-link trap:** the repository moved from `containers/podman` to `podman-container-tools/podman` (old URLs redirect). Unit reference read from the v6.1.4 tag: `docs/source/markdown/podman-systemd.unit.5.md`.
+Verified 2026-12-12: Podman **v6.2.1** (2026-11-24), https://github.com/podman-container-tools/podman/releases/tag/v6.2.1 ; endoflife.date agrees (6.1 EOL 2026-11-10, 6.0 EOL 2026-08-12; 5.8 is the long-term line, EOL 2027-06-07). **Patched minimum 6.2.0**: it fixes CVE-2026-121885 (untrusted image labels could make `podman auto-update` restart the wrong systemd units), CVE-2026-111361 (image digest and signature validation bypass) and CVE-2026-123876 (default seccomp socket deny rule bypass). **Doc-link trap:** the repository moved from `containers/podman` to `podman-container-tools/podman` (old URLs redirect). Unit reference read from the v6.2.1 tag (`podman-systemd.unit.5.md` is identical to v6.1.4): `docs/source/markdown/podman-systemd.unit.5.md`.
 
 ---
 
@@ -72,7 +72,7 @@ podman auto-update --dry-run --format "{{.Image}} {{.Updated}}"     # preview
 sudo systemctl enable --now podman-auto-update.timer                 # shipped timer, daily at midnight
 ```
 
-`podman auto-update` rolls back to the previous image if the restarted unit fails (`--rollback`, default true). Sources: `podman-secret-create.1.md`, `podman-auto-update.1.md.in` at the v6.1.4 tag.
+`podman auto-update` rolls back to the previous image if the restarted unit fails (`--rollback`, default true). Sources: `podman-secret-create.1.md`, `podman-auto-update.1.md.in` at the v6.2.1 tag (v6.2.0 adds `podman auto-update --filter`; the rollback behaviour is unchanged).
 
 ---
 

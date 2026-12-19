@@ -15,23 +15,26 @@ There is no framework by default — `main` is the composition root.
 - `main` (or a small `wire`-style setup func) constructs the leaves first, then
   passes them up: `db → store → service → server`.
 - The **consumer** defines the interface it needs (accept interfaces, return
-  structs). Keep interfaces small and local to the consumer, not the provider.
+  structs). Keep interfaces small, named for the consumer's need, in an
+  `interfaces/` package and never next to the provider (`$solid:solid-go`).
 
 ```go
-// internal/store defines what it provides (a concrete type)
+// internal/store defines what it provides (a concrete type). sqlc generates
+// Queries and its own New(db DBTX) in this same package, hence NewStore.
 type Store struct{ q *Queries }
-func New(pool *pgxpool.Pool) *Store { return &Store{q: store.New(pool)} }
+func NewStore(pool *pgxpool.Pool) *Store { return &Store{q: New(pool)} }
 
-// internal/http defines what IT needs (a narrow interface)
+// internal/interfaces declares what the HTTP layer needs (a narrow interface)
 type PostStore interface {
     GetPost(ctx context.Context, id int64) (Post, error)
 }
 
+// internal/http depends on that interface only
 type Server struct {
-    posts  PostStore
+    posts  interfaces.PostStore
     logger *slog.Logger
 }
-func NewServer(posts PostStore, logger *slog.Logger) *Server {
+func NewServer(posts interfaces.PostStore, logger *slog.Logger) *Server {
     return &Server{posts: posts, logger: logger}
 }
 ```
@@ -52,10 +55,12 @@ func main() {
     if err != nil { logger.Error("db", "err", err); os.Exit(1) }
     defer pool.Close()
 
-    store := store.New(pool)
-    srv := httpapi.NewServer(store, logger)
+    posts := store.NewStore(pool)
+    srv := httpapi.NewServer(posts, logger)
 
     logger.Info("listening", "addr", ":8080")
+    // Shortened for the wiring example: real services use an http.Server with
+    // timeouts, see templates/rest-service.md.
     if err := http.ListenAndServe(":8080", srv.Handler()); err != nil {
         logger.Error("serve", "err", err); os.Exit(1)
     }
@@ -72,10 +77,12 @@ surprises.
 Reach for a tool only when manual wiring genuinely hurts (dozens of providers, deep
 graphs):
 
-- **google/wire** — compile-time codegen; generates the wiring you would have
-  written by hand. Zero runtime cost, errors caught at build time. Preferred when
-  you want help but not runtime reflection.
-- **uber-go/fx / dig** — runtime reflection-based container with lifecycle hooks.
+- **google/wire** (`github.com/google/wire`, v0.7.0, 2025-08-22) — compile-time
+  codegen; generates the wiring you would have written by hand. Zero runtime cost,
+  errors caught at build time. Preferred when you want help but not runtime
+  reflection.
+- **uber-go/fx / dig** (`go.uber.org/fx` v1.24.0, `go.uber.org/dig` v1.19.0,
+  2025-05-13) — runtime reflection-based container with lifecycle hooks.
   Powerful for large apps, but hides the graph and moves errors to runtime.
 
 Default to hand-wiring. Add `wire` before `fx`. Adding a container to a

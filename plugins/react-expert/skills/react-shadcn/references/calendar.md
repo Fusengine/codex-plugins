@@ -469,6 +469,11 @@ React Aria (`aria-*`) ships a different Calendar (React Aria `Calendar`, `@inter
 `value`/`onChange` with `CalendarDate` instead of `mode`/`selected`/`onSelect` — see
 `shadcn docs calendar --base aria` and its `date-picker` page.
 
+UI SDK (`ui-sdk-*`, beta) also ships its own Calendar, not react-day-picker: no `selected` / `onSelect`;
+`mode` is `single` (default), `multiple` or `range`, and `value` / `onValueChange` take ISO date strings
+(`"2026-12-03"`), with `todayDate()` from `@ui-sdk/react/date` (source:
+https://raw.githubusercontent.com/shadcn-ui/ui/main/skills/shadcn/rules/ui-sdk.md).
+
 ## Dependencies
 
 Install required packages:

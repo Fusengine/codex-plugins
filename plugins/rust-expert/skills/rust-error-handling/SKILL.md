@@ -23,7 +23,7 @@ The consensus split: **thiserror for libraries, anyhow for applications.** A lib
 exposes a typed error its callers can `match`; an application wants one ergonomic error
 type and rich context. Getting this boundary right is the whole discipline.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 1. **explore-codebase** — is this crate a library (published API, other
    code depends on it) or a binary/application? That answer picks the tool.

@@ -2,7 +2,7 @@
 
 **Load when:** collecting, labeling, querying, retaining or deleting logs; migrating off Promtail.
 
-Versions read 2026-11-10: **Loki 3.7.9** (tag), **Grafana Alloy v1.21.3** (2026-10-28). Templates: [loki-config.yaml](templates/loki-config.yaml), [alloy-host.alloy](templates/alloy-host.alloy), [alloy-k8s-logs.alloy](templates/alloy-k8s-logs.alloy).
+Versions read 2026-12-12: **Loki 3.7.11** (2026-11-27; patched minimum, security dependency updates in 3.7.10 and 3.7.11; the pages cited below are unchanged since 3.7.9 except the HTTP API page, which gained the accepted query time range), **Grafana Alloy v1.22.1** (2026-12-10; 1.22.0 removed the deprecated `loki.enrich` match arguments, not used here; the components used in the templates have unchanged docs since 1.21.3). Templates: [loki-config.yaml](templates/loki-config.yaml), [alloy-host.alloy](templates/alloy-host.alloy), [alloy-k8s-logs.alloy](templates/alloy-k8s-logs.alloy).
 
 ## Collector choice: Alloy, not Promtail
 
@@ -54,15 +54,15 @@ Rules: always start with a stream selector using labels; put cheap line filters 
 ## Sources (read 2026-11-10)
 
 - https://grafana.com/docs/loki/latest/send-data/promtail/ and .../setup/migrate/migrate-to-alloy/
-- https://raw.githubusercontent.com/grafana/alloy/v1.21.3/docs/sources/reference/ (cli/validate, components loki.*, local.file_match, discovery.*, prometheus.*)
-- https://raw.githubusercontent.com/grafana/loki/v3.7.9/docs/sources/ (operations/storage/retention.md, logs-deletion.md, get-started/labels/bp-labels.md, send-data/otel, reference/loki-http-api.md, query/*)
-- https://raw.githubusercontent.com/grafana/loki/v3.7.9/cmd/loki/loki-local-config.yaml
-- https://github.com/grafana/alloy/releases/tag/v1.21.3 and https://github.com/grafana/loki/releases/tag/v3.7.9
+- https://raw.githubusercontent.com/grafana/alloy/v1.22.1/docs/sources/reference/ (cli/validate, components loki.*, local.file_match, discovery.*, prometheus.*)
+- https://raw.githubusercontent.com/grafana/loki/v3.7.11/docs/sources/ (operations/storage/retention.md, logs-deletion.md, get-started/labels/bp-labels.md, send-data/otel, reference/loki-http-api.md, query/*)
+- https://raw.githubusercontent.com/grafana/loki/v3.7.11/cmd/loki/loki-local-config.yaml
+- https://github.com/grafana/alloy/releases/tag/v1.22.1 and https://github.com/grafana/loki/releases/tag/v3.7.11
 
 ## Not verified
 
 - Which Promtail options the converter cannot translate (the `convert` page confirms `--source-format promtail` exists; its limitations table was not read).
 - Whether `loki.source.kubernetes` copies all non-`__` target labels onto log entries (only the required target labels and an example were read).
 - The `logcli series --analyze-labels` flag is quoted from the best-practices page; `logcli` itself was not run. Note: the delete API says cancellation is possible only until the request is picked up for processing, while the logs-deletion page mentions `force=true` for requests already processing.
-- `limits_config.otlp_config` and structured-metadata defaults come from the OTLP page of v3.7.9; not tested.
+- `limits_config.otlp_config` and structured-metadata defaults come from the OTLP page of v3.7.11 (unchanged since v3.7.9); not tested.
 - The Loki template was never started; no offline linter was verified. Alloy templates were not run through `alloy validate` (binary not installed).

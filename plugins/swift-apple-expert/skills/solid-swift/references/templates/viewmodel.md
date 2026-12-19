@@ -29,7 +29,7 @@ import Foundation
 @Observable
 final class FeatureViewModel {
     // MARK: - State
-    // Mutually-exclusive states as ONE value: illegal states are unrepresentable.
+    // Mutually-exclusive states as one value: illegal states are unrepresentable.
     // `LoadState<Value>` / `LoadFailure` are defined once in
     // references/state-machines.md (Core/Models/LoadState.swift).
 

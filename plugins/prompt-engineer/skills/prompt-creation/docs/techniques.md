@@ -85,7 +85,7 @@ Claude responds particularly well to XML tags:
 
 Force a JSON format:
 ```markdown
-Respond ONLY with this JSON:
+Respond only with this JSON:
 {
   "summary": "string",
   "status": "open|closed",
@@ -106,10 +106,10 @@ You always prioritize security over ease of use.
 
 Sometimes more effective than positive ones:
 ```markdown
-# DO NOT
-- NEVER start with "As an AI..."
-- DO NOT use technical jargon without explanation
-- DO NOT make assumptions about user intent
+# Do not
+- Never start with "As an AI..."
+- Do not use technical jargon without explanation
+- Do not make assumptions about user intent
 ```
 
 ## Delimiters

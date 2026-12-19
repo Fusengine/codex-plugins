@@ -52,43 +52,22 @@ const posts = await getCollection('blog', (entry) =>
 ---
 ```
 
-## Approach 2: Translation Dictionary
+## Approach 2: Translation Files (JSON)
 
-For UI strings (navigation, labels, buttons):
-
-```typescript
-// src/lib/i18n/translations.ts
-const translations = {
-  en: {
-    nav: { home: 'Home', about: 'About', blog: 'Blog' },
-    hero: { title: 'Welcome', cta: 'Get Started' }
-  },
-  es: {
-    nav: { home: 'Inicio', about: 'Acerca de', blog: 'Blog' },
-    hero: { title: 'Bienvenido', cta: 'Empezar' }
-  }
-} as const;
-
-/**
- * Get translations for a given locale.
- * @param locale - The locale code
- * @returns Translation object for the locale
- */
-export function useTranslations(locale: keyof typeof translations) {
-  return translations[locale] ?? translations['en'];
-}
-```
+For UI strings (navigation, labels, buttons): never a `.ts` object in the code. One JSON file per
+language in each module (shared text in `src/i18n/`), merged by `getTranslator`. Full setup:
+[translations.md](translations.md).
 
 ```astro
 ---
-import { useTranslations } from '../lib/i18n/translations';
+import { getTranslator } from '../lib/i18n/translate';
 
-const t = useTranslations(Astro.currentLocale ?? 'en');
+const t = getTranslator(Astro.currentLocale ?? 'en', 'common');
 ---
 
 <nav>
-  <a href="/">{t.nav.home}</a>
-  <a href="/about">{t.nav.about}</a>
+  <a href="/">{t('home')}</a>
+  <a href="/about">{t('about')}</a>
 </nav>
 ```
 

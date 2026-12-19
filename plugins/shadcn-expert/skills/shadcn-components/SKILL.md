@@ -1,17 +1,17 @@
 ---
 name: shadcn-components
-description: "Use when building or editing shadcn/ui components, mapping Base UI vs Radix vs React Aria APIs, or choosing a composition pattern (render vs asChild vs trigger wrapper)."
+description: "Use when building or editing shadcn/ui components, mapping Base UI vs Radix vs React Aria vs UI SDK APIs, or choosing a composition pattern (render vs asChild vs trigger wrapper)."
 ---
 
 <objective>
-Documents component patterns for shadcn/ui on its three bases — Base UI (default since July 2026), Radix and React Aria — API differences, mapping between primitives (Dialog/Select/Tooltip/Accordion/Popover/Menu/Combobox), per-base component availability, and the three composition patterns (`render` for Base UI, `asChild` for Radix, trigger-wrapper children for React Aria).
+Documents component patterns for shadcn/ui on its four bases — Base UI (default since July 2026), Radix, React Aria and UI SDK (beta, December 2026) — API differences, mapping between primitives (Dialog/Select/Tooltip/Accordion/Popover/Menu/Combobox), per-base component availability, and the three composition patterns (`render` for Base UI and UI SDK, `asChild` for Radix, trigger-wrapper children for React Aria).
 
 Requires detecting the project's primitive first (`shadcn-detection`) and consulting the shadcn MCP for registry source instead of hand-writing component internals.
 </objective>
 
 # shadcn Components
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before component work, spawn agents in parallel, one `spawn_agent` call each:
 
@@ -30,21 +30,22 @@ After: Run **sniper** for validation.
 | **Base UI primitives** | Default base for new projects since 2026-07-02 (`base-*` styles, `@base-ui/react`); `init --defaults` = Next.js template + `nova` preset on the `base` base = `base-nova` |
 | **Radix primitives** | Original base (2023), still fully supported (`radix-*` styles, unified `radix-ui` package); `init -b radix` |
 | **React Aria primitives** | Third base since 2026-07-17 (`aria-*` styles, `react-aria-components`); `init -b aria` |
-| **Component mapping** | Same shadcn wrapper names for Base UI and Radix; React Aria wrappers differ (see below) |
+| **UI SDK primitives** | Fourth base, beta, since CLI 4.24.0 (2026-12-03) (`ui-sdk-*` styles, `@ui-sdk/react`); `init -b ui-sdk`; details in [ui-sdk-components.md](references/ui-sdk-components.md) |
+| **Component mapping** | Same shadcn wrapper names for Base UI, Radix and UI SDK; React Aria wrappers differ (see below) |
 | **API differences** | `render` vs `asChild` vs trigger wrapper, part naming, data attributes |
 | **`cn` import** | Components import `cn` from the `cn` package (Sept 2026); `lib/utils.ts` is `export { cn } from "cn"` |
 
-Get base-specific docs, examples and API links from the CLI: `{runner} shadcn@latest docs dialog --base aria` (`--base base|radix|aria`, defaults to the project base). Component pages: `/docs/components/{base|radix|aria}/<name>`, each with a Composition tree.
+Get base-specific docs, examples and API links from the CLI: `{runner} shadcn@latest docs dialog --base aria` (`--base base|radix|aria|ui-sdk`, defaults to the project base). Component pages: `/docs/components/{base|radix|aria}/<name>`, each with a Composition tree; UI SDK has no page there, `docs` links to ui-sdk.dev instead.
 
 ---
 
 ## Critical Rules
 
-1. **ALWAYS detect primitive** before component work (shadcn-detection)
-2. **ALWAYS consult MCP** before adding any component
-3. **NEVER mix** Base UI, Radix and React Aria APIs in same component
-4. **MATCH composition** pattern to detected primitive
-5. **USE registry source** as truth, not manual code
+1. **Always detect primitive** before component work (shadcn-detection)
+2. **Always consult MCP** before adding any component
+3. **Never mix** Base UI, Radix, React Aria and UI SDK APIs in same component
+4. **Match composition** pattern to detected primitive
+5. **Use registry source** as truth, not manual code
 
 ---
 
@@ -62,9 +63,9 @@ components/ui/
 
 ---
 
-## MCP Usage (MANDATORY)
+## MCP Usage (mandatory)
 
-ALWAYS consult shadcn MCP before adding components:
+Always consult shadcn MCP before adding components:
 
 ```
 mcp__shadcn__search_items_in_registries -> find component
@@ -103,23 +104,25 @@ Wrapper API at call sites (`@/components/ui/*`):
 
 Shared `data-open:` / `data-closed:` / `data-checked:` Tailwind variants (from `shadcn/tailwind.css`) match both `[data-state=...]` and `[data-open]`.
 
+UI SDK (beta) is not a column above: it uses `render` and the same wrapper names as Base UI, with the differences listed in [ui-sdk-components.md](references/ui-sdk-components.md) (no portals or providers, `placeholder` on `Select`, array `Slider` value, own `toast`).
+
 ## Component Availability per Base
 
-| Component | Base UI | Radix | React Aria |
-|-----------|---------|-------|------------|
-| Toast (`@base-ui/react/toast`, `toast.add()`) | yes (July 2026) | no: use Sonner | no: use Sonner |
-| Sonner | registry item exists; docs route to Toast | yes | yes |
-| Menubar, Navigation Menu | yes | yes | no (`r/styles/aria-nova/{menubar,navigation-menu}.json` → 404) |
-| Questionnaire (styled over `@shadcn/react/questionnaire`) | yes | yes | yes |
-| MessageScroller, Message, Bubble, Attachment, Marker (chat, June 2026) | yes | yes | yes (docs pages exist) |
-| Trace (`add trace`: `Trace`, `TraceLine` with `status="running\|error\|pending"`, `TraceIcon`, `TraceTitle`; agent steps) and Code Block (`add code-block`: `CodeBlock`, `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockActions`, `CodeBlockCopyButton`, `CodeBlockContent`, `CodeBlockLine`, `CodeBlockFooter`; installs `useHighlightedCode`) (Oct 2026, all 8 styles) | yes | yes (Trace uses `Collapsible`) | yes (`r/styles/aria-nova/{trace,code-block}.json`) |
-| Blocks (`login-01`, sidebar, dashboard...) | yes | yes | yes (e.g. `r/styles/aria-nova/login-01.json`); `add` picks the project base |
+| Component | Base UI | Radix | React Aria | UI SDK (beta) |
+|-----------|---------|-------|------------|---------------|
+| Toast (`@base-ui/react/toast`, `toast.add()`) | yes (July 2026) | no: use Sonner | no: use Sonner | own `toast` component (`Toaster` + `toast()`), no Sonner |
+| Sonner | registry item exists; docs route to Toast | yes | yes | no (`add sonner` fails) |
+| Menubar, Navigation Menu | yes | yes | no (`r/styles/aria-nova/{menubar,navigation-menu}.json` → 404) | yes |
+| Questionnaire (styled over `@shadcn/react/questionnaire`) | yes | yes | yes | yes |
+| MessageScroller, Message, Bubble, Attachment, Marker (chat, June 2026) | yes | yes | yes (docs pages exist) | yes (`r/styles/ui-sdk-nova/*.json` → 200) |
+| Trace (`add trace`: `Trace`, `TraceLine` with `status="running\|error\|pending"`, `TraceIcon`, `TraceTitle`; agent steps) and Code Block (`add code-block`: `CodeBlock`, `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockActions`, `CodeBlockCopyButton`, `CodeBlockContent`, `CodeBlockLine`, `CodeBlockFooter`; installs `useHighlightedCode`) (Oct 2026, all 8 styles) | yes | yes (Trace uses `Collapsible`) | yes (`r/styles/aria-nova/{trace,code-block}.json`) | yes (`r/styles/ui-sdk-nova/{trace,code-block}.json`) |
+| Blocks (`login-01`, sidebar, dashboard...) | yes | yes | yes (e.g. `r/styles/aria-nova/login-01.json`); `add` picks the project base | not served yet (`ui-sdk-nova/{login-01,sidebar-07,dashboard-01}.json` → 404; `add login-01` fails) |
 
 Forms (/docs/forms): every guide builds on `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldGroup` with `data-invalid` on `Field` and `aria-invalid` on the control — React Hook Form (`Controller` + Zod `zodResolver`), TanStack Form (`form.Field` render prop + Zod), Formisch (`Form` + `Field`, Valibot schema), Next.js (Server Action + `useActionState`, server-side Zod).
 
 `@shadcn/react` = unstyled headless primitives (`@shadcn/react/questionnaire`, `@shadcn/react/message-scroller`); `@shadcn/helpers` (`/ai-sdk`, `/tanstack-ai`) = scripted `useChat` conversations for demos/tests, not UI. Typography for rendered markdown: shadcn/typeset (one `typeset.css`, `className="typeset"`).
 
-AI Elements (Oct 2026, `/docs/ai-elements`, 21 patterns: Chat, Prompt Input, Reasoning, Tool, Plan, Subagent, Chain of Thought, Sources, Terminal...) = copy-in compositions of shadcn components, NOT a package and NOT a registry component to `add` by name: read the pattern page (`/docs/ai-elements/<base>/<name>`, also as `.md`) and build it from Trace, Code Block, Message, Message Scroller. Replaces AI SDK Elements (to be deprecated; already-installed copies keep working, each pattern page has a migration prompt).
+AI Elements (Oct 2026, `/docs/ai-elements`, 21 patterns: Chat, Prompt Input, Reasoning, Tool, Plan, Subagent, Chain of Thought, Sources, Terminal...) = copy-in compositions of shadcn components, not a package and not a registry component to `add` by name: read the pattern page (`/docs/ai-elements/<base>/<name>`, also as `.md`) and build it from Trace, Code Block, Message, Message Scroller. Replaces AI SDK Elements (to be deprecated; already-installed copies keep working, each pattern page has a migration prompt).
 
 ---
 
@@ -139,6 +142,13 @@ AI Elements (Oct 2026, `/docs/ai-elements`, 21 patterns: Chat, Prompt Input, Rea
 <Dialog.Trigger render={<Button variant="outline" />}>
   Open
 </Dialog.Trigger>
+```
+
+### UI SDK (beta): `render`, no `nativeButton`
+
+```tsx
+<DialogTrigger render={<Button variant="outline" />}>Open</DialogTrigger>
+<Button render={<a href="/docs" />}>Read the docs</Button>
 ```
 
 ### React Aria: trigger wrapper (no `asChild`, no `render`)
@@ -164,6 +174,7 @@ AI Elements (Oct 2026, `/docs/ai-elements`, 21 patterns: Chat, Prompt Input, Rea
 |-------|-----------|-----------------|
 | **Radix APIs** | [radix-components.md](references/radix-components.md) | Building with Radix primitives |
 | **Base UI APIs** | [baseui-components.md](references/baseui-components.md) | Building with Base UI primitives |
+| **UI SDK APIs (beta)** | [ui-sdk-components.md](references/ui-sdk-components.md) | Building with UI SDK primitives |
 | **React Aria APIs** | Tables above + [dialog-example.md](references/templates/dialog-example.md) | Building with React Aria primitives |
 
 ### Templates
@@ -177,13 +188,13 @@ AI Elements (Oct 2026, `/docs/ai-elements`, 21 patterns: Chat, Prompt Input, Rea
 ## Best Practices
 
 ### DO
-- Detect primitive FIRST (use shadcn-detection)
+- Detect primitive first (use shadcn-detection)
 - Consult MCP for component source before editing
 - Follow existing naming conventions in project
 - Use correct composition pattern for detected primitive
 
 ### DON'T
-- Mix asChild, render and React Aria trigger wrappers in same component
+- Mix asChild, render (Base UI or UI SDK) and React Aria trigger wrappers in same component
 - Assume Radix (or the new Base UI default) without detection
 - Manually write component internals (use MCP)
 - Skip registry check before adding new components

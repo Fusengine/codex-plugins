@@ -9,7 +9,7 @@ related: restic.md, object-storage-s3.md, backup-strategy.md
 
 # rclone and Proxmox Backup Server
 
-**Load when:** a repository must be copied to remote storage, or Proxmox guests need backup. Current rclone: 1.76.0.
+**Load when:** a repository must be copied to remote storage, or Proxmox guests need backup. Current rclone: 1.76.1.
 
 ## rclone: transport, not backup
 
@@ -33,7 +33,7 @@ Destructive PBS actions (datastore removal, group or namespace deletion, prune a
 
 ## Sources
 
-- https://github.com/rclone/rclone/releases/tag/v1.76.0 (release page title read 2026-11-10)
+- https://github.com/rclone/rclone/releases/tag/v1.76.1 (GitHub releases API, 2026-12-09)
 - https://pbs.proxmox.com/docs/introduction.html (read 2026-11-10; table of contents only)
 - https://restic.readthedocs.io/en/stable/060_forget.html (rclone as append-only complement, read 2026-11-10)
 - `docs/research-devops-plugin.md` (PBS 4.2 row, from https://pbs.proxmox.com/wiki/Roadmap)

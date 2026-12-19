@@ -69,7 +69,7 @@ GET /api/posts/1?include=author,comments
 GET /api/posts/1?include=comments.author
 ```
 
-Includes comments AND each comment's author in `included`.
+Includes comments and each comment's author in `included`.
 
 ## Eager loading
 
@@ -89,7 +89,7 @@ $post = Post::with(array_filter($includes))->findOrFail($id);
 
 ## Resource identifier objects
 
-A relationship `data` is always a resource identifier - `{id, type}` - NEVER the full object. Full objects live in `included`. The base class enforces this automatically.
+A relationship `data` is always a resource identifier - `{id, type}` - never the full object. Full objects live in `included`. The base class enforces this automatically.
 
 To include every already eager-loaded relation regardless of the query string: `$post->load('author')->toResource()->includePreviouslyLoadedRelationships()`.
 

@@ -14,6 +14,10 @@ related: rector-upgrades.md, templates/phpstan-neon.md
 PHPStan offers **11 rule levels, 0 (loosest) to 10 (strictest)**, passed via
 `-l|--level`. Levels are cumulative — level 5 includes 0-4. Default is 0.
 
+Current release: PHPStan 2.4.0 (2026-12-04, https://github.com/phpstan/phpstan/releases/tag/2.4.0);
+PHP 8.6 support is complete since 2.3.6. `--fix` applies auto-fixable rules and removes stale
+`ignoreErrors` entries (since 2.3.5, https://github.com/phpstan/phpstan/releases/tag/2.3.5) — review the diff.
+
 Source: https://phpstan.org/user-guide/rule-levels
 
 ## What each level adds

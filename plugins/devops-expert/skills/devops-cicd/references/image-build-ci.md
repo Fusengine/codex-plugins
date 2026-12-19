@@ -57,10 +57,10 @@ Each cache location is overwritten by the next write: use a distinct `ref`/`scop
 
 - https://docs.docker.com/build/ci/github-actions/cache/ , .../multi-platform/ , .../attestations/ ; https://docs.docker.com/build/cache/backends/
 - README of docker/build-push-action, docker/metadata-action, actions/attest, sigstore/cosign-installer (via `gh api .../readme`)
-- Versions via `gh api repos/<r>/releases/latest` on 2026-11-10: build-push-action v7.4.0, setup-buildx-action v4.4.1, setup-qemu-action v4.4.0, login-action v4.8.0, metadata-action v6.2.0, actions/attest v4.2.2, cosign-installer v4.1.3
+- Versions via `gh api repos/<r>/releases/latest` on 2026-12-12: build-push-action v7.4.0, setup-buildx-action v4.4.1, setup-qemu-action v4.4.0, login-action v4.8.0, metadata-action v6.2.0, actions/attest v4.2.2, cosign-installer v4.1.4 (default cosign v3.1.5 from its `action.yml`; the template sets `cosign-release: v3.1.6`, the patched minimum)
 
 ## Not verified
 
-- Which cosign major `sigstore/cosign-installer` v4.1.3 installs by default and whether `cosign sign --yes` is unchanged in it.
+- Whether `cosign sign --yes` is unchanged in the cosign v3.1.x that `sigstore/cosign-installer` v4.1.4 installs (only the CLI flag set of v3.1.6 was compared with v3.1.4).
 - GitLab-side cosign keyless signing and `docker:cli` shipping buildx.
 - Current GHCR retention/storage limits and GitHub cache size limit.

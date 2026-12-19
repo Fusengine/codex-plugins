@@ -40,7 +40,7 @@ export const server = {
 ```tsx
 // src/components/LikeButton.tsx
 import { useState } from 'react';
-import { actions, isActionError } from 'astro:actions';
+import { actions } from 'astro:actions';
 
 interface Props {
   postId: string;
@@ -56,7 +56,7 @@ export function LikeButton({ postId, initialLikes }: Props) {
     const result = await actions.posts.like({ postId });
 
     if (result.error) {
-      if (isActionError(result.error, 'UNAUTHORIZED')) {
+      if (result.error.code === 'UNAUTHORIZED') {
         alert('Please log in first');
       }
     } else {

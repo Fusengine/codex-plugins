@@ -71,9 +71,7 @@ php artisan scout:flush "App\Models\Article"
 ```
 
 ```php
-use Laravel\Scout\Scout;
-
-Scout::withoutSyncing(function () {
+Article::withoutSyncingToSearch(function () {
     Article::factory()->count(1000)->create();
 });
 Article::makeAllSearchable();
@@ -95,6 +93,6 @@ Article::search('laravel')->onlyTrashed()->get();
 
 - Use `toSearchableArray()` to limit indexed fields
 - Use `shouldBeSearchable()` to filter indexed records
-- Use `Scout::withoutSyncing()` during bulk operations
+- Use `Model::withoutSyncingToSearch()` during bulk operations
 - Never index all model attributes (security + performance)
 - Run `scout:import` after adding Searchable trait

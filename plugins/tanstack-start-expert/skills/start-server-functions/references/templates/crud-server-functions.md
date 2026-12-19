@@ -105,7 +105,7 @@ export const deletePost = createServerFn({ method: 'POST' })
 
 ```tsx
 // src/routes/posts.tsx
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { getPosts, deletePost } from '~/utils/posts.functions'
 
@@ -116,7 +116,7 @@ export const Route = createFileRoute('/posts')({
 
 function PostList() {
   const posts = Route.useLoaderData()
-  const router = Route.useRouter()
+  const router = useRouter()
   const remove = useServerFn(deletePost)
 
   return (

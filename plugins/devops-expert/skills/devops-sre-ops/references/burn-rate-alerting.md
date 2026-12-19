@@ -32,7 +32,7 @@ A significant event consumes a large fraction of the error budget. Judge any ale
 | One burn-rate alert (1 h window, factor 36) | Low recall: a 35x burn never alerts but exhausts the 30-day budget in 20.5 h; reset 58 min |
 | Several burn rates, long windows only | Good recall, but long reset times and several alerts for one event unless suppressed |
 
-The recommended method: **multiwindow, multi-burn-rate**. Each alert needs a long window (is the burn significant?) AND a short window (is it still burning right now?). The short window is about 1/12 of the long window.
+The recommended method: **multiwindow, multi-burn-rate**. Each alert needs a long window (is the burn significant?) and a short window (is it still burning right now?). The short window is about 1/12 of the long window.
 
 ## Definitions and formulas
 

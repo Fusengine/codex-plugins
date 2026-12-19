@@ -17,7 +17,7 @@ pipelines to devops-cicd; security incidents to security-expert.
 
 # DevOps SRE Operations
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
 Before applying this method to a real system, spawn in parallel, one `spawn_agent` call each:
 

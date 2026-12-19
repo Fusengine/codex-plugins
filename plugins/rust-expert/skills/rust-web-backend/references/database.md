@@ -23,7 +23,7 @@ sqlx is the standard-stack choice: async, driver-per-database (Postgres/MySQL/SQ
 | **`query!`** | Checked SQL returning an anonymous record; column types verified at compile time. |
 | **`query_as!`** | Same, mapping rows onto your struct. |
 | **`query`/`query_as` (fn)** | Runtime-checked variants when compile-time checking isn't possible (dynamic SQL). |
-| **Migrations** | `sqlx::migrate!()` embeds `migrations/*.sql`; `cargo sqlx migrate run` applies them. |
+| **Migrations** | `sqlx::migrate!()` embeds `migrations/*.sql`; `cargo sqlx migrate run` applies them (CLI: `cargo install sqlx-cli`, same minor as the `sqlx` crate). |
 | **Offline mode** | `cargo sqlx prepare` writes `.sqlx/` so CI compiles without a live DB. |
 
 ---
@@ -94,12 +94,12 @@ Mature, rich query DSL, OK with sync?        → diesel 2.x (sync!)
 
 ## Best Practices
 
-### DO
+### Do
 - Store one pool in `AppState`; clone it into queries.
 - Prefer `query!`/`query_as!` for compile-time safety.
 - Commit `.sqlx/` (offline cache) so CI builds without a DB.
 
-### DON'T
+### Don't
 - Open a new connection per request.
 - Interpolate values into SQL strings — always use bind params (`$1`).
 - Call synchronous diesel on an async worker without `spawn_blocking`.

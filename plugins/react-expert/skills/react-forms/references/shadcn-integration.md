@@ -17,7 +17,7 @@ shadcn/ui provides a collection of accessible, composable React components built
 - Components built on Radix UI (WAI-ARIA compliant)
 - Customizable with Tailwind CSS
 - Composable and headless by nature
-- Pair with TanStack Form or React Hook Form for state management
+- Pair with TanStack Form for state management (the stack standard; not React Hook Form)
 - No external dependency lock-in
 
 ---
@@ -68,9 +68,7 @@ shadcn/ui components are **stateless UI components**. State management must come
 
 ### State Management Options
 1. **TanStack Form** - Form-centric, field-by-field state
-2. **React Hook Form** - Hook-based, minimal re-renders
-3. **Zod/Yup** - Validation schemas
-4. **Custom useForm Hook** - Light form orchestration
+2. **Zod/Yup/Valibot** - Validation schemas (Standard Schema, passed straight to `validators`)
 
 ### State Flow Pattern
 ```

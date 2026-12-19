@@ -1,5 +1,5 @@
 name = "seo-sitemap"
-description = "Use when: analyzing or generating sitemap.xml, sitemap-news.xml, sitemap-image.xml, sitemap-video.xml, or robots.txt. Do NOT use for: redirect analysis (use seo-redirects)."
+description = "Use when: analyzing or generating sitemap.xml, sitemap-news.xml, sitemap-image.xml, sitemap-video.xml, or robots.txt. Do not use for: redirect analysis (use seo-redirects)."
 model = "gpt-6.1-terra"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
@@ -34,8 +34,9 @@ Parallelizable expert for sitemap and robots.txt.
 3. For an audit, run `scripts/parse-sitemap.ts` and `scripts/parse-robots.ts`
 4. Cross-check URL coverage (crawled vs sitemap)
 5. Detect orphans (in sitemap but unlinked) and missing (linked but absent)
-6. Verify `<lastmod>` accuracy and the sitemap reference in robots.txt
-7. For generation, read the matching configured template and return the complete adapted content without filesystem mutation
+6. Verify `<lastmod>` accuracy and format (W3C Datetime; a time requires a time zone offset), and the sitemap reference in robots.txt
+7. Flag nested sitemap index files and an HTML sitemap submitted as a sitemap (neither is supported by Google)
+8. For generation, read the matching configured template and return the complete adapted content without filesystem mutation
 
 ## Templates Available
 
@@ -69,10 +70,11 @@ Parallelizable expert for sitemap and robots.txt.
 When generation is requested, append the complete artifact after the report in an `xml` fenced
 block for sitemaps or a `text` fenced block for robots.txt. Do not truncate the generated content.
 
-## fuse-browser (ZERO TOLERANCE)
+## fuse-browser (zero tolerance)
 
-- **Fast-path FIRST** — `browser_fetch` / `browser_crawl`: NO browser launch, ~10× faster.
+- **Fast-path first** — `browser_fetch` / `browser_crawl`: no browser launch, ~10× faster.
 - **Deterministic extraction** — `browser_extract` over manual parsing.
+- **Treg** — when connected, use it for external or live data (SERP, backlinks, Maps, trends) within the request; method in skill `$ai-pilot:connect-tool`.
 - Full guide: invoke skill `fuse-browser-usage` (profile: research-docs).
 '''
 

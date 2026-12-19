@@ -16,7 +16,7 @@ related: laravel12-structure.md, solid-principles.md
 |----------------|-------------------|
 | `FuseCore/` directory | ✅ Modular structure |
 | `module.json` in modules | ✅ Auto-discovery enabled |
-| `Resources/react/` | ✅ React frontend per module |
+| `Resources/React/` | ✅ React frontend per module |
 
 ---
 
@@ -25,13 +25,15 @@ related: laravel12-structure.md, solid-principles.md
 ```
 FuseCore/
 ├── Core/                              # Framework core module
+│   ├── module.json                    # Required, as in every module
 │   ├── App/                           # PHP Backend
+│   │   ├── Contracts/                 # Interfaces shared by several modules
 │   │   ├── Services/ModuleDiscovery.php
 │   │   └── Traits/
 │   │       ├── HasModule.php
 │   │       ├── HasModuleDatabase.php
 │   │       └── HasModuleResources.php
-│   └── Resources/react/src/           # React Frontend
+│   └── Resources/React/               # React Frontend
 │       ├── components/
 │       │   ├── ui/                    # shadcn-like components
 │       │   ├── form/                  # Form components
@@ -41,7 +43,7 @@ FuseCore/
 │       ├── interfaces/                # TypeScript interfaces
 │       ├── stores/                    # Zustand stores
 │       ├── api/                       # API calls
-│       ├── i18n/                      # Translations
+│       ├── i18n/                      # Shared front text: <lang>.json
 │       ├── lib/                       # Utilities
 │       └── main.tsx                   # Entry point
 │
@@ -53,23 +55,26 @@ FuseCore/
     │   ├── Http/Requests/             # Validation
     │   ├── Http/Resources/            # API transform
     │   └── Models/                    # Eloquent (relations + casts only)
-    ├── Resources/react/src/           # React Frontend
+    ├── Resources/lang/                # Backend visible text: <lang>.json (en.json, fr.json...), keys prefixed by module
+    ├── Resources/React/               # React Frontend
     │   ├── components/                # Module components
     │   ├── pages/                     # Module pages
     │   ├── hooks/                     # Module hooks
+    │   ├── i18n/                      # Front text: <lang>.json
     │   └── interfaces/                # Module TS interfaces
     ├── Database/migrations/
     ├── Routes/api.php
-    ├── module.json
-    └── ModuleServiceProvider.php
+    └── module.json
 ```
+
+The module's service provider is `App/Providers/{Module}ServiceProvider.php`.
 
 ---
 
 ## React Frontend Structure (per Module)
 
 ```
-Resources/react/src/
+Resources/React/
 ├── api/                       # apiClient, endpoints
 ├── assets/                    # Images, icons, static files
 ├── components/
@@ -79,7 +84,7 @@ Resources/react/src/
 │   └── layout/                # RootLayout, PageBreadcrumb
 ├── contexts/                  # LocaleContext, ThemeContext
 ├── hooks/                     # useAuth, useApi, useForm
-├── i18n/                      # locales, translations
+├── i18n/                      # <lang>.json, one per language (same keys)
 ├── interfaces/                # User, ApiResponse, FormData
 ├── lib/                       # utils, cn(), formatters
 ├── pages/                     # Route pages (Dashboard, Profile...)
@@ -130,7 +135,7 @@ final class ModuleServiceProvider extends ServiceProvider
 | Layer | Location |
 |-------|----------|
 | PHP Backend | `FuseCore/[Module]/App/Contracts/` |
-| React Frontend | `FuseCore/[Module]/Resources/react/src/interfaces/` |
+| React Frontend | `FuseCore/[Module]/Resources/React/interfaces/` |
 
 ---
 

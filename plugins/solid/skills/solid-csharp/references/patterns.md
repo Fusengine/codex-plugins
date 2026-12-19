@@ -10,16 +10,17 @@ related: principles.md
 
 # C# Patterns & Structure
 
-## Project Structure (Modules MANDATORY)
+## Project Structure
 
 ```
-src/Modules/
-├── Users/
-│   ├── Controllers/           # HTTP endpoints
-│   ├── Services/              # Business logic
-│   ├── Repositories/          # Data access
-│   ├── Contracts/             # Interfaces
-│   └── Models/                # Entities + DTOs
+src/
+├── Modules/
+│   └── Users/
+│       ├── Controllers/       # HTTP endpoints
+│       ├── Services/          # Business logic
+│       ├── Repositories/      # Data access
+│       ├── Contracts/         # Interfaces
+│       └── Models/            # Entities + DTOs
 └── Core/                      # Shared across features
     ├── Services/
     ├── Contracts/

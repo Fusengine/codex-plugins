@@ -158,7 +158,7 @@ recommend a Start-specific nonce mechanism without reading it first.
 ## Express (helmet) — not re-verified
 
 ```javascript
-const helmet = require('helmet');
+import helmet from 'helmet';
 app.use(helmet());
 ```
 

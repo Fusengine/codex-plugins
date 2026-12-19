@@ -1,10 +1,10 @@
 ---
 name: prompt-creation
-description: "Use when writing a new system prompt from scratch, structuring it with Anthropic's 9-element format, or choosing emphasis levels and few-shot examples."
+description: "Use when writing a new system prompt from scratch, structuring it with Anthropic's 9-element format, or choosing emphasis techniques and few-shot examples."
 ---
 
 <objective>
-Prompt Creation covers Anthropic's official 9-element system-prompt structure (task context, tone, task description + rules, few-shot examples, input data, immediate task, precognition/scratchpad, output formatting, prefill) and the 6-level emphasis scale from "Please do X" up to "CRITICAL - ZERO TOLERANCE". It also covers the 8-step creation workflow from defining the objective through iterating after mental edge-case testing.
+Prompt Creation covers Anthropic's official 9-element system-prompt structure (task context, tone, task description + rules, few-shot examples, input data, immediate task, precognition/scratchpad, output formatting, prefill) and how to emphasize a rule without capitals (placement, reason, sparing bold). It also covers the 8-step creation workflow from defining the objective through iterating after mental edge-case testing.
 
 For RAG/retrieval-augmented prompts specifically, see `rag-patterns.md`; for prompts combining images with text (vision, screenshot-to-code, diagram understanding), see `multimodal-prompting.md`.
 </objective>
@@ -108,16 +108,13 @@ Then provide your final answer in <answer> tags.
 
 ## Emphasis Techniques
 
-In order of increasing effectiveness:
+| Technique | How |
+|-----------|-----|
+| Placement | Put the key rule first in its section |
+| Reason | Give the reason with the rule: `The answer is read aloud, so never use ellipses` |
+| Bold | Use it sparingly, on the few words that matter most |
 
-| Level | Syntax | Usage |
-|-------|--------|-------|
-| 1 | `Please do X` | Suggestion |
-| 2 | `You should do X` | Recommendation |
-| 3 | `Always do X` | Standard rule |
-| 4 | `YOU MUST do X` | Strong rule |
-| 5 | `IMPORTANT: Do X` | Critical rule |
-| 6 | `CRITICAL - ZERO TOLERANCE: Do X` | Absolute rule |
+Capitals are not an emphasis level: current Claude models follow a plainly worded rule, and added emphasis mostly makes them over-apply it ([Claude Code best practices](https://code.claude.com/docs/en/best-practices)). For GPT models, OpenAI advises keeping `ALWAYS`, `NEVER`, `must` and `only` for true invariants and using decision rules for judgment calls ([Using GPT-5.5](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.5)).
 
 ## Creation Workflow
 

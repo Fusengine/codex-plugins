@@ -50,15 +50,21 @@ func SetDebug(on bool) {
 ## Request-scoped child logger
 
 ```go
+// traceKey is the unexported context key for the request's trace id.
+type traceKey struct{}
+
 func Middleware(base *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		traceID := r.Header.Get("X-Trace-Id")
 		reqLog := base.With(
-			"trace_id", r.Header.Get("X-Trace-Id"),
+			"trace_id", traceID,
 			"method", r.Method,
 			"path", r.URL.Path,
 		)
-		// Pass reqLog down via context so handlers reuse it.
-		ctx := context.WithValue(r.Context(), logKey{}, reqLog)
+		// Only request-scoped data (the trace id) travels in the context; the
+		// logger itself is an explicit dependency, never stored in ctx
+		// (see go-concurrency/references/context-propagation.md).
+		ctx := context.WithValue(r.Context(), traceKey{}, traceID)
 		reqLog.InfoContext(ctx, "request started")
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})

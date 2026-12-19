@@ -38,7 +38,7 @@ Pre-stage and post-stage checks run in the same shape as the verification below.
 
 ## 5. Rollback criteria (decided now, not during the change)
 
-Roll back immediately if ANY of these is true:
+Roll back immediately if any of these is true:
 
 - [ ] Error ratio above <X> for <Y> minutes (canary), or above control by <Z>
 - [ ] p99 latency above <ms> for <Y> minutes

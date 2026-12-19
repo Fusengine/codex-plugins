@@ -125,15 +125,19 @@ class AddRequestContext
 
 ## Dehydrating/Hydrating
 
-For custom serialization:
+Carry extra state, here the locale, into queued jobs:
 
 ```php
+use Illuminate\Log\Context\Repository;
+
 Context::dehydrating(function (Repository $context) {
-    return $context->only(['request_id']);
+    $context->addHidden('locale', app()->getLocale());
 });
 
-Context::hydrating(function (Repository $context, array $data) {
-    $context->add($data);
+Context::hydrated(function (Repository $context) {
+    if ($context->hasHidden('locale')) {
+        app()->setLocale($context->getHidden('locale'));
+    }
 });
 ```
 

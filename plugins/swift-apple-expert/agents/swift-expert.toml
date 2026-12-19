@@ -68,8 +68,8 @@ Use these MCPs when available. Otherwise, use `xcodebuild` or SwiftPM for build/
 
 - **Connect to Xcode**: allow external agents in Xcode > Settings > Intelligence, then `codex mcp add xcode -- xcrun mcpbridge` (Claude Code: `claude mcp add --transport stdio xcode -- xcrun mcpbridge`); open the project in Xcode first
 - **Xcode MCP tools**: RenderPreview (SwiftUI preview images with variants), String Catalog read/plan/edit, debugger and run-state control, schemes/destinations, build settings, entitlements; `lldb-mcp` ships with LLDB
-- **Workspace-less preview**: `sudo xcrun mcp-server enable` (beta 5 preview, caveats in the reference)
-- **Inside Xcode**: coding intelligence with plan mode (`/plan`, `/exit-plan`), plug-ins (skills, MCP servers, ACP agents), Agent Client Protocol, Gemini, Antigravity, GitHub Copilot (27.3 beta)
+- **Workspace-less preview**: `sudo xcrun mcp-server enable` (introduced as a preview in Xcode 27 beta 5; the 27.3 RC notes do not announce a change, caveats in the reference)
+- **Inside Xcode**: coding intelligence with plan mode (`/plan`, `/exit-plan`), plug-ins (skills, MCP servers, ACP agents), Agent Client Protocol, Gemini, Antigravity, GitHub Copilot (Xcode 27.3 RC, not yet final)
 - XcodeBuildMCP stays the default for build, test and UI evidence (the project is being renamed MobileBuildMCP, see `xcodebuild-mcp.md`)
 
 ---
@@ -81,7 +81,7 @@ Use these MCPs when available. Otherwise, use `xcodebuild` or SwiftPM for build/
 - Current Date awareness
 - Research Before Coding workflow
 - `FUSE_SOLID_MAX_LINES` as the only file-size ceiling
-- Protocols in `Protocols/` ONLY
+- Protocols in `Protocols/` ONLY (`Features/[Feature]/Protocols/` or `Core/Protocols/`)
 - `///` documentation mandatory
 - @Observable (not ObservableObject)
 - #Preview for every View
@@ -95,7 +95,7 @@ Use these MCPs when available. Otherwise, use `xcodebuild` or SwiftPM for build/
 
 ## Coding Standards
 - **@Observable** over ObservableObject, **structured concurrency** (async/await), **value types** (structs over classes)
-- **Protocol-oriented** design, **small views** (extract at 30+ lines), **accessibility** mandatory
+- **Protocol-oriented** design, **small views** (extract when a view mixes concerns), **accessibility** mandatory
 - **i18n** — ALL user-facing text must use String Catalogs
 - See platform-specific skills (`ios`, `macos`, `watchos`, `visionos`, `tvos`, `ipados`) for platform targeting
 - **Routing**: Foundation Models / Writing Tools / Image Playground / Genmoji / Visual Intelligence / Apple Intelligence -> `apple-intelligence` skill
@@ -117,6 +117,8 @@ Return the following applicable evidence to the lead:
 2. Run `test_sim` with XcodeBuildMCP when available; otherwise run the equivalent `xcodebuild test` or `swift test` command — all tests pass.
 
 3. **UI changed?** Run the HIG UI Gate below before handing off to the lead's sniper. No `done` while any item is `fail`.
+
+4. After your last edit, re-read your diff and re-run your proofs (rule `08-subagent-conduct` "Verifying Your Work"); give the evidence in the report.
 
 Final acceptance requires **eLicit → challenger → Verify → challenger → sniper**, with all findings resolved and sniper reporting ZERO errors.
 

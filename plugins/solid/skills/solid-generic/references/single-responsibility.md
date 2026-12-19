@@ -31,7 +31,7 @@ Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`. Split well befo
 
 ---
 
-## How to Split? - MODULAR PATHS (MANDATORY)
+## How to Split? - Modular Paths
 
 When file approaches limit, split using modular structure:
 
@@ -68,7 +68,7 @@ modules/cores/errors/config.error.ts               -> Error classes (shared)
 
 ---
 
-## File Location Rules (Modular MANDATORY)
+## File Location Rules
 
 | Content Type | Location |
 |--------------|----------|
@@ -77,6 +77,7 @@ modules/cores/errors/config.error.ts               -> Error classes (shared)
 | Feature validation | `modules/[feature]/src/validators/` |
 | Feature helpers | `modules/[feature]/src/utils/` |
 | Feature constants | `modules/[feature]/src/constants/` |
+| Visible text (translated tool) | `modules/[feature]/src/i18n/<lang>.json`, shared in `modules/cores/i18n/<lang>.json` |
 | Shared types | `modules/cores/interfaces/` |
 | Shared utils | `modules/cores/lib/` |
 | Shared errors | `modules/cores/errors/` |
@@ -104,12 +105,12 @@ modules/cores/errors/config.error.ts               -> Error classes (shared)
 
 ## Module-Specific Rules
 
-### Entry Points Should ONLY:
+### Entry Points Should Only:
 - Import and wire dependencies
 - Export public API
 - Parse CLI arguments (if applicable)
 
-### Entry Points Should NEVER:
+### Entry Points Should Never:
 - Define types (-> `interfaces/`)
 - Contain business logic (-> `services/`)
 - Validate data (-> `validators/`)

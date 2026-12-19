@@ -11,12 +11,12 @@ related: choosing-framework.md, templates/pest-setup.md
 
 ## Overview
 
-Pest 5 (current 5.3) is an expressive testing framework built on the PHPUnit 13 engine. It
-requires **PHP 8.4+** and is framework-agnostic (works without Laravel). Upgrading from
+Pest 5 (current 5.4 — v5.4.0 on 2026-12-06) is an expressive testing framework built on the PHPUnit 13 engine. It
+requires **PHP 8.4+** (its CI runs 8.4, 8.5 and 8.6) and is framework-agnostic (works without Laravel). Upgrading from
 Pest 4 is `"pestphp/pest": "^5.0"` plus `^5.0` for every Pest plugin; PHPUnit 13's
 breaking changes apply (see [phpunit-12.md](phpunit-12.md)).
 
-Source: https://pestphp.com/docs/installation + /docs/pest5-now-available + /docs/upgrade-guide
+Source: https://pestphp.com/docs/installation + /docs/pest5-now-available + /docs/upgrade-guide + https://github.com/pestphp/pest/releases/tag/v5.4.0
 
 ## Install
 

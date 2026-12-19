@@ -15,7 +15,8 @@ Complete form examples with shadcn/ui and TanStack Form.
 Follows https://ui.shadcn.com/docs/forms/tanstack-form. The form markup (`Field`, `Input`,
 `Button`, `Card`) is identical on every base; only the toast import changes — `sonner` on
 Radix/React Aria projects, `@/modules/cores/shadcn/components/ui/toast` on Base UI projects
-(see [toast.md](toast.md)).
+(see [toast.md](toast.md)). UI SDK (beta) projects import `toast` from the same `ui/toast` path
+but call `toast("…")` / `toast.success(…)` like Sonner, not Base UI's `toast.add()`.
 
 ## Profile Form (Complete Example)
 

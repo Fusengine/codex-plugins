@@ -356,8 +356,8 @@ import { RadioGroup, RadioGroupItem } from '@/modules/cores/shadcn/components/ui
 import { Switch } from '@/modules/cores/shadcn/components/ui/switch'
 
 const formSchema = z.object({
-  newsletter: z.boolean().default(false),
-  notifications: z.boolean().default(true),
+  newsletter: z.boolean(),
+  notifications: z.boolean(),
   frequency: z.enum(['daily', 'weekly', 'monthly']),
   interests: z.array(z.string()).min(1, 'Select at least one interest'),
 })
@@ -368,13 +368,15 @@ type FormValues = z.infer<typeof formSchema>
  * Form with checkbox, switch, and radio group fields using TanStack Form
  */
 export function CheckboxFormExample() {
-  const form = useForm<FormValues>({
-    defaultValues: {
-      newsletter: false,
-      notifications: true,
-      frequency: 'weekly',
-      interests: [],
-    },
+  const defaultValues: FormValues = {
+    newsletter: false,
+    notifications: true,
+    frequency: 'weekly',
+    interests: [],
+  }
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async ({ value }) => {
       console.log(value)
     },

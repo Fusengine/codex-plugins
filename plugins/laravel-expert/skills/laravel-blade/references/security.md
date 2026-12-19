@@ -30,9 +30,9 @@ Is it user content?
 
 | Content Type | Required Action |
 |--------------|-----------------|
-| User input | ALWAYS `{{ }}` |
-| Database text | ALWAYS `{{ }}` |
-| Request data | ALWAYS `{{ }}` |
+| User input | always `{{ }}` |
+| Database text | always `{{ }}` |
+| Request data | always `{{ }}` |
 | Admin HTML | Sanitize + `{!! !!}` |
 | Markdown output | Sanitize + `{!! !!}` |
 | Static strings | `{{ }}` or raw |

@@ -13,7 +13,7 @@ source: https://tanstack.com/start/latest/docs/framework/react/guide/hosting
 
 ## Overview
 
-Cloudflare is an official partner. Its setup does NOT use Nitro — it uses `@cloudflare/vite-plugin` with `viteEnvironment: { name: 'ssr' }`, plus a `wrangler.jsonc` pointing `main` at `@tanstack/react-start/server-entry`. Deploy with `wrangler deploy` (no `node` start script).
+Cloudflare is an official partner. Its setup does not use Nitro — it uses `@cloudflare/vite-plugin` with `viteEnvironment: { name: 'ssr' }`, plus a `wrangler.jsonc` pointing `main` at `@tanstack/react-start/server-entry`. Deploy with `wrangler deploy` (no `node` start script).
 
 ---
 
@@ -21,7 +21,7 @@ Cloudflare is an official partner. Its setup does NOT use Nitro — it uses `@cl
 
 | Piece | Value |
 |-------|-------|
-| **Plugin** | `cloudflare({ viteEnvironment: { name: 'ssr' } })` — BEFORE `tanstackStart()` |
+| **Plugin** | `cloudflare({ viteEnvironment: { name: 'ssr' } })` — before `tanstackStart()` |
 | **Config** | `wrangler.jsonc` with `compatibility_flags: ["nodejs_compat"]` |
 | **Entry** | `"main": "@tanstack/react-start/server-entry"` |
 | **Deploy** | `vite build && tsc --noEmit` then `wrangler deploy` |
@@ -31,7 +31,7 @@ Cloudflare is an official partner. Its setup does NOT use Nitro — it uses `@cl
 ## Core Pattern
 
 ```ts
-// vite.config.ts — plugin ORDER matters
+// vite.config.ts — plugin order matters
 export default defineConfig({
   plugins: [
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
@@ -58,12 +58,12 @@ export default defineConfig({
 
 ## Best Practices
 
-### DO
+### Do
 - Put `cloudflare(...)` before `tanstackStart()` in the plugins array
 - Set a recent `compatibility_date` and `nodejs_compat` flag in `wrangler.jsonc`
 - Read env/bindings per request (Workers inject them at request time)
 
-### DON'T
+### Don't
 - Keep the Nitro `"start": "node .output/server/index.mjs"` script (remove it for CF)
 - Read `process.env` / bindings at module scope — they are `undefined` at import on the edge
 

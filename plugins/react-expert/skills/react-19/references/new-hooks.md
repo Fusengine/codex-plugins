@@ -143,9 +143,9 @@ function SavedDraft() {
 
 ### Key Points
 - Always has latest props/state
-- Does NOT cause effect to re-run
+- Does not cause effect to re-run
 - Can only be called from inside effects
-- NOT a dependency (don't add to deps array)
+- Not a dependency (don't add to deps array)
 
 ### Problem It Solves
 Event callbacks in effects that need fresh values without triggering effect re-runs.

@@ -225,7 +225,7 @@ export function LikeButton({ postId, isLiked, likeCount }: LikeButtonProps) {
 ## Debounced Auto-Save
 
 ```typescript
-// modules/editor/hooks/useAutoSave.ts
+// modules/editor/hooks/useAutoSave.tsx
 import { useTransition, useEffect, useRef } from 'react'
 
 export function useAutoSave(
@@ -234,7 +234,7 @@ export function useAutoSave(
   delay = 1000
 ) {
   const [isSaving, startTransition] = useTransition()
-  const timeoutRef = useRef<NodeJS.Timeout>()
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   useEffect(() => {
     // Clear previous timeout

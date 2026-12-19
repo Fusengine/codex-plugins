@@ -15,9 +15,9 @@ providers (devops-iac) or general nftables/DNS/TLS (devops-networking).
 
 # Proxmox VE
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY Proxmox change, spawn in parallel, one `spawn_agent` call each:
+Before any Proxmox change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find local IaC/Ansible/scripts touching PVE (`pvesh`, `qm`, `/etc/pve`, provider configs)
 2. **research-expert** - re-read https://pve.proxmox.com/wiki/Roadmap (newer release? its known issues) and the man page of every command you will run
@@ -29,24 +29,24 @@ On a live host, Phase A discovery is read-only ([safe-change-protocol.md](refere
 
 ## Overview
 
-| Area | What matters on 2026-11-10 |
+| Area | What matters on 2026-12-12 |
 |------|----------------------------|
-| **Release** | PVE 9.2 (2026-05-21, Debian 13.5, kernel 7.0, QEMU 11.0); PVE 8 is EOL since 2026-08; PBS 4.2 |
-| **Cluster/HA** | QDevice for even node counts only; HA groups -> affinity rules; CRS `dynamic` + auto-rebalance (HA guests only); `disarm-ha`/`arm-ha` |
-| **Storage** | GlusterFS dropped in 9.0; snapshots as volume chains are tech preview; Ceph Tentacle is the default for new installs |
-| **Network/Firewall** | Core SDN supported, IPAM/DHCP and FRR tech preview; pin NIC names; nftables `proxmox-firewall` tech preview |
-| **Guests** | OCI-image containers tech preview; privileged CTs need `Sys.Modify`; cgroup v1 gone |
+| **Release** | PVE 9.3 (2026-11-25, Debian 13.8, kernel 7.0 default and 7.3 opt-in, QEMU 11.1, Ceph Tentacle 20.2.5); PVE 8 is EOL since 2026-08; PBS 4.2. Read 9.3 "Known Issues & Breaking Changes" before upgrading from 9.2 ([upgrade-migration.md](references/upgrade-migration.md)) |
+| **Cluster/HA** | QDevice for even node counts only; HA groups -> affinity rules; CRS `dynamic` + auto-rebalance (HA guests only); `disarm-ha`/`arm-ha`; HA maintenance mode also in the GUI (Datacenter -> HA) |
+| **Storage** | GlusterFS dropped in 9.0; snapshots as volume chains production-ready on thick LVM since 9.3 (opt-in); a grown iSCSI LUN needs a manual rescan since 9.3; Ceph Tentacle is the default, Umbrella 21.2 is tech preview |
+| **Network/Firewall** | Core SDN supported (simple zones can use a VRF since 9.3), IPAM/DHCP and FRR tech preview; pin NIC names; nftables `proxmox-firewall` out of tech preview in 9.3 but opt-in (iptables `pve-firewall` stays the default); stricter rule validation in 9.3 can change which rules apply |
+| **Guests** | OCI-image containers tech preview; privileged CTs need `Sys.Modify`; cgroup v1 gone; every guest gets a unique `uid` in 9.3, restoring a backup of another guest over an existing one is refused without `allow-identity-mismatch` |
 
 ---
 
 ## Critical Rules
 
 1. **Read-only first** - `pveversion`, `pvecm status`, `ha-manager status`, `pvesm status`, `qm list`, `pct list` before any write; stop on lost quorum, fenced HA services or inactive storage.
-2. **Never invent a command, option or API path** - every one used here is from the man pages, the admin guide or the API viewer (docs 9.2.13); anything else goes under "Not verified".
+2. **Never invent a command, option or API path** - every one used here is from the man pages, the admin guide or the API viewer (docs 9.2.13; 9.3.1 is current and was re-checked only for the statements named in the Versions section, so run `man <cmd>` on the node for the installed build); anything else goes under "Not verified".
 3. **Destructive and cluster-breaking commands are proposed, never run on your own** - `qm destroy`, `pct destroy`, `pvecm delnode`, `pvecm expected`, `pvesm remove`/`free`, `zfs destroy`, `pveceph osd destroy`, edits to `/etc/pve/corosync.conf`, `disarm-ha`: state the exact effect and quorum impact, then wait for the user's go naming the object.
 4. **A verified backup precedes every irreversible step** - snapshot for reversible guest changes, `vzdump --protected 1` before destroy/upgrade; a backup counts once a restore was tested.
 5. **One node at a time, always with a way back** - upgrades, reboots, network and firewall changes; console access or a timed revert; quorum and HA checked between nodes.
-6. **Tech preview is said out loud** - nftables firewall, SDN IPAM/DHCP/FRR, OCI app containers, volume-chain snapshots, BTRFS.
+6. **Tech preview is said out loud** - SDN IPAM/DHCP/FRR, OCI app containers, BTRFS, Ceph Umbrella, CRS `ha-rebalance-on-start` in static/dynamic mode, volume-chain snapshots outside thick LVM. The nftables firewall left tech preview in 9.3 but is opt-in: say which backend is active.
 
 ---
 
@@ -73,10 +73,10 @@ On a live host, Phase A discovery is read-only ([safe-change-protocol.md](refere
 Pinned versions:
 
 ```yaml
-proxmox-ve: "9.2"
-proxmox-ve-docs: "9.2.13"
+proxmox-ve: "9.3 (2026-11-25)"
+proxmox-ve-docs: "9.3.1 is current; only the nftables, volume-chain and tech-preview statements were re-checked on 2026-12-12, every other statement was read at 9.2.13"
 proxmox-backup-server: "4.2"
-ceph-on-pve: "20.2 Tentacle (default), 19.2 Squid"
+ceph-on-pve: "20.2 Tentacle 20.2.5 (default), 21.2 Umbrella (tech preview), 19.2 Squid"
 ```
 
 ---
@@ -92,7 +92,7 @@ ceph-on-pve: "20.2 Tentacle (default), 19.2 Squid"
 | **HA & CRS** | [ha-crs.md](references/ha-crs.md) | HA resources, affinity rules, fencing, rebalancing, maintenance |
 | **Storage** | [storage-model.md](references/storage-model.md) | storage.cfg, type choice, pvesm, removal semantics |
 | **Network & SDN** | [networking-sdn.md](references/networking-sdn.md) | bridges, VLANs, NIC pinning, zones/VNets |
-| **Firewall** | [firewall.md](references/firewall.md) | enabling without lockout, guest rules, nftables preview |
+| **Firewall** | [firewall.md](references/firewall.md) | enabling without lockout, guest rules, nftables backend, 9.3 stricter validation |
 | **VMs & CTs** | [guests-qm-pct.md](references/guests-qm-pct.md) | qm/pct lifecycle, cloud-init, destroy semantics |
 | **API & access** | [api-access.md](references/api-access.md) | pvesh, pveum, roles, ACLs, API tokens |
 | **Backups** | [backup-pbs.md](references/backup-pbs.md) | vzdump modes, jobs, retention, PBS storage, encryption |

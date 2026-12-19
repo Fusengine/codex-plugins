@@ -12,7 +12,7 @@ keywords: layouts, extends, section, yield, component-layout
 ```
 Need fine-grained sections (@yield)?
 ├── YES → Template inheritance (@extends)
-└── NO → Component layout (<x-layout>) ← RECOMMENDED
+└── NO → Component layout (<x-layout>) ← recommended
     │
     Need multiple stacks (scripts, styles)?
     ├── YES → @stack/@push in either approach

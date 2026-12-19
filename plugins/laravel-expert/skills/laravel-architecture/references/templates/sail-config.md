@@ -111,7 +111,9 @@ sail share --subdomain=my-sail-site
 ```
 
 ```php
-// bootstrap/app.php - Trust proxies
+// bootstrap/app.php - Trust proxies (local sharing only: in production
+// list the real proxy IPs/CIDRs, never '*'; use laravel/framework ^13.46 so
+// malformed X-Forwarded-Prefix values are validated)
 ->withMiddleware(function (Middleware $middleware): void {
     $middleware->trustProxies(at: '*');
 })

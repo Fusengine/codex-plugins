@@ -31,11 +31,11 @@ Why incorrect: [Explanation]
 
 ```markdown
 # Addition
-## Forbidden (STRICT)
+## Forbidden (strict)
 - [Forbidden behavior 1]
 - [Forbidden behavior 2]
 
-## Required (ALWAYS)
+## Required (always)
 - [Required behavior 1]
 - [Required behavior 2]
 ```

@@ -75,7 +75,7 @@ let handlers: Vec<Box<dyn Handler>> = /* ... */;
 
 ```
 Static dispatch only, no Send needed?      → bare async fn in trait
-Static dispatch, need Send futures?         → trait_variant OR manual impl Future + Send
+Static dispatch, need Send futures?         → trait_variant or manual impl Future + Send
 Need dyn (trait objects)?                    → #[async_trait] (Box<dyn Future>)
 ```
 
@@ -83,12 +83,12 @@ Need dyn (trait objects)?                    → #[async_trait] (Box<dyn Future>
 
 ## Best Practices
 
-### DO
+### Do
 - Use bare `async fn` in traits for internal, statically-dispatched code.
 - Add an explicit `+ Send` return (or `trait_variant`) when futures cross a threaded spawn.
 - Keep `#[async_trait]` for `dyn`-dispatched handler collections.
 
-### DON'T
+### Don't
 - Assume AFIT gives `Send` futures automatically — it does not.
 - Tell users RTN is stable; it is a targeted goal, still unstable.
 - Add `#[async_trait]` to code that only needs static dispatch — it costs a boxed alloc per call.

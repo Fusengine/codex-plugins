@@ -51,9 +51,9 @@ $batch = Bus::batch([
     new ProcessImage('img1.jpg'),
     new ProcessImage('img2.jpg'),
 ])
-->then(fn(Batch $b) => /* success */)
-->catch(fn(Batch $b, \Throwable $e) => /* failure */)
-->finally(fn(Batch $b) => /* always */)
+->then(function (Batch $b): void { /* success */ })
+->catch(function (Batch $b, \Throwable $e): void { /* failure */ })
+->finally(function (Batch $b): void { /* always */ })
 ->name('Process Images')
 ->onQueue('images')
 ->dispatch();

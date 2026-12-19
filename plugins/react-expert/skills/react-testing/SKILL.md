@@ -13,9 +13,9 @@ Also covers testing React 19 features (`useActionState`, `use()`), custom hooks,
 
 Test React components the way users interact with them.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing test patterns
 2. **research-expert** - Verify latest Testing Library docs via Context7/Exa
@@ -109,7 +109,7 @@ After implementation, run **sniper** for validation.
 ```bash
 npm install -D vitest @testing-library/react \
   @testing-library/user-event @testing-library/jest-dom \
-  jsdom msw
+  jsdom msw@^2.15
 ```
 
 → See `templates/basic-setup.md` for complete configuration

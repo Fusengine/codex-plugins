@@ -9,9 +9,9 @@ Covers day-to-day and risky operations on an OPNsense firewall: network objects,
 
 # DevOps OPNsense
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY change, spawn in parallel, one `spawn_agent` call each:
+Before any change, spawn in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - find existing OPNsense IaC (Terraform/OpenTofu, Ansible), exported `config.xml` and runbooks
 2. **research-expert** - verify menu paths, API endpoints and plugin names against docs.opnsense.org for the installed release
@@ -19,19 +19,19 @@ Before ANY change, spawn in parallel, one `spawn_agent` call each:
 
 Then inspect read-only (GUI views, `GET` API calls) and confirm the installed version first. After file changes (templates, IaC), run **sniper**.
 
-## Versions (checked 2026-11-10)
+## Versions (checked 2026-12-12)
 
 See the pinned `versions` map below and the "Sources" of each reference. Community Edition 26.7 series on FreeBSD 15.1; Business Edition series 26.10 is listed. Menu paths and API endpoints change between series: check the release page of the installed version before quoting a path.
 
 Pinned versions:
 
 ```yaml
-opnsense-community: "26.7 series, latest listed 26.7.8 (2026-10-30), FreeBSD 15.1 base"
+opnsense-community: "26.7 series, latest listed 26.7.11 (2026-12-08; patched minimum, fixes FreeBSD kernel issues and two core security issues), FreeBSD 15.1 base"
 opnsense-business: "26.10 series listed"
 release-cadence: "two majors per year, minors about every two weeks"
 dhcp: "Dnsmasq default, Kea for large HA, ISC DHCP end of life"
-ansible-collection: "oxlorg.opnsense (third party, 26.1.11 tag shown in README)"
-terraform-provider: "browningluke/opnsense ~> 0.16 (third party, pre-1.0)"
+ansible-collection: "oxlorg.opnsense (third party, 26.1.11, the highest Galaxy version and latest GitHub release 2026-07-04)"
+terraform-provider: "browningluke/opnsense 0.27.0 (2026-12-11; third party, pre-1.0, README example ~> 0.16)"
 ```
 
 ## Overview
@@ -53,7 +53,7 @@ terraform-provider: "browningluke/opnsense ~> 0.16 (third party, pre-1.0)"
 2. **Out-of-band access before any change** to interfaces, rules on the management path, restores, upgrades or HA actions
 3. **Backup before change**: download `config.xml`, snapshot (ZFS) or VM snapshot; keep copies off-box and encrypted
 4. **Read-only first**: GUI views, `GET` API calls, `pfctl -s ...`; never `pfctl -d` or a state flush on a remote box without the format
-5. **One change at a time**, verified from a NEW session before the next
+5. **One change at a time**, verified from a new session before the next
 6. **Never invent a menu path, endpoint, command or flag**: unknown = "not verified" (every reference ends with that list)
 7. **Secrets stay out of output and Git**: API key/secret and WireGuard keys only through environment variables or a secret store (`devops-secrets`)
 8. **HA**: change the master, sync to the backup; a backup node never holds sync settings
@@ -64,7 +64,7 @@ terraform-provider: "browningluke/opnsense ~> 0.16 (third party, pre-1.0)"
 
 | Topic | Reference | When to Consult |
 |-------|-----------|-----------------|
-| **Safe changes** | [safe-opnsense-changes.md](references/safe-opnsense-changes.md) | Before ANY change that can cut access or lose state |
+| **Safe changes** | [safe-opnsense-changes.md](references/safe-opnsense-changes.md) | Before any change that can cut access or lose state |
 | **Upgrades** | [upgrade-rollback.md](references/upgrade-rollback.md) | Release line, minor/major upgrades, snapshots, rollback |
 | **Rules and NAT** | [firewall-nat-interfaces.md](references/firewall-nat-interfaces.md) | Interfaces, rule order, aliases, NAT modes |
 | **DNS/DHCP** | [dns-dhcp.md](references/dns-dhcp.md) | Unbound, Dnsmasq, Kea, relay |

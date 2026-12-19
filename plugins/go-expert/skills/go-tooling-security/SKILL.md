@@ -14,15 +14,16 @@ audits in other ecosystems.
 
 # Go Tooling & Security
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY tooling/security change, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any tooling/security change, launch two agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Find existing go.mod/go.work, `.golangci.yml`, CI files
 2. **research-expert** - Verify latest golangci-lint v2 + govulncheck docs via Context7/Exa
-3. **mcp__context7__query-docs** - Check current Go 1.27 `go fix` modernizer set
 
-After changes, run **sniper** for validation.
+Then call `mcp__context7__query-docs` directly (an MCP tool call, not an agent) to check the current Go 1.27 `go fix` modernizer set.
+
+After changes, follow the Handoff Criteria of the `go-expert` agent: run the CI gate commands first, then hand back to the lead, who runs **sniper**.
 
 ---
 
@@ -41,10 +42,11 @@ After changes, run **sniper** for validation.
 ## Critical Rules
 
 1. **Never invent flags or directives** - Confirm every `go`/tool flag against official docs first
-2. **golangci-lint v2 config MUST start with `version: "2"`** - v1 configs are rejected; migrate, don't hand-edit
+2. **golangci-lint v2 config must start with `version: "2"`** - v1 configs are rejected; migrate, don't hand-edit
 3. **govulncheck runs in source mode by default** - Reachability filters noise; only reported findings matter
 4. **`go.work` is usually not committed** - Commit only when modules are developed exclusively together
 5. **CI gate order is fail-fast** - Formatting/vet before linters before vulnerability scan before tests
+6. **Build with a patched toolchain** - Go 1.27.5 or 1.26.12 (2026-12-08) and newer; declare it with the `toolchain` directive and install it explicitly in CI, because setup-go sets `GOTOOLCHAIN=local` (see [modules-workspaces.md](references/modules-workspaces.md))
 
 ---
 
@@ -130,7 +132,7 @@ go fix ./...                         # apply the modernizer suite (1.27 set)
 ## Best Practices
 
 ### DO
-- Pin toolchain with the `toolchain` directive for reproducible builds
+- Pin the toolchain with the `toolchain` directive (`go get toolchain@go1.27.5`) for reproducible, patched builds
 - Gate CI on `govulncheck ./...` and treat reachable findings as failures
 - Use `go.work` for local cross-module work instead of scattering `replace` directives
 - Keep `formatters` (gofmt/goimports) separate from `linters` in the v2 config
@@ -138,6 +140,6 @@ go fix ./...                         # apply the modernizer suite (1.27 set)
 ### DON'T
 - Hand-write a v2 config from a v1 file — run `golangci-lint migrate`
 - Commit `go.work` in repos whose modules are also developed with external modules
-- Suppress govulncheck findings without confirming the vulnerable symbol is unreachable
+- Wave a govulncheck finding away without confirming in the trace that the vulnerable symbol is unreachable (the tool has no suppression mechanism)
 - Assume `go vet`/`gofmt` changed in 1.26 — the 1.26 change is `go fix`, not those
 - Forget that since 1.27 `go test` runs the `stdversion` vet check by default (reports stdlib symbols newer than the file's `go` version)

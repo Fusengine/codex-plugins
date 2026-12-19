@@ -88,4 +88,4 @@ When a `Comment` is created/updated/deleted, the parent `Post`'s `updated_at` is
 
 - All attributes are read by Laravel's model boot logic - no need to call anything manually
 - Attributes are cached after the first reflection pass
-- Combining `#[Fillable]` AND `protected $fillable` causes undefined behavior - pick one
+- Combining `#[Fillable]` and `protected $fillable` causes undefined behavior - pick one

@@ -58,6 +58,13 @@ Alternative: fresh 9.x install and restore from backups (back up `/etc/pve`, `/e
 
 `apt update && apt dist-upgrade` on one node at a time, guests migrated or HA node maintenance enabled, then reboot for a new kernel. Read the target release's "Known Issues & Breaking Changes" on https://pve.proxmox.com/wiki/Roadmap first. 9.2 examples: Windows 11/2022/2025 VMs with `host` CPU and VBS on Intel may freeze - fixed by qemu-server 9.2.0 and machine version `11.0+pve2`; keep HA armed during the upgrade (disarm stall issue).
 
+**9.2 to 9.3 (released 2026-11-25), the first two bullets are the "Known Issues & Breaking Changes" of https://pve.proxmox.com/wiki/Roadmap, the others come from its 9.3 changelog:**
+- Stricter firewall rule validation: invalid rules are skipped, and rules that previously did nothing now apply, so a guest can start filtering traffic it did not filter before ([firewall.md](firewall.md)). Export the firewall configs (`/etc/pve/firewall/`, `/etc/pve/nodes/<node>/host.fw`, `<vmid>.fw`) before the first node, and read the system log of each node for warnings about skipped rules after it reboots.
+- Growing an existing iSCSI LUN needs a manual `iscsiadm -m session --rescan` on each node ([storage-model.md](storage-model.md)).
+- Windows VMs with VBS on Intel hosts and machine version `11.0` or `11.0+pve1` can freeze: set machine version `11.0+pve2` or newer (takes effect at the next VM start); new Windows VMs already get an unaffected version.
+- Each guest gets a unique `uid` the first time a 9.3 node writes its configuration; restoring a backup over an existing guest is refused when the backup belongs to another guest (set `allow-identity-mismatch` or tick "Allow restoring a backup of another guest" to override on purpose). A datacenter consent text set through the API or CLI must now be base64 encoded or it is ignored.
+- Ceph Umbrella 21.2 is offered as a tech preview only; stay on Tentacle for production.
+
 ## Migration from another hypervisor
 
 Source: https://pve.proxmox.com/wiki/Migrate_to_Proxmox_VE

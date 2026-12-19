@@ -18,7 +18,7 @@ related: routing.md, middleware.md
 <a name="introduction"></a>
 ## Introduction
 
-Laravel includes a simple to use rate limiting abstraction which, in conjunction with your application's [cache](cache), provides an easy way to limit any action during a specified window of time.
+Laravel includes a simple to use rate limiting abstraction which, in conjunction with your application's [cache](https://laravel.com/docs/13.x/cache), provides an easy way to limit any action during a specified window of time.
 
 > [!NOTE]
 > If you are interested in rate limiting incoming HTTP requests, please consult the [rate limiter middleware documentation](/docs/{{version}}/routing#rate-limiting).

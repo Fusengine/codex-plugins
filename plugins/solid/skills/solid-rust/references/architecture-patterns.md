@@ -1,7 +1,7 @@
 ---
-name: Architecture Patterns (Modular MANDATORY)
+name: Architecture Patterns
 applies-to: "**/*.rs"
-description: Modular MANDATORY architecture, src/modules/[feature]/ structure, mod.rs patterns for Rust projects
+description: Modular architecture, src/modules/[feature]/ structure, mod.rs patterns for Rust projects
 when-to-use: Project structure, organizing code, defining boundaries between features, following Rust conventions
 keywords: [architecture, modules, mod.rs, modular, feature structure, src/modules, organization]
 priority: high
@@ -10,9 +10,9 @@ related: [single-responsibility.md, dependency-inversion.md, interface-segregati
 
 # Architecture Patterns for Rust
 
-## Mandatory Modular Structure
+## Modular Structure
 
-**RULE: Every feature lives in `src/modules/[feature]/`**
+One folder per feature: `src/modules/[feature]/`. A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 This enables:
 - Clear feature boundaries
@@ -119,7 +119,7 @@ pub use self::service::UserService;
 
 ---
 
-## File Size Rules (MANDATORY)
+## File Size Rules (mandatory)
 
 **Every file stays within the hook ceiling `FUSE_SOLID_MAX_LINES`.** Split well before it, as soon as a file mixes responsibilities.
 

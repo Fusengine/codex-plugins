@@ -85,5 +85,5 @@ class PostController extends Controller
 
 ## Notes
 
-- Attributes run BEFORE controller method execution
+- Attributes run before controller method execution
 - `#[Authorize]` fails with a 403 (`AuthorizationException`) - handle in the exception handler if you need custom UX

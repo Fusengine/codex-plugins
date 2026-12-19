@@ -43,7 +43,7 @@ export function sign(p) { return hmac(p, process.env.SESSION_SECRET) }
 
 ```
 Before deploying:
-├── [ ] All secrets read PER REQUEST (grep for module-scope process.env)
+├── [ ] All secrets read per request (grep for module-scope process.env)
 ├── [ ] Host env vars set (SESSION_SECRET 32+ chars, OAuth ids, APP_ORIGIN)
 ├── [ ] Correct adapter in vite.config.ts for the target host
 ├── [ ] package.json build + start/deploy scripts match the target
@@ -57,12 +57,12 @@ Before deploying:
 
 ## Best Practices
 
-### DO
+### Do
 - `grep` the codebase for top-level `process.env` before every release
 - Keep `APP_ORIGIN` in env and compare full origins in CSRF checks
 - Set a strong `SESSION_SECRET` (32+ chars) in the host, not in the repo
 
-### DON'T
+### Don't
 - Commit secrets or read them at import time
 - Expose server secrets through client-visible env prefixes
 

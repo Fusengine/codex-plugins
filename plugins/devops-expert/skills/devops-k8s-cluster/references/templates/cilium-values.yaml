@@ -1,5 +1,5 @@
-# Cilium 1.20.4 Helm values: kube-proxy replacement, optional L2 announcements and Gateway API.
-# Install:  helm install cilium cilium/cilium --version 1.20.4 -n kube-system -f cilium-values.yaml
+# Cilium 1.20.5 Helm values: kube-proxy replacement, optional L2 announcements and Gateway API.
+# Install:  helm install cilium cilium/cilium --version 1.20.5 -n kube-system -f cilium-values.yaml
 # Upgrade:  helm upgrade cilium cilium/cilium --version <X> -n kube-system -f cilium-values.yaml   (always the full file, or --reuse-values)
 # Sources: https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/
 #          https://docs.cilium.io/en/stable/network/l2-announcements/
@@ -21,7 +21,7 @@ l2announcements:
 #   qps: <QPS>
 #   burst: <BURST>
 
-# Gateway API controller. Install the Gateway API CRDs at the version Cilium documents (v1.6.3 for Cilium 1.20.4) FIRST,
+# Gateway API controller. Install the Gateway API CRDs at the version Cilium documents (v1.6.3 for Cilium 1.20.5) FIRST,
 # then restart cilium-operator and the cilium DaemonSet after enabling.
 gatewayAPI:
   enabled: false

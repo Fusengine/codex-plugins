@@ -12,7 +12,7 @@ related: architecture-patterns.md, dependency-inversion.md
 
 ## Definition
 
-Each class has ONE reason to change.
+Each class has one reason to change.
 
 ---
 
@@ -32,7 +32,7 @@ Every file stays within `FUSE_SOLID_MAX_LINES`.
 
 ## Example: Fat Model → SRP
 
-**BEFORE:**
+**Before:**
 ```ruby
 class User < ApplicationRecord
   def create_account(params)
@@ -50,7 +50,7 @@ class User < ApplicationRecord
 end
 ```
 
-**AFTER:**
+**After:**
 ```ruby
 # app/modules/users/models/user.rb
 class User < ApplicationRecord

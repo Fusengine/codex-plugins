@@ -10,45 +10,36 @@ keywords: organization, structure, naming, testing, large app
 ## Decision Tree
 
 ```
-App size?
-├── Small (< 100 strings) → Single file per locale
-├── Medium (100-500) → Feature-based files
-├── Large (500+) → Module structure + JSON
-└── Enterprise → Feature modules + extraction tools
+New project → one JSON file per language in each module (modules.md), whatever the size
+Existing project with PHP arrays → keep them until the owner asks otherwise
+Framework files (validation, auth, passwords, pagination) → PHP, always
 ```
 
 ## File Organization
 
-| Size | Structure |
-|------|-----------|
-| Small | `lang/en/messages.php` |
-| Medium | `lang/en/{feature}.php` |
-| Large | `lang/en/{module}/{feature}.php` |
+One module = one `Resources/lang/<lang>.json` per language. Several features in a module share its
+file and are told apart by the key (`orders.list.title`, `orders.create.title`). Text used by two or
+more modules goes in the shared module's file, keys prefixed `common.`.
 
 ## Key Naming Convention
+
+JSON keys are flat (no nesting) and one list for the whole app, so the module prefix is what avoids
+collisions.
 
 | Pattern | Example |
 |---------|---------|
 | `{module}.{feature}.{element}` | `products.list.title` |
-| `{feature}.{action}.{element}` | `auth.login.button` |
+| `common.{element}` | `common.save` |
 
 ## Recommended Structure
 
 ```
-lang/
-├── en/
-│   ├── common.php          # Shared strings
-│   ├── validation.php      # Form validation
-│   ├── auth/
-│   │   ├── login.php
-│   │   └── register.php
-│   ├── admin/
-│   │   ├── dashboard.php
-│   │   └── users.php
-│   └── frontend/
-│       ├── home.php
-│       └── products.php
-└── en.json                  # Short generic strings
+FuseCore/                        # with modules
+├── Core/Resources/lang/{en,fr}.json       # common.*
+├── Orders/Resources/lang/{en,fr}.json     # orders.*
+└── Profile/Resources/lang/{en,fr}.json    # profile.*
+lang/{en,fr}.json                          # without modules: the one module
+lang/{en,fr}/validation.php                # framework files only
 ```
 
 ## Key Naming Rules
@@ -57,7 +48,8 @@ lang/
 |----|-------|
 | `products.create.title` | `create_product_title` |
 | `auth.login.error.invalid` | `invalid_login_error` |
-| `common.buttons.save` | `save_btn` |
+| `common.save` | `save_btn` |
+| `orders.title` | `Orders` (English sentence as key) |
 
 ## Placeholder Rules
 
@@ -80,7 +72,7 @@ lang/
 
 | Test Type | Purpose |
 |-----------|---------|
-| Key existence | All keys exist in all locales |
+| Key existence | All keys exist in all locales (`scripts/check/i18n-keys.ts`, modules.md) |
 | Placeholder consistency | Same placeholders across locales |
 | Missing translations | Log missing keys in dev |
 
@@ -131,6 +123,6 @@ lang/
 | Use config:cache in production | Faster locale loading |
 | Avoid DB translations | I/O overhead |
 | Cache NumberFormatter | Expensive to create |
-| Use JSON for flat strings | Faster lookup |
+| Keep text in JSON, one file per language per module | Only the current language is read |
 
 → **See template**: [LocaleServiceProvider.php.md](templates/LocaleServiceProvider.php.md)

@@ -37,7 +37,7 @@
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Interface location | `modules/[feature]/src/interfaces/` |
 | Shared interfaces | `modules/cores/interfaces/` |
-| Structure | **Modular MANDATORY** |
+| Structure | Feature modules (new projects) |
 | Forbidden | Interfaces in service/lib files |
 | SOLID skill | `solid-generic` |
 
@@ -51,9 +51,9 @@
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
-| Interface location | `FuseCore/[Module]/App/Contracts/` |
-| Shared interfaces | `FuseCore/Core/App/Contracts/` |
-| Structure | **FuseCore Modular MANDATORY** |
+| Interface location | With modules: `FuseCore/[Module]/App/Contracts/`; plain Laravel: `app/Contracts/` |
+| Shared interfaces | With modules: `FuseCore/Core/App/Contracts/`; plain Laravel: `app/Contracts/` |
+| Structure | FuseCore modules when `FuseCore/` exists, else the standard `app/` folders |
 | Forbidden | Interfaces outside Contracts/ |
 | SOLID skill | `solid-php` |
 
@@ -69,7 +69,7 @@
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Interface location | `Features/[Feature]/Protocols/` |
 | Shared interfaces | `Core/Protocols/` |
-| Structure | **Features Modular MANDATORY** |
+| Structure | Feature modules (new projects) |
 | Forbidden | Protocols outside Protocols/ |
 | SOLID skill | `solid-swift` |
 
@@ -85,7 +85,7 @@
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Interface location | `modules/[feature]/interfaces/` |
 | Shared interfaces | `modules/core/interfaces/` |
-| Structure | **Modular MANDATORY** |
+| Structure | Feature modules (new projects) |
 | Forbidden | Interfaces in impl files |
 | SOLID skill | `solid-java` |
 
@@ -99,9 +99,9 @@
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
-| Interface location | `internal/modules/[feature]/ports/` |
-| Shared interfaces | `internal/core/ports/` |
-| Structure | **Modular MANDATORY** |
+| Interface location | `internal/modules/[feature]/interfaces/` |
+| Shared interfaces | `internal/core/interfaces/` |
+| Structure | Feature modules (new projects) |
 | Forbidden | Interfaces in impl files |
 | SOLID skill | `solid-go` |
 
@@ -117,7 +117,7 @@
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Interface location | `app/modules/[feature]/contracts/` |
 | Shared interfaces | `app/modules/core/contracts/` |
-| Structure | **Modular MANDATORY** |
+| Structure | Feature modules (new projects) |
 | Forbidden | Contracts in model files |
 | SOLID skill | `solid-ruby` |
 
@@ -133,7 +133,7 @@
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Interface location | `src/modules/[feature]/traits.rs` |
 | Shared interfaces | `src/core/traits.rs` |
-| Structure | **Modular MANDATORY** |
+| Structure | Feature modules (new projects) |
 | Forbidden | Traits in impl files |
 | SOLID skill | `solid-rust` |
 
@@ -147,7 +147,8 @@
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
-| Interface location | `src/interfaces/` |
+| Interface location | `src/modules/[feature]/interfaces/` |
+| Shared interfaces | `src/core/interfaces/` |
 | Forbidden | ABC outside interfaces/ |
 | SOLID skill | `solid-python` |
 

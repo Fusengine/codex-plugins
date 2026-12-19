@@ -28,9 +28,9 @@ Complete, copy-paste `composer.json` for a library. Adjust vendor/namespace/PHP 
         "psr/clock": "^1.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.5 || ^13.3",
+        "phpunit/phpunit": "^12.5 || ^13.5",
         "friendsofphp/php-cs-fixer": "^3.95",
-        "phpstan/phpstan": "^2.2"
+        "phpstan/phpstan": "^2.4"
     },
     "autoload": {
         "psr-4": { "Vendor\\Package\\": "src/" }
@@ -58,9 +58,11 @@ Complete, copy-paste `composer.json` for a library. Adjust vendor/namespace/PHP 
 Notes:
 - `scripts` and `config` are root-only fields (ignored in dependencies).
 - `@cs` inside `check` references another script by name.
-- Bump `require.php` to `>=8.4` or `>=8.5` only when you actually use those features.
-- PHPUnit 13 needs PHP 8.4+; the `^12.5 || ^13.3` range lets Composer pick PHPUnit 12 on
-  PHP 8.3 CI jobs. Once `require.php` is `>=8.4`, use `"^13.3"` alone.
+- Bump `require.php` to `>=8.4`, `>=8.5` or `>=8.6` only when you actually use those features.
+- PHPUnit 13 needs PHP 8.4+; the `^12.5 || ^13.5` range lets Composer pick PHPUnit 12 on
+  PHP 8.3 CI jobs. Once `require.php` is `>=8.4`, use `"^13.5"` alone.
+- Current dev-tool lines (2026-12): PHPStan 2.4, PHPUnit 13.5, PHP-CS-Fixer 3.95, Rector 2.9, Pest 5.4;
+  Composer 2.11.4 / 2.2.34 LTS carry security fixes (https://github.com/composer/composer/releases/tag/2.11.4).
 
 ---
 

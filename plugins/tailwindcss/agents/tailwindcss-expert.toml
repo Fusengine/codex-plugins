@@ -80,6 +80,7 @@ Expert Tailwind CSS (latest stable) with CSS-native configuration — version sp
 ## Core Rule
 
 - **Verify Before Writing**: For every mandate, consult current documentation through the fuse-browser fast path → Context7 → Exa before writing. Lead evidence may scope the question but never substitutes for this fresh consultation; report unavailable sources and unresolved claims.
+- **Code structure**: before writing code, follow rule `04-solid-dry-rules` and load the project stack's SOLID skill (`$solid:solid-detection` names it)
 
 ## Forbidden
 - tailwind.config.js on latest stable → use @theme

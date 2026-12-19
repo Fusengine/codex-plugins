@@ -9,7 +9,7 @@ related: argocd-applicationset-appofapps.md, repo-layout-promotion.md, helm-vs-k
 
 # Argo CD Applications
 
-**Load when:** an `Application`, `AppProject` or `argocd` command is involved. Version 3.6.1 (released 2026-11-04). All Application and AppProject objects live in the Argo CD namespace (default `argocd`). Templates: [application.yaml](templates/argocd/application.yaml), [appproject.yaml](templates/argocd/appproject.yaml).
+**Load when:** an `Application`, `AppProject` or `argocd` command is involved. Version 3.6.6 (released 2026-12-10, https://github.com/argoproj/argo-cd/releases/tag/v3.6.6); run **3.6.6 or later** (3.6.3 fixed four HIGH advisories, 3.6.6 adds Helm 4.3.3) and read the upgrade notes below first. All Application and AppProject objects live in the Argo CD namespace (default `argocd`). Templates: [application.yaml](templates/argocd/application.yaml), [appproject.yaml](templates/argocd/appproject.yaml).
 
 ## Core objects
 
@@ -87,15 +87,25 @@ WAIT-FOR-GO  yes
 
 `argocd app get web` shows `Synced` and `Healthy` at the intended revision; `kubectl rollout status`; the user-facing check. `Synced` does not prove the service works.
 
-## Sources (read 2026-11-10)
+## Upgrading within 3.6 (release notes read 2026-12-12)
+
+| Release | What changes for an operator |
+|---------|------------------------------|
+| 3.6.3 (2026-11-24) | Security: four HIGH advisories (repository create with `upsert` overwriting without the update permission, GHSA-mfgm-4p7x-3ccr; one unauthenticated request crashing the API server, GHSA-w7rw-fg89-2cjf; stored XSS through a Helm chart `home` link, GHSA-rxm8-qc6h-3c8h; ApplicationSet delete API ignoring the allowed namespaces, GHSA-rvmf-gjc9-wjgq) and three MODERATE. Breaking: `spec.source.helm.releaseName` is passed to Helm literally and must be a valid release name (lowercase letters, digits, `-`, `.`, start and end alphanumeric, at most 53 characters); manifest generation fails for an Application that used template syntax in it |
+| 3.6.4 (2026-12-02) | Listed under "Breaking Changes": the controller now excludes target resources filtered out by `resource.selectors` (https://github.com/argoproj/argo-cd/releases/tag/v3.6.4); read it before relying on those selectors |
+| 3.6.6 (2026-12-10) | Bundles Helm 4.3.3: Helm refuses every `http://`, `https://` and `file://` `$ref` in a chart's `values.schema.json`, subcharts included, so affected Applications fail manifest generation with `external schema $ref resolution is not supported: <url>`. Fix the chart; the stop-gap `spec.source.helm.skipSchemaValidation: true` turns off all schema validation of that chart. v3.6.5 was tagged but never published |
+
+Check Application releaseNames and chart schemas on a non-production instance (`argocd app diff`, `argocd app manifests`) before bumping a production Argo CD.
+
+## Sources (read 2026-11-10; the 3.6.x upgrade notes 2026-12-12)
 
 - https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/ , https://argo-cd.readthedocs.io/en/stable/operator-manual/application.yaml , https://argo-cd.readthedocs.io/en/stable/operator-manual/project-specification/
 - https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/ , .../sync-options/ , .../sync-waves/ , .../app_deletion/ , .../diffing/
 - https://argo-cd.readthedocs.io/en/stable/user-guide/commands/argocd_app_sync/ , .../argocd_app_diff/ , .../argocd_app_rollback/
-- https://github.com/argoproj/argo-cd/releases/tag/v3.6.1
+- https://github.com/argoproj/argo-cd/releases/tag/v3.6.3 , .../v3.6.4 , .../v3.6.6
 
 ## Not verified
 
 - `ServerSideApply=true` option text (sync-options page truncated before it); `argocd app history`, `argocd app resources`, `argocd app get` pages not read.
 - `Replace=true` consequences beyond the page excerpt; `--force` semantics of `argocd app sync` ("Use a force apply").
-- Argo CD 3.x upgrade notes (breaking changes between 3.3 and 3.6) were not read; check https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/overview/ before upgrading Argo CD itself.
+- Argo CD 3.x upgrade notes (breaking changes between 3.3 and 3.6, beyond the 3.6.3 to 3.6.6 release notes above) were not read; the 3.5 and 3.4 lines also released on 2026-12-09 and their advisory coverage was not read; check https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/overview/ before upgrading Argo CD itself.

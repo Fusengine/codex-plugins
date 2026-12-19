@@ -36,7 +36,7 @@ There is no `output: 'hybrid'` — keep `output: 'static'` (default) and opt rou
 
 ```typescript
 import { defineConfig } from 'astro/config';
-import cloudflare from '@astrojs/cloudflare'; // v14+ for Astro 7
+import cloudflare from '@astrojs/cloudflare'; // v15 for Astro 7.5+ (cloudflare.config.ts + cf); v14 uses Wrangler
 import react from '@astrojs/react';
 
 export default defineConfig({

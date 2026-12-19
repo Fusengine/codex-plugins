@@ -5,13 +5,13 @@ description: Research-first workflow for SEO/GEO
 
 # Research-First Workflow
 
-**MANDATORY: Always research before implementing SEO/GEO strategies.**
+**Always research before implementing SEO/GEO strategies.**
 
 ## 4-Step Research Process
 
 ### Step 1: Verify Guidelines (5 min)
 
-Before ANY recommendation, check current official sources:
+Before any recommendation, check current official sources:
 
 ```text
 # Google Official
@@ -21,7 +21,7 @@ Before ANY recommendation, check current official sources:
 
 # Schema.org
 - schema.org (check latest release: schema.org/docs/releases.html, 30.1 as of 2026-09)
-- Structured Data Testing Tool
+- Rich Results Test and Schema Markup Validator (see `05-technical-seo/structured-data-testing.md`)
 
 # Platform-Specific
 - Meta for Developers (OG tags)
@@ -49,7 +49,7 @@ Analyze current top 10 results for target keyword:
 
 ### Step 3: AI Platform Testing (15 min)
 
-Test keyword in ALL major platforms:
+Test keyword in all major platforms:
 
 ```bash
 1. ChatGPT: "Tell me about [keyword]"
@@ -86,7 +86,7 @@ Verify recommended tools are:
 
 ## Research Checklist
 
-Before implementing ANY SEO strategy:
+Before implementing any SEO strategy:
 
 - [ ] Checked Google Search Central for updates (last 30 days)
 - [ ] Reviewed Quality Rater Guidelines (latest published PDF)
@@ -97,7 +97,7 @@ Before implementing ANY SEO strategy:
 - [ ] Checked for AI Overview presence
 - [ ] Reviewed E-E-A-T signals in top results
 
-## Anti-Patterns (NEVER)
+## Anti-patterns (never do these)
 
 ❌ Copy-paste old strategies without verification
 ❌ Recommend tools without checking availability

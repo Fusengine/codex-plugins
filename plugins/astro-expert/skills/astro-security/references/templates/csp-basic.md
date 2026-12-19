@@ -36,7 +36,7 @@ Astro automatically:
 ## Testing
 
 ```bash
-# ALWAYS test with build + preview (not dev)
+# Always test with build + preview (not dev)
 npm run build && npm run preview
 ```
 

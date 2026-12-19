@@ -48,6 +48,8 @@ Using `getByRole` enforces accessible markup:
 npm install -D vitest-axe
 ```
 
+Register the matchers once in the setup file: `import * as axeMatchers from 'vitest-axe/matchers'` then `expect.extend(axeMatchers)` (full setup and typing in `templates/accessibility-audit.md`). Contrast is not checked in jsdom/happy-dom.
+
 ---
 
 ## Keyboard Testing

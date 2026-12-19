@@ -36,7 +36,7 @@ Test pyramid for this audience: validation rules and naming logic with `command 
 | Tool | Version read | Use | Command |
 |------|--------------|-----|---------|
 | `tflint` | 0.66.0 (supports Terraform 1.17) | Language rules, unused declarations, deprecated syntax; provider rulesets cover AWS/Azure/GCP - none read for Proxmox/OpenStack, so expect language rules only | `tflint --init && tflint --recursive` (flags: read `tflint --help`) |
-| `trivy config` | 0.76.2 | Misconfiguration scan of Terraform, Dockerfile, Helm, Kubernetes manifests | `trivy config ./infra` |
+| `trivy config` | 0.77.0 | Misconfiguration scan of Terraform, Dockerfile, Helm, Kubernetes manifests | `trivy config ./infra` |
 | `checkov` | current on PyPI (not read) | Policy scan of `.tf` and of the JSON plan; plan scanning sees resolved values and `__change_actions__` (delete detection) | `checkov -d .` ; `tofu show -json tfplan > tfplan.json && checkov -f tfplan.json` |
 
 - Plan JSON can contain secrets: scan it inside the pipeline, never upload it as a public artifact.
@@ -65,7 +65,7 @@ tflint --version && trivy --version       # pinned tool versions in use
 
 - https://opentofu.org/docs/cli/commands/test/ , .../validate/ , .../fmt/
 - https://github.com/terraform-linters/tflint (README, release v0.66.0)
-- https://trivy.dev/docs/latest/scanner/misconfiguration/ , https://github.com/aquasecurity/trivy/releases (v0.76.2)
+- https://trivy.dev/docs/latest/scanner/misconfiguration/ , https://github.com/aquasecurity/trivy/releases (v0.77.0, 2026-12-01; v0.76.2 was the last security update)
 - https://www.checkov.io/7.Scan%20Examples/Terraform%20Plan%20Scanning.html
 
 ## Not verified

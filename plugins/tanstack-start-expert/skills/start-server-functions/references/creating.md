@@ -100,12 +100,12 @@ createServerFn({ strict: { output: false } })
 
 ## Best Practices
 
-### DO
+### Do
 - Default to `GET`; switch to `POST` for mutations and `FormData`
 - Validate every input with Zod when it carries user data
 - Keep the handler thin — delegate to `.server.ts` helpers
 
-### DON'T
+### Don't
 - Reach for `strict: false` to "fix" a serialization error — fix the shape
 - Return non-serializable values (class instances, functions) from a handler
 - Dynamically `import()` the `.functions.ts` module

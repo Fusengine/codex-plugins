@@ -18,7 +18,7 @@ description: NAP citations consistency and management
 
 ## Standardized NAP Format
 
-### Golden Rule: IDENTICAL everywhere
+### Golden Rule: identical everywhere
 
 ```text
 ✅ Correct:
@@ -37,7 +37,7 @@ description: NAP citations consistency and management
 | Element | Decision to Make |
 | --- | --- |
 | **Name** | With or without legal form (LLC, Inc) |
-| **Street** | "Street" or "St." - choose ONE format |
+| **Street** | "Street" or "St." - choose one format |
 | **State** | Full name or abbreviation |
 | **Phone** | Format: (XXX) XXX-XXXX |
 | **Website** | With or without www, with or without trailing / |
@@ -195,7 +195,7 @@ Google searches:
 
 ### Relocation
 
-1. Update GBP FIRST
+1. Update GBP first
 2. Wait for Google validation
 3. Update Tier 1 (48h)
 4. Update Tier 2 (1 week)
@@ -210,7 +210,7 @@ Google searches:
 
 ### Multi-Location
 
-- ONE GBP profile per physical address
+- One GBP profile per physical address
 - Unique NAP per location
 - Distinct local pages on website
 

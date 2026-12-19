@@ -15,9 +15,9 @@ Best practices favor automatic signing, TestFlight testing before any public rel
 
 App build, signing, and distribution for all Apple platforms.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY distribution, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any distribution work, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Check existing build configuration
 2. **research-expert** - Verify latest App Store requirements
@@ -68,7 +68,7 @@ After implementation, run **sniper** for validation.
 
 ---
 
-## Deadlines (read 2026-11-13, sources in each reference)
+## Deadlines (read 2026-11-13, re-checked 2026-12-12: no date or scope changed; sources in each reference)
 
 | Date | Action |
 |------|--------|

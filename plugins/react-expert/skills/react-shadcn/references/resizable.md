@@ -112,7 +112,7 @@ Container for resizable panels.
 |------|------|---------|-------------|
 | `orientation` | `"horizontal" \| "vertical"` | - | Layout orientation (v4; was `direction` in v3) |
 | `className` | `string` | - | Container CSS classes |
-| `defaultLayout` / `onLayoutChanged` | layout map / callback | - | Persist sizes: spread `useDefaultLayout({ id, storage: localStorage })` → `{ defaultLayout, onLayoutChanged }` (v4 replaces `autoSaveId`; `groupId` and the hook's returned `onLayoutChange` are deprecated). `onLayoutChange` still exists but fires on every pointer move |
+| `defaultLayout` / `onLayoutChanged` | layout map / callback | - | Persist sizes: spread `useDefaultLayout({ id, storage: localStorage })` → `{ defaultLayout, onLayoutChanged }` (panel `id`s required to restore; v4 replaces `autoSaveId`; `groupId` and the hook's returned `onLayoutChange` are deprecated). `onLayoutChange` still exists but fires on every pointer move |
 | `id` | `string` | - | Group id |
 
 ### ResizablePanel
@@ -128,7 +128,7 @@ Individual panel within the group.
 | `maxSize` | `string \| number` | - | Maximum size (e.g. `"30%"`) |
 | `collapsible` | `boolean` | `false` | Allow collapsing panel |
 | `collapsedSize` | `number` | - | Size when collapsed |
-| `onResize` | `(size: number) => void` | - | Callback on resize |
+| `onResize` | `(size: PanelSize, id, prevSize) => void` | - | Callback on resize; `size` is `{ asPercentage, inPixels }` |
 
 ### ResizableHandle
 
@@ -258,7 +258,7 @@ export function CollapsibleSidebarExample() {
         minSize="0%"
         maxSize="30%"
         collapsible
-        onResize={(size) => setIsCollapsed(size < 5)}
+        onResize={(size) => setIsCollapsed(size.asPercentage < 5)}
       >
         {!isCollapsed && (
           <div className="p-4 space-y-4">
@@ -325,29 +325,38 @@ export function ConstrainedResizableExample() {
 
 ### Auto-Save Panel Sizes
 
-Persist panel sizes to localStorage:
+Persist panel sizes to localStorage. A Vite SPA is never rendered on a server, so `localStorage` is always available; the Next.js page (`nextjs-shadcn`) uses cookie storage instead because the server renders the first paint and has no `localStorage`.
+
+react-resizable-panels v4 has no `autoSave` prop: spread the result of `useDefaultLayout` on the group (`defaultLayout` + `onLayoutChanged`).
 
 ```tsx
+import { useDefaultLayout } from "react-resizable-panels"
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/modules/cores/shadcn/components/ui/resizable"
 
-/** Panel layout persisted with `autoSave`. */
+/** Panel layout persisted with `useDefaultLayout`. Panels need unique `id`s to restore a saved layout. */
 export function PersistentResizableExample() {
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+    id: "dashboard-layout",
+    storage: localStorage,
+  })
+
   return (
     <ResizablePanelGroup
       orientation="horizontal"
       className="w-full min-h-screen"
       id="dashboard-layout"
-      autoSave={true}
+      defaultLayout={defaultLayout}
+      onLayoutChanged={onLayoutChanged}
     >
-      <ResizablePanel defaultSize="20%">
+      <ResizablePanel id="sidebar" defaultSize="20%">
         <div className="p-4">Sidebar (auto-saved)</div>
       </ResizablePanel>
       <ResizableHandle />
-      <ResizablePanel defaultSize="80%">
+      <ResizablePanel id="content" defaultSize="80%">
         <div className="p-4">Main Content (size persisted)</div>
       </ResizablePanel>
     </ResizablePanelGroup>

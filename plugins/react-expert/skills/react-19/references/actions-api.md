@@ -13,7 +13,7 @@ related: new-hooks.md, templates/action-form.md
 
 Functions passed to `<form action={}>` that handle form submission.
 
-**Note:** This is React's client-side form handling, NOT Next.js Server Actions.
+**Note:** This is React's client-side form handling, not Next.js Server Actions.
 
 ---
 

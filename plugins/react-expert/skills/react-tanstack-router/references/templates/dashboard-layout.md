@@ -14,14 +14,14 @@ Complete dashboard with nested layouts and navigation.
 src/
 ├── modules/
 │   └── dashboard/
+│       ├── components/
+│       │   ├── DashboardLayout.tsx
+│       │   ├── Sidebar.tsx
+│       │   ├── TopBar.tsx
+│       │   └── TabNav.tsx
 │       ├── src/
 │       │   ├── interfaces/
 │       │   │   └── navigation.interface.ts
-│       │   ├── components/
-│       │   │   ├── DashboardLayout.tsx
-│       │   │   ├── Sidebar.tsx
-│       │   │   ├── TopBar.tsx
-│       │   │   └── TabNav.tsx
 │       │   └── hooks/
 │       │       └── useNavigation.ts
 │       └── index.ts
@@ -68,6 +68,20 @@ export interface TabItem {
   label: string
   params?: Record<string, string>
 }
+
+/**
+ * Tab navigation props.
+ */
+export interface TabNavProps {
+  tabs: TabItem[]
+}
+
+/**
+ * Dashboard layout props.
+ */
+export interface DashboardLayoutProps {
+  children: ReactNode
+}
 ```
 
 ---
@@ -98,14 +112,10 @@ export const Route = createFileRoute('/_dashboard')({
 ## Dashboard Layout Component
 
 ```typescript
-// src/modules/dashboard/src/components/DashboardLayout.tsx
-import type { ReactNode } from 'react'
+// src/modules/dashboard/components/DashboardLayout.tsx
+import type { DashboardLayoutProps } from '../src/interfaces/navigation.interface'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
-
-interface DashboardLayoutProps {
-  children: ReactNode
-}
 
 /**
  * Main dashboard layout with sidebar.
@@ -130,9 +140,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 ## Sidebar Component
 
 ```typescript
-// src/modules/dashboard/src/components/Sidebar.tsx
+// src/modules/dashboard/components/Sidebar.tsx
 import { Link } from '@tanstack/react-router'
-import type { NavItem } from '../interfaces/navigation.interface'
+import type { NavItem } from '../src/interfaces/navigation.interface'
 
 const navItems: NavItem[] = [
   { to: '/dashboard', label: 'Overview', icon: '📊', exact: true },
@@ -179,7 +189,7 @@ function SidebarItem({ item }: { item: NavItem }) {
 ## TopBar Component
 
 ```typescript
-// src/modules/dashboard/src/components/TopBar.tsx
+// src/modules/dashboard/components/TopBar.tsx
 import { useRouteContext, useNavigate } from '@tanstack/react-router'
 
 /**
@@ -257,13 +267,9 @@ function ProjectLayout() {
 ## Tab Navigation Component
 
 ```typescript
-// src/modules/dashboard/src/components/TabNav.tsx
+// src/modules/dashboard/components/TabNav.tsx
 import { Link } from '@tanstack/react-router'
-import type { TabItem } from '../interfaces/navigation.interface'
-
-interface TabNavProps {
-  tabs: TabItem[]
-}
+import type { TabNavProps } from '../src/interfaces/navigation.interface'
 
 /**
  * Tab navigation for nested routes.
@@ -370,8 +376,8 @@ function SecuritySettings() {
 export type { NavItem, TabItem } from './src/interfaces/navigation.interface'
 
 // Components
-export { DashboardLayout } from './src/components/DashboardLayout'
-export { Sidebar } from './src/components/Sidebar'
-export { TopBar } from './src/components/TopBar'
-export { TabNav } from './src/components/TabNav'
+export { DashboardLayout } from './components/DashboardLayout'
+export { Sidebar } from './components/Sidebar'
+export { TopBar } from './components/TopBar'
+export { TabNav } from './components/TabNav'
 ```

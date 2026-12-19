@@ -2,7 +2,7 @@
 
 **Load when:** provisioning datasources, dashboards or alerting resources from files; deciding where alert rules live.
 
-Version read: Grafana **13.3.0** (GitHub release page; docs from the v13.3.0 tag). Templates: [grafana-datasources.yaml](templates/grafana-datasources.yaml), [grafana-dashboards-provider.yaml](templates/grafana-dashboards-provider.yaml), [grafana-alerting-routing.yaml](templates/grafana-alerting-routing.yaml).
+Version read: Grafana **13.3.0** (GitHub release page; docs from the v13.3.0 tag; run 13.3.3 or later, see SKILL.md; the two provisioning pages cited below are identical in v13.4.0 except one added sentence on the `grafana.app/managerAllowsEdits` annotation). Templates: [grafana-datasources.yaml](templates/grafana-datasources.yaml), [grafana-dashboards-provider.yaml](templates/grafana-dashboards-provider.yaml), [grafana-alerting-routing.yaml](templates/grafana-alerting-routing.yaml).
 
 ## Principle
 

@@ -105,13 +105,13 @@ User.created_after(1.month.ago)
 ## Key Rules
 
 - **File within `FUSE_SOLID_MAX_LINES`**
-- Associations ONLY
-- Validations ONLY
+- Associations only
+- Validations only
 - Scopes (queries)
 - Enums
-- **ZERO business logic**
-- **ZERO callbacks** (use Services)
-- **ZERO complex methods**
+- **Zero business logic**
+- **Zero callbacks** (use Services)
+- **Zero complex methods**
 
 ---
 

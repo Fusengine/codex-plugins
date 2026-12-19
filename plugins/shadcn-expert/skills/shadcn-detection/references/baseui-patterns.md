@@ -110,6 +110,7 @@ import { Dialog } from "@base-ui/react"
 | Missing subpath import check | Match both `@base-ui/react/<component>` and root `@base-ui/react` imports |
 | Treating `@base-ui/react` as proof of a Base UI project | `radix-*` Combobox also imports it (`import { Combobox as ComboboxPrimitive } from "@base-ui/react"`); confirm with the style prefix |
 | Confusing with React Aria | `aria-*` styles import `react-aria-components`, use `data-entering`/`data-exiting` and no `render` prop |
+| Confusing with UI SDK | `ui-sdk-*` styles also use `render` but import `@ui-sdk/react/<part>`, start the global CSS with `@layer ui-sdk;` and have no `Portal` parts (see [ui-sdk-components.md](../../shadcn-components/references/ui-sdk-components.md)) |
 | Confusing render prop with React render | It's Base UI composition, not React pattern |
 | Ignoring Positioner components | Key signal for Base UI detection |
 

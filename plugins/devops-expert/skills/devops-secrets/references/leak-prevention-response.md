@@ -16,7 +16,7 @@ related: rotation-lifecycle.md, destructive-secret-ops.md, secrets-lifecycle.md
 | Tool | Version | Notes |
 |------|---------|-------|
 | gitleaks | v8.30.1 | Config in TOML (licence not read); modes `git`, `dir`, `stdin`; the maintainer states it is **feature complete, security patches only**, with focus moving to a successor project named Betterleaks. Still fine to run; plan to re-evaluate |
-| trufflehog | v3.99.8 | AGPL-3.0; classifies 800+ secret types and can **verify** whether a secret is live by contacting the provider |
+| trufflehog | v3.100.1 | AGPL-3.0; classifies 800+ secret types and can **verify** whether a secret is live by contacting the provider |
 
 - Sub-commands for gitleaks v8.19+: `git`, `dir`, `stdin` (`detect`/`protect` are deprecated and hidden). `--redact` masks secrets in output (always use it in agent sessions). `-c`/`GITLEAKS_CONFIG`/`.gitleaks.toml` select config. Exit code 1 on leaks (`--exit-code` changes it). `--baseline-path` ignores known findings; `.gitleaksignore` and `gitleaks:allow` comments suppress single findings.
 - Config: `[extend] useDefault = true` keeps the built-in rules; `[[allowlists]]` (v8.25+) with `description`, `paths`, `regexes`, `stopwords`, `targetRules`. `useDefault` and `path` cannot be combined. Template: [templates/gitleaks.toml](templates/gitleaks.toml). Keep allowlists narrow (a path or a rule, never a global regex that hides real findings).

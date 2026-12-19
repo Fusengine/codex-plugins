@@ -9,16 +9,16 @@ you which log to open first.
 
 ## Services and their 2026.2 Hibiscus versions
 
-Versions from https://releases.openstack.org/hibiscus/index.html (read 2026-11-10).
+Versions from https://releases.openstack.org/hibiscus/index.html (read 2026-11-10); Nova 34.1.0 and Cinder 29.3.0 are newer stable tags of the 2026.2 series, read from https://opendev.org/openstack/nova/tags and https://opendev.org/openstack/cinder/tags on 2026-12-12 (the other services show no newer tag).
 
 | Service | Project | Owns | 2026.2 version |
 |---------|---------|------|----------------|
 | Identity | Keystone | users, projects, domains, roles, tokens, service catalog | 30.0.0 |
-| Compute | Nova | instances, flavors, scheduling, cells, live migration | 34.0.0 |
+| Compute | Nova | instances, flavors, scheduling, cells, live migration | 34.1.0 |
 | Placement | Placement | resource providers, inventories, allocations, traits | 16.0.0 |
 | Networking | Neutron | networks, subnets, ports, routers, floating IPs, security groups | 29.0.0 |
 | Image | Glance | images and their backends (file, Ceph RBD, S3) | 33.0.0 |
-| Block storage | Cinder | volumes, snapshots, backups, volume types | 29.0.0 |
+| Block storage | Cinder | volumes, snapshots, backups, volume types | 29.3.0 |
 | Dashboard | Horizon (Skyline is the alternative UI: `skyline-apiserver`, `skyline-console`) | web UI | 27.0.0 |
 | Orchestration | Heat | stacks from HOT templates | 27.0.1 |
 | Load balancer | Octavia (+ `ovn-octavia-provider` 11.0.0) | load balancers, listeners, pools | 19.0.0 |

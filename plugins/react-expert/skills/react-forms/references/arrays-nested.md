@@ -49,7 +49,7 @@ related: templates/dynamic-fields.md, templates/nested-form.md
 
 ### Key Points
 - Path: `"user.profile.firstName"` → accesses `user.profile.firstName`
-- Works with arrays too: `"items.0.price"` → first item's price
+- Arrays use brackets: `` `items[${index}].price` `` → price of item `index` (the typed form of the path)
 - Validation errors use same path notation
 - Simplifies data collection for submission
 

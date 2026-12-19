@@ -64,14 +64,16 @@ error channel is exactly what `errgroup` replaces — prefer `errgroup`.
 ```go
 var wg sync.WaitGroup // zero value is ready to use
 for _, job := range jobs {
-    wg.Add(1)
-    go func() {
-        defer wg.Done()
+    wg.Go(func() { // Go 1.25+: Add(1) + go + deferred Done in one call
         run(job) // side effects only; no error to propagate
-    }()
+    })
 }
 wg.Wait()
 ```
+
+`WaitGroup.Go` arrived in Go 1.25 (https://go.dev/doc/go1.25, package `sync`); on
+Go 1.27 the `waitgroupgo` modernizer of `go fix` rewrites the older
+`Add(1)` / `go` / `defer wg.Done()` shape into it.
 
 ## Data races need -race, not luck
 

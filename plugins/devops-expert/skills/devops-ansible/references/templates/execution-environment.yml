@@ -9,7 +9,7 @@ images:
 
 dependencies:
   ansible_core:
-    package_pip: ansible-core==2.21.6        # pin the line you validated
+    package_pip: ansible-core==2.21.7        # pin the line you validated
   ansible_runner:
     package_pip: ansible-runner
   galaxy: collections/requirements.yml

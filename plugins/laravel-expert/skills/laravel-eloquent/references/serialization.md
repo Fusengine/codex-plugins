@@ -125,4 +125,4 @@ Serializing model?
 | Keep appends minimal | Expensive computed attributes |
 | Test serialization output | Assume structure |
 
-→ **For APIs**: See [laravel-api](../laravel-api) skill for Resources
+→ **For APIs**: See [laravel-api](../../laravel-api/SKILL.md) skill for Resources

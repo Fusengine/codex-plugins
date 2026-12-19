@@ -58,7 +58,7 @@ SPA whose API calls must be observed. One session, always closed.
 2. browser_navigate  { sessionId, url: "<owner URL>" }
 3. browser_network   { sessionId, urlContains: "<owner host>" }   → list document + XHR/fetch URLs and statuses
 4. browser_cookies   { sessionId, action: "get", urls: ["<owner URL>"] } → name, domain, path, expires, httpOnly, secure, sameSite
-5. browser_close     { sessionId }   → ALWAYS, also on error
+5. browser_close     { sessionId }   → always, also on error
 6. Read the HAR file → response headers per request (entries[].response.headers)
 ```
 

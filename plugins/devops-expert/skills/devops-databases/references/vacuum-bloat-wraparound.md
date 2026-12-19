@@ -36,7 +36,7 @@ Practical tuning, in order:
 | Tool | Lock | Note |
 |------|------|------|
 | `VACUUM` | none blocking reads/writes | Makes space reusable; first step |
-| `VACUUM FULL`, `CLUSTER`, rewriting `ALTER TABLE` | `ACCESS EXCLUSIVE` for the whole run; needs free disk roughly equal to the table plus indexes | Outage for that table: ACTION/EFFECT/PROOF/WAIT-FOR-GO ([destructive-actions.md](destructive-actions.md)) |
+| `VACUUM FULL`, `CLUSTER`, rewriting `ALTER TABLE` (PostgreSQL 19: `REPACK` replaces the first two; `REPACK (CONCURRENTLY)` does not block reads and writes, needs `max_repack_replication_slots`, https://www.postgresql.org/docs/19/release-19.html; not read in the 19 manual) | `ACCESS EXCLUSIVE` for the whole run (not for `REPACK (CONCURRENTLY)`); needs free disk roughly equal to the table plus indexes | Outage for that table: ACTION/EFFECT/PROOF/WAIT-FOR-GO ([destructive-actions.md](destructive-actions.md)) |
 | `REINDEX INDEX CONCURRENTLY` / `REINDEX TABLE CONCURRENTLY` | brief locks, runs alongside traffic | Failure can leave an invalid index to drop |
 | `pg_repack` (extension) | short locks at start and end | Extra disk, needs a primary key or unique index; third-party, verify the current version and your PostgreSQL major |
 

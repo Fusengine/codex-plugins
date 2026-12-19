@@ -1,6 +1,6 @@
 ---
 name: use-effect
-description: useEffect for side effects - event listeners, timers, subscriptions. ALWAYS cleanup.
+description: useEffect for side effects - event listeners, timers, subscriptions. Always clean up.
 when-to-use: event listeners, timers, subscriptions, DOM side effects
 keywords: useEffect, cleanup, side effects, dependency array
 priority: high
@@ -26,7 +26,7 @@ useEffect(() => {
 ## Purpose
 
 Handle side effects that:
-- Happen AFTER render (DOM ready)
+- Happen after render (DOM ready)
 - Need cleanup on unmount or dep change
 - Don't block browser paint
 
@@ -44,7 +44,7 @@ Handle side effects that:
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 | Anti-Pattern | Use Instead |
 |--------------|-------------|
@@ -61,7 +61,7 @@ Handle side effects that:
 |-------|----------|
 | `[a, b]` | Re-run when `a` or `b` change |
 | `[]` | Run once on mount only |
-| omitted | Run after EVERY render (avoid) |
+| omitted | Run after every render (avoid) |
 
 ---
 

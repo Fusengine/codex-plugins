@@ -81,5 +81,9 @@ jobs:
 ## Notes
 
 - CI uses `check` / `--dry-run` (read-only). Developers run `cs:fix` / `rector:fix` locally.
-- Match `php-version` to the minimum PHP in `composer.json`.
+- Match `php-version` to the minimum PHP in `composer.json`; for a library add a matrix
+  (`php-version: ['8.4', '8.5', '8.6']`) so new deprecations surface early. `setup-php`
+  accepts `8.6` as a stable series (https://github.com/shivammathur/setup-php#readme). Run the
+  style/analysis steps on one version only and the test step on the whole matrix.
+- Resolve to patched PHP: 8.4.28, 8.5.13 or 8.6.0 and later (see php-language-modern).
 - Add `--error-format=github` to PHPStan for inline PR annotations.

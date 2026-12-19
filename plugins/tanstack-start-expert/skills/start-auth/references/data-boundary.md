@@ -1,7 +1,7 @@
 ---
 name: data-boundary
 description: Why route guards are UX, and where auth must actually be enforced in Start
-when-to-use: Before writing ANY auth code — understanding the security boundary
+when-to-use: Before writing any auth code — understanding the security boundary
 keywords: beforeLoad, server-function, authorization, boundary, middleware, security
 priority: high
 source: https://tanstack.com/start/latest/docs/framework/react/guide/authentication-server-primitives
@@ -25,7 +25,7 @@ Authentication in Start has two distinct layers. Confusing them is the most comm
 | Route/UI | `beforeLoad` + `redirect` | The rendered screen | **Yes** — the server fn is still callable directly |
 | Data/API | `authMiddleware` in handler | The data itself | No — every call path hits it |
 
-**A route guard is NOT a data authorization boundary.** Server functions and server routes are API endpoints reachable independently of the route that renders their caller. Auth must be enforced in the handler (or its middleware) for the endpoint that touches private data.
+**A route guard is not a data authorization boundary.** Server functions and server routes are API endpoints reachable independently of the route that renders their caller. Auth must be enforced in the handler (or its middleware) for the endpoint that touches private data.
 
 ---
 
@@ -37,7 +37,7 @@ User navigates to /admin
 
 Attacker POSTs directly to the deleteUser server fn
   └─ no route was ever loaded            ← beforeLoad never runs
-  └─ ONLY authMiddleware in the handler stops this
+  └─ Only authMiddleware in the handler stops this
 ```
 
 The server fn's generated RPC endpoint exists regardless of whether the UI route was visited. Craft the request, replay a captured one, or call from another origin — the guard is irrelevant.
@@ -47,7 +47,7 @@ The server fn's generated RPC endpoint exists regardless of whether the UI route
 ## Core Pattern
 
 ```ts
-// Enforce auth INSIDE the endpoint that serves the data.
+// Enforce auth inside the endpoint that serves the data.
 export const deleteUser = createServerFn({ method: 'POST' })
   .middleware([authMiddleware]) // ← the real boundary
   .handler(async ({ context, data }) => {
@@ -62,12 +62,12 @@ export const deleteUser = createServerFn({ method: 'POST' })
 
 ## Best Practices
 
-### DO
-- Put `authMiddleware` on EVERY server fn that reads/writes private data
+### Do
+- Put `authMiddleware` on every server fn that reads/writes private data
 - Use `beforeLoad` in addition, purely to improve UX (avoid dead-end screens)
 - Authorize inside the handler even when a role check already happened in `beforeLoad`
 
-### DON'T
+### Don't
 - Assume a protected route means its server fns are protected
 - Ship a mutation server fn without in-handler authorization
 

@@ -60,13 +60,13 @@ HA clustering is enabled by default. Point **every** Prometheus at **all** Alert
 
 ## Sources (read 2026-11-10)
 
-- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.0/docs/configuration.md
-- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.0/README.md (amtool section)
+- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.1/docs/configuration.md
+- https://raw.githubusercontent.com/prometheus/alertmanager/v0.35.1/README.md (amtool section)
 - https://github.com/prometheus/alertmanager/releases/tag/v0.35.0 (2026-11-09)
 
 ## Not verified
 
 - The full integration list is read from the config-reference headings (`*_config` sections); features per integration were not compared.
 - "Point every Prometheus at all Alertmanagers" is the standard HA guidance; the HA page was not fetched today.
-- `amtool silence add` flags `--duration`, `--comment`, `--author` were not confirmed against `amtool --help` of v0.35.0 (only the README examples were read).
+- `amtool silence add` flags `--duration`, `--comment`, `--author` were not confirmed against `amtool --help` of v0.35.1 (only the README examples were read).
 - Gossip/cluster flags (`--cluster.*`) not checked.

@@ -70,7 +70,7 @@ WAIT-FOR-GO
 ```
 
 - **Revision bump**: for Kubernetes use `--bump-revision <N> --mark-compacted` so informer caches are invalidated (N must exceed the revisions written since the snapshot; the etcd docs suggest 1,000,000,000 for a week-old snapshot at under 1,500 writes/s). Documented in the etcd v3.6/v3.8 recovery pages; check the page for your etcd version.
-- `--force-new-cluster` on `etcd` rewrites membership but is "strongly discouraged"; it panics if old members are alive.
+- `--force-new-cluster` on `etcd` rewrites membership but is "strongly discouraged"; it panics if old members are alive. Before v3.7.4 it could permanently brick a member whose backend consistent index was ahead of its WAL (fixed in v3.7.4).
 - The exact stacked-kubeadm multi-node sequence (moving static pod manifests out of `/etc/kubernetes/manifests`, per-member `--initial-cluster` flags) is assembled from the two official pages; rehearse it first.
 - After restore: `kubectl get nodes`, `kubectl get pods -A`, and compare object counts with what you expect; expect controllers to re-sync for a while.
 
@@ -116,5 +116,5 @@ Defragmentation is expensive and blocks the member while it runs; do it rarely, 
 ## Not verified
 
 - The exact certificate files to use with `etcdctl` on every kubeadm version (the Kubernetes page example uses `server.crt/server.key`; `etcd-healthcheck-client` certificates also exist).
-- Whether the v3.7.3 line changed restore flags (docs read were v3.6 and v3.8).
+- Whether the v3.7 line changed restore flags (docs read were v3.6 and v3.8; the v3.7.4 changelog lists no restore flag change).
 - The recommended `--bump-revision` value for your write rate: computed by you, not by a source.

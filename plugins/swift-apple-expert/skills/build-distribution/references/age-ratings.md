@@ -1,7 +1,7 @@
 ---
 name: age-ratings
-description: App Store age rating system (4+/9+/13+/16+/18+), required questionnaire answers, new Shared Location and Dating declarations (deadline 2027-01-12), social media questions, regional rules (Brazil, Korea, Australia, Singapore, US states)
-when-to-use: answering the age rating questionnaire, preparing an update after 2026-11-16, shipping to Brazil/Korea/Texas/Utah/Louisiana, apps with chat, AI assistants, dating or location sharing
+description: App Store age rating system (4+/9+/13+/16+/18+), required questionnaire answers, new Shared Location and Dating declarations (live since 2026-11-19, deadline 2027-01-12), social media questions, regional rules (Brazil, Korea, Australia, Singapore, US states)
+when-to-use: answering the age rating questionnaire, preparing an update after 2026-11-19, shipping to Brazil/Korea/Texas/Utah/Louisiana, apps with chat, AI assistants, dating or location sharing
 keywords: age rating, questionnaire, Shared Location, Dating and Relationships, social media, Declared Age Range, GRAC, Brazil, loot boxes, App Store Connect
 priority: high
 requires: app-store.md
@@ -10,13 +10,13 @@ related: app-review-guidelines.md, app-store-connect-2026.md
 
 # Age Ratings
 
-All facts below: Apple Developer News and App Store Connect Help, read 2026-11-13. Ratings values: https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions ; how to set: https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/
+All facts below: Apple Developer News and App Store Connect Help, read 2026-11-13 and re-checked 2026-12-12 (dates and scope unchanged except the questionnaire start date below). Ratings values: https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions ; how to set: https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/
 
 ## Deadlines first
 
 | Date | What | Source |
 |------|------|--------|
-| 2026-11-16 | New content descriptors **Shared Location** and **Dating and Relationships** appear in the questionnaire | https://developer.apple.com/news/?id=yxkh08us (2026-11-02) |
+| 2026-11-19 | New content descriptors **Shared Location** and **Dating and Relationships** appear in the questionnaire. The news post of 2026-11-02 announced 2026-11-16; the App Store Connect release note of 2026-11-19 says "Starting November 19, 2026": use the later date | https://developer.apple.com/news/?id=yxkh08us (2026-11-02), https://developer.apple.com/help/app-store-connect/release-notes/ (2026-11-19) |
 | **2027-01-12** | Every app must have these two declarations completed. You must answer when submitting an update or changing the questionnaire | same |
 | September 2026 (in force) | Social media answers required to submit new apps/updates, or to submit apps for notarization for alternative distribution | https://developer.apple.com/news/?id=tlur8uvi (2026-07-09) |
 | Early 2027 | Regulated medical device status required for existing EEA/UK/US apps in scope, or updates are blocked (see [app-store-connect-2026.md](app-store-connect-2026.md)) | https://developer.apple.com/news/?id=nyqbfz1y |
@@ -28,7 +28,7 @@ All facts below: Apple Developer News and App Store Connect Help, read 2026-11-1
 - Consider how every feature, **including AI assistants and chatbots**, changes how often sensitive content appears. COPPA and GDPR still apply. Source: https://developer.apple.com/news/?id=ks775ehf (2025-07-24).
 - Answers were due 2026-01-31 to avoid blocking updates (https://developer.apple.com/news/upcoming-requirements/).
 
-## New declarations (from 2026-11-16)
+## New declarations (from 2026-11-19)
 
 - **Shared Location**: sharing real-world location with another person or group.
 - **Dating and Relationships**: features that enable dating or relationship connections between real people and/or a virtual companion that engages a user in sexual or romantic content.

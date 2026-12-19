@@ -149,11 +149,13 @@ type FormValues = z.infer<typeof formSchema>
 export function DialogWithForm() {
   const [open, setOpen] = useState(false)
 
-  const form = useForm<FormValues>({
-    defaultValues: {
-      email: '',
-      name: '',
-    },
+  const defaultValues: FormValues = {
+    email: '',
+    name: '',
+  }
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async ({ value }) => {
       console.log(value)
       setOpen(false)

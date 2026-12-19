@@ -60,7 +60,7 @@ Load balancer (9.2): `ha-auto-rebalance` (default 0) migrates **HA resources onl
 
 | Need | Command | Effect |
 |------|---------|--------|
-| One node: hardware work, kernel | `ha-manager crm-command node-maintenance enable <node>` | HA services migrate away; the mode survives reboots until `... disable <node>` |
+| One node: hardware work, kernel | `ha-manager crm-command node-maintenance enable <node>` (since 9.3 also in the GUI: Datacenter -> HA, select the `lrm` entry of the node, menu "Node Maintenance") | HA services migrate away; the mode survives reboots until `... disable <node>` |
 | Whole cluster: corosync network change | `ha-manager crm-command disarm-ha freeze` | Releases **all** watchdogs; no fencing, failover or recovery; state changes not applied |
 | Same, manual moves needed | `ha-manager crm-command disarm-ha ignore` | Resources leave HA tracking and are managed manually |
 | End of window | `ha-manager crm-command arm-ha` | Resources return to their previous HA state |

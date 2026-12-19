@@ -50,7 +50,6 @@ export default defineConfig(({ command, mode }) => {
         server: {
             host: env.VITE_HOST || 'localhost',
             port: parseInt(env.VITE_PORT) || 5173,
-            https: false,
             cors: true,
             hmr: {
                 host: env.VITE_HMR_HOST || 'localhost',
@@ -70,12 +69,14 @@ export default defineConfig(({ command, mode }) => {
                 },
             } : undefined,
 
-            rollupOptions: {
+            rolldownOptions: {
                 output: {
-                    manualChunks: {
-                        'vendor-vue': ['vue', 'vue-router', 'pinia'],
-                        'vendor-ui': ['@headlessui/vue', '@heroicons/vue'],
-                        'vendor-utils': ['axios', 'lodash-es', 'dayjs'],
+                    codeSplitting: {
+                        groups: [
+                            { name: 'vendor-vue', test: /node_modules[\\/](?:vue|@vue|vue-router|pinia)[\\/]/ },
+                            { name: 'vendor-ui', test: /node_modules[\\/](?:@headlessui|@heroicons)[\\/]/ },
+                            { name: 'vendor-utils', test: /node_modules[\\/](?:axios|lodash-es|dayjs)[\\/]/ },
+                        ],
                     },
                     entryFileNames: 'assets/[name]-[hash].js',
                     chunkFileNames: 'assets/[name]-[hash].js',
@@ -159,19 +160,15 @@ export default defineConfig({
         }),
     ],
     build: {
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks(id) {
-                    if (id.includes('node_modules')) {
-                        // Split large libraries
-                        if (id.includes('chart.js')) {
-                            return 'vendor-chart';
-                        }
-                        if (id.includes('monaco-editor')) {
-                            return 'vendor-monaco';
-                        }
-                        return 'vendor';
-                    }
+                codeSplitting: {
+                    groups: [
+                        // Split large libraries (higher priority first)
+                        { name: 'vendor-chart', test: /node_modules[\\/]chart\.js[\\/]/, priority: 2 },
+                        { name: 'vendor-monaco', test: /node_modules[\\/]monaco-editor[\\/]/, priority: 2 },
+                        { name: 'vendor', test: /node_modules/, priority: 1 },
+                    ],
                 },
             },
         },

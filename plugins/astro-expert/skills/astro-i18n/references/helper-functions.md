@@ -42,7 +42,7 @@ getAbsoluteLocaleUrl('it', 'about')
 
 ### getRelativeLocaleUrlList(path?, options?)
 
-Returns relative URLs for ALL configured locales.
+Returns relative URLs for all configured locales.
 
 ```javascript
 getRelativeLocaleUrlList('about')
@@ -51,7 +51,7 @@ getRelativeLocaleUrlList('about')
 
 ### getAbsoluteLocaleUrlList(path?, options?)
 
-Returns absolute URLs for ALL configured locales. Used for hreflang generation.
+Returns absolute URLs for all configured locales. Used for hreflang generation.
 
 ```javascript
 getAbsoluteLocaleUrlList('about')

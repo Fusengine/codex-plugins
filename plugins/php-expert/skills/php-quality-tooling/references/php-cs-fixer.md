@@ -12,7 +12,10 @@ related: templates/php-cs-fixer-dist.md, templates/composer-ci.md
 ## Overview
 
 PHP-CS-Fixer detects **and fixes** coding-standard violations. It supports
-PHP 7.4-8.5 and configures via a `.php-cs-fixer.dist.php` file.
+PHP 7.4-8.5 (README of v3.95.33, 2026-12-03 — PHP 8.6 is not listed yet, so
+running it on an unsupported PHP version needs `--allow-unsupported-php-version=yes`, and a PHP 8.6-only
+file such as `f(1, ?)` may not parse — test before relying on it in CI)
+and configures via a `.php-cs-fixer.dist.php` file.
 
 Source: https://cs.symfony.com/ + /doc/ruleSets/PER-CS.html
 
@@ -48,7 +51,7 @@ modernization.
 zero-config preset. It is the same engine underneath. Rule of thumb:
 
 ```
-Laravel project?  → Pint (→ laravel-expert), do NOT add PHP-CS-Fixer too
+Laravel project?  → Pint (→ laravel-expert), do not add PHP-CS-Fixer too
 Anything else?    → PHP-CS-Fixer directly (this skill)
 ```
 

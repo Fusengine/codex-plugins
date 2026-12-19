@@ -44,7 +44,7 @@ import GenericAvatar from '../components/GenericAvatar.astro';
 ```astro
 ---
 // src/components/UserAvatar.astro
-// This runs on the server AFTER page loads
+// This runs on the server after page loads
 const session = Astro.cookies.get('session');
 const user = session ? await getUser(session.value) : null;
 ---
@@ -66,7 +66,21 @@ import ProductPrice from '../components/ProductPrice.astro';
 </ProductPrice>
 ```
 
-## When NOT to Use
+## Custom Route Prefix (Astro 7.5)
+
+Server islands are requested under `/_server-islands/` by default. When a reverse proxy or routing setup expects another path, set `serverIslands.routePrefix` (the value must start and end with `/`; a configured `base` is prepended automatically). Source: https://astro.build/blog/astro-750/
+
+```js
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  serverIslands: {
+    routePrefix: '/proxied/_internal-islands/',
+  },
+});
+```
+
+## When not to use
 
 - Static content that never changes — use regular rendering
 - Content that needs to be in the initial HTML for SEO

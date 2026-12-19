@@ -20,7 +20,7 @@ val, err := doThing()
 if err != nil {
     return fmt.Errorf("do thing: %w", err)
 }
-_ = err // WRONG — discards a real failure (common LLM anti-pattern)
+_ = err // wrong — discards a real failure (common LLM anti-pattern)
 ```
 
 ## Wrap with %w to preserve the chain

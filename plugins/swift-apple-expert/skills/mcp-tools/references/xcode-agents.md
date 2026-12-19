@@ -11,7 +11,7 @@ related: xcodebuild-mcp.md, xcodebuild-mcp-ui-verification.md, ../../swift-core/
 
 Xcode 27 has its own coding intelligence (agents inside Xcode) and its own MCP server (for agents running outside Xcode). Both are independent of XcodeBuildMCP, which stays the default build/test/UI-evidence tool in this plugin.
 
-Sources (read 2026-11-13):
+Sources (read 2026-11-13; the Xcode 27.3 notes re-read 2026-12-12, when 27.3 was an RC dated 2026-12-07):
 - Xcode 27, 27.2, 27.3 release notes: https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes (and `-27_2-`, `-27_3-`)
 - https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode
 - https://developer.apple.com/documentation/xcode/extending-and-customizing-agents
@@ -41,7 +41,7 @@ xcrun mcp-server status
 sudo xcrun mcp-server enable --unsafe-always-allow-all-agents   # unattended environments only
 ```
 
-`--unsafe-always-allow-all-agents` approves all permissions upfront; Apple says it is not recommended for at-desk use. Early preview: some `xcrun mcp-server` behavior may not work in every configuration, and settings or permissions may need an Xcode relaunch or a reboot (release note 181836944). Treat as beta; keep `xcrun mcpbridge` as the documented path.
+`--unsafe-always-allow-all-agents` approves all permissions upfront; Apple says it is not recommended for at-desk use. Early preview: some `xcrun mcp-server` behavior may not work in every configuration, and settings or permissions may need an Xcode relaunch or a reboot (release note 181836944). Treat it as a preview: the Xcode 27.1, 27.2 and 27.3 RC release notes (read 2026-12-12) do not announce that it left preview. Keep `xcrun mcpbridge` as the documented path.
 
 ## What Xcode's MCP tools cover (Xcode 27 release notes)
 
@@ -51,9 +51,9 @@ sudo xcrun mcp-server enable --unsafe-always-allow-all-agents   # unattended env
 | Debugging | Manipulate the active run state, read and use the debugger console |
 | Project | List and switch schemes and run destinations; inspect and modify build settings, compiler flags, entitlements, `Info.plist` keys |
 | Simulator | Boot simulators, install and launch apps, synthesize touch events, capture screenshots (175179787); agents can also verify watchOS (Digital Crown, side and Action buttons) and tvOS (Siri Remote focus, select, Home, text entry) apps |
-| Localization | Read, plan and edit translations in String Catalog files (176376425) |
+| Localization | Read, plan and edit translations in String Catalog files (176376425). Xcode 27.3 RC: agents can also add and remove strings, change state and reference strings by Swift symbol (184511781); a new Xcode skill helps agents write localizable code and find common localization problems (184951217); translating with agents uses fewer tokens (190440819) |
 | Insights | Project insights: crashes, disk writes, energy, hangs, launch issues (177568662) |
-| Previews | **RenderPreview** (called "Preview Snapshot" in the first release note): variants (light/dark, orientation, type size overrides), timelines for widgets, toggle states for Live Activities; returns platform, device type and OS of the rendering simulator; supports preview groups, returns display name and line number; 27.2 returns the available render destinations and accepts one; 27.3 beta adds applied overrides to snapshot filenames and metadata, and interactive delayed snapshots for macOS previews |
+| Previews | **RenderPreview** (called "Preview Snapshot" in the first release note): variants (light/dark, orientation, type size overrides), timelines for widgets, toggle states for Live Activities; returns platform, device type and OS of the rendering simulator; supports preview groups, returns display name and line number; 27.2 returns the available render destinations and accepts one; 27.3 RC adds applied overrides to snapshot filenames and metadata, interactive delayed snapshots for macOS previews, selection of child and multi-select variants (iPhone Duo "Inner Display Partially Open", widget sizes) and simple URL-style file names, and fixes wrong-preview, wrong-resolution and "no previews yet" results (188424749, 188817121, 190043246) |
 
 **lldb-mcp**: "LLDB now ships with an MCP server (lldb-mcp). See mcp.html for examples" (Xcode 27 release notes, Debugging, 176901842). Read that page in the LLDB documentation before wiring it; this skill does not restate its flags.
 
@@ -61,7 +61,7 @@ Other LLDB additions in 27: `language swift task tree` (prints all Swift tasks t
 
 ## Agents inside Xcode
 
-- **Providers**: Claude Sonnet & Opus and ChatGPT (sign in under Intelligence settings), Google Gemini (27.0), Google Antigravity (27.0), GitHub Copilot (**27.3 beta**), any provider with a Chat Completions API (`/v1/models`, `/v1/chat/completions`), and any agent that speaks the **Agent Client Protocol (ACP)** (Add an Agent).
+- **Providers**: Claude Sonnet & Opus and ChatGPT (sign in under Intelligence settings), Google Gemini (27.0), Google Antigravity (27.0), GitHub Copilot (**Xcode 27.3 RC**; a known issue: plug-ins installed in a directory path that contains spaces might trigger hook errors, so install them in a path without spaces, 193328250), any provider with a Chat Completions API (`/v1/models`, `/v1/chat/completions`), and any agent that speaks the **Agent Client Protocol (ACP)** (Add an Agent).
 - **Plan mode**: a prompt that asks to plan enters plan mode automatically; invoke explicitly with `/plan`, leave with `/exit` then `/exit-plan`. Plans are editable Markdown artifacts beside the conversation to review, annotate and approve before the agent proceeds. This explores ideas without modifying code.
 - **Coding assistant UI**: conversations sidebar with real-time status, artifacts (diffs, plans, preview snapshots) next to the transcript, inline annotations.
 - **Specialists**: Apple-built subagents for localization, UIKit resizing and accessibility, used automatically from the prompt.

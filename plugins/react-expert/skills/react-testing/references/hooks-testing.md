@@ -70,7 +70,7 @@ For hooks with async operations:
 
 ---
 
-## When NOT to Use
+## When Not to Use
 
 Prefer component tests when:
 - Hook is simple useState wrapper

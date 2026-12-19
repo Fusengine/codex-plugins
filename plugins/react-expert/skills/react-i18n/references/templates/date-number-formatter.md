@@ -154,7 +154,7 @@ export default i18n
 
 ## Translation Files
 
-### public/locales/en/common.json
+### src/modules/cores/i18n/en.json
 
 ```json
 {

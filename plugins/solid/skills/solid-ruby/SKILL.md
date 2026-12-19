@@ -11,9 +11,9 @@ Before writing any new code it requires a DRY check against `app/modules/core/se
 
 # SOLID Ruby - Modular Architecture
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
 
 1. **explore-codebase** - Analyze existing architecture
 2. **research-expert** - Verify Ruby/Rails docs via Context7
@@ -21,9 +21,9 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## DRY - Reuse Before Creating (MANDATORY)
+## DRY - Reuse Before Creating (mandatory)
 
-**Before writing ANY new code:**
+**Before writing any new code:**
 1. **Grep the codebase** for similar modules, services, or logic
 2. Check shared locations: `app/modules/core/services/`, `app/modules/core/contracts/`
 3. If similar code exists -> extend/reuse instead of duplicate
@@ -31,28 +31,32 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 
 ---
 
-## Architecture (Modules MANDATORY)
+## Architecture
 
-| Layer | Location |
-|-------|----------|
-| Controllers | `app/modules/[feature]/controllers/` |
-| Services | `app/modules/[feature]/services/` |
-| Repositories | `app/modules/[feature]/repositories/` |
-| Contracts | `app/modules/[feature]/contracts/` |
-| Models | `app/modules/[feature]/models/` |
-| Shared | `app/modules/core/{services,contracts,concerns}/` |
+```text
+app/modules/
+├── core/                  # Shared by several modules: services/, contracts/, concerns/, models/
+└── [feature]/
+    ├── controllers/       # HTTP, thin
+    ├── services/          # Business logic
+    ├── queries/           # Data retrieval
+    ├── repositories/      # Persistence
+    ├── contracts/         # Duck-typing modules only
+    ├── models/            # Active Record
+    └── concerns/          # Behaviour shared inside the module
+```
 
-**NEVER use flat `app/` structure - always `app/modules/[feature]/`**
+A new project follows this tree; an existing one keeps its own layout (rule `04-solid-dry-rules`).
 
 ---
 
-## Critical Rules (MANDATORY)
+## Critical Rules (mandatory)
 
 | Rule | Value |
 |------|-------|
 | File limit | `FUSE_SOLID_MAX_LINES` |
 | Controllers | Thin, delegate to services |
-| Contracts | `contracts/` directory ONLY (duck typing modules) |
+| Contracts | `contracts/` directory only (duck typing modules) |
 | YARD doc | Every public method documented |
 | Frozen string | `# frozen_string_literal: true` in every file |
 | Concerns | Use for shared behavior (like interfaces) |
@@ -93,5 +97,5 @@ Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call ea
 | Files over `FUSE_SOLID_MAX_LINES` | Split by responsibility |
 | Business logic in models | Extract to service |
 | Fat controllers | Delegate to services |
-| Flat `app/` structure | Use `app/modules/[feature]/` |
+| Flat `app/` in a new project | Use `app/modules/[feature]/` |
 | God classes | Split by responsibility |

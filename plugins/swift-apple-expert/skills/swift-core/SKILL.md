@@ -15,9 +15,9 @@ Best practices: prefer actors over classes with locks for shared state, @Observa
 
 Swift 6 fundamentals shared across all Apple platforms.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, run these three steps in parallel (steps 1 and 2 are `spawn_agent` calls, each with a `task_name`; step 3 is a direct tool call):
 
 1. **explore-codebase** - Analyze existing Swift patterns
 2. **research-expert** - Verify latest Swift 6 docs via Context7/Exa
@@ -57,7 +57,7 @@ Modern async/await with strict concurrency checking. Actors provide thread-safe 
 MVVM with @Observable is the recommended pattern. Clean Architecture for complex apps with domain separation.
 
 ### Testing
-Swift Testing first: `@Test`, `#expect` / `#require`, exit tests (macOS only among Apple platforms), attachments, `Issue.record(severity:)`, `Test.cancel()`. UI tests in Swift Testing arrive with Xcode 27.3 (beta); XCTest stays the legacy and UI-test path on 27.2. Details in testing.md.
+Swift Testing first: `@Test`, `#expect` / `#require`, exit tests (macOS only among Apple platforms), attachments, `Issue.record(severity:)`, `Test.cancel()`. UI tests in Swift Testing arrive with Xcode 27.3 (a release candidate since 2026-12-07, not yet final); XCTest stays the legacy and UI-test path on 27.2. Details in testing.md.
 
 ### Internationalization
 String Catalogs are mandatory. All user-facing text must be localized.
@@ -77,7 +77,7 @@ Profile with Instruments. Use lazy loading, avoid heavy work in view body.
 | String Catalogs, localization | [i18n.md](references/i18n.md) |
 | Instruments, optimization | [performance.md](references/performance.md) |
 | Swift 6.4.x: Swift Build/SwiftPM, Subprocess 1.0, language additions | [swift-6-4.md](references/swift-6-4.md) |
-| Xcode/OS 27.0-27.2 (current) + 27.3 beta: breaking changes, deprecations, release notes | [sdk-27-changes.md](references/sdk-27-changes.md) |
+| Xcode/OS 27.0-27.2 (current) + 27.3 RC: breaking changes, deprecations, release notes | [sdk-27-changes.md](references/sdk-27-changes.md) |
 
 ---
 
@@ -86,8 +86,8 @@ Profile with Instruments. Use lazy loading, avoid heavy work in view body.
 1. **Actors for shared state** - Prefer actors over classes with locks
 2. **@Observable over ObservableObject** - Simpler, better performance
 3. **Structured concurrency** - async/await, no completion handlers
-4. **String Catalogs** - ALL user-facing text must be localized
+4. **String Catalogs** - All user-facing text must be localized
 5. **Profile in Release** - Always profile with `-O` optimization
 6. **Value types** - Prefer structs over classes
-7. **Swift Testing first** - New tests use `@Test` / `#expect`; XCTest only for legacy and, until Xcode 27.3 ships, UI tests
+7. **Swift Testing first** - New tests use `@Test` / `#expect`; XCTest only for legacy and, until Xcode 27.3 is final, UI tests
 8. **Swift 6.2 defaults** - Decide default MainActor isolation and approachable concurrency per target (`SWIFT_DEFAULT_ACTOR_ISOLATION`, `SWIFT_APPROACHABLE_CONCURRENCY`), see concurrency.md

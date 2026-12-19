@@ -124,6 +124,7 @@ export class ApiError extends AppError {
 
 ```typescript
 // modules/cores/errors/boundary.error.ts
+import { AppError } from './app.error'
 
 /**
  * Check if error is a known application error.

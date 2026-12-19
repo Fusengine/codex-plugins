@@ -8,7 +8,7 @@ Content Security Policy (CSP) is a **stable** feature since Astro 6.0 (released 
 
 When enabled, Astro:
 
-1. Computes SHA hashes for ALL bundled scripts and styles at build time
+1. Computes SHA hashes for all bundled scripts and styles at build time
 2. Injects a `<meta http-equiv="content-security-policy">` in each page's `<head>`
 3. The `content` attribute includes `script-src` and `style-src` directives with generated hashes
 

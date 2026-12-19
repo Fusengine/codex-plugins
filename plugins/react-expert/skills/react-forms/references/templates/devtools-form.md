@@ -127,14 +127,16 @@ export function DevtoolsForm({
     [isDevEnvironment]
   );
 
-  const form = useForm<FormData>({
-    defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      age: 18,
-      acceptTerms: false,
-    },
+  const defaultValues: FormData = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    age: 18,
+    acceptTerms: false,
+  };
+
+  const form = useForm({
+    defaultValues,
     onSubmit: async (values) => {
       try {
         setIsLoading(true);
@@ -181,8 +183,8 @@ export function DevtoolsForm({
   const handleFormStateChange = React.useCallback(() => {
     logEvent('Form State Changed', {
       isValid: form.state.isFormValid,
-      isDirty: form.state.formState.isDirty,
-      isSubmitted: form.state.formState.isSubmitted,
+      isDirty: form.state.isDirty,
+      isSubmitted: form.state.isSubmitted,
       fieldValues: form.state.values,
       fieldTouched: Object.keys(form.state.fieldMeta).reduce(
         (acc, key) => {
@@ -269,7 +271,7 @@ export function DevtoolsForm({
                 />
                 {field.state.meta.errors.length > 0 && (
                   <p className="mt-1 text-sm text-red-600">
-                    {field.state.meta.errors[0]?.toString()}
+                    {field.state.meta.errors[0]?.message}
                   </p>
                 )}
               </div>
@@ -310,7 +312,7 @@ export function DevtoolsForm({
                 />
                 {field.state.meta.errors.length > 0 && (
                   <p className="mt-1 text-sm text-red-600">
-                    {field.state.meta.errors[0]?.toString()}
+                    {field.state.meta.errors[0]?.message}
                   </p>
                 )}
               </div>
@@ -352,7 +354,7 @@ export function DevtoolsForm({
               />
               {field.state.meta.errors.length > 0 && (
                 <p className="mt-1 text-sm text-red-600">
-                  {field.state.meta.errors[0]?.toString()}
+                  {field.state.meta.errors[0]?.message}
                 </p>
               )}
             </div>
@@ -395,7 +397,7 @@ export function DevtoolsForm({
               />
               {field.state.meta.errors.length > 0 && (
                 <p className="mt-1 text-sm text-red-600">
-                  {field.state.meta.errors[0]?.toString()}
+                  {field.state.meta.errors[0]?.message}
                 </p>
               )}
             </div>
@@ -431,7 +433,7 @@ export function DevtoolsForm({
               </label>
               {field.state.meta.errors.length > 0 && (
                 <p className="ml-2 text-sm text-red-600">
-                  {field.state.meta.errors[0]?.toString()}
+                  {field.state.meta.errors[0]?.message}
                 </p>
               )}
             </div>
@@ -447,10 +449,10 @@ export function DevtoolsForm({
                 <span className="font-bold">Valid:</span> {form.state.isFormValid ? 'Yes' : 'No'}
               </div>
               <div>
-                <span className="font-bold">Dirty:</span> {form.state.formState.isDirty ? 'Yes' : 'No'}
+                <span className="font-bold">Dirty:</span> {form.state.isDirty ? 'Yes' : 'No'}
               </div>
               <div>
-                <span className="font-bold">Submitted:</span> {form.state.formState.isSubmitted ? 'Yes' : 'No'}
+                <span className="font-bold">Submitted:</span> {form.state.isSubmitted ? 'Yes' : 'No'}
               </div>
               <div>
                 <span className="font-bold">Touched Fields:</span>{' '}
@@ -555,8 +557,12 @@ export function DevtoolsForm({
 **Devtools Position Options**
 ```typescript
 // Form devtools are a plugin of the TanStack Devtools shell
-<TanStackDevtools config={{ panelLocation: 'bottom' }} plugins={[formDevtoolsPlugin()]} /> // Default
-<TanStackDevtools config={{ panelLocation: 'top' }} plugins={[formDevtoolsPlugin()]} />
+const bottomPanel = ( // default
+  <TanStackDevtools config={{ panelLocation: 'bottom' }} plugins={[formDevtoolsPlugin()]} />
+);
+const topPanel = (
+  <TanStackDevtools config={{ panelLocation: 'top' }} plugins={[formDevtoolsPlugin()]} />
+);
 ```
 
 ### Debug Logging
@@ -587,7 +593,7 @@ export function DevtoolsForm({
 ```typescript
 // Via form object
 form.state.isFormValid        // Boolean
-form.state.formState.isDirty  // Boolean
+form.state.isDirty  // Boolean
 form.state.values             // Current form data
 form.state.fieldMeta          // Field metadata
 ```
@@ -599,7 +605,7 @@ form.state.fieldMeta          // Field metadata
 const isDev = process.env.NODE_ENV === 'development';
 
 // Manual override for testing
-window.__DEVTOOLS_ENABLED__ = true;  // Force devtools on
+Object.assign(window, { __DEVTOOLS_ENABLED__: true });  // Force devtools on
 ```
 
 ## Usage Examples

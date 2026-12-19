@@ -35,7 +35,7 @@ Helm reserves `charts/`, `crds/`, `templates/`. A runnable skeleton: [templates/
 | `kubeVersion` | Set a SemVer range (`">=1.35.0-0"`) so installs fail on unsupported clusters |
 | Values naming | camelCase, lower-case first letter, flat over nested, maps over lists (easier `--set`), quote strings, one comment per key starting with the key name |
 | Keys with dashes | Read with `index .Values "gitlab-runner"`; avoid dashes in your own keys |
-| Validation | Ship `values.schema.json` (`required`, `type`, `enum`, `additionalProperties: false` on the root); it is checked by install, upgrade, lint and template; `--skip-schema-validation` disables it, so ban it in CI |
+| Validation | Ship `values.schema.json` (`required`, `type`, `enum`, `additionalProperties: false` on the root); it is checked by install, upgrade, lint and template; keep the schema self-contained: since Helm 4.3.3 / 3.22.2 a `$ref` to an `http`, `https` or `file` location fails (`#/...` works), so copy shared definitions into the chart; `--skip-schema-validation` disables it, so ban it in CI |
 | Dependencies | Declare in `Chart.yaml` `dependencies` (name, version range, repository, optional `condition`, `alias`, `import-values`); `helm dependency update` writes `Chart.lock`; commit `Chart.lock`, use `helm dependency build` in CI to reproduce it |
 | Subchart values | Parent `values.yaml` under the subchart name (or `alias`); toggle with `condition: sub.enabled` |
 | CRDs | Put in `crds/`: installed if absent, **not** upgraded or removed by Helm; ship CRD upgrades separately (own chart or controller) |

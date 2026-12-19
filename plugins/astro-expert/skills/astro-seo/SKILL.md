@@ -13,9 +13,9 @@ Does not cover locale routing mechanics beyond hreflang tag generation (astro-i1
 
 Complete SEO strategy for Astro 7 sites — zero JS by default makes Astro naturally SEO-friendly.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing layouts, head components, and metadata
 2. **research-expert** - Verify latest SEO best practices via Context7/Exa

@@ -11,18 +11,18 @@ related: postgres-roles-auth.md, replication-streaming-logical.md, major-upgrade
 
 **Load when:** creating, sizing or reviewing a PostgreSQL instance. Read `SELECT version();` first: every default below is from the 18 manual.
 
-## Versions and end of life (checked 2026-11-10)
+## Versions and end of life (checked 2026-12-12)
 
 The project supports a major for 5 years after its first release, then ships a final minor and the major is unsupported. Always run the latest minor of your major: minors are bug, security and corruption fixes only and need a restart, not a dump/restore.
 
 | Major | Current minor | Final release (EOL) | Status |
 |-------|---------------|---------------------|--------|
-| 19 | RC1 (2026-10-15) | - | Not for production |
-| 18 | 18.6 | 2030-11-14 | Default choice for new builds |
-| 17 | 17.11 | 2029-11-08 | Supported |
-| 16 | 16.15 | 2028-11-09 | Supported |
-| 15 | 15.19 | 2027-11-11 | Supported, plan the move |
-| 14 | 14.24 | **2026-11-12** | Last minor ships in two days: migrate now |
+| 19 | 19.0 (GA 2026-11-19) | 2031-11-19 | Supported; adopt once pgBackRest, Patroni or the operator, and your extensions confirm it (skill's own default); read [major-upgrades.md](major-upgrades.md) |
+| 18 | 18.7 | 2030-11-14 | Default choice for new builds until 19 is confirmed |
+| 17 | 17.12 | 2029-11-08 | Supported |
+| 16 | 16.16 | 2028-11-09 | Supported |
+| 15 | 15.20 | 2027-11-11 | Supported, plan the move |
+| 14 | 14.25 (final) | **2026-11-12** | **End of life, no more fixes: migrate now** |
 | 13 and older | - | passed | Unsupported: no fixes |
 
 ## Install
@@ -58,7 +58,7 @@ Rules:
 
 ## Sources
 
-- https://www.postgresql.org/support/versioning/ (read 2026-11-10: table of versions, current minors, final release dates, 19 RC1)
+- https://www.postgresql.org/support/versioning/ (read 2026-12-12: table of versions, current minors, final release dates, 19.0 released 2026-11-19)
 - https://www.postgresql.org/docs/18/runtime-config-resource.html , runtime-config-wal.html , runtime-config-connection.html , runtime-config-logging.html , runtime-config-vacuum.html , runtime-config-replication.html (defaults, read 2026-11-10)
 - https://www.postgresql.org/docs/18/app-initdb.html (checksums enabled by default)
 - Context7 `/websites/postgresql`: `shared_buffers` 25% / 40% guidance, `effective_cache_size`, `max_wal_size`, `checkpoint_completion_target`
