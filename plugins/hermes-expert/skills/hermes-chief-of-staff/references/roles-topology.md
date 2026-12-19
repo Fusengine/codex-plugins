@@ -29,9 +29,12 @@ employees; keep those managers without them.
 The default is what runs in production (chief + a dozen managers): the chief
 hands off **only** by Kanban card, never `delegate_task` - drop `delegation`
 from the chief's `platform_toolsets` so it cannot spawn anonymous children.
-Every profile (chief, managers, workers) sets `toolsets: [hermes-cli,
-kanban]`: `tools/kanban_tools.py` reads that root key to expose `kanban_*`
-outside a worker run (e.g. a manager answering on its channel). Managers in an A2A setup can also
+Every profile (chief, managers, workers) lists `kanban` in each
+`platform_toolsets.<platform>` it uses (`hermes -p <profile> tools enable kanban
+--platform <p>`, the 1.0.2 and 1.0.7 opt-in); the root `toolsets: [hermes-cli, kanban]`
+that 0.23.0 read in `tools/kanban_tools.py` stays honoured only as a legacy
+fallback when no platform selection was saved. Start a new chat after changing
+it. Managers in an A2A setup can also
 consult each other directly (hermes-gateways, `a2a`).
 
 Kanban vs `delegate_task` (official docs): `delegate_task` is a function call
@@ -56,9 +59,10 @@ hermes-delegation):
   from a design document.
 - `delegation.max_concurrent_children` - optional; left unset in production
   (code default 10).
-- `delegation.reasoning_effort` - present in code
-  (`tools/delegate_tool_config.py`), undocumented; verify with
-  `hermes config get` after setting.
+- `delegation.reasoning_effort` - supported at 1.0.2 and 1.0.7 (code default `""` =
+  inherit; `hermes_cli/config_defaults.py`) but missing from the documented
+  delegation key list; verify with `hermes config get` after setting. A
+  `model_map` option's `reasoning_effort` wins over it (hermes-delegation).
 - `delegation.subagent_auto_approve: false` - employees cannot approve
   dangerous commands.
 
@@ -82,6 +86,7 @@ employees and on the stronger model.
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban (Kanban vs `delegate_task`, `--workspace dir:`)
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation (depth, cost warning, backends)
 - https://hermes-agent.nousresearch.com/docs/user-guide/profiles
-- https://github.com/NousResearch/hermes-agent/blob/main/tools/delegate_tool_config.py
-- `tools/kanban_tools.py` `_profile_has_kanban_toolset()` v0.23.0 (root `toolsets` opt-in)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/user-guide/configuration.mdx (Delegation: depth rule, defaults)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/user-guide/features/kanban.md (per-platform `platform_toolsets` opt-in; top-level `toolsets: [kanban]` only a legacy fallback)
+- `tools/kanban_tools.py` `_profile_has_kanban_toolset()` v0.23.0 (root `toolsets` opt-in; superseded by the per-platform list)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0

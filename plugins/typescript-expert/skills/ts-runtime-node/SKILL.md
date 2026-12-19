@@ -20,9 +20,9 @@ belong to ts-config.
 
 # TypeScript on Node.js
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Inspect existing `package.json`, `tsconfig.json`, entry scripts
 2. **research-expert** - Verify latest Node LTS + type-stripping behavior via Context7/Exa
@@ -37,7 +37,7 @@ After implementation, run **sniper** for validation.
 - Setting up an ESM-only Node project, `--watch` mode, or `node:test`
 - Migrating a script/CLI/hook off `ts-node` to Node's built-in support
 
-## Do NOT use for
+## Do not use for
 
 - Bun runtime or `bun test` → use [ts-runtime-bun](../ts-runtime-bun/SKILL.md)
 - Linting / formatting choices → use [ts-lint-format](../ts-lint-format/SKILL.md)
@@ -46,7 +46,7 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **Type stripping is erase-only** - Node replaces types with whitespace and does NO type checking. Run `tsc --noEmit` separately for safety.
+1. **Type stripping is erase-only** - Node replaces types with whitespace and does no type checking. Run `tsc --noEmit` separately for safety.
 2. **`tsconfig.json` is ignored at runtime** - `paths`, downleveling, and JS target lowering do not apply. Native stripping only erases inline types.
 3. **Non-erasable syntax errors out** - `enum`, `namespace` with runtime code, parameter properties, and import aliases throw `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`.
 4. **Use `import type` / `verbatimModuleSyntax`** - Value imports of types crash at runtime; the `type` keyword is mandatory for type-only imports.

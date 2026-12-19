@@ -33,7 +33,14 @@ the `github-copilot` labs plugin in v0.23.0.
 
 Model IDs are provider-specific. Never copy a model id from a document or a
 release note into config without confirming it in `hermes model` on the
-target machine. If no model was ever chosen, v0.23.0 uses GLM-5.3 silently.
+target machine. If no model was ever chosen, Hermes silently lands on GLM-5.3
+(`PREFERRED_SILENT_DEFAULT_MODEL = "z-ai/glm-5.3"` in
+`hermes_cli/models_catalog_static.py` at 1.0.2 and 1.0.7; the remote catalog can change
+it), so choose one with `hermes model`. v1.0.0
+added new ids (Gemini 4, GPT-6.2, Codex Mythos 5.2 with `/fast` and 1M context):
+pickers drop delisted ids, so a pinned id can disappear - re-check with
+`hermes model`. `hermes fallback check [--live] [--json]` checks each fallback
+provider without starting a chat; a fallback is announced when it happens.
 
 ## Credentials
 
@@ -67,7 +74,7 @@ agent:
 
 `ultra` is a Hermes-internal step clamped to the strongest level a route
 accepts. Per-job override: `hermes cron create ... --reasoning-effort <level>`.
-Subagents: see hermes-delegation (`delegation.reasoning_effort`, code-only).
+Subagents: see hermes-delegation (`delegation.reasoning_effort`, supported but missing from the documented key list; per-route effort in `model_map`).
 
 ## Cost pattern
 

@@ -1,16 +1,19 @@
-# Cron job recipes (Hermes 0.23.0)
+# Cron job recipes (Hermes 1.0.7)
 
 Generic, copy-paste-ready. Replace every `<PLACEHOLDER>`. Run them under the
 right profile (`hermes -p <PROFILE> cron create ...`). Each job is created
-**paused** as a canary: trigger once with `hermes cron run <name>`, read
-`hermes cron runs <job_id>`, then `hermes cron resume <name>`.
+**paused** as a canary. `hermes cron run <name>` runs the job now and delivers
+to the job's real target, so create it with `TARGET=local` first, trigger it
+once, read `cron/output/<job_id>/` and `hermes cron runs <job_id>`, then
+`hermes cron edit <name> --deliver "<REAL_TARGET>"`, run it once more on
+purpose, and `hermes cron resume <name>`.
 
 Shared values used below:
 
 ```bash
 WS="<ABSOLUTE_WORKSPACE_PATH>"   # holds .hermes.md; must exist
 TZ_JOB="<Area/City>"             # e.g. Europe/Paris
-TARGET="<DELIVERY_TARGET>"       # e.g. slack, slack:<CHANNEL_ID>, telegram:<CHAT_ID>, local
+TARGET="local"                   # canary: saved output only; the real target (slack, slack:<CHANNEL_ID>, telegram:<CHAT_ID>) is set with `cron edit --deliver`
 ```
 
 ## Daily morning brief (weekdays 08:00, skip if late)

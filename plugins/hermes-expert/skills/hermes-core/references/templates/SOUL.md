@@ -1,5 +1,5 @@
 <!--
-SOUL.md template - Hermes Agent 0.23.0.
+SOUL.md template - Hermes Agent 1.0.7.
 Path: $HERMES_HOME/SOUL.md (~/.hermes/SOUL.md or ~/.hermes/profiles/<PROFILE>/SOUL.md).
 Identity only: what follows the agent everywhere. Project paths and procedures go in .hermes.md.
 Not seen by subagents. Keep it short: it is sent every turn.

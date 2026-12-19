@@ -4,9 +4,9 @@ description: "Use when writing or reviewing modern TS syntax — const type para
 ---
 
 <objective>
-This skill covers TypeScript 7.0 language features and idioms (7.0 keeps 6.0's type-checking
-behavior): const type parameters (<const T>) for narrowest-literal inference without as const,
-using/await using for deterministic Symbol.dispose/asyncDispose cleanup, standard ECMAScript
+This skill covers TypeScript 7.x language features and idioms (7.0 keeps 6.0's type-checking
+behavior; 7.1 makes distributive conditional types stricter): const type parameters (<const T>)
+for narrowest-literal inference without as const, using/await using for deterministic Symbol.dispose/asyncDispose cleanup, standard ECMAScript
 decorators (never experimentalDecorators), satisfies for narrow-type validation, the 6.0
 inference change making method-syntax callbacks order-independent, and 7.0's Unicode-aware
 template-literal inference.
@@ -19,11 +19,11 @@ Out of scope: tsconfig/compiler flags belong to ts-config; SOLID structure and f
 rules belong to solid-generic; framework-specific APIs are not covered.
 </objective>
 
-# TypeScript Language Patterns (TS 7.0)
+# TypeScript Language Patterns (TS 7.1)
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before writing non-trivial TypeScript, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before writing non-trivial TypeScript, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Detect existing idioms, `verbatimModuleSyntax`, tsconfig
 2. **research-expert** - Verify current syntax on typescriptlang.org
@@ -39,10 +39,11 @@ After writing, run **sniper** for validation.
 |---------|-------------------|
 | **`const` type parameters** | `<const T>` infers the narrowest literal type without `as const` at call sites |
 | **`using` / `await using`** | Deterministic cleanup via `Symbol.dispose` / `Symbol.asyncDispose` |
-| **Standard decorators** | ECMAScript decorators — NOT `experimentalDecorators` |
+| **Standard decorators** | ECMAScript decorators — not `experimentalDecorators` |
 | **`satisfies`** | Validate a value against a type while keeping its narrow inferred type |
 | **6.0 inference** | Method-syntax callbacks are no longer contextually sensitive → order-independent inference |
 | **7.0 template literals** | Inference splits on Unicode code points, not UTF-16 surrogate halves |
+| **7.1 distributive types** | A distributed type parameter no longer satisfies constraints written against the original; see generics-and-inference.md |
 
 ---
 

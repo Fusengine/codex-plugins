@@ -19,13 +19,15 @@ Hermes mechanics are delegated to the knowledge skills.
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources (hermes-core
+`release-watch.md`). Never apply guidance from this skill to a newer version
+without that check.
 
 ## What is native and what is a pattern
 
-| Piece | Status in Hermes 0.23.0 | Built with |
+| Piece | Status in Hermes 1.0.7 | Built with |
 |-------|------------------------|------------|
 | Chief and managers as separate agents | Native: one profile per agent | `hermes profile install` of a distribution (hermes-deploy `company-tree.md`) |
 | Durable work items ("cards") between agents | Native: Kanban board | `hermes kanban` (hermes-delegation) |
@@ -45,7 +47,7 @@ newer version without that check.
 | Keeping private and company apart | [partition.md](references/partition.md) |
 | Schema of the owner's specifics (derived by the agent from his document, hermes-deploy) | [templates/profile.yaml](references/templates/profile.yaml) |
 | Rule block to paste into SOUL.md / `.hermes.md` | [templates/soul-rules.md](references/templates/soul-rules.md) |
-| A complete filled example (one real owner design, the only owner-specific file) | [examples/](references/examples/) |
+| A complete filled example (fictional owner and company, invented for this skill) | [fictional-studio.md](references/examples/fictional-studio.md) |
 
 ## Critical rules
 

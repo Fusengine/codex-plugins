@@ -1,4 +1,4 @@
-# Hermes Agent 0.23.0 - model_map backend (official advanced-delegation plugin required).
+# Hermes Agent 1.0.7 - model_map backend (official advanced-delegation plugin required).
 # The model picks an option per task from names + descriptions only.
 # delegation.model / delegation.provider are ignored while this backend is active.
 # Switch: /delegation model_map [--now]   Back: /delegation default

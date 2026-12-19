@@ -29,7 +29,7 @@ A standalone executable (no Node) is also available for CI images.
 
 ```bash
 npx @biomejs/biome format --write        # format
-npx @biomejs/biome lint --write          # lint + apply SAFE fixes
+npx @biomejs/biome lint --write          # lint + apply safe fixes
 npx @biomejs/biome lint --write --unsafe # also apply unsafe fixes (review!)
 npx @biomejs/biome check --write         # format + lint + organize imports
 npx @biomejs/biome ci                    # CI-optimized check

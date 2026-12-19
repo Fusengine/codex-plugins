@@ -18,7 +18,7 @@ listed (unlisted subpaths throw `ERR_PACKAGE_PATH_NOT_EXPORTED`). It supersedes
 
 ---
 
-## Condition Ordering (CRITICAL)
+## Condition Ordering (critical)
 
 Conditions are matched **top-to-bottom by object key order**. The first match
 wins, so most-specific first, `"default"` last. `"types"` must precede runtime

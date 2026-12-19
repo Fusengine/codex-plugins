@@ -31,8 +31,11 @@ ssh <alias> 'hermes gateway status'
 ```
 
 Then read https://github.com/NousResearch/hermes-agent/releases/latest
-locally. Newer than 0.23.0 → read every release note since and adjust the
-dry run. `hermes` not found on the server → stop: first install is
+locally. Newer than 1.0.7 → read every release note since and adjust the
+dry run (patch tags defer their notes to the next minor: until it is published,
+compare the tagged sources, hermes-core `release-watch.md`). Also note the
+installed version against the minimum safe version 1.0.1 (hermes-security
+`supply-chain.md`): older is a finding, reported before anything else. `hermes` not found on the server → stop: first install is
 hermes-core, with its own go.
 
 ## 3. Profiles and homes

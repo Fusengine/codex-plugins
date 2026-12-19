@@ -1,12 +1,12 @@
 ---
 name: tsconfig.bundler
-description: Complete Bun/bundler tsconfig.json for TypeScript 7.0 (6.0-compatible)
+description: Complete Bun/bundler tsconfig.json for TypeScript 7.1 (6.0-compatible)
 keywords: tsconfig, bun, bundler, template, preserve
 ---
 
 # Complete Bundler / Bun `tsconfig.json`
 
-Mirrors what `bun init` generates (bun.com/docs/typescript), TS 6.0/7.0-ready
+Mirrors what `bun init` generates (bun.com/docs/typescript), TS 6.0/7.x-ready
 (`"types": ["bun"]` is required from TS 6.0 on).
 For a non-Bun bundler (Vite/esbuild/webpack) swap `"types": ["bun"]` for the packages
 you need (e.g. `["node"]`, `["vite/client"]`) and drop `"jsx"` if there is no JSX.

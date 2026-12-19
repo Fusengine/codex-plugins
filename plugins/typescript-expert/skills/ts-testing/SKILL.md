@@ -21,9 +21,9 @@ Laravel → laravel-testing) and browser E2E suites are not covered.
 
 Pick the right runner, then write tests with a shared Jest-compatible API.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Detect existing runner, config, test layout
 2. **research-expert** - Verify latest bun test / Vitest docs via Context7/Exa

@@ -28,7 +28,7 @@ builds and compiles a CLI. Works standalone or as a workspace member.
     "compile": "bun build ./src/cli.ts --compile --outfile ./bin/mycli"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "@types/bun": "latest"
   }
 }
@@ -133,7 +133,7 @@ test("greet shouts when asked", () => {
 
 ```bash
 bun install
-bun run typecheck   # tsc --noEmit  (Bun does NOT type-check)
+bun run typecheck   # tsc --noEmit  (Bun does not type-check)
 bun start           # → HELLO, BUN!
 bun test            # coverage gate from bunfig.toml
 bun run test:ci     # + JUnit XML for CI

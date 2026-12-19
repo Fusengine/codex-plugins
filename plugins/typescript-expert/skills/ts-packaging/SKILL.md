@@ -18,9 +18,9 @@ belong to the framework expert's own skills.
 
 Ship a TypeScript library with a correct exports map, on the right registry.
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Inspect package.json, build output, targets
 2. **research-expert** - Verify latest JSR / npm / Node exports docs via Context7/Exa

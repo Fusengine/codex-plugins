@@ -5,7 +5,7 @@ description: Use when installing, updating, or configuring Nous Research Hermes 
 
 <objective>
 Install, update and configure Nous Research Hermes Agent (open source, MIT,
-github.com/NousResearch/hermes-agent) at version 0.23.0 "The Hearth Release":
+github.com/NousResearch/hermes-agent) at version 1.0.7 (1.0.0 is "The Olympus Release"):
 the install script and update channels, profiles and the single multiplexed
 gateway, the real `config.yaml` keys with their defaults, model/provider
 selection, the identity and project-context files (SOUL.md, .hermes.md,
@@ -21,9 +21,11 @@ release. Every key written here was read in the official docs or source.
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources
+([release-watch.md](references/release-watch.md)). Never apply guidance from
+this skill to a newer version without that check.
 
 ## Decision map
 
@@ -58,19 +60,35 @@ newer version without that check.
 6. **SOUL.md lives only in `HERMES_HOME`**; project rules live in
    `.hermes.md` (walks up to the git root). Cron jobs load project rules only
    with `--workdir` (see hermes-cron).
-7. **Docs disagree with code on some defaults** (e.g. delegation limits,
-   `sessions.auto_prune`). When two official sources disagree, set the value
-   explicitly instead of relying on the default.
+7. **Defaults move between releases** (v1.0.0 removed the subagent step cap:
+   `delegation.max_iterations` is unlimited unless set, like `agent.max_turns`
+   already was; `sessions.auto_prune` flipped twice before; inside the 1.0.x
+   patch line `compression.prepare_ahead` and `plugins.auto_apply` both became
+   `true` by default, with no mention in any release note). When two official sources
+   disagree, or a default matters to you, set the value explicitly instead of
+   relying on it.
+8. **Prompt caching manages itself.** `prompt_caching.cache_ttl`
+   defaults to `auto` (Hermes picks the 5-minute or 1-hour tier per session and
+   keeps the cache warm only while that costs less than re-sending, then compacts
+   the idle chat at the cache edge on its own);
+   `compression.idle_compact_after_seconds` (default `0` = off) adds a
+   time-based compaction of idle chats. Do not pin `cache_ttl` unless a provider or billing plan requires it.
 
 ## Minimal setup sequence
 
 ```bash
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash   # Linux/macOS/WSL2
 source ~/.bashrc            # or ~/.zshrc
-hermes setup                # full wizard (or: hermes model, hermes tools, hermes gateway setup)
+hermes setup                # first run: ONE question, how to power Hermes (the free model needs no account or key);
+                            # an already-configured install gets the full reconfigure wizard
+hermes setup model          # sections: model | tts | terminal | gateway | tools | telemetry | agent (also: hermes model, hermes tools)
 hermes doctor               # exit 1 while a problem remains
 hermes --version
 ```
+
+Since v1.0.0 setup never installs a background service you did not ask for, but
+new interactive installs start Hermes at login (opt out in setup or Settings >
+System > Startup; CI, Docker, Nix and non-interactive installs are unchanged).
 
 Then edit config from [templates/config-core.yaml](references/templates/config-core.yaml)
 with `hermes config edit`, and validate with `hermes config check` + `hermes doctor`.
@@ -85,3 +103,5 @@ with `hermes config edit`, and validate with `hermes config check` + `hermes doc
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files
 - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ (Session continuity)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (One question to get started; Prompt caching and compaction; Upgrade notes)
+- https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes setup`)

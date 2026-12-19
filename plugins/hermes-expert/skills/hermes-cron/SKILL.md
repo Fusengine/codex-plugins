@@ -4,12 +4,12 @@ description: Use when scheduling Hermes Agent work - hermes cron create/edit/lis
 ---
 
 <objective>
-Create and operate scheduled jobs in Hermes Agent 0.23.0 with `hermes cron`
+Create and operate scheduled jobs in Hermes Agent 1.0.7 with `hermes cron`
 (or `/cron` in chat, or the agent's `cronjob_manage` tool): schedule syntax,
 per-job working directory, timezone, reasoning effort, model pin, missed-run
 policy, delivery targets, preflight validation, cancellation and health
 checks, plus generic daily/weekly/monthly recipes. Every flag here was read in
-the official cron docs or the v0.23.0 release notes.
+the official cron docs or the v0.23.0 / v1.0.0 release notes.
 </objective>
 
 # Hermes Cron
@@ -19,9 +19,11 @@ the official cron docs or the v0.23.0 release notes.
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources (hermes-core
+`release-watch.md`). Never apply guidance from this skill to a newer version
+without that check.
 
 ## Decision map
 
@@ -52,7 +54,19 @@ newer version without that check.
 6. **Stale briefs are useless:** use `--catch-up off` for time-bound reports.
 7. **Deliver, don't send.** The final response goes to `--deliver`; cron
    sessions cannot create cron jobs and must not be told to message people.
-8. **Canary first:** `--paused`, then `hermes cron run <job>`, then resume.
+8. **Canary first, and a canary delivers.** `hermes cron run <job>` runs the
+   job now (not a dry run, not "next tick") and posts its result to the job's
+   real `--deliver` target, works while paused, and prints the outcome (`Ran
+   now: succeeded|failed`, `Running in background`, or why it was skipped, with
+   a fallback to the next tick only when skipped). So create the job
+   `--paused --deliver local`, run it, read `cron/output/<job_id>/` and
+   `hermes cron runs`; then `hermes cron edit <job> --deliver <TARGET>` and run
+   it once on purpose, knowing that message really arrives; then resume. The
+   manual run is an extra fire: the schedule is untouched.
+9. **A cron run cannot ship code.** With `approvals.cron_mode: deny` (the
+   default) a job refuses `gh pr merge`, release create/delete/edit, `gh api`
+   writes and pushes to `main`/`master`; pushes to other branches still run.
+   Do not write job prompts that depend on them (hermes-security).
 
 ## Minimal job
 
@@ -61,12 +75,14 @@ hermes cron create "0 8 * * 1-5" "<PROMPT>" \
   --name "<job-name>" \
   --workdir "<ABSOLUTE_WORKSPACE_PATH>" \
   --timezone "<Area/City>" \
-  --deliver "<TARGET>" \
+  --deliver local \
   --catch-up off \
   --paused --paused-reason "canary"
 hermes cron list               # note the job id
-hermes cron run <job-name>     # manual run on the next scheduler tick (works while paused)
+hermes cron run <job-name>     # runs NOW and delivers (here: saved output only); works while paused
 hermes cron runs <job_id> --limit 5
+hermes cron edit <job-name> --deliver "<TARGET>"
+hermes cron run <job-name>     # second canary: this one really reaches <TARGET>
 hermes cron resume <job-name>
 ```
 
@@ -76,3 +92,4 @@ hermes cron resume <job-name>
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes cron`)
 - https://hermes-agent.nousresearch.com/docs/user-guide/configuration (timezone)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0 (cancel, --catch-up)
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Cron and Kanban; unattended turns cannot ship code)

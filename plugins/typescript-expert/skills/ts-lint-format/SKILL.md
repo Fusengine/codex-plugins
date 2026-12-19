@@ -21,9 +21,9 @@ test-runner configuration belongs to ts-testing.
 
 # TypeScript Linting & Formatting
 
-## Agent Workflow (MANDATORY)
+## Agent Workflow (mandatory)
 
-Before ANY implementation, spawn 3 agents in parallel, one `spawn_agent` call each:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
 
 1. **explore-codebase** - Detect existing lint/format config, project age, framework
 2. **research-expert** - Verify latest Biome 2.x + typescript-eslint via Context7/Exa
@@ -38,7 +38,7 @@ After implementation, run **sniper** for validation.
 - Configuring **ESLint 10 flat config** + **typescript-eslint** typed linting
 - Migrating from ESLint+Prettier, or adding a CI lint gate
 
-## Do NOT use for
+## Do not use for
 
 - Runtime execution → use [ts-runtime-node](../ts-runtime-node/SKILL.md) / [ts-runtime-bun](../ts-runtime-bun/SKILL.md)
 - Framework-specific style rules owned by that framework's own config
@@ -46,10 +46,10 @@ After implementation, run **sniper** for validation.
 
 ## Critical Rules
 
-1. **Pick ONE formatter** - Biome formats AND lints in one binary; do not also run Prettier on the same files.
+1. **Pick one formatter** - Biome formats and lints in one binary; do not also run Prettier on the same files.
 2. **Type-aware linting needs the type checker** - `typescript-eslint` typed rules and Biome's type-aware rules both cost a build pass; expect them to be slower than syntactic rules.
-3. **Biome does NOT format-lint** - It never reports formatting via lint rules; the formatter owns all formatting decisions.
-4. **ESLint 10 = flat config only** - Use `eslint.config.mjs` with `typescript-eslint`'s `tseslint.configs.*`; `.eslintrc.*` / `.eslintignore` support was removed in v10 (ESLint 9 is EOL since 2026-08-06). typescript-eslint 8.x peers on `typescript <6.1.0` — on a TS 7.0 project, alias `typescript` to `@typescript/typescript6` for the linter (see eslint-typed.md).
+3. **Biome does not format-lint** - It never reports formatting via lint rules; the formatter owns all formatting decisions.
+4. **ESLint 10 = flat config only** - Use `eslint.config.mjs` with `typescript-eslint`'s `tseslint.configs.*`; `.eslintrc.*` / `.eslintignore` support was removed in v10 (ESLint 9 is EOL since 2026-08-06). typescript-eslint 8.x peers on `typescript <6.1.0` — on a TS 7.1 project, alias `typescript` to `@typescript/typescript6` for the linter (see eslint-typed.md).
 5. **Coverage gap is real** - Biome's type-aware rules cover ~75% of typed-linting needs; full cross-file narrowing and `no-unsafe-*` still require typescript-eslint.
 
 ## Architecture

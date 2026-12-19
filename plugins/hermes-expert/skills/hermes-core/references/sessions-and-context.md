@@ -19,18 +19,41 @@ Ways to get a fresh context:
 
 A cron-triggered `/new` is not documented; do not promise it.
 
-Context compression stays automatic (`compression.*`, opt-in
-`compression.prepare_ahead` in v0.23.0).
+Context compression stays automatic (`compression.*`). `compression.prepare_ahead`
+(the next compaction summary prepared in the background and reused by
+`/compress`) was opt-in in v0.23.0 and is `true` by default in 1.0.7
+(`hermes_cli/config_defaults.py:678`; it was `false` at 1.0.2); set `false`
+to opt out. Since v1.0.0 compression is also cache-aware:
+
+- `prompt_caching.cache_ttl: auto` (default) picks the 5-minute or 1-hour tier per
+  session; a chat you type into starts on `5m` and moves to `1h` the first time its
+  5-minute cache expires. Pin `5m`/`1h`, or `off`; `route_ttl_ceilings` caps a tier
+  per provider. Subagents, cron and one-shot runs use the 5-minute tier; those,
+  `/background`, `/btw` and the API server warm only while a tool runs.
+- Hermes sends cheap keep-alives while that costs less than re-sending the prompt;
+  `/context` and the status bar show whether the cache is live, with time left.
+- At the cache edge (about 17 minutes into a pause on a 5-minute cache, after
+  the keep-alives stop paying) Hermes already compacts a chat you type into when
+  the cache window is known and the context is large enough; nothing to configure.
+- `compression.idle_compact_after_seconds` (key present since v0.23.0, default `0`
+  = off) additionally compacts a session that resumes after that much inactivity;
+  since v1.0.0 the gateway's housekeeping tick does it in the background. This is
+  the closest native thing to "fresh context after a night", but it summarises -
+  it is not a reset.
+- Old tool results that compaction drops are archived to disk on the local
+  backend (readable through `read_file`); once the cache has expired the prune
+  runs by default.
 
 ## Session storage and pruning
 
 Sessions live in the profile's SQLite `state.db`.
 
 **`sessions.auto_prune` default - set it explicitly.** v0.22.0 turned it on
-by default (ended sessions inactive 90 days deleted at startup); the v0.23.0
-release notes say "Auto-prune is opt-in again, and Hermes asks once when the
-disk runs low", and the current `cli-config.yaml.example` matches v0.23.0
-(off; `/autoprune on|off|later` answers the prompt). Do not rely on either.
+by default (ended sessions inactive 90 days deleted at startup); v0.23.0 made it
+opt-in again ("Hermes asks once when the disk runs low"), and at 1.0.2 and 1.0.7 the
+configuration page and `cli-config.yaml.example` agree: off by default, and
+`/autoprune on|off|later` answers the low-disk prompt. The default has flipped
+before, so keep the value explicit.
 
 ```yaml
 sessions:
@@ -72,6 +95,8 @@ memory across profiles needs an external memory provider plugin
 
 - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ (Session continuity)
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes sessions`)
-- https://raw.githubusercontent.com/NousResearch/hermes-agent/main/cli-config.yaml.example (Session Storage Retention)
+- https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.7/cli-config.yaml.example (Session Storage Retention)
+- https://hermes-agent.nousresearch.com/docs/user-guide/configuration (Prompt caching, Context compression: `idle_compact_after_seconds`)
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Prompt caching and compaction)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.22.0 (reset timers retired, auto_prune on)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0 (auto_prune opt-in again, refresh-prompts)

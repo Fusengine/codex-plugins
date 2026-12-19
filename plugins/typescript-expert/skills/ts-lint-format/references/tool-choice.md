@@ -42,7 +42,7 @@ running `tsc`, but it does **not** yet cover, among others:
 fast enough to run on every save and in CI. Accept the ~75% typed coverage.
 
 **Established or type-heavy codebase → ESLint 10 + typescript-eslint typed linting.**
-(On TS 7.0, typescript-eslint still runs on the TS 6.0 API via `@typescript/typescript6`.)
+(On TS 7.1, typescript-eslint 8.x still runs on the TS 6.0 API via `@typescript/typescript6`.)
 When you need `no-unsafe-*`, cross-file narrowing, `import/no-cycle`, or a specific
 plugin, the full type-checker-backed rules are worth the slower runs (mitigated by
 IDE caching; teams usually run the full pass pre-push or in CI).

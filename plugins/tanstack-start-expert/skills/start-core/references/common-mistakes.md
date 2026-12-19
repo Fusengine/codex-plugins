@@ -30,6 +30,7 @@ The client bundle is injected by `<Scripts />` in the `<body>`. Without it the
 page renders (SSR HTML) but is inert: no hydration, no `onClick`, no navigation.
 
 ```tsx
+// fragment: Wrong and Correct side by side, two JSX roots
 // Wrong — no Scripts, page is dead on the client
 <body>
   <Outlet />
@@ -57,6 +58,7 @@ Loaders are **isomorphic** — they run on both server and client. Putting
 such code into `createServerFn`. Full model in the `start-execution-model` skill.
 
 ```tsx
+// fragment: typed against a generated route tree that has a /x route
 // Wrong — secret shipped to the client
 loader: async () => fetch(url, { headers: { Authorization: `Bearer ${process.env.SECRET}` } })
 

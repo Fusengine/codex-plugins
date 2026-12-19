@@ -1,6 +1,6 @@
 # Go gate: the agent prepares and shows, the owner decides, the server's own mechanism sends
 
-**This is a pattern, not a Hermes feature.** Hermes 0.23.0 has no setting that
+**This is a pattern, not a Hermes feature.** Hermes 1.0.7 has no setting that
 holds every outgoing email or message until the owner says go
 ([approval-model.md](approval-model.md)). The plugin ships **no send script**
 and installs none: the send runs through the mechanism already on the owner's

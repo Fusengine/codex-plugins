@@ -1,6 +1,6 @@
 # Phase C - apply, verify, roll back
 
-Runs only after the owner's ONE go on the checklist of Phase B (relayed by
+Runs only after the owner's one go on the checklist of Phase B (relayed by
 the lead when the agent runs as a sub-agent). The go covers that checklist
 only. Every command runs over `ssh <alias>`, in the checklist order, and its
 exit status is recorded in `<staging>/APPLY.log` (no secret values).
@@ -56,7 +56,7 @@ Exit other than 0 → stop, nothing is applied. Also copy the existing
 ssh <alias> 'hermes config check'
 ssh <alias> 'hermes doctor'; echo "exit=$?"          # exit 0 expected
 ssh <alias> 'hermes -p <profile> cron list'           # every expected job, paused
-ssh <alias> 'hermes -p <profile> cron run <name>'     # one canary per job, works while paused
+ssh <alias> 'hermes -p <profile> cron run <name>'     # one canary per job, works while paused; runs NOW and delivers to the job's real target
 ssh <alias> 'hermes -p <profile> cron runs <job_id> --limit 5'
 ssh <alias> 'hermes -p <profile> cron resume <name>'  # only after its canary output is right
 ssh <alias> 'hermes gateway status'
@@ -67,6 +67,12 @@ loaded from its root; a send attempt without a go is refused (locked
 sender); grep the company roots for private markers (hermes-chief-of-staff
 `partition.md`). A canary that delivers to the wrong target or leaks
 private content stays paused and is a finding.
+
+A canary is a real run, not a dry run: `hermes cron run` delivers to the
+job's `--deliver` target, so each canary's target is listed in the checklist
+and the owner's go covers those messages. For a first private check create the
+job with `--deliver local`, read `cron/output/<job_id>/`, then
+`hermes cron edit <name> --deliver <target>` and run it once more (hermes-cron).
 
 ## 4. Roll back
 
@@ -97,5 +103,5 @@ Then the test day (hermes-migration `references/test-day.md`).
 ## Sources
 
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes backup`, `hermes import`, `hermes profile install|describe`, `hermes config check|get`, `hermes doctor`, `hermes sessions refresh-prompts`, `hermes gateway`)
-- https://hermes-agent.nousresearch.com/docs/user-guide/features/cron (`cron run`, `runs`, `pause`, `resume`, `remove`)
+- https://hermes-agent.nousresearch.com/docs/user-guide/features/cron (`cron run` runs now and delivers, `runs`, `pause`, `resume`, `remove`)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0

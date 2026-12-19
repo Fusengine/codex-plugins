@@ -1,4 +1,4 @@
-# distribution.yaml - manifest at the root of company/profiles/<name>/ (Hermes 0.23.0).
+# distribution.yaml - manifest at the root of company/profiles/<name>/ (Hermes 1.0.7).
 # Keys from hermes_cli/profile_distribution.py (DistributionManifest). `name` is the only required key.
 # Never write `source` or `installed_at`: `hermes profile install` adds them.
 # Install: hermes profile install <dir> --name <name> --yes --force (company-tree.md)
@@ -6,7 +6,7 @@
 name: <profile-name>                  # lowercase [a-z0-9-]
 version: 1.0.0                        # default 0.1.0
 description: "<Role - one line; also passed to `hermes profile describe --text`>"
-hermes_requires: ">=0.23.0"
+hermes_requires: ">=1.0.1"           # 1.0.1 = minimum safe version (published advisories, hermes-security supply-chain.md); the skills target 1.0.7; lower it only for a fleet you verified on older Hermes
 author: <company>
 license: Proprietary
 env_requires:                         # NAMES only - values go in the profile .env, set by the owner

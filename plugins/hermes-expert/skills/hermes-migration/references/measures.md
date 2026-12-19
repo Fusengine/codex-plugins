@@ -4,7 +4,7 @@ A migration is justified by numbers taken the same way twice. Take every
 measure before step 1 and after the test day, with the same command, the
 same profile and the same period length.
 
-| Measure | How (0.23.0) | Why it matters |
+| Measure | How (1.0.7) | Why it matters |
 |---------|--------------|----------------|
 | Instruction size | `hermes prompt-size` per profile (`--json` for scripts): system prompt total, context files, skills index, memory, tool schemas. Also `wc -c` of SOUL.md and the workspace `.hermes.md` | Fixed cost of every call; long procedures dilute the rules |
 | Tokens re-read per call | `hermes insights --days 7` (usage over the period) and `hermes sessions stats`; message count of the owner's main session in `hermes sessions list` | A never-reset conversation is re-sent on every call |

@@ -113,6 +113,7 @@ Add/rename files under `src/routes/` and the plugin regenerates it on dev/build.
 ## A Route File
 
 ```tsx
+// fragment: typed against the generated src/routeTree.gen.ts
 // src/routes/index.tsx
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'

@@ -40,7 +40,7 @@ so `tsc` flags these before runtime.
 
 ## Hard limits (tsconfig is ignored at runtime)
 
-Node does **not** read `tsconfig.json` when running. So these do NOT apply:
+Node does **not** read `tsconfig.json` when running. So these do not apply:
 
 - `paths` / path aliases → use Node [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`#name`) instead
 - `target` downleveling (recent ECMAScript stays as-is)
@@ -59,7 +59,7 @@ For any of these, use a full loader → [tsx-when-needed.md](tsx-when-needed.md)
 
 ## Recommended tsconfig
 
-Node docs recommend TypeScript **5.8 or newer** (latest stable is 7.0):
+Node docs recommend TypeScript **5.8 or newer** (latest stable is 7.1):
 
 ```json
 {

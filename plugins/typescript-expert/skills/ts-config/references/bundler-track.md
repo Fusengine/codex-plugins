@@ -1,13 +1,13 @@
 ---
 name: bundler-track
-description: Bundler/Bun tsconfig track for TypeScript 7.0 (6.0-compatible)
+description: Bundler/Bun tsconfig track for TypeScript 7.1 (6.0-compatible)
 keywords: bundler, bun, vite, esbuild, module preserve, moduleResolution bundler
 ---
 
 # Bundler Track (Bun / Vite / esbuild / webpack)
 
 Load when the code is executed by Bun or its imports are resolved by a bundler.
-Source of truth: bun.com/docs/typescript + TypeScript 6.0 / 7.0 release notes.
+Source of truth: bun.com/docs/typescript + TypeScript 6.0 / 7.x release notes.
 
 ## Why these flags
 

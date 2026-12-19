@@ -7,7 +7,7 @@ description: Use when wiring Hermes Agent to the outside world - the single mult
 Connect one or more Hermes Agent profiles to messaging platforms through the
 single multiplexed gateway, route proactive output (briefs, alerts, decisions)
 to the right channel, and give the agent a voice that keeps working. Every key,
-flag and env var below was read in the official 0.23.0 docs or source; anything
+flag and env var below was read in the official 1.0.7 docs or source; anything
 that is a design pattern rather than a Hermes feature is labelled **Pattern**.
 </objective>
 
@@ -18,16 +18,20 @@ that is a design pattern rather than a Hermes feature is labelled **Pattern**.
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources (hermes-core
+`release-watch.md`). Never apply guidance from this skill to a newer version
+without that check.
 
 ## Native vs pattern
 
-| Need | Status in 0.23.0 | Where |
+| Need | Status in 1.0.7 | Where |
 |------|------------------|-------|
 | One gateway process serving every profile | Native, default (`gateway.multiplex_profiles`) | [multiplex-gateway.md](references/multiplex-gateway.md) |
 | Slack / Telegram / Discord / Email adapters | Native, bundled platform plugins (auto-loaded) | [messaging-adapters.md](references/messaging-adapters.md) |
+| Feishu/Lark, Weixin, QQ Bot, DingTalk, WeCom, Yuanbao | Plugins since v1.0.0 (`hermes plugins install <name>`); auto-installed for homes that used them | [messaging-adapters.md](references/messaging-adapters.md) |
+| Inbound webhooks | Native; generic senders must sign with `X-Webhook-Signature-V2` + `X-Webhook-Timestamp` (body-only V1 is rejected since v1.0.0) | [multiplex-gateway.md](references/multiplex-gateway.md#http-inbound-platforms) |
 | Several mailboxes for one owner | **Pattern** - one Email adapter = one mailbox per profile | [messaging-adapters.md](references/messaging-adapters.md#several-mailboxes) |
 | Proactive output to a dedicated channel | Native targets (`deliver`, `hermes send`, home channel) + **Pattern** for a "decisions" channel | [notification-routing.md](references/notification-routing.md) |
 | TTS / STT providers, `/voice` modes | Native | [voice.md](references/voice.md) |
@@ -53,8 +57,7 @@ newer version without that check.
    profiles parks the duplicate adapter (`duplicate_credential`).
 3. **Secrets in each profile's `.env`, never in `config.yaml`.** Credentials,
    allowlists and outbound egress (cron delivery, `hermes send`; `send_message`
-   is not a model-callable tool at v0.23.0 - tools/send_message_tool.py L28-30,
-   toolsets.py L186-187) are resolved per profile and never fall back to the
+   is not a model-callable tool at v1.0.2 or v1.0.7 - tools/toolsets.py) are resolved per profile and never fall back to the
    default profile.
 4. **Allowlist every adapter.** The gateway denies unlisted users by default;
    never set `GATEWAY_ALLOW_ALL_USERS=true` on a profile with terminal access.
@@ -66,7 +69,10 @@ newer version without that check.
    no automatic TTS provider fallback: a backup voice is something you build.
 7. Restart the gateway after editing platform config
    (`hermes gateway restart` on the default profile), then confirm with
-   `hermes gateway status` and `/platform list`.
+   `hermes gateway status` and `/platforms list`. Since v1.0.0 a new token or a
+   saved channel setting also starts or restarts just that adapter live, and a
+   restart waits for running work instead of cutting it (`hermes update --force`
+   stops everything at once).
 
 ## Workflow
 
@@ -93,4 +99,6 @@ newer version without that check.
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/voice-mode
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins (bundled platform plugins)
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes send`, `hermes config`)
+- https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0 ("Every messaging adapter is now a plugin")
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Upgrade notes: webhook signatures, platforms that left core)

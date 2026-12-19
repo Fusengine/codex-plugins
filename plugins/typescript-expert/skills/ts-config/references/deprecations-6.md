@@ -8,7 +8,7 @@ keywords: typescript 6.0, typescript 7.0, deprecation, ignoreDeprecations, migra
 
 Load when migrating a 5.x/6.0 config or when `tsc` reports deprecation errors.
 TS 6.0 was the transition release toward the native TS 7.0 port. On 6.0, deprecated options
-still work if you set `"ignoreDeprecations": "6.0"`; **TS 7.0 (current stable) turns them into
+still work if you set `"ignoreDeprecations": "6.0"`; **TS 7.0 (and 7.1, the current stable) turns them into
 hard errors with no-op behavior** and adopts every 6.0 default below.
 Sources: devblogs.microsoft.com/typescript/announcing-typescript-6-0/ and
 devblogs.microsoft.com/typescript/announcing-typescript-7-0/.
@@ -19,15 +19,15 @@ devblogs.microsoft.com/typescript/announcing-typescript-7-0/.
 |--------|-----------------|-------------------------|
 | `strict` | `true` | Set `"strict": false` to restore old behavior (not recommended). |
 | `module` | `esnext` | Set explicitly if you relied on another default. |
-| `target` | current-year ES (now `es2025`, floating) | Pin `"target"` explicitly for reproducible emit. |
+| `target` | current-year ES (`es2025` on 6.0; `es2026` on 7.1, floating) | Pin `"target"` explicitly for reproducible emit. |
 | `rootDir` | the tsconfig directory (no longer inferred) | Set `"rootDir": "./src"` if sources are nested, else output lands in `./dist/src/…`. |
 | `types` | `[]` | Add `["node"]`, `["bun"]`, `["jest"]`, … or use `["*"]` to restore old enumeration. |
 | `noUncheckedSideEffectImports` | `true` | Catches typo'd side-effect imports. |
 | `libReplacement` | `false` | Faster startup; re-enable only if you use lib replacement. |
 | `stableTypeOrdering` | opt-in flag in 6.0; **always on in 7.0** (cannot be disabled) | On 6.0, enable it to preview 7.0's deterministic union/property ordering; fix surfaced errors with an explicit type argument or annotation. |
 
-In 7.0 the `target` default is "the current stable ECMAScript version immediately preceding
-`esnext`" — still pin `"target"` explicitly for reproducible emit.
+In 7.x the `target` default is "the current stable ECMAScript version immediately preceding
+`esnext`" (`es2026` measured on 7.1.2) — still pin `"target"` explicitly for reproducible emit.
 
 Symptom map: floods of "Cannot find name 'process'/'fs'" → set `types`.
 Output written to `./dist/src/…` instead of `./dist/…` → set `rootDir`.
@@ -50,7 +50,7 @@ Output written to `./dist/src/…` instead of `./dist/…` → set `rootDir`.
 ## Syntax deprecations (now errors)
 
 - `module Foo { … }` namespace syntax → use `namespace Foo { … }` (ambient `declare module "x"` still fine)
-- `import x from "./f.json" asserts { type: "json" }` → `with { type: "json" }` (import attributes)
+- `import x from "./f.json" assert { type: "json" }` → `with { type: "json" }` (import attributes)
 - `/// <reference no-default-lib="true"/>` → use `noLib` / `libReplacement`
 - Passing files on the CLI while a `tsconfig.json` exists → error TS5112; use `tsc --ignoreConfig foo.ts` to opt out
 
@@ -61,28 +61,32 @@ Output written to `./dist/src/…` instead of `./dist/…` → set `rootDir`.
 3. Replace deprecated options one by one.
 4. Remove `ignoreDeprecations` and build once with `--stableTypeOrdering` — code that compiles
    cleanly this way on 6.0 should compile identically on TS 7.0.
-5. Upgrade to `typescript@^7` (see below).
+5. Upgrade to `typescript@^7.1` (see below).
 
-## TypeScript 7.0 (native Go compiler, current stable)
+## TypeScript 7.x (native Go compiler, current stable 7.1)
 
 - **Install**: `npm install -D typescript` — the `typescript` package (7.x) ships the native
-  `tsc` binary. `@typescript/native-preview` was the preview channel; nightlies move to
+  `tsc` binary; 7.1 adds no removed or deprecated option, see [typescript-7-1.md](typescript-7-1.md). `@typescript/native-preview` was the preview channel; nightlies move to
   `typescript@next`.
-- **No compiler API in 7.0** (a new, different API is expected in 7.1). Tools that import the
-  `typescript` API (typescript-eslint, Volar-based Vue/MDX/Astro/Svelte tooling) must stay on
-  6.0. Run both side by side with npm aliases — `@typescript/typescript6` re-exports the 6.0
-  API and ships a `tsc6` binary:
+- **Compiler API**: 7.0 shipped none; 7.1 ships a new one (`typescript/sync` and friends,
+  details in [typescript-7-1.md](typescript-7-1.md)). typescript-eslint 8.x (peer
+  `typescript <6.1.0`) and `tsup --dts` have not adopted it and still need the 6.0 API.
+  Alias `typescript` to `npm:@typescript/typescript6@^6.0.2` for them and add
+  `@typescript/native` as `npm:typescript@^7.1.2` so `tsc` runs 7.1. `@typescript/native` is
+  an alias name, not a registry package. The package `@typescript/typescript6` ships a
+  `tsc6` binary:
 
 ```json
 {
   "devDependencies": {
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
 ```
 
-  With this layout `npx tsc` runs 7.0 while API consumers resolve `typescript` to 6.0.
+  With this layout `npx tsc` runs 7.1 while API consumers resolve `typescript` to 6.0. The
+  tsconfig is read by both, so pin `"target": "es2025"` (6.0 rejects `es2026`).
 - **Parallelism flags**: `--checkers <n>` (type-checker workers, default 4), `--builders <n>`
   (parallel project-reference builds under `--build`; multiplies with `--checkers`),
   `--singleThreaded` (disable all parallelism). `--checkers`/`--builders` are experimental;

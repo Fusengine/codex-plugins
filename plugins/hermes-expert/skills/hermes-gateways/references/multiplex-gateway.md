@@ -10,7 +10,8 @@ session for CLI, TUI, Desktop, editors, bots and cron.
 - Key: `gateway.multiplex_profiles` (also accepted top-level as
   `multiplex_profiles`; env override `GATEWAY_MULTIPLEX_PROFILES`).
 - **Unset = on when safe.** At each boot the default gateway runs the same
-  preflight as `hermes gateway migrate --multiplex`: two or more profiles, no
+  preflight that `hermes gateway migrate --dry-run` prints (plan and blockers; the
+older `--multiplex` flag is hidden at 1.0.7): two or more profiles, no
   secondary still running its own gateway, no duplicate bot credential, no
   port-binding platform without a `/p/<profile>/` ingress. If safe it
   multiplexes and writes `gateway.multiplex_profiles: true` into the default
@@ -42,7 +43,7 @@ a profile off, park it, archive it, or delete it.
 | Stop everything | `hermes gateway stop` (default profile) |
 | Restart the host (all bots reconnect) | `hermes gateway restart` |
 | What runs, which profiles are served | `hermes status --full`, `hermes gateway status`, `hermes -p <name> gateway status` |
-| Pause one platform adapter without restart | `/platform pause <name>`, `/platform resume <name>`, `/platform list` |
+| Stop retrying one failing adapter, or re-queue it, without a restart | `/platforms pause <name>`, `/platforms resume <name>`, `/platforms list` (v1.0.x name; `/platform` and `/gateway` are retired and only answer with the new spelling). A connected adapter cannot be paused; to take a profile offline use `hermes -p <name> gateway stop` |
 | Logs per profile | `agent.log` / `errors.log` / `gateway.log` under that profile's home; `hermes logs` |
 
 - `hermes -p <name> gateway install|start|run` on a served profile refuses
@@ -58,7 +59,7 @@ Resolved from the routed profile on every turn, never from the default one:
 provider keys, bot tokens and `${VAR}` references; authorization
 (`GATEWAY_ALLOWED_USERS`, `GATEWAY_ALLOW_ALL_USERS`, every platform allowlist);
 slash-command gating; adapter settings (`require_mention`, `allow_bots`, ...);
-outbound egress (cron delivery, `hermes send`, restart notices; `send_message` is not registered as a model tool at v0.23.0, tools/send_message_tool.py L28-30 - a profile with no bot for a
+outbound egress (cron delivery, `hermes send`, restart notices; `send_message` is not registered as a model tool at v1.0.2 or v1.0.7, tools/toolsets.py - a profile with no bot for a
 platform fails clearly, never posts through another profile's bot); session
 namespace (`agent:<profile>:...`, default keeps `agent:main:...`) and its own
 `state.db`; logs; `terminal.*` sandbox settings; command approvals and
@@ -74,6 +75,62 @@ Secondary profiles share the default profile's listener under a prefix:
 `POST http://host:8644/webhooks/<route>` (default) vs
 `POST http://host:8644/p/<profile>/webhooks/<route>`. Webhook routes can be
 bound to a profile with `hermes webhook ... --route-profile <profile>`.
+
+**Webhook signatures (breaking since v1.0.0).** The old body-only
+`X-Webhook-Signature` header (generic "V1") is rejected, even from loopback.
+A generic sender must send `X-Webhook-Signature-V2` plus `X-Webhook-Timestamp`
+(HMAC-SHA256 hex of `<timestamp>.<body>`; the timestamp, in Unix seconds, must
+be within +-300 s of the server clock) or Standard Webhooks headers.
+GitHub (`X-Hub-Signature-256`), GitLab (`X-Gitlab-Token`) and Linear headers
+keep working. Status code: the v1.0.0 release notes say 401, but the v1.0.2 and
+v1.0.7 code (`gateway/platforms/webhook.py`: the V1 family fails validation and
+the handler answers `404` "Unknown route: <name>", the same as an unknown route
+so route names cannot be probed) and the webhooks page both say 404. Expect 404 in a sender's log, and a one-time warning per
+route in the gateway log naming `X-Webhook-Signature-V2`. A route with a bad
+`signature` pin or a missing secret answers 403.
+Pin every route with `signature: generic|github|gitlab|linear` so it accepts
+only the scheme its sender uses (new `hermes webhook subscribe` routes default
+to `--signature generic`); an unknown value stops the adapter from starting.
+When a sender moves off V1, rotate that route's secret. A webhook turn is
+unattended: it cannot merge, release or push to `main` (hermes-security).
+
+## Gateway lifecycle since v1.0.0
+
+- **Channels start live.** Adding a bot token, saving a channel in Desktop or the
+  dashboard, or installing a platform plugin starts just that adapter within
+  seconds; changing its settings restarts only that adapter.
+- **Restarts wait for idle work** instead of refusing messages for 30 minutes and
+  then killing it. `hermes update --force` (Linux, macOS) stops every gateway at
+  once and interrupts running turns, cron jobs and delegations (background
+  delegations stay resumable).
+- **`/mute [duration]`** (messaging only) silences one chat: no model call, no
+  reply, slash commands still work; it survives restarts.
+- **`gateway.api_port`** (v1.0.1) pins the private `127.0.0.1` listener the CLI,
+  TUI and Desktop use, for an SSH `PermitOpen` rule or a port-allowlisted sandbox.
+  Absent, `null`, `0` = ephemeral; a non-port value stops the start (exit 78).
+  Use a port other than `webapp.port`; restart the gateway after changing it.
+- **Clients:** `hermes gateway attach [--json] [--start] [--recover]` and
+  `hermes gateway tickets (--probe | --serve) [--json]` let your own apps and
+  SSH-tunnel clients get a single-use ticket for the gateway.
+- **Old dashboard/serve backends:** `hermes gateway migrate --backends` only
+  lists them and previews the move; `--backends --apply --dry-run` prints the
+  plan without changing anything; `--backends --apply [--yes]` moves them onto
+  the gateway; `--backends --restore` undoes a finished backend move from its
+  manifest (`backend_migration.json` in the home) and `--backends --status`
+  shows the last or ongoing one (hermes_cli/subcommands/gateway.py at v1.0.7).
+  **That is the only reversible migration.** A plain `hermes gateway migrate`
+  consolidates per-profile gateways onto the default gateway, removes the
+  secondary gateway services and has no rollback (its own help text); `--restore`
+  does not apply to it, and `hermes update` can fold them automatically unless a
+  boundary blocks it (different service manager, several units, different UNIX
+  user, `HERMES_HOME` outside `profiles/`). Run `migrate --dry-run` first and
+  take a `hermes backup`. `dashboard.sessions`
+  defaults to `gateway` (set `legacy` for the old in-process mode) and both
+  `hermes dashboard` and `hermes serve` print a deprecation notice pointing at
+  the Webapp (`hermes webapp`) and Desktop.
+- **Login start (new installs):** installers and first-run Desktop turn on "Run
+  Hermes in the background at login"; opt out in setup or Settings > System >
+  Startup. CI, Docker, Nix and non-interactive installs are unchanged.
 
 ## One bot, several profiles: `gateway.profile_routes`
 
@@ -135,18 +192,24 @@ notice instead of the answer (observed in production).
   than 120 s) and "exited degraded" (event-loop watchdog, exit 75).
 - `gateway.loop_watchdog` (default on), `gateway.systemd_watchdog_seconds`
   (Linux/systemd, regenerate with `hermes gateway install --force`).
-- `gateway.delivery_ledger` (default on): present in code
-  (`gateway/delivery_ledger.py`), undocumented - verify on your version.
-  At-least-once redelivery of final replies after a crash, labelled
-  "Recovered reply" when ambiguous.
+- `gateway.delivery_ledger` (default on, documented on the messaging page at
+  1.0.2 and 1.0.7): at-least-once redelivery of final replies after a crash,
+  labelled "Recovered reply" when ambiguous; `false` restores the old behaviour.
 - Keep the host awake (macOS `caffeinate`, Linux `loginctl enable-linger`).
 
 ## Sources
 
 - https://hermes-agent.nousresearch.com/docs/user-guide/multi-profile-gateways
-- https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ (Gateway Commands, watchdog, delivery reliability, `/platform`)
+- https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ (Gateway Commands, watchdog, delivery reliability, `/platforms`)
 - https://hermes-agent.nousresearch.com/docs/reference/cli-commands (`hermes webhook --route-profile`)
 - https://github.com/NousResearch/hermes-agent/blob/main/gateway/config.py (`multiplex_profiles` resolution order)
-- https://github.com/NousResearch/hermes-agent/blob/v0.23.0/gateway/delivery_ledger.py (`gateway.delivery_ledger` config gate, default on; code only)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/user-guide/messaging/webhooks.mdx (HMAC signature validation, Pin the signature scheme)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/gateway/platforms/webhook.py (V1 rejected, 404 "Unknown route"; pin errors 403)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/user-guide/messaging/index.md (`gateway.delivery_ledger`, watchdogs)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/user-guide/configuration.mdx (`gateway.api_port`, Native clients' listener port)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/hermes_cli/subcommands/gateway.py (`migrate --backends --apply|--restore|--status`, plain `migrate` has no rollback) and https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/reference/cli-commands.md (`hermes gateway attach|tickets|migrate --backends`, `hermes dashboard`/`serve` deprecation)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/reference/slash-commands.md (`/mute`)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/apps/docs/content/en/getting-started/updating.md (`hermes update --force`)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (Upgrade notes: webhook signatures, dashboard.sessions, start at login; Messaging gateway; v1.0.1 `gateway.api_port`)
 - `plugins/platforms/a2a/{README.md,tools.py}` v0.23.0 (`a2a_agents`, `platforms.a2a.extra`, `A2A_*` env vars)

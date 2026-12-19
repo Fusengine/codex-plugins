@@ -5,7 +5,7 @@ description: Use when securing a Hermes Agent setup - what Hermes asks a human t
 
 <objective>
 Make a Hermes Agent profile safe to let act for an owner: know exactly which
-actions Hermes 0.23.0 gates with a human approval and which it does not, block
+actions Hermes 1.0.7 gates with a human approval and which it does not, block
 what must never run, choose a sandbox that matches the risk, keep credentials
 out of reach of the model, enforce "nothing is sent without the owner's go"
 with the go gate (not a native feature; the plugin ships no send script), and keep private and company
@@ -20,14 +20,17 @@ labelled **Pattern**.
 Before writing or changing any Hermes config, run `hermes --version` and
 `hermes update --check`, then read
 https://github.com/NousResearch/hermes-agent/releases/latest. If the installed
-or latest version is newer than 0.23.0, read every release note since 0.23.0
-("Upgrade notes" first) and adjust. Never apply guidance from this skill to a
-newer version without that check.
+or latest version is newer than 1.0.7, read every release note since 1.0.7
+("Upgrade notes" first) and adjust; patch tags defer their notes to the next
+minor, so until it is published compare the tagged sources (hermes-core
+`release-watch.md`) and re-read the repository's security advisories. Never
+apply guidance from this skill to a newer version without that check.
 
 ## Native vs pattern
 
-| Need | Status in 0.23.0 | Where |
+| Need | Status in 1.0.7 | Where |
 |------|------------------|-------|
+| Known-fixed vulnerabilities, unattended plugin updates, plain-http downloads, public webhook routes | Native switches (`plugins.auto_apply`, `security.require_https_downloads`, `hermes security audit`); minimum safe version 1.0.1 | [supply-chain.md](references/supply-chain.md) |
 | Human approval of dangerous terminal commands | Native (`approvals.mode`) | [approval-model.md](references/approval-model.md) |
 | Never-run list that survives YOLO | Native (`approvals.deny` + hardline blocklist) | [approval-model.md](references/approval-model.md#floors-that-nothing-overrides) |
 | Per-call approval of an MCP tool | Native (`trust: untrusted`, `spend_limit`) | [approval-model.md](references/approval-model.md) |
@@ -42,8 +45,8 @@ newer version without that check.
 1. **Never tell an owner "Hermes will ask before sending".** Sending
    (`hermes send` from the terminal, cron delivery, the Email adapter's
    replies) is not an approval-gated action. Enforce it with the go gate
-   ([locked-send-pattern.md](references/locked-send-pattern.md)). (`send_message` is not registered as a model tool at v0.23.0:
-   tools/send_message_tool.py L28-30, toolsets.py L186-187.)
+   ([locked-send-pattern.md](references/locked-send-pattern.md)). (`send_message` is not registered as a model tool at v1.0.2 or v1.0.7:
+   `tools/toolsets.py` says there is deliberately no agent-callable send_message tool.)
 2. **A rule the model can break is a wish.** Enforcement lives in OS
    permissions, missing credentials, `approvals.deny` and sandbox mounts -
    SOUL.md rules only explain the intent.
@@ -57,18 +60,25 @@ newer version without that check.
 5. **Write guards are not a sandbox**: write_file/patch are guarded, the
    terminal is not. The agent's OS user must not be able to read any send
    credential.
-6. **`terminal.env_passthrough` reaches both the terminal and Hermes cron
+6. **Code that changes without a human is part of the attack surface.**
+   Refuse any server below 1.0.1 (four published advisories), decide
+   `plugins.auto_apply` explicitly (it is `true` by default since the 1.0.x
+   patch line), set `security.require_https_downloads: true` where a mirror is
+   used, and never serve a public webhook route from a profile that holds
+   personal memory ([supply-chain.md](references/supply-chain.md)).
+7. **`terminal.env_passthrough` reaches both the terminal and Hermes cron
    scripts** - a send credential never goes there.
-7. **Review `command_allowlist` after every setup session**; each "Always"
+8. **Review `command_allowlist` after every setup session**; each "Always"
    widens access on every surface, cron included.
-8. **Never ship or install a send script.** After the go, the send runs
+9. **Never ship or install a send script.** After the go, the send runs
    through the mechanism already on the owner's server; audit it (sends only
    after an explicit go? from which account?) and report. No mechanism → an
    owner decision in the checklist, never an invented one.
 
 ## Workflow
 
-1. Freshness check; `hermes security audit`; `hermes doctor`.
+1. Freshness check; `hermes security audit`; `hermes doctor`; version at least
+   1.0.1 and the plugin auto-update decision ([supply-chain.md](references/supply-chain.md)).
 2. Merge [security-config.yaml](references/templates/security-config.yaml)
    into each agent profile; adjust `approvals.deny` to the CLIs installed.
 3. Pick the backend per profile ([sandbox-backends.md](references/sandbox-backends.md)).
@@ -88,3 +98,6 @@ newer version without that check.
 - https://hermes-agent.nousresearch.com/docs/user-guide/multi-profile-gateways (per-profile isolation)
 - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron (script credentials)
 - https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0
+- https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0 (unattended turns cannot ship code; `/yolo` admin-only, private chat only)
+- https://github.com/NousResearch/hermes-agent/blob/v1.0.7/tools/toolsets.py
+- https://github.com/NousResearch/hermes-agent/security/advisories (supply-chain.md)

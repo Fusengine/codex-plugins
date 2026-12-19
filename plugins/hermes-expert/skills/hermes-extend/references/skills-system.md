@@ -88,7 +88,11 @@ Controls:
   cron jobs attach them with `--skill <name>` (hermes-cron).
 - `hermes bundles` groups skills for one kind of work.
 - New skills appear in an open conversation with a one-time note; no reload
-  needed (`/reload-skills` only refreshes slash commands).
+  needed (`/reload skills`, which replaced `/reload-skills` in v1.0.0, only
+  re-scans `~/.hermes/skills/`).
+- `skills.index_desc_limit` (60-1024, default 60) sets how much of each skill's
+  description the model sees in the skills index: raise it when a skill's
+  trigger words come late in its description (configuration page, v0.23.4).
 
 ## Sources
 

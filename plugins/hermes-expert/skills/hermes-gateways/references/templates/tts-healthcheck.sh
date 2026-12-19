@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tts-healthcheck.sh - PATTERN, not a Hermes built-in (Hermes 0.23.0 has no TTS fallback chain).
+# tts-healthcheck.sh - PATTERN, not a Hermes built-in (Hermes 1.0.7 has no TTS fallback chain).
 # Probes the primary TTS provider; after FAIL_THRESHOLD consecutive failures switches
 # tts.provider to the secondary, after RECOVER_THRESHOLD successes switches back.
 # Prints ONE line only when it switches, so a no-agent cron job stays silent otherwise.

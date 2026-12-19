@@ -23,7 +23,7 @@ the fact "a credential exists for X" is kept, and its `.env` NAME is chosen.
 ### Reading exported pages
 
 In card or page exports (Notion, web pages, PDFs made from slides) a line of
-agent or person names often comes BEFORE the heading it belongs to (a badge
+agent or person names often comes before the heading it belongs to (a badge
 printed above its title), so reading top-down attaches it to the previous
 section. Before assigning a role, or reporting a "duplicate role" or an
 "unassigned agent":
@@ -35,11 +35,11 @@ section. Before assigning a role, or reporting a "duplicate role" or an
 3. Only a conflict that survives the cross-check goes into the owner
    question, quoting both places.
 
-The original design document behind the filled example in
-hermes-chief-of-staff `references/examples/` was misread this way once: a
-names line printed before a domain heading was taken for the previous
-domain, producing a false "duplicate role"; its triage table and team table
-settled every name without asking the owner.
+A design document like the fictional example in hermes-chief-of-staff
+`references/examples/` can be misread this way: a names line printed before a
+domain heading is taken for the previous domain, producing a false "duplicate
+role"; the triage table and team table settle every name without asking the
+owner.
 
 ## 2. Extract facts into the profile sections
 
@@ -105,8 +105,8 @@ No answer needed → no question; go straight to the dry run.
 
 ## Worked example
 
-hermes-chief-of-staff `references/examples/` holds the single filled
-example (one owner's design note, the only owner-specific file in the
+hermes-chief-of-staff `references/examples/fictional-studio.md` holds the
+single filled example (an invented owner and company, made up for this
 plugin). Read it as if it were the owner's document:
 
 | What the example says | Becomes |
@@ -114,16 +114,16 @@ plugin). Read it as if it were the owner's document:
 | "Two worlds, one brain" table: a company root and a private root | two `entities` (`kind: company`, `kind: private`) with those `workspace_root`s; `workspace.chief_root` = their common parent |
 | The assistant "pilots the company and the private life" | `agents.chief` with `sees: all` |
 | Team table: managers, domain, "employees do", "manager keeps", pilot/later/no | one `managers[]` entry per row; `keeps` from "manager keeps"; `employees.enabled: true` only for "Pilot" rows; "Later"/"No" → `false` |
-| "up to ten temporary employees", "effort medium", "one level only" | `max_concurrent_children: 10`, `employees.reasoning_effort: medium`, `max_spawn_depth: 1` |
-| Rhythm table (08:00 daily, 18:00 daily, Monday 08:00, start of month) | `morning_brief: "0 8 * * *"`, `evening_review: "0 18 * * *"`, `weekly_review: "0 8 * * 1"`, `monthly_dashboard: "0 8 1 * *"` |
-| Mail triage "every 2 hours, five mailboxes", one source ignored on purpose | `mail_triage: "every 2h"`, five `mailboxes[]`, `ignore_senders` - addresses are NOT in the example → owner question |
-| Voice "new provider plus a tested backup", incident to a manager | `voice.primary_tts`, `voice.fallback_tts`, `voice.incident_to` - provider names from the live `tts.*` or owner question |
-| "Nothing leaves without an explicit go", the PDF incident | `irreversible_actions` incl. `send_email`; `outbound.send_mechanism` = the existing send mechanism found by discovery |
+| "up to six temporary employees", "effort medium", "one level only" | `max_concurrent_children: 6`, `employees.reasoning_effort: medium`, `max_spawn_depth: 1` |
+| Rhythm table (07:30 daily, 17:30 daily, Monday 07:30, start of month) | `morning_brief: "30 7 * * *"`, `evening_review: "30 17 * * *"`, `weekly_review: "30 7 * * 1"`, `monthly_dashboard: "0 8 1 * *"` |
+| Mail triage "every 2 hours, three mailboxes", one source ignored on purpose | `mail_triage: "every 2h"`, three `mailboxes[]`, `ignore_senders` - addresses are not in the example → owner question |
+| Voice "a tested backup voice", incident to a manager | `voice.primary_tts`, `voice.fallback_tts`, `voice.incident_to` - provider names from the live `tts.*` or owner question |
+| "Nothing leaves without an explicit go", the supplier-quote incident | `irreversible_actions` incl. `send_email`; `outbound.send_mechanism` = the existing send mechanism found by discovery |
 | "Notifications to a decisions channel and a daily conversation reset" | `channels.decisions_channel` (target id from live platform config or owner question), `daily_reset.method` |
 | Model names given as "stronger" / "cheaper" only | model ids from the live config; employees' cheaper model → owner question if absent |
 
 The excerpt at the end of the example is the expected shape of the derived
-`profile.yaml`; the values stay that owner's and are never reused.
+`profile.yaml`; its values are invented and never reused.
 
 ## Sources
 
