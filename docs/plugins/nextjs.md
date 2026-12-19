@@ -1,6 +1,6 @@
 # fuse-nextjs
 
-Expert Next.js 16+ with App Router, Server Components, Prisma 7, Better Auth.
+Expert Next.js 16+ with App Router, Server Components, Prisma 7, Better Auth. Patched minimums: Next.js 16.5.2 and 15.5.31.
 
 ## Agents
 
@@ -13,6 +13,8 @@ Expert Next.js 16+ with App Router, Server Components, Prisma 7, Better Auth.
 | Skill | Description |
 |-------|-------------|
 | `nextjs-16` | App Router, Turbopack, Cache Components |
+| `nextjs-server-components` | Server and Client Component boundaries, streaming |
+| `nextjs-tanstack-query` | Client-side data fetching, prefetching, mutations |
 | `nextjs-stack` | Full stack setup |
 | `nextjs-i18n` | Internationalization |
 | `nextjs-shadcn` | shadcn/ui integration |
@@ -33,6 +35,6 @@ Expert Next.js 16+ with App Router, Server Components, Prisma 7, Better Auth.
 ## SOLID Rules
 
 - Files respect `FUSE_SOLID_MAX_LINES` (the hook's ceiling; pages/layouts included)
-- Interfaces in `src/interfaces/`
+- Interfaces in `modules/[feature]/src/interfaces/`, shared ones in `modules/cores/interfaces/`
 - JSDoc mandatory
 - `'use client'` for hooks

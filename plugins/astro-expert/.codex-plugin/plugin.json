@@ -1,7 +1,7 @@
 {
   "name": "astro-expert",
   "version": "1.0.29",
-  "description": "Expert Astro 6 with Islands Architecture, Content Layer, Actions, View Transitions, and multi-framework integration",
+  "description": "Expert Astro 7 with Islands Architecture, Content Layer, Actions, View Transitions, and multi-framework integration",
   "author": {
     "name": "Fusengine",
     "email": "hello@fusengine.ch",
@@ -22,7 +22,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Astro Expert",
-    "shortDescription": "Astro 6 framework specialist with Islands Architecture",
+    "shortDescription": "Astro 7 framework specialist with Islands Architecture",
     "developerName": "Fusengine"
   }
 }

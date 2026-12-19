@@ -125,7 +125,7 @@ normalized plugin name.
 | `design-expert` | `design-expert` | 2.1.97 | Design director for web, web apps, iOS and Android; OKLCH tokens, Gemini Design MCP |
 | `devops-expert` | `devops-expert` | 1.0.2 | Self-hosted IT/DevOps: Docker, Kubernetes, Linux, Proxmox, OpenStack, Terraform/OpenTofu, Ansible, CI/CD, observability, backup, secrets, databases |
 | `go-expert` | `go-expert` | 1.0.25 | Go 1.27: idioms, concurrency, backend services, golangci-lint v2, govulncheck |
-| `hermes-expert` | `hermes-expert` | 1.0.3 | Nous Research Hermes Agent 0.23+: deploy from a company description, config.yaml, profiles, delegation, cron, gateways, security, chief-of-staff patterns |
+| `hermes-expert` | `hermes-expert` | 1.0.3 | Nous Research Hermes Agent 1.0+: deploy from a company description, config.yaml, profiles, delegation, cron, gateways, security, chief-of-staff patterns |
 | `laravel-expert` | `laravel-expert` | 1.2.30 | Laravel 13, PHP 8.3 to 8.6, Eloquent, Livewire, Reverb, AI SDK, Stripe |
 | `lessons` | `lessons` | 1.0.14 | Project memory hooks for never-reproduce lessons in MEMORY/LESSON.md |
 | `marketing-expert` | `marketing-expert` | 1.0.0 | Digital marketing on Meta, TikTok, YouTube, LinkedIn and Google Ads: audits, creative, publishing, tracking, reports; accounts through Treg |
@@ -144,7 +144,7 @@ normalized plugin name.
 | `swift-apple-expert` | `swift-apple-expert` | 1.1.43 | Swift 6.4 and SwiftUI for iOS 27 and all Apple platforms; Apple Intelligence, system frameworks, Metal, media (15 skills) |
 | `tailwindcss` | `tailwindcss` | 1.1.31 | Tailwind v4.3, Oxide engine, OKLCH, container queries |
 | `tanstack-start-expert` | `tanstack-start-expert` | 1.0.27 | TanStack Start: file-based routing, server functions, selective SSR, Nitro |
-| `typescript-expert` | `typescript-expert` | 1.0.25 | TypeScript 7 for CLIs, libraries and backends on Node or Bun |
+| `typescript-expert` | `typescript-expert` | 1.0.25 | TypeScript 7.1 for CLIs, libraries and backends on Node or Bun |
 
 ## Codex CLI Conventions
 

@@ -1,7 +1,7 @@
 {
   "name": "go-expert",
   "version": "1.0.25",
-  "description": "Expert Go 1.26+ for idioms, concurrency, backend services, golangci-lint v2, govulncheck, and SOLID principles.",
+  "description": "Expert Go 1.27+ for idioms, concurrency, backend services, golangci-lint v2, govulncheck, and SOLID principles.",
   "author": {
     "name": "Fusengine",
     "email": "hello@fusengine.ch",
@@ -13,7 +13,7 @@
   "keywords": [
     "go",
     "golang",
-    "go-1-26",
+    "go-1-27",
     "concurrency",
     "goroutines",
     "backend",
@@ -26,7 +26,7 @@
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Go Expert",
-    "shortDescription": "Go 1.26 backend, concurrency, tooling, and security specialist",
+    "shortDescription": "Go 1.27 backend, concurrency, tooling, and security specialist",
     "developerName": "Fusengine"
   }
 }
