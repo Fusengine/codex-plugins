@@ -21,7 +21,7 @@ ts-runtime-node; tsconfig details belong to ts-config.
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Inspect `package.json`, `bunfig.toml`, `tsconfig.json`
 2. **research-expert** - Verify Bun 1.4.x behavior via Context7/Exa

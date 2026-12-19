@@ -15,7 +15,7 @@ Type-safe, performant forms with Server Actions and store-based reactivity (TanS
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing forms and validation patterns
 2. **research-expert** - Verify latest TanStack Form docs via Context7/Exa

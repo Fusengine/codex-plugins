@@ -123,7 +123,12 @@ export function ProductFilter({ category, products }: ProductFilterProps) {
 
 ```typescript
 // modules/data/components/DataTable.tsx
-import { useDeferredValue, memo } from 'react'
+import { useDeferredValue, useMemo, memo } from 'react'
+
+interface Row {
+  id: string
+  [column: string]: string | number
+}
 
 interface DataTableProps {
   data: Row[]

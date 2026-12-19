@@ -15,7 +15,7 @@ Server Components are the default rendering model in Next.js 16 with React 19.
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing component boundaries
 2. **research-expert** - Verify latest RSC docs via Context7/Exa

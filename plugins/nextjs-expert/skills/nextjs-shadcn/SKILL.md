@@ -15,7 +15,7 @@ Accessible, copy-in components on Base UI, Radix UI, React Aria or UI SDK primit
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing components and patterns
 2. **research-expert** - Verify latest shadcn/ui docs via Context7/Exa

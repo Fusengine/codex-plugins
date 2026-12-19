@@ -81,11 +81,13 @@ When a client middleware sends an id, verify membership before trusting it:
 import { createMiddleware } from '@tanstack/react-start'
 import { z } from 'zod'
 import { authMiddleware } from './auth'
+import { getActiveWorkspaceId } from '~/lib/workspace' // your client-side source (store, URL, localStorage)
 
 export const workspaceMiddleware = createMiddleware({ type: 'function' })
   .middleware([authMiddleware]) // session is server-trusted
-  .client(async ({ next, context }) =>
-    next({ sendContext: { workspaceId: context.workspaceId } }),
+  .client(async ({ next }) =>
+    // The client has no `context.workspaceId`: read the id from where the UI keeps it
+    next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {
     const workspaceId = z.string().uuid().parse(context.workspaceId) // 1. shape

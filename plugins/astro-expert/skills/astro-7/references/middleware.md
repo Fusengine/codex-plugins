@@ -34,11 +34,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 ```typescript
 import { defineMiddleware } from 'astro:middleware';
 
-export const onRequest = defineMiddleware(async ({ cookies, redirect, url }, next) => {
-  const isProtected = url.pathname.startsWith('/dashboard');
-  const session = cookies.get('session')?.value;
+export const onRequest = defineMiddleware(async ({ cookies, locals, redirect, url }, next) => {
+  const token = cookies.get('session')?.value;
+  // Resolve the token on the server (session lookup, expiry included):
+  // null when the cookie is missing, forged or expired.
+  locals.user = token ? await getUserFromSession(token) : null;
 
-  if (isProtected && !session) {
+  if (url.pathname.startsWith('/dashboard') && !locals.user) {
     return redirect('/login');
   }
 

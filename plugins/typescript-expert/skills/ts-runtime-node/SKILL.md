@@ -22,7 +22,7 @@ belong to ts-config.
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Inspect existing `package.json`, `tsconfig.json`, entry scripts
 2. **research-expert** - Verify latest Node LTS + type-stripping behavior via Context7/Exa

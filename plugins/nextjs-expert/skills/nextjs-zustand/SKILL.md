@@ -15,7 +15,7 @@ Minimal, scalable state management with React 18+ useSyncExternalStore.
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing stores and state patterns
 2. **research-expert** - Verify latest Zustand v5 docs via Context7/Exa

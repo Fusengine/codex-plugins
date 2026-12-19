@@ -23,7 +23,7 @@ non-TS build tooling are not covered.
 
 ## Agent Workflow (mandatory)
 
-Before writing any tsconfig, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before writing any tsconfig, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Detect runtime (Bun/Node/bundler), existing tsconfig, `package.json` `type`
 2. **research-expert** - Confirm current flags on typescriptlang.org release notes + runtime docs

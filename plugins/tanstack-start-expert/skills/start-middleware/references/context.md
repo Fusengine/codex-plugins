@@ -43,9 +43,13 @@ middleware and the handler.
 Client context is **not** transmitted by default (avoids large payloads). Opt in:
 
 ```tsx
+import { createMiddleware } from '@tanstack/react-start'
+import { getActiveWorkspaceId } from '~/lib/workspace'
+
 const workspace = createMiddleware({ type: 'function' })
-  .client(async ({ next, context }) =>
-    next({ sendContext: { workspaceId: context.workspaceId } }),
+  .client(async ({ next }) =>
+    // Read the id from where the UI keeps it (store, URL, localStorage), not from `context`
+    next({ sendContext: { workspaceId: getActiveWorkspaceId() } }),
   )
   .server(async ({ next, context }) => {
     // context.workspaceId is present — but it is untrusted input

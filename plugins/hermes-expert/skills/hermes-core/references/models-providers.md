@@ -37,7 +37,7 @@ target machine. If no model was ever chosen, Hermes silently lands on GLM-5.3
 (`PREFERRED_SILENT_DEFAULT_MODEL = "z-ai/glm-5.3"` in
 `hermes_cli/models_catalog_static.py` at 1.0.2 and 1.0.7; the remote catalog can change
 it), so choose one with `hermes model`. v1.0.0
-added new ids (Gemini 4, GPT-6.2, Codex Mythos 5.2 with `/fast` and 1M context):
+added new ids (Gemini 4, GPT-6.2, Claude Mythos 5.2 with `/fast` and 1M context):
 pickers drop delisted ids, so a pinned id can disappear - re-check with
 `hermes model`. `hermes fallback check [--live] [--json]` checks each fallback
 provider without starting a chat; a fallback is announced when it happens.

@@ -15,7 +15,7 @@ TanStack Query v5 provides powerful server state management with Next.js 16 inte
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Analyze existing data fetching patterns
 2. **research-expert** - Verify latest TanStack Query v5 docs

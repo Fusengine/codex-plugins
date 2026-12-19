@@ -20,7 +20,9 @@ export const server = {
         postId: z.string().uuid(),
       }),
       handler: async (input, ctx) => {
-        if (!ctx.cookies.has('user-session')) {
+        // `locals.user` is set by middleware from a server-side session lookup
+        // (null when the cookie is missing, forged or expired).
+        if (!ctx.locals.user) {
           throw new ActionError({
             code: 'UNAUTHORIZED',
             message: 'You must be logged in to like posts.',

@@ -23,7 +23,7 @@ test-runner configuration belongs to ts-testing.
 
 ## Agent Workflow (mandatory)
 
-Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each with a `task_name`, plus one MCP tool call:
+Before any implementation, spawn 2 agents in parallel, one `spawn_agent` call each, plus one MCP tool call:
 
 1. **explore-codebase** - Detect existing lint/format config, project age, framework
 2. **research-expert** - Verify latest Biome 2.x + typescript-eslint via Context7/Exa
